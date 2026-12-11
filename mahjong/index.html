@@ -130,7 +130,7 @@ button.pri{background:linear-gradient(180deg,#ffd36b,var(--acc) 55%,#d99a1e);bor
 .hero .t{cursor:default;transform:rotate(var(--rot));animation:float 4.5s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-9px) rotate(var(--rot))}}
 .htitle{text-align:center;line-height:1}
-.htitle .brand{font-size:15px}
+.htitle .brand{font-size:15px;position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));z-index:4600}
 .htitle b{display:block;font-size:52px;font-weight:800;background:linear-gradient(180deg,#fff,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
 .hlv{width:100%;max-width:340px;font-size:13px;opacity:.9;display:flex;flex-direction:column;gap:4px}
 .hlv span{display:flex;justify-content:space-between}
