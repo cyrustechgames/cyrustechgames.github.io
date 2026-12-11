@@ -81,8 +81,28 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .pl .av.w{background:radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 50%,var(--b3))}
 .pl b{font-size:16px}.pl small{display:block;font-size:13px;opacity:.7;line-height:1.1}
 .pl .tk{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:55%}
-.pl .tk i{width:14px;height:14px;border-radius:50%;margin-left:-4px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pl .tk i{width:16px;height:16px;border-radius:50%;margin-left:-3px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .pl .tk i.c{background:radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 60%,var(--a3))}.pl .tk i.w{background:radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 60%,var(--b3))}
+.sq.hint{box-shadow:inset 0 0 0 calc(var(--u)*.7) #ffc533,inset 0 0 calc(var(--u)*4) rgba(255,197,51,.6)}
+.home{position:fixed;inset:0;z-index:4000;overflow:auto;background:radial-gradient(80% 50% at 50% 30%,rgba(255,122,89,.18),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 14px),radial-gradient(130% 90% at 50% 0%,#1d6070,#123f48 45%,#071d23);padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px);transition:opacity .3s,transform .3s}
+.home[hidden]{display:none}.home.out{opacity:0;transform:scale(1.04)}
+.hin{max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center;animation:pop .5s cubic-bezier(.3,1.3,.5,1) both}
+.home .brand{font-size:15px}
+.logo{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:-6px;background:linear-gradient(#fff,#ffd9cc);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.hero{position:relative;height:150px;width:190px;margin:4px auto 6px;--s:96px;--u:3px;animation:float 4s ease-in-out infinite}
+.hero .pc{transition:none}
+@keyframes float{50%{transform:translateY(-8px)}}
+.hlv{font-size:14px;opacity:.9}.hlv .xp{background:rgba(255,255,255,.15);height:8px;margin:6px auto 0;max-width:220px}
+.wide{width:100%;min-height:52px;font-size:18px;border-radius:14px}
+.hcard{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ht{font-size:20px;font-weight:800;text-align:left}.ht small{font-size:14px;font-weight:400;opacity:.7}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.seg button small{font-size:12px;color:#ffc533;letter-spacing:1px}
+.seg button.on{background:#fffdf8;color:#123f48;border-color:#fff}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrow button{min-height:46px}
+.hd{font-size:14px;opacity:.85;margin:4px 0 0}.hd b{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){.hero,.hin{animation:none}.home{transition:none}}
 #msg{min-height:24px;font-size:16px;font-weight:600;text-align:center}
 #msg b{color:var(--acc)}
 .ovl{position:fixed;inset:0;background:rgba(5,20,25,.7);display:grid;place-items:center;padding:20px;z-index:5000}
@@ -134,10 +154,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 <header>
   <div class="top"><div><div class="brand">CyrusTech</div><h1>Draughts</h1></div><div class="stats" id="stats"></div><button id="me" aria-label="Your profile and rewards"><span class="lv" id="lvb">1</span><span class="xb"><b id="xpb"></b></span></button></div>
   <div class="bar">
-    <button id="new">New</button>
+    <button id="menu">Menu</button>
     <button id="undo">Undo</button>
-    <button id="mode">1 Player</button>
-    <button id="lvl">Medium</button>
+    <button id="hint">Hint</button>
     <button id="help" aria-label="Help">?</button>
   </div>
 </header>
@@ -149,6 +168,16 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   <div id="daily"></div>
 </main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffc533"/><stop offset="1" stop-color="#c47a00"/></linearGradient></defs></svg>
+<div id="home" class="home" hidden><div class="hin">
+  <div class="brand">CyrusTech</div><div class="logo">Draughts</div>
+  <div class="hero" aria-hidden="true"><div class="pc w k" style="transform:translate(18%,6%) rotate(-8deg)"><i></i></div><div class="pc c k" style="transform:translate(78%,22%) rotate(6deg)"><i></i></div><div class="pc c" style="transform:translate(-30%,70%)"><i></i></div><div class="pc w" style="transform:translate(128%,82%)"><i></i></div></div>
+  <div class="hlv"><span id="hLv"></span><div class="xp"><b id="hXp"></b></div></div>
+  <button id="hCont" class="pri wide">Continue game</button>
+  <div class="hcard"><div class="ht">1 Player <small>against the computer</small></div><div class="seg" id="hSeg"></div><button id="h1" class="pri wide">Play</button></div>
+  <button id="h2" class="wide">2 Players on this device</button>
+  <div class="hrow"><button id="hProf">Rewards &amp; themes</button><button id="hHelp">How to play</button></div>
+  <p id="hDaily" class="hd"></p>
+</div></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 
 <script>
@@ -240,6 +269,7 @@ window.DraughtsEngine={initBoard,gen,apply,aiMove,evalB};
 const $=id=>document.getElementById(id);
 const grid=$('grid'),KEY='cyrustech.draughts.v1';
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5l5 3.6L12 4.5l4.5 7.6 5-3.6-2.2 10H4.7z" fill="url(#gold)" stroke="#8a5200" stroke-width="1" stroke-linejoin="round"/><rect x="4.6" y="18.6" width="14.8" height="2.4" rx="1" fill="url(#gold)" stroke="#8a5200" stroke-width=".8"/><circle cx="12" cy="4.3" r="1.5" fill="#fff6c8" stroke="#8a5200" stroke-width=".6"/><circle cx="2.6" cy="8.3" r="1.2" fill="#fff6c8" stroke="#8a5200" stroke-width=".6"/><circle cx="21.4" cy="8.3" r="1.2" fill="#fff6c8" stroke="#8a5200" stroke-width=".6"/></svg>';
+document.querySelectorAll('.hero .k i').forEach(i=>i.innerHTML=CROWN);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(sq,colors,n){if(RM)return;const x=((sq&7)+.5)*12.5,y=((sq>>3)+.5)*12.5;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark';s.style.left=x+'%';s.style.top=y+'%';s.style.background=colors[i%colors.length];grid.appendChild(s);const a=Math.random()*6.283,d=30+Math.random()*50;s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+Math.sin(a)*d+'px)) scale(.2)',opacity:0}],{duration:500+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>s.remove()}}
 let G=null,hist=[],mode='cpu',lvl=1,score={you:0,cpu:0,c:0,w:0,d:0},sel=null,busy=false,els={};
@@ -285,8 +315,7 @@ function render(){
     el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':'')+count(side)+' pieces</small></div><span class="tk" aria-label="'+lost+' captured">'+('<i class="'+(side===1?'w':'c')+'"></i>').repeat(lost)+'</span>'};
   bar(-1,$('pT'));bar(1,$('pB'));
   $('undo').disabled=busy||!hist.length||!!G.over;
-  $('mode').textContent=mode==='cpu'?'1 Player':'2 Players';
-  $('lvl').textContent=LEVELS[lvl].n;$('lvl').hidden=mode!=='cpu';
+  $('hint').disabled=busy||!human();
 }
 function stats(){
   $('stats').textContent=mode==='cpu'?'You '+score.you+' · '+score.cpu+' CPU':sideName(1)+' '+score.c+' · '+score.w+' '+sideName(-1);
@@ -424,7 +453,7 @@ const DAILY=[
  {t:'Win with a double jump',f:r=>r.win&&r.jump>=2},
  {t:'Win in 30 moves or fewer',f:r=>r.win&&r.my<=30},
  {t:'Win keeping 6 or more pieces',f:r=>r.win&&r.left>=6},
- {t:'Win without using Undo',f:r=>r.win&&!r.undos},
+ {t:'Win without Undo or Hint',f:r=>r.win&&!r.undos},
  {t:'Win on Hard',f:r=>r.win&&r.lvl===2}];
 function today(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dayNum(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
@@ -445,7 +474,7 @@ function hud(){
 function reward(w){
   const pre=levelOf(P.xp);P.games++;
   const st=G.st||{undos:0,kings:0,jump:0};
-  const r={win:mode==='cpu'&&w===1,lvl,left:count(1),lost:count(-1),my:Math.ceil(G.moves/2),kings:st.kings,jump:st.jump,undos:st.undos};
+  const r={win:mode==='cpu'&&w===1,lvl,left:count(1),lost:count(-1),my:Math.ceil(G.moves/2),kings:st.kings,jump:st.jump,undos:(st.undos||0)+(st.hints||0)};
   const rows=[],newAch=[];let pts=0,stars=0,daily=false;
   if(mode!=='cpu'){pts=40;rows.push(['Game played',40])}
   else if(r.win){
@@ -454,7 +483,7 @@ function reward(w){
     if(r.kings){rows.push(['Kings made',r.kings*25]);pts+=r.kings*25}
     if(r.jump>=2){rows.push(['Multi-jump',r.jump*30]);pts+=r.jump*30}
     const sp=Math.max(0,50-r.my)*3;if(sp){rows.push(['Speed bonus',sp]);pts+=sp}
-    if(r.undos){const cut=Math.round(pts/2);rows.push(['Undo used (half points)',-cut]);pts-=cut}
+    if(r.undos){const cut=Math.round(pts/2);rows.push(['Undo or hint used (half points)',-cut]);pts-=cut}
     stars=1+(r.undos?0:1)+(r.left>=6?1:0);
     if(dailyNow().f(r)&&P.daily.last!==today()){
       daily=true;P.daily.streak=P.daily.last===yesterday()?P.daily.streak+1:1;P.daily.last=today();P.daily.best=Math.max(P.daily.best,P.daily.streak);
@@ -488,7 +517,7 @@ function showResult(w,R){
   if(R.daily)html+='<div class="lvup">Daily challenge complete. Streak: '+P.daily.streak+' day'+(P.daily.streak>1?'s':'')+'</div>';
   if(R.newAch.length)html+='<p><b>New badge'+(R.newAch.length>1?'s':'')+':</b> '+R.newAch.map(a=>a[1]).join(', ')+'</p>';
   if(mode==='cpu'&&w!==1&&lvl>0&&P.wins===0)html+='<p class="small">Tip: try Easy first to earn your first win.</p>';
-  dialog(html,[{t:'Close'},{t:'Play again',pri:1,f:newGame}]);
+  dialog(html,[{t:'Menu',f:()=>home(true)},{t:'Close'},{t:'Play again',pri:1,f:newGame}]);
   const c=$('cnt'),t0=performance.now(),dur=900;
   const step=now=>{const k=Math.min(1,(now-t0)/dur);c.textContent=Math.round(R.pts*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
   setTimeout(()=>{const f=$('xpf');if(f)f.style.width=pct+'%'},60);
@@ -547,15 +576,15 @@ function help(){
   '<ul><li><b>Capturing:</b> jump over an opponent’s piece to an empty square behind it. If you can capture, you must. Keep jumping if you can.</li>'+
   '<li><b>Kings:</b> a piece that reaches the far side is crowned and can move forwards and backwards.</li>'+
   '<li><b>Winning:</b> take all the other side’s pieces, or leave them with no move.</li></ul>'+
-  '<p>Pieces with a ring around them are the ones that must capture. Undo takes back your last move.</p>'+
-  '<h3>Points and rewards</h3><p>Beat the computer to score points: more for harder levels, pieces kept, kings, multi-jumps and quick wins. Undo halves the points. Earn up to 3 stars: win, win without Undo, and keep 6 or more pieces.</p><p>Points are XP. Level up to unlock new piece and board colours, collect badges, and keep a streak going with the daily challenge. Tap the <b>Lv</b> button to see it all.</p>'+
+  '<p>Pieces with a ring around them are the ones that must capture. Undo takes back your last move. Hint shows a good move. Using either halves the points for that game.</p>'+
+  '<h3>Points and rewards</h3><p>Beat the computer to score points: more for harder levels, pieces kept, kings, multi-jumps and quick wins. Undo halves the points. Earn up to 3 stars: win, win without Undo or Hint, and keep 6 or more pieces.</p><p>Points are XP. Level up to unlock new piece and board colours, collect badges, and keep a streak going with the daily challenge. Tap the <b>Lv</b> button to see it all. Menu lets you change level or switch to 2 players.</p>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your game is saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }
 function inPlay(){return G&&G.moves>0&&!G.over}
 function confirmNew(then){if(inPlay())dialog('<h2>Start a new game?</h2><p>This game will be lost.</p>',[{t:'Cancel'},{t:'New game',pri:1,f:()=>{then&&then();newGame()}}]);else{then&&then();newGame()}}
 
-$('new').onclick=()=>confirmNew();
+$('menu').onclick=()=>home(true);
 $('undo').onclick=()=>{
   if(busy||!hist.length||G.over)return;
   let s=JSON.parse(hist.pop());
@@ -564,8 +593,28 @@ $('undo').onclick=()=>{
   if(G.over&&G.over.w!==undefined){const w=G.over.w;if(w===0)score.d--;else if(mode==='cpu')w===1?score.you--:score.cpu--;else w===1?score.c--:score.w--}
   const st=G.st||{undos:0,kings:0,jump:0};G=s;G.st=Object.assign({},st,{undos:(st.undos||0)+1});sel=null;save();render();
 };
-$('mode').onclick=()=>confirmNew(()=>{mode=mode==='cpu'?'two':'cpu'});
-$('lvl').onclick=()=>{lvl=(lvl+1)%3;save();render()};
+$('hint').onclick=()=>{
+  if(busy||!human())return;sel=null;render();
+  deadline=0;const m=aiMove(G.b,G.turn,1);if(!m)return;
+  G.st=G.st||{undos:0,kings:0,jump:0};G.st.hints=(G.st.hints||0)+1;save();
+  m.path.forEach((s,i)=>{const d=sqs[s];d.classList.add('hint');if(!RM)d.animate([{opacity:.4},{opacity:1}],{duration:300,delay:i*180,fill:'backwards'})});
+  setTimeout(()=>sqs.forEach(d=>d.classList.remove('hint')),2200);sfx('star');
+};
+function home(show){
+  const H=$('home');
+  if(!show){H.classList.add('out');setTimeout(()=>{H.hidden=true;H.classList.remove('out')},300);return}
+  $('hCont').hidden=!inPlay();
+  const L=levelOf(P.xp);$('hLv').textContent='Level '+L+' · '+title(L);$('hXp').style.width=Math.round((P.xp-need(L))/(need(L+1)-need(L))*100)+'%';
+  $('hDaily').innerHTML=P.daily.last===today()?'Daily challenge done ✓ · streak '+P.daily.streak:'Today’s challenge: <b>'+dailyNow().t+'</b>';
+  $('hSeg').innerHTML=LEVELS.map((x,i)=>'<button data-l="'+i+'" class="'+(i===lvl?'on':'')+'">'+x.n+'<small>'+('★'.repeat(P.stars['l'+i]||0)||'&nbsp;')+'</small></button>').join('');
+  $('hSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{lvl=+b.dataset.l;sfx('move');home(true)});
+  H.hidden=false;
+}
+const startNew=m=>{mode=m;newGame();home(false)};
+$('hCont').onclick=()=>{sfx('move');home(false)};
+$('h1').onclick=()=>{sfx('move');startNew('cpu')};
+$('h2').onclick=()=>{sfx('move');startNew('two')};
+$('hProf').onclick=profile;$('hHelp').onclick=help;
 $('help').onclick=help;
 $('me').onclick=profile;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
@@ -580,6 +629,7 @@ function layout(){
 const ro=new ResizeObserver(layout);ro.observe(document.querySelector('main'));
 applyTheme();layout();
 if(!load())newGame();else{render();if(!G.over&&G.turn===cpuSide()){busy=true;setTimeout(cpu,380)}}
+home(true);
 }
 </script>
 </body>

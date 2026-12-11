@@ -117,6 +117,40 @@ button.pri{background:linear-gradient(180deg,#ff9572,var(--acc) 55%,#f0603d);bor
 @keyframes fall{to{transform:translateY(115vh) rotate(var(--r,540deg))}}
 .flash{position:fixed;inset:0;z-index:4998;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,230,180,.55),transparent 60%);animation:flash 1s ease-out forwards}
 @keyframes flash{from{opacity:1}to{opacity:0}}
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#scene svg{width:100%;height:100%}
+.lan{animation:bob 6s ease-in-out infinite;transform-box:fill-box}
+.lan:nth-of-type(2n){animation-duration:7.5s;animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-14px)}}
+#home{position:fixed;inset:0;z-index:4500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,rgba(18,63,72,.25),rgba(4,18,22,.78));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow:auto;animation:fade .3s}
+#home[hidden]{display:none}
+.hero{position:relative;width:210px;height:118px;flex:none;--tw:62px;--th:82px;--e:8px;--tr:9px}
+.hero .t{cursor:default;transform:rotate(var(--rot));animation:float 4.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px) rotate(var(--rot))}}
+.htitle{text-align:center;line-height:1}
+.htitle .brand{font-size:15px}
+.htitle b{display:block;font-size:52px;font-weight:800;background:linear-gradient(180deg,#fff,#ffd9c7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.hlv{width:100%;max-width:340px;font-size:13px;opacity:.9;display:flex;flex-direction:column;gap:4px}
+.hlv span{display:flex;justify-content:space-between}
+.menu{display:flex;flex-direction:column;gap:9px;width:100%;max-width:340px}
+.menu button{min-height:60px;font-size:18px;padding:0 14px;border-radius:16px;gap:12px;text-align:left}
+.menu .tx{display:flex;flex-direction:column;line-height:1.15}
+.menu small{font-size:12.5px;font-weight:400;opacity:.8}
+.menu .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.14);font-weight:800;font-size:17px;flex:none}
+.menu .pri .ic{background:rgba(255,255,255,.35)}
+.mini{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;max-width:340px}
+.mini button{font-size:13px;min-height:36px}
+.chap{margin:12px 0 4px;border-radius:16px;overflow:hidden;border:1px solid #e3ddd0;background:#fff}
+.chap .ch{padding:10px 14px;color:#fff;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.chap .ch small{font-weight:600;opacity:.9}
+.nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px}
+.panel .nd{aspect-ratio:1;border-radius:50%;padding:0;flex-direction:column;justify-content:center;font-size:19px;font-weight:800;min-height:0;gap:0;line-height:1}
+.panel .nd small{font-size:10px;letter-spacing:1px;color:#d78a00;margin-top:2px}
+.panel .nd.done{background:radial-gradient(circle at 35% 30%,#fff3c4,#ffcf5a 55%,#e8962a);border-color:#e8962a;color:#4a2800}
+.panel .nd.cur{background:radial-gradient(circle at 35% 30%,#ffc0a0,#ff7a59 60%,#d8452a);border-color:#d8452a;color:#fff;animation:pulse 1.6s ease-in-out infinite}
+.panel .nd.cur small{color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,122,89,.25)}}
+@media (prefers-reduced-motion:reduce){.lan,.hero .t,.panel .nd.cur{animation:none}}
 @media (prefers-reduced-motion:reduce){.t{transition:none}.cf,.pop,.spk,.ring,.flash{display:none}.t.no,.t.hint::after,.panel,.ovl{animation:none}.t.hint::after{background:rgba(255,214,80,.55)}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
@@ -137,6 +171,19 @@ button.pri{background:linear-gradient(180deg,#ff9572,var(--acc) 55%,#f0603d);bor
 <linearGradient id="tR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2604a"/><stop offset="1" stop-color="#a01d18"/></linearGradient>
 <linearGradient id="tG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc07a"/><stop offset="1" stop-color="#155e30"/></linearGradient>
 </defs></svg>
+<div id="scene" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+<defs><radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6e0" stop-opacity=".9"/><stop offset=".25" stop-color="#ffe2b8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe2b8" stop-opacity="0"/></radialGradient>
+<radialGradient id="lg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb37a" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>
+<circle cx="930" cy="170" r="190" fill="url(#moon)"/><circle cx="930" cy="170" r="44" fill="#fff4dc" opacity=".55"/>
+<path d="M0 520 C120 430 220 380 330 440 S520 330 640 400 S860 300 980 380 S1140 350 1200 400 V800 H0Z" fill="#fff" opacity=".045"/>
+<path d="M0 600 C150 520 260 500 380 560 S600 470 760 540 S980 480 1200 540 V800 H0Z" fill="#000" opacity=".14"/>
+<path d="M0 690 C200 630 380 640 520 680 S860 620 1200 670 V800 H0Z" fill="#000" opacity=".2"/>
+<g opacity=".55">
+<g class="lan"><circle cx="150" cy="200" r="40" fill="url(#lg)"/><rect x="138" y="182" width="24" height="34" rx="11" fill="#ff7a59"/><rect x="144" y="178" width="12" height="5" rx="2" fill="#7a2c18"/></g>
+<g class="lan"><circle cx="300" cy="120" r="30" fill="url(#lg)"/><rect x="291" y="107" width="18" height="26" rx="8" fill="#ff9a6b"/></g>
+<g class="lan"><circle cx="1080" cy="330" r="34" fill="url(#lg)"/><rect x="1070" y="315" width="20" height="30" rx="9" fill="#ff7a59"/></g>
+<g class="lan"><circle cx="640" cy="90" r="24" fill="url(#lg)"/><rect x="633" y="80" width="14" height="20" rx="6" fill="#ffb37a"/></g>
+</g></svg></div>
 <header>
   <div class="top"><svg class="logo" viewBox="0 0 38 46" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffef9"/><stop offset="1" stop-color="#eadfc6"/></linearGradient></defs><rect x="5" y="5" width="30" height="38" rx="5" fill="#0f5359"/><rect x="4" y="4" width="30" height="38" rx="5" fill="#c9b48a"/><rect x="2" y="2" width="30" height="38" rx="5" fill="url(#lg1)"/><text x="17" y="30" font-size="21" text-anchor="middle" font-weight="700" font-family="'Songti SC','Noto Serif SC',serif" fill="#d23a2a">中</text></svg><div><div class="brand">CyrusTech</div><h1>Mahjong</h1></div><div class="stats" id="stats"></div></div>
   <div class="xp" title="XP to next level"><i id="xpbar"></i></div>
@@ -151,6 +198,7 @@ button.pri{background:linear-gradient(180deg,#ff9572,var(--acc) 55%,#f0603d);bor
 </header>
 <div id="board"></div>
 <div id="toasts"></div>
+<div id="home" hidden></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 
 <script>
@@ -168,6 +216,10 @@ function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)
 function rect(p,x0,x1,y0,y1,z,ox=0,oy=0){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)p.push([x*2+ox,y*2+oy,z])}
 const LAYS={
   pyramid:{name:'Pyramid',note:'70 tiles, quick',lv:1,build(){const p=[];rect(p,0,5,0,5,0);rect(p,0,4,0,4,1,1,1);rect(p,1,3,1,3,2,1,1);return p}},
+  diamond:{name:'Diamond',note:'80 tiles, gem',lv:1,build(){const p=[],row=(ws,y0,z)=>ws.forEach((w,y)=>rect(p,(8-w)/2,(8-w)/2+w-1,y+y0,y+y0,z));row([2,4,6,8,8,6,4,2],0,0);row([2,4,6,6,4,2],1,1);row([2,4,4,2],2,2);rect(p,3,4,3,4,3);return p}},
+  cross:{name:'Cross',note:'96 tiles',lv:2,build(){const p=[];rect(p,3,6,0,9,0);rect(p,0,2,3,6,0);rect(p,7,9,3,6,0);rect(p,4,5,1,8,1);rect(p,1,3,4,5,1);rect(p,6,8,4,5,1);rect(p,4,5,4,5,2);return p}},
+  butterfly:{name:'Butterfly',note:'108 tiles, wings',lv:3,build(){const p=[];rect(p,0,3,0,7,0);rect(p,6,9,0,7,0);rect(p,4,5,2,5,0);rect(p,1,2,1,6,1);rect(p,7,8,1,6,1);rect(p,4,5,2,5,1);rect(p,4,5,3,4,2);return p}},
+  steps:{name:'Steps',note:'126 tiles, terraces',lv:6,build(){const p=[];rect(p,0,9,0,5,0);rect(p,3,9,0,5,1);rect(p,6,9,0,5,2);return p}},
   tower:{name:'Tower',note:'144 tiles, tall',lv:1,build(){const p=[];rect(p,0,7,0,9,0);rect(p,1,6,1,8,1);rect(p,2,5,3,6,2);return p}},
   turtle:{name:'Turtle',note:'144 tiles, classic',lv:1,build(){const p=[];const rows=[[1,12],[3,10],[2,11],[1,12],[1,12],[2,11],[3,10],[1,12]];
     rows.forEach(([a,b],y)=>rect(p,a,b,y,y,0));p.push([0,7,0],[26,7,0],[28,7,0]);
@@ -219,7 +271,7 @@ function allPairs(){const p=[];for(let k=0;k<34;k++)p.push([k,k],[k,k]);p.push([
 
 /* ---------- tile art (original, drawn as SVG; shared gradients live in #defs) ---------- */
 const NV='#22365c',RD='#c8302f',GR='#2f8a4e',TL='#1f7a80',CO='#e8573a',OR='#f2a33a';
-const CJK="font-family=\"'Songti SC','STSong','Noto Serif CJK SC','Noto Serif SC','SimSun',serif\" font-weight=\"900\" text-anchor=\"middle\" paint-order=\"stroke\"";
+const CJK="font-family=\"'Songti SC','STSong','Noto Serif CJK SC','Noto Serif SC','SimSun',serif\" font-weight=\"700\" text-anchor=\"middle\" paint-order=\"stroke\"";
 const GC={[TL]:'gT',[CO]:'gC',[GR]:'gG',[NV]:'gB'};
 const dot=(x,y,r,c)=>{const g='url(#'+GC[c]+')',f=v=>(+v).toFixed(1);return`<circle cx="${x}" cy="${y}" r="${r}" fill="${g}"/><circle cx="${x}" cy="${y}" r="${f(r*.7)}" fill="none" stroke="#fffdf6" stroke-width="${f(r*.17)}"/><circle cx="${x}" cy="${y}" r="${f(r*.4)}" fill="${g}"/><circle cx="${x}" cy="${y}" r="${f(r*.14)}" fill="#fffdf6" opacity=".9"/><ellipse cx="${f(x-r*.38)}" cy="${f(y-r*.45)}" rx="${f(r*.3)}" ry="${f(r*.17)}" fill="#fff" opacity=".55" transform="rotate(-30 ${f(x-r*.38)} ${f(y-r*.45)})"/>`};
 const stick=(x,y,h,c)=>{const g=c===RD?'url(#bR)':'url(#bG)',t=y-h/2,b=y+h/2,n=c===RD?'#7d1712':'#174a28';
@@ -250,10 +302,10 @@ function art(k){
     else DP[n].forEach(([x,y],i)=>s+=dot(x,y,DR[n],DC[n][i]))}
   else if(k<18){const n=k-8;if(n===1)s=`<circle cx="36" cy="22" r="11" fill="url(#gC)" opacity=".9"/>`+stick(24,42,58,GR)+leaf(28,30,55,1.2,'url(#gG)')+leaf(28,48,70,1.05,'url(#gG)')+leaf(20,38,-65,1,'url(#gG)');
     else BP[n].forEach(([x,y,h],i)=>s+=stick(x,y,h,(n===5&&i===2)||(n===7&&i===0)||(n===9&&i%3===1)?RD:GR))}
-  else if(k<27){const n=k-17;s=corner(n,NV)+`<text x="30" y="37" font-size="29" ${CJK} fill="url(#tN)" stroke="#0c1730" stroke-width=".6">${NUM[n-1]}</text><text x="30" y="72" font-size="29" ${CJK} fill="url(#tR)" stroke="#6d120e" stroke-width=".6">萬</text>`}
-  else if(k<31){const w=k-27;s=corner('ESWN'[w],CO)+`<circle cx="49" cy="10" r="3" fill="url(#gC)"/><text x="30" y="58" font-size="43" ${CJK} fill="url(#tN)" stroke="#0c1730" stroke-width=".7">${'東南西北'[w]}</text>`}
+  else if(k<27){const n=k-17;s=corner(n,NV)+`<text x="30" y="37" font-size="29" ${CJK} fill="url(#tN)" stroke="#0c1730" stroke-width=".3">${NUM[n-1]}</text><text x="30" y="72" font-size="29" ${CJK} fill="url(#tR)" stroke="#6d120e" stroke-width=".3">萬</text>`}
+  else if(k<31){const w=k-27;s=corner('ESWN'[w],CO)+`<circle cx="49" cy="10" r="3" fill="url(#gC)"/><text x="30" y="58" font-size="43" ${CJK} fill="url(#tN)" stroke="#0c1730" stroke-width=".35">${'東南西北'[w]}</text>`}
   else if(k===31)s=`<text x="30" y="59" font-size="46" ${CJK} fill="url(#tR)" stroke="#f3c24f" stroke-width="2.2">中</text>`;
-  else if(k===32)s=`<text x="30" y="58" font-size="43" ${CJK} fill="url(#tG)" stroke="#0e3d1e" stroke-width=".7">發</text>`;
+  else if(k===32)s=`<text x="30" y="58" font-size="43" ${CJK} fill="url(#tG)" stroke="#0e3d1e" stroke-width=".35">發</text>`;
   else if(k===33)s=`<rect x="10" y="12" width="40" height="56" rx="6" fill="none" stroke="url(#gB)" stroke-width="4.5"/><rect x="17.5" y="19.5" width="25" height="41" rx="3" fill="none" stroke="url(#gT)" stroke-width="2.4"/>`+[[10,12],[50,12],[10,68],[50,68]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" fill="url(#gC)" transform="rotate(45 ${x} ${y})"/>`).join('');
   else if(k<38)s=corner(k-33,CO)+flower(['url(#gC)','url(#gP)','url(#gV)','url(#gB)'][k-34]);
   else s=corner(k-37,NV)+SEAS[k-38]();
@@ -271,7 +323,11 @@ const BADGES=[
   ['perfect','Perfect','Earn 3 stars'],['classic','Classic','Clear the Turtle'],['quick','Quick hands','Clear 144 tiles in under 6 minutes'],
   ['hard','Steel nerves','Win on Hard'],['daily','Daily player','Win a daily challenge'],['streak3','Habit','3 day daily streak'],
   ['streak7','Devoted','7 day daily streak'],['wins10','Tile master','Win 10 games'],['fort','Stormed it','Clear the Fortress']];
-let PR={xp:0,wins:0,games:0,badges:{},streak:0,bestStreak:0,lastDaily:'',best:{},tiles:'ivory',felt:'teal',sound:true,seenHelp:false};
+const JL=['pyramid','diamond','cross','tower','butterfly','steps','fortress','turtle'],JN=40;
+const CHAP=[['Jade Garden','#2f8a4e'],['Lantern Bridge','#e8573a'],['Red Mountain','#b8322a'],['Silver Lake','#2f5fa8'],['Golden Temple','#c98a12']];
+const jOf=i=>({lay:JL[(i-1)%8],diff:i<=8?'easy':i<=24?'normal':'hard'});
+const jNext=()=>{for(let i=1;i<=JN;i++)if(!PR.journey[i])return i;return JN};
+let PR={journey:{},timer:true,xp:0,wins:0,games:0,badges:{},streak:0,bestStreak:0,lastDaily:'',best:{},tiles:'ivory',felt:'teal',sound:true,seenHelp:false};
 const lvOf=xp=>{let l=1;while(xp>=50*l*(l+1))l++;return l};          // level L starts at 50*L*(L-1) XP
 const lvStart=l=>50*l*(l-1);
 function saveP(){try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}}
@@ -310,14 +366,16 @@ function snd(kind,k=1){
 
 /* ---------- game state ---------- */
 let S=null,G=null,hist=[],els=[],sel=-1,L={},lastMatch=0,busy=false,stuckShown=false;
-function newGame(lay,diff,daily){
-  const g=geo(lay),rng=daily?seeded('cyrustech-mahjong-'+daily):cryptoRng();
+function newGame(lay,diff,daily,jr){
+  $('home').hidden=true;$('dlg').hidden=true;
+  const g=geo(lay),rng=daily?seeded('cyrustech-mahjong-'+daily):jr?seeded('cyrustech-mahjong-j'+jr):cryptoRng();
   const pairs=shuffle(allPairs(),rng).slice(0,g.n/2);
   const faces=generate(g,Array(g.n).fill(true),pairs,rng);
-  S={lay,diff,daily:daily||null,faces,alive:Array(g.n).fill(true),score:0,moves:0,t:0,started:false,won:false,hints:0,shufs:0,combo:0,maxCombo:0};
+  S={lay,diff,daily:daily||null,journey:jr||null,untimed:!PR.timer,faces,alive:Array(g.n).fill(true),score:0,moves:0,t:0,started:false,won:false,hints:0,shufs:0,combo:0,maxCombo:0};
   hist=[];sel=-1;stuckShown=false;PR.games++;saveP();
   build();after();
 }
+function playJ(i){i=Math.min(JN,i);const j=jOf(i);newGame(j.lay,j.diff,null,i)}
 function build(){
   G=geo(S.lay);
   els.forEach(e=>e.remove());els=[];
@@ -356,7 +414,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 let bump=false;
 function stats(){
   const left=S.alive.filter(Boolean).length;
-  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles · '+fmt(S.t|0)+(S.daily?' · Daily':'');bump=false;
+  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer?' · '+fmt(S.t|0):'')+(S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;
 }
 function freeTiles(){const r=[];for(let i=0;i<G.n;i++)if(S.alive[i]&&isFree(G,i,S.alive))r.push(i);return r}
 function findPair(){
@@ -439,10 +497,12 @@ function award(id){if(PR.badges[id])return false;PR.badges[id]=today();PR.xp+=50
   const b=BADGES.find(x=>x[0]===id);toast('Badge: <b>'+b[1]+'</b> +50 XP');snd('badge');saveP();xpUI();return true}
 function win(){
   const D=DIFF[S.diff],n=G.n,t=S.t|0,par=Math.round(n*D.par),help=S.hints+S.shufs;
-  const timeB=Math.max(0,par-t)*D.mult,cleanB=help?0:100*D.mult,final=S.score+timeB+cleanB;
-  const stars=1+(help<=2?1:0)+(help===0&&t<=par?1:0);
+  const timed=!S.untimed,timeB=timed?Math.max(0,par-t)*D.mult:0,cleanB=help?0:100*D.mult,final=S.score+timeB+cleanB;
+  const stars=1+(help<=2?1:0)+(help===0&&(!timed||t<=par)?1:0);
   const lv0=lvOf(PR.xp),xp0=PR.xp;
   let xp=Math.round(final/20)+stars*15+(S.daily?50:0);
+  let jNote='';
+  if(S.journey){const i=S.journey;if(!PR.journey[i]){xp+=30;jNote='<p><b>Level '+i+' complete!</b> +30 XP first clear bonus.'+(i<JN?' Level '+(i+1)+' is open.':' You finished the Journey!')+'</p>'}PR.journey[i]=Math.max(PR.journey[i]||0,stars)}
   PR.xp+=xp;PR.wins++;
   const bk=S.lay+'.'+S.diff,newBest=final>(PR.best[bk]||0);if(newBest)PR.best[bk]=final;
   let dailyNote='';
@@ -453,7 +513,7 @@ function win(){
   pendingBadges=[];
   const tryB=(c,id)=>c&&award(id);
   tryB(true,'first');tryB(help===0,'solo');tryB(stars===3,'perfect');tryB(S.lay==='turtle','classic');
-  tryB(n>=144&&t<360&&help<=2,'quick');tryB(S.diff==='hard','hard');tryB(!!S.daily,'daily');tryB(PR.streak>=3&&liveStreak()>=3,'streak3');
+  tryB(timed&&n>=144&&t<360&&help<=2,'quick');tryB(S.diff==='hard','hard');tryB(!!S.daily,'daily');tryB(PR.streak>=3&&liveStreak()>=3,'streak3');
   tryB(PR.streak>=7&&liveStreak()>=7,'streak7');tryB(PR.wins>=10,'wins10');tryB(S.lay==='fortress','fort');
   saveP();
   const lv1=lvOf(PR.xp),unl=[];
@@ -461,13 +521,13 @@ function win(){
   confetti();snd('win');
   const a=lvStart(lv1),b=lvStart(lv1+1),from=lv1>lv0?0:(xp0-a)/(b-a)*100,to=(PR.xp-a)/(b-a)*100;
   dialog('<h2 class="won">Board cleared!</h2><div class="stars" id="st">'+[1,2,3].map(k=>'<span'+(k<=stars?' class="on" style="animation-delay:'+(0.25+k*.3)+'s"':'')+'>★</span>').join('')+'</div>'+
-    '<div class="rows"><span>Matches</span><span>'+S.score.toLocaleString()+'</span><span>Time bonus ('+fmt(t)+' vs par '+fmt(par)+')</span><span>+'+timeB.toLocaleString()+'</span>'+
+    '<div class="rows"><span>Matches</span><span>'+S.score.toLocaleString()+'</span>'+(timed?'<span>Time bonus ('+fmt(t)+' vs par '+fmt(par)+')</span><span>+'+timeB.toLocaleString()+'</span>':'<span>Untimed game</span><span>–</span>')+''+
     '<span>No help bonus</span><span>+'+cleanB.toLocaleString()+'</span><span class="tot">Score'+(newBest?' · New best!':'')+'</span><span class="tot">'+final.toLocaleString()+'</span></div>'+
-    dailyNote+'<p><b>+'+xp+' XP</b>'+(pendingBadges.length?' and +'+pendingBadges.length*50+' from badges':'')+'. Best combo ×'+S.maxCombo+'.</p>'+
+    dailyNote+jNote+'<p><b>+'+xp+' XP</b>'+(pendingBadges.length?' and +'+pendingBadges.length*50+' from badges':'')+'. Best combo ×'+S.maxCombo+'.</p>'+
     '<div class="lvbar"><i id="wl" style="width:'+from+'%"></i></div><p class="small">Level '+lv1+(lv1>lv0?' · Level up!':'')+' · '+(b-PR.xp)+' XP to level '+(lv1+1)+'</p>'+
     (unl.length?'<p><b>Unlocked:</b> '+unl.join(', ')+'. Pick it in Lv.</p>':'')+
     (pendingBadges.length?'<div class="badges">'+pendingBadges.map(id=>{const x=BADGES.find(q=>q[0]===id);return'<div class="bdg on new"><b>'+x[1]+'</b>'+x[2]+'</div>'}).join('')+'</div>':''),
-    [{t:'Close'},{t:'Play again',pri:1,f:askNew}]);
+    S.journey?[{t:'Map',f:journey},{t:S.journey<JN?'Next level':'Map',pri:1,f:()=>S.journey<JN?playJ(S.journey+1):journey()}]:[{t:'Home',f:home},{t:'Play again',pri:1,f:askNew}]);
   for(let k=1;k<=stars;k++)setTimeout(()=>snd('star',k),(0.25+k*.3)*1000);
   setTimeout(()=>{const w=$('wl');if(w)w.style.width=to+'%'},300);
   if(lv1>lv0)setTimeout(()=>{snd('lvl');toast('Level up! <b>Level '+lv1+'</b>')},1500);
@@ -511,20 +571,57 @@ function profile(){
     '<div class="rows"><span>Games won</span><span>'+PR.wins+'</span><span>Daily streak</span><span>'+liveStreak()+' (best '+PR.bestStreak+')</span>'+best+'</div>'+
     '<h3>Badges · '+got+' of '+BADGES.length+'</h3><div class="badges">'+BADGES.map(([id,n,d])=>'<div class="bdg'+(PR.badges[id]?' on':'')+'"><b>'+n+'</b>'+d+'</div>').join('')+'</div>'+
     '<h3>Tile style</h3>'+sw(TILES,PR.tiles,'tile')+'<h3>Table</h3>'+sw(FELTS,PR.felt,'felt')+
-    '<h3>Sound</h3><div class="grid"><button class="opt'+(PR.sound?' on':'')+'" id="snd"><b>Sound '+(PR.sound?'on':'off')+'</b><small>Tap to switch</small></button></div>'+
+    '<h3>Settings</h3><div class="grid"><button class="opt'+(PR.sound?' on':'')+'" id="snd"><b>Sound '+(PR.sound?'on':'off')+'</b><small>Tap to switch</small></button><button class="opt'+(PR.timer?' on':'')+'" id="tmr"><b>Timer '+(PR.timer?'on':'off')+'</b><small>'+(PR.timer?'Time bonus counts':'Relaxed, no clock')+'</small></button></div>'+
     '<p class="small">Level up by winning games. Stars, combos, daily challenges and badges give extra XP. Rewards are looks only.</p>',[{t:'Done',pri:1}]);
   p.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{PR.tiles=b.dataset.tile;saveP();applyLook();profile()});
   p.querySelectorAll('[data-felt]').forEach(b=>b.onclick=()=>{PR.felt=b.dataset.felt;saveP();applyLook();profile()});
   $('snd').onclick=()=>{PR.sound=!PR.sound;saveP();snd('sel');profile()};
+  $('tmr').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();profile()};
 }
 function help(){
   PR.seenHelp=true;saveP();
   dialog('<h2>How to play</h2><p>Clear the board by matching pairs of the same tile. Any flower matches any flower, and any season matches any season.</p>'+
   '<p>You can only take a tile that is <b>free</b>: nothing on top of it, and nothing next to it on the left or on the right. On Easy and Normal, blocked tiles look shaded.</p>'+
   '<p>Every new deal can be cleared. If you run out of matches, Shuffle mixes the tiles left so they can be cleared again, or Undo goes back.</p>'+
-  '<h3>Scoring</h3><ul><li>Each match scores 10, ×2 on Normal and ×3 on Hard.</li><li>Match again quickly to build a combo up to ×5.</li><li>Hints and shuffles cost points on Normal and Hard.</li><li>Winning adds a time bonus and a bonus for using no help.</li><li>Stars: 1 for a win, 2 with two helps or fewer, 3 with no help and under par time.</li></ul>'+
+  '<h3>Scoring</h3><ul><li>Each match scores 10, ×2 on Normal and ×3 on Hard.</li><li>Match again quickly to build a combo up to ×5.</li><li>Hints and shuffles cost points on Normal and Hard.</li><li>Winning adds a time bonus and a bonus for using no help.</li><li>Stars: 1 for a win, 2 with two helps or fewer, 3 with no help and under par time (or no help at all when the timer is off).</li><li>Journey: 40 levels in 5 chapters, each clear opens the next.</li></ul>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
+}
+
+/* ---------- home screen and journey ---------- */
+function home(){
+  const h=$('home'),lv=lvOf(PR.xp),a=lvStart(lv),b=lvStart(lv+1),jn=jNext(),stk=liveStreak(),cont=S&&!S.won&&!S.fresh&&S.alive.some(x=>!x);
+  const tile=(k,x,y,r,d)=>'<div class="t" style="left:'+x+'px;top:'+y+'px;--rot:'+r+'deg;animation-delay:'+d+'s">'+ART[k]+'</div>';
+  const ic=(t,c)=>'<span class="ic"'+(c?' style="background:'+c+'"':'')+'>'+t+'</span>';
+  h.innerHTML='<div class="hero">'+tile(0,14,26,-12,0)+tile(32,128,26,12,-1.5)+tile(31,72,6,0,-.8)+'</div>'+
+   '<div class="htitle"><span class="brand">CyrusTech</span><b>Mahjong</b></div>'+
+   '<div class="hlv"><span><b>Level '+lv+'</b><span>'+(b-PR.xp)+' XP to level '+(lv+1)+'</span></span><div class="lvbar" style="background:rgba(0,0,0,.3)"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div></div>'+
+   '<div class="menu">'+
+   (cont?'<button class="pri" id="h-c">'+ic('▶︎')+'<span class="tx">Continue<small>'+S.alive.filter(Boolean).length+' tiles left · '+S.score.toLocaleString()+' pts</small></span></button>':'')+
+   '<button '+(cont?'':'class="pri" ')+'id="h-j">'+ic('★')+'<span class="tx">Journey<small>Level '+jn+' of '+JN+' · '+CHAP[Math.floor((jn-1)/8)][0]+'</small></span></button>'+
+   '<button id="h-d">'+ic(stk,'rgba(255,122,89,.35)')+'<span class="tx">Daily challenge<small>'+(PR.lastDaily===today()?'Done today, streak safe':stk?stk+' day streak, keep it going':'Win today to start a streak')+'</small></span></button>'+
+   '<button id="h-q">'+ic('+')+'<span class="tx">Quick play<small>Pick a layout and difficulty</small></span></button></div>'+
+   '<div class="mini"><button id="h-r">Rewards</button><button id="h-h">How to play</button><button id="h-t">Timer '+(PR.timer?'on':'off')+'</button><button id="h-s">Sound '+(PR.sound?'on':'off')+'</button></div>';
+  h.hidden=false;
+  if(cont)$('h-c').onclick=()=>{h.hidden=true;snd('sel')};
+  $('h-j').onclick=journey;
+  $('h-d').onclick=()=>newGame('turtle','normal',today());
+  $('h-q').onclick=askNew;
+  $('h-r').onclick=profile;$('h-h').onclick=help;
+  $('h-t').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();home()};
+  $('h-s').onclick=()=>{PR.sound=!PR.sound;saveP();snd('sel');home()};
+}
+function journey(){
+  const nx=jNext();let html='<h2>Journey</h2><p class="small">'+JN+' set deals in 5 chapters. Clear a level to open the next. Replay any level for more stars.</p>';
+  for(let c=0;c<5;c++){
+    let st=0,nodes='';
+    for(let i=c*8+1;i<=c*8+8;i++){const s=PR.journey[i]||0;st+=s;
+      const open=i<=nx||s;nodes+='<button class="opt nd'+(s?' done':i===nx?' cur':'')+'" data-j="'+i+'"'+(open?'':' disabled')+' aria-label="Level '+i+'">'+i+(s?'<small>'+'★'.repeat(s)+'☆'.repeat(3-s)+'</small>':'')+'</button>'}
+    html+='<div class="chap"><div class="ch" style="background:linear-gradient(90deg,'+CHAP[c][1]+','+CHAP[c][1]+'cc)">Chapter '+(c+1)+' · '+CHAP[c][0]+'<small>★ '+st+'/24</small></div><div class="nodes">'+nodes+'</div></div>';
+  }
+  const p=dialog(html,[{t:'Close'}]);
+  p.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>playJ(+b.dataset.j));
+  const cur=p.querySelector('.nd.cur');if(cur)setTimeout(()=>cur.scrollIntoView({block:'center'}),50);
 }
 
 /* ---------- save / input / boot ---------- */
@@ -532,18 +629,20 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.faces&&LAYS[o.S.lay]){S=o.S;hist=o.hist||[];return true}}catch(e){}return false}
 
 board.addEventListener('click',e=>{const t=e.target.closest('.t');if(t)tapTile(+t.dataset.i);else if(sel>=0){sel=-1;render()}});
-$('new').onclick=()=>askNew();
+$('new').onclick=home;
 $('undo').onclick=undo;
 $('hint').onclick=hint;
 $('shuf').onclick=()=>{if(!S||S.won)return;const c=DIFF[S.diff].shuf;if(c&&findPair())dialog('<h2>Shuffle?</h2><p>There are still matches on the board. Shuffling costs '+c+' points.</p>',[{t:'Cancel'},{t:'Shuffle',pri:1,f:doShuffle}]);else doShuffle()};
 $('lvl').onclick=profile;
 $('help').onclick=help;
 document.addEventListener('keydown',e=>{if(!$('dlg').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}else if(e.key==='h')hint()});
-setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&S.started&&!S.won&&!PR.timer)S.untimed=true;
+  if(S&&PR.timer&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
 loadP();applyLook();
 new ResizeObserver(layout).observe(board);
-if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP()}
+if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP();S.fresh=true}
+home();
 }
 </script>
 </body>
