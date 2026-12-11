@@ -353,7 +353,7 @@ const BADGES=[
 ];
 let P={xp:0,solves:{},total:0,best:{},badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},theme:'classic',sound:true,stars:0,st:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
-P.st=P.st||{};
+P.st=P.st||{};if(P.timer==null)P.timer=true;
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const need=l=>150*l; // xp to go from level l to l+1
 function lvInfo(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,into:xp,need:need(l)}}
@@ -470,7 +470,7 @@ function render(){
   $('undo').disabled=!hist.length||S.won;
   stats();
 }
-function stats(){const t=S.t|0;$('stats').textContent=(S.daily?'Daily ':'')+LV.find(l=>l.k===S.lv).name+(S.mist?' · ✗'+S.mist:'')+' · '+fmt(t)}
+function stats(){const t=S.t|0;$('stats').textContent=(S.daily?'Daily ':'')+LV.find(l=>l.k===S.lv).name+(S.mist?' · ✗'+S.mist:'')+(P.timer?' · '+fmt(t):'')}
 
 function dialog(html,btns){
   const p=$('pan');p.innerHTML=html+(btns&&btns.length?'<div class="bar">'+btns.map((b,i)=>'<button data-i="'+i+'"'+(b.pri?' class="pri"':'')+'>'+b.t+'</button>').join('')+'</div>':'');
@@ -503,14 +503,14 @@ function showHome(){
   const st=liveStreak();$('hstreak').textContent=st?'🔥'+st:'';
   const c=$('cont'),live=S&&!S.won&&S.v.some((v,i)=>v&&!S.giv[i]);c.hidden=!live;
   if(live){const tot=S.giv.filter(g=>!g).length,got=S.v.filter((v,i)=>!S.giv[i]&&v===S.sol[i]).length,pc=Math.round(got/tot*100);
-    $('contsub').textContent=(S.daily?'Daily · ':'')+LV.find(l=>l.k===S.lv).name+' · '+fmt(S.t|0);const r=$('ring');r.style.setProperty('--pc',pc);r.dataset.p=pc+'%'}
+    $('contsub').textContent=(S.daily?'Daily · ':'')+LV.find(l=>l.k===S.lv).name+(P.timer?' · '+fmt(S.t|0):'');const r=$('ring');r.style.setProperty('--pc',pc);r.dataset.p=pc+'%'}
   const now=new Date(),mi=monthInfo(now.getFullYear(),now.getMonth()),done=P.daily[today()];
   $('dsub').textContent=MN[now.getMonth()]+' trophy: '+mi.done+' of '+mi.days+' days'+(st?' · 🔥 '+st+' day streak':'');
   $('hdaily').textContent=done?'✓ Done':'Play';$('hdaily').classList.toggle('pri',!done);
   trophyFill($('dcard').querySelector('svg'),mi.done/mi.days);
 }
 function showGame(){document.body.classList.remove('inhome');header();render();setTimeout(size,50)}
-function pause(){if(!S||S.won)return;document.body.classList.add('paused');dialog('<h2>Paused</h2><p>'+(S.daily?'Daily ':'')+LV.find(l=>l.k===S.lv).name+' · '+fmt(S.t|0)+'</p><p class="small">The clock stops while you\'re away.</p>',[{t:'Home',f:showHome},{t:'Resume',pri:true,f:()=>document.body.classList.remove('paused')}])}
+function pause(){if(!S||S.won)return;document.body.classList.add('paused');dialog('<h2>Paused</h2><p>'+(S.daily?'Daily ':'')+LV.find(l=>l.k===S.lv).name+(P.timer?' · '+fmt(S.t|0):'')+'</p>'+(P.timer?'<p class="small">The clock stops while you\'re away.</p>':''),[{t:'Home',f:showHome},{t:'Resume',pri:true,f:()=>document.body.classList.remove('paused')}])}
 function calendar(y,m){
   const now=new Date();if(y==null){y=now.getFullYear();m=now.getMonth()}
   const mi=monthInfo(y,m),first=(new Date(y,m,1).getDay()+6)%7,td=today();
@@ -525,30 +525,30 @@ function calendar(y,m){
 function statsPanel(k){
   k=k||(S&&S.lv)||'easy';const st=P.st[k]||{p:0,w:0,t:0,perf:0};
   dialog('<h2>Statistics</h2><div class="tabs">'+LV.map(l=>'<button data-k="'+l.k+'"'+(l.k===k?' class="pri"':'')+'>'+l.name+'</button>').join('')+'</div><div class="sgrid">'+
-    [['Games started',st.p],['Games won',st.w],['Win rate',st.p?Math.round(st.w/st.p*100)+'%':'–'],['Perfect wins',st.perf],['Best time',P.best[k]!=null?fmt(P.best[k]):'–'],['Average time',st.w?fmt(Math.round(st.t/st.w)):'–']].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
+    [['Games started',st.p],['Games won',st.w],['Win rate',st.p?Math.round(st.w/st.p*100)+'%':'–'],['Perfect wins',st.perf],['Best time',P.best[k]!=null?fmt(P.best[k]):'–'],['Average time',st.tw?fmt(Math.round(st.t/st.tw)):'–']].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+
     '</div><div class="rows" style="margin-top:12px"><span>All puzzles solved</span><b>'+(P.total||0)+'</b><span>Stars earned</span><b>'+(P.stars||0)+' ★</b><span>Best daily streak</span><b>🔥 '+(P.bestStreak||0)+'</b></div>',[{t:'Close',pri:true}]);
   $('pan').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>statsPanel(b.dataset.k));
 }
 function win(){
   const t=S.t|0,k=S.lv,par=PAR[k],mist=S.mist||0,hints=S.hints||0;
-  const timeBonus=Math.max(0,Math.round((par-t)*BASE[k]/par/2));
+  const timed=P.timer!==false,timeBonus=timed?Math.max(0,Math.round((par-t)*BASE[k]/par/2)):0;
   let score=Math.max(100,BASE[k]+timeBonus-hints*250-mist*100);
-  let stars=3;if(hints)stars--;if(mist>2||t>par*1.5)stars--;if(mist===0&&!hints&&t<=par)stars=3;stars=Math.max(1,stars);
+  let stars=3;if(hints)stars--;if(mist>2||(timed&&t>par*1.5))stars--;if(mist===0&&!hints&&(!timed||t<=par))stars=3;stars=Math.max(1,stars);
   const mult=S.daily?2:1;let xp=Math.round(score/10)*mult;
-  const before=lvInfo(P.xp).l,isBest=P.best[k]==null||t<P.best[k];
+  const before=lvInfo(P.xp).l,isBest=timed&&(P.best[k]==null||t<P.best[k]);
   P.xp+=xp;P.total=(P.total||0)+1;P.solves[k]=(P.solves[k]||0)+1;P.stars=(P.stars||0)+stars;if(isBest)P.best[k]=t;
-  {const st=P.st[k]=P.st[k]||{p:1,w:0,t:0,perf:0};st.w++;st.t+=t;if(!mist&&!hints)st.perf++}
+  {const st=P.st[k]=P.st[k]||{p:1,w:0,t:0,perf:0};st.w++;if(timed){st.t+=t;st.tw=(st.tw||0)+1}if(!mist&&!hints)st.perf++}
   if(S.daily){const d=S.daily;if(!P.daily[d]&&d!==today())P.daily[d]=stars;if(!P.daily[d]){P.daily[d]=stars;P.streak=P.lastDaily===yesterday()||P.lastDaily===d?(P.lastDaily===d?P.streak:P.streak+1):1;P.lastDaily=d;P.bestStreak=Math.max(P.bestStreak||0,P.streak)}}
   const after=lvInfo(P.xp).l,newB=[];
   const give=b=>{if(!P.badges[b]){P.badges[b]=today();newB.push(b)}};
-  give('first');give(k);if(!mist&&!hints)give('flawless');if(stars===3)give('three');if(k==='easy'&&t<180)give('speedy');
+  give('first');give(k);if(!mist&&!hints)give('flawless');if(stars===3)give('three');if(timed&&k==='easy'&&t<180)give('speedy');
   if((k==='hard'||k==='expert')&&!S.usedNotes)give('nonotes');if(S.daily)give('daily1');if(P.streak>=3)give('streak3');if(P.streak>=7)give('streak7');
   if(P.total>=10)give('ten');if(P.total>=50)give('fifty');if(after>=5)give('lv5');if(after>=10)give('lv10');
   saveP();
   saveP();const unlocked=THEMES.filter(th=>th.lv>before&&th.lv<=after);
   const L=lvInfo(P.xp);
   dialog('<h2>Solved!</h2><div class="burst"><div class="stars" id="stars"><span>★</span><span>★</span><span>★</span></div></div><div class="score" id="score">0</div>'+
-    '<div class="rows"><span>'+(S.daily?'Daily ':'')+LV.find(l=>l.k===k).name+'</span><b>'+BASE[k]+'</b><span>Time '+fmt(t)+(isBest?' · new best!':'')+'</span><b>+'+timeBonus+'</b>'+
+    '<div class="rows"><span>'+(S.daily?'Daily ':'')+LV.find(l=>l.k===k).name+'</span><b>'+BASE[k]+'</b>'+(timed?'<span>Time '+fmt(t)+(isBest?' · new best!':'')+'</span><b>+'+timeBonus+'</b>':'<span>Untimed game</span><b>+0</b>')+
     (hints?'<span>Hints ×'+hints+'</span><b>−'+hints*250+'</b>':'')+(mist?'<span>Mistakes ×'+mist+'</span><b>−'+mist*100+'</b>':'')+
     '<span>XP earned'+(mult>1?' (double for daily)':'')+'</span><b>+'+xp+'</b></div>'+
     '<div class="small">Level '+L.l+' · '+L.into+' / '+L.need+' XP</div><div class="bigbar"><i id="wbar" style="width:'+(after>before?0:Math.round((L.into-Math.min(L.into,xp))/L.need*100))+'%"></i></div>'+
@@ -571,14 +571,15 @@ function progress(){
     dailyCard()+
     '<h3>Themes</h3><div class="themes">'+THEMES.map(th=>'<button class="sw'+(P.theme===th.k?' cur':'')+'" data-th="'+th.k+'" style="background:'+th.c+'"'+(L.l<th.lv?' disabled aria-label="'+th.n+', unlocks at level '+th.lv+'"':'')+'>'+(L.l<th.lv?'🔒 '+th.lv:th.n)+'</button>').join('')+'</div>'+
     '<h3>Badges · '+Object.keys(P.badges).length+' of '+BADGES.length+'</h3><div class="badges">'+BADGES.map(b=>'<div class="badge'+(P.badges[b.k]?'':' off')+'" title="'+b.d+'"><span class="ic">'+b.i+'</span>'+b.n+'<br><span class="small">'+b.d+'</span></div>').join('')+'</div>'+
-    '<h3>Sound</h3><button id="snd">'+(P.sound?'🔊 Sound on':'🔇 Sound off')+'</button>',[{t:'Close',pri:true}]);
+    '<h3>Settings</h3><div class="bar" style="justify-content:flex-start"><button id="snd">'+(P.sound?'🔊 Sound on':'🔇 Sound off')+'</button><button id="tmr">'+(P.timer?'⏱ Timer on':'⏱ Timer off')+'</button></div><p class="small">With the timer off there is no clock and no speed bonus, so play at your own pace.</p>',[{t:'Close',pri:true}]);
   const pan=$('pan');
   pan.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{P.theme=b.dataset.th;saveP();header();pan.querySelectorAll('.sw').forEach(x=>x.classList.toggle('cur',x===b));SND.tap()});
+  $('tmr').onclick=()=>{P.timer=!P.timer;saveP();$('tmr').textContent=P.timer?'⏱ Timer on':'⏱ Timer off';if(S)stats();SND.tap()};
   $('snd').onclick=()=>{P.sound=!P.sound;saveP();$('snd').textContent=P.sound?'🔊 Sound on':'🔇 Sound off';SND.tap()};
   const db=pan.querySelector('#playdaily');if(db)db.onclick=()=>{$('dlg').hidden=true;setTimeout(startDaily,30)};
 }
 function help(){
-  dialog('<h2>How to play</h2><ul><li>Fill every row, column and 3×3 box with the numbers 1 to 9, each once.</li><li>Tap a square, then tap a number below.</li><li><b>Notes</b> switches to pencil marks, so you can jot down the numbers a square might be.</li><li><b>Fill notes</b> pencils in every possible number for you.</li><li>Numbers that clash turn red. The small figure under each number shows how many are left to place.</li><li>A wrong number turns red and counts as a mistake. Clashing numbers turn red too.</li><li><b>Hint</b> fills in the square you picked, or an easy one if none is picked.</li></ul><h3>Scoring and rewards</h3><ul><li>Each solve scores points for the level, plus a bonus for speed. Hints cost 250 and mistakes 100.</li><li>Earn up to 3 stars: no hints, few mistakes and a quick time.</li><li>Points become XP. Level up to unlock new colour themes.</li><li>Play the <b>Daily</b> challenge for double XP and keep your 🔥 streak going.</li><li>Collect badges under ★.</li></ul><p class="small">On a keyboard: 1 to 9 to enter, arrows to move, N for notes, Backspace to erase, Ctrl+Z to undo.</p><p class="small">Free from CyrusTech. No ads, no payments, no tracking. Your game is saved on this device only.</p>',[{t:'Close',pri:true}]);
+  dialog('<h2>How to play</h2><ul><li>Fill every row, column and 3×3 box with the numbers 1 to 9, each once.</li><li>Tap a square, then tap a number below.</li><li><b>Notes</b> switches to pencil marks, so you can jot down the numbers a square might be.</li><li><b>Fill notes</b> pencils in every possible number for you.</li><li>Numbers that clash turn red. The small figure under each number shows how many are left to place.</li><li>A wrong number turns red and counts as a mistake. Clashing numbers turn red too.</li><li><b>Hint</b> fills in the square you picked, or an easy one if none is picked.</li></ul><h3>Scoring and rewards</h3><ul><li>Each solve scores points for the level, plus a bonus for speed if the timer is on (you can switch it off under ★). Hints cost 250 and mistakes 100.</li><li>Earn up to 3 stars: no hints, few mistakes and a quick time.</li><li>Points become XP. Level up to unlock new colour themes.</li><li>Play the <b>Daily</b> challenge for double XP and keep your 🔥 streak going.</li><li>Collect badges under ★.</li></ul><p class="small">On a keyboard: 1 to 9 to enter, arrows to move, N for notes, Backspace to erase, Ctrl+Z to undo.</p><p class="small">Free from CyrusTech. No ads, no payments, no tracking. Your game is saved on this device only.</p>',[{t:'Close',pri:true}]);
 }
 function size(){
   const m=document.querySelector('main');
