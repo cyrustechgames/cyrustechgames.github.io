@@ -87,7 +87,7 @@ svg.pc.ghost{opacity:.3}
 .panel button.pri{background:var(--acc);border-color:var(--acc);color:#2b0e05}
 .panel button.on{background:#123f48;border-color:#123f48;color:#fffdf8}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{flex:1}
+.seg button{flex:1;white-space:nowrap;padding:0 8px}
 .small{font-size:13px;opacity:.7}
 .stars{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}
 .stars span{font-size:52px;line-height:1;color:#ddd6c8;text-shadow:0 2px 0 rgba(0,0,0,.08);transform:scale(.3);opacity:0;animation:pop .4s ease forwards}
@@ -842,7 +842,7 @@ function progDialog(){
 function help(){
   dialog('<h2>How to play</h2><p>Tap a piece to see where it can go, then tap a square. You can also drag pieces. Checkmate the other king to win.</p>'+
   '<p>All the rules are here: castling, en passant, promotion, and draws by stalemate, repetition, the 50-move rule and too few pieces.</p>'+
-  '<h3>Rewards</h3><ul><li>Beat the computer for a score. Harder levels score more, and fast wins score extra.</li><li>Stars: 1 for a win, 2 without Undo, 3 without Undo in 30 moves or fewer.</li><li>Everything earns XP. Level up to unlock new boards and pieces.</li><li>Solve the daily puzzle to grow your streak, and collect badges.</li></ul>'+
+  '<h3>Rewards</h3><ul><li>Beat the computer for a score. Harder levels score more, and fast wins score extra.</li><li>Stars: 1 for a win, 2 without Undo or Hint, 3 without them in 30 moves or fewer.</li><li>After each of your moves you get a quick verdict, from Great move to Blunder, and an accuracy score at the end.</li><li>Hint shows a good move with an arrow. The clock is optional; pick Off, 10, 5 or 3 minutes when you start a game.</li><li>Everything earns XP. Level up to unlock new boards and pieces.</li><li>Solve the daily puzzle to grow your streak, and collect badges.</li></ul>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }

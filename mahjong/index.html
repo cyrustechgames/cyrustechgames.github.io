@@ -144,7 +144,7 @@ button.pri{background:linear-gradient(180deg,#ff9572,var(--acc) 55%,#f0603d);bor
 .chap .ch{padding:10px 14px;color:#fff;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center}
 .chap .ch small{font-weight:600;opacity:.9}
 .nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px}
-.panel .nd{aspect-ratio:1;border-radius:50%;padding:0;flex-direction:column;justify-content:center;font-size:19px;font-weight:800;min-height:0;gap:0;line-height:1}
+.panel .nd{aspect-ratio:1;border-radius:50%;padding:0;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:19px;font-weight:800;min-height:0;gap:0;line-height:1}
 .panel .nd small{font-size:10px;letter-spacing:1px;color:#d78a00;margin-top:2px}
 .panel .nd.done{background:radial-gradient(circle at 35% 30%,#fff3c4,#ffcf5a 55%,#e8962a);border-color:#e8962a;color:#4a2800}
 .panel .nd.cur{background:radial-gradient(circle at 35% 30%,#ffc0a0,#ff7a59 60%,#d8452a);border-color:#d8452a;color:#fff;animation:pulse 1.6s ease-in-out infinite}
@@ -525,7 +525,7 @@ function win(){
     '<span>No help bonus</span><span>+'+cleanB.toLocaleString()+'</span><span class="tot">Score'+(newBest?' · New best!':'')+'</span><span class="tot">'+final.toLocaleString()+'</span></div>'+
     dailyNote+jNote+'<p><b>+'+xp+' XP</b>'+(pendingBadges.length?' and +'+pendingBadges.length*50+' from badges':'')+'. Best combo ×'+S.maxCombo+'.</p>'+
     '<div class="lvbar"><i id="wl" style="width:'+from+'%"></i></div><p class="small">Level '+lv1+(lv1>lv0?' · Level up!':'')+' · '+(b-PR.xp)+' XP to level '+(lv1+1)+'</p>'+
-    (unl.length?'<p><b>Unlocked:</b> '+unl.join(', ')+'. Pick it in Lv.</p>':'')+
+    (unl.length?'<p><b>Unlocked:</b> '+unl.join(', ')+'. Pick it in Rewards (the Lv button).</p>':'')+
     (pendingBadges.length?'<div class="badges">'+pendingBadges.map(id=>{const x=BADGES.find(q=>q[0]===id);return'<div class="bdg on new"><b>'+x[1]+'</b>'+x[2]+'</div>'}).join('')+'</div>':''),
     S.journey?[{t:'Map',f:journey},{t:S.journey<JN?'Next level':'Map',pri:1,f:()=>S.journey<JN?playJ(S.journey+1):journey()}]:[{t:'Home',f:home},{t:'Play again',pri:1,f:askNew}]);
   for(let k=1;k<=stars;k++)setTimeout(()=>snd('star',k),(0.25+k*.3)*1000);
