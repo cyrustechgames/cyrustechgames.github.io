@@ -43,7 +43,7 @@ button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-color:
 #tally{display:flex;justify-content:center;gap:14px;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
 #tally span{display:flex;align-items:center;gap:5px}
 .dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
-.p0{background:var(--p0)}.p1{background:radial-gradient(circle at 35% 30%,#fff 0 10%,var(--crm) 35%,var(--crm2) 80%,#c9c0ab)}
+.p0{background:var(--p0)}.p1{background:var(--p1,radial-gradient(circle at 35% 30%,#fff 0 10%,var(--crm) 35%,var(--crm2) 80%,#c9c0ab))}
 #wrap{flex:1;display:grid;place-items:center;padding:4px 10px 10px;min-height:0}
 #game{position:relative;width:var(--bw,320px);touch-action:none}
 #aim{position:relative;height:calc(var(--bw,320px)/var(--W,7))}
@@ -52,7 +52,7 @@ button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-color:
 #ghost[hidden]{display:none}
 #board{position:relative;width:100%;aspect-ratio:var(--W,7)/var(--H,6)}
 #stand{position:relative;height:calc(var(--bw)*.05);margin:0 6%;z-index:0}
-#stand::before,#stand::after{content:"";position:absolute;top:-4px;width:14%;height:100%;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#0f1c3d,#2a4a8f 40%,#0f1c3d);box-shadow:0 8px 14px rgba(0,0,0,.4)}
+#stand::before,#stand::after{content:"";position:absolute;top:-4px;width:14%;height:100%;border-radius:0 0 10px 10px;background:linear-gradient(90deg,var(--bd2,#0f1c3d),var(--bd,#2a4a8f) 40%,var(--bd2,#0f1c3d));box-shadow:0 8px 14px rgba(0,0,0,.4)}
 #stand::before{left:0}#stand::after{right:0}
 #game::after{content:"";position:absolute;left:4%;right:4%;bottom:-10px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:-1}
 #discs{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--bw)/28);z-index:1;background:radial-gradient(120% 90% at 50% 20%,#0f1c3d,#030712)}
@@ -183,7 +183,7 @@ header,#wrap{position:relative;z-index:1}
 .wide div{display:flex;flex-direction:column;gap:2px}.wide b{font-size:17px}.wide span{font-size:13px;opacity:.8;font-weight:400}
 .wide .go{margin-left:auto;font-size:22px;opacity:.7}
 #cont{min-height:54px;font-size:18px;border-radius:16px}
-.mfoot{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.mfoot{display:flex;gap:8px;justify-content:center;margin-top:4px;flex-wrap:wrap}
 .ribbon{color:#1a1200!important;text-shadow:0 1px 0 rgba(255,255,255,.4)!important;position:relative;margin:-38px auto 10px;width:max-content;max-width:100%;padding:10px 34px;color:#fff;font-size:26px;font-weight:800;line-height:1.1;text-align:center;background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-radius:8px;box-shadow:0 6px 0 #9c6a0c,0 12px 22px rgba(0,0,0,.3);text-shadow:0 2px 0 rgba(0,0,0,.2);animation:rib .5s cubic-bezier(.3,1.5,.5,1)}
 .ribbon.lose{color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important;background:linear-gradient(#6a7aa3,#4f5f88 50%,#3d4b70);box-shadow:0 6px 0 #29334f,0 12px 22px rgba(0,0,0,.3)}
 .ribbon.draw{color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important;background:linear-gradient(#6e93ff,#3b6cff 50%,#2a52cc);box-shadow:0 6px 0 #1d3a91,0 12px 22px rgba(0,0,0,.3)}
@@ -289,7 +289,13 @@ const VARS={classic:{n:'Classic',W:7,H:6,N:4,d:'7 × 6 · four in a row'},large:
 let W=7,H=6,N=4,VK='classic';
 const $=id=>document.getElementById(id);
 const SPK=['<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'];
-const NAMES=['Gold','Cream'],LEVELS=['Easy','Medium','Hard'];
+const COLS=[['red','Red','#e53935'],['orange','Orange','#fb8c00'],['yellow','Yellow','#fdd835'],['green','Green','#43a047'],['blue','Blue','#2f8cff'],['indigo','Indigo','#5c6bc0'],['violet','Violet','#9c4dcc'],
+ ['pink','Pink','#f06292'],['teal','Teal','#00a896'],['gold','Gold','#f5b942'],['white','White','#f4f1ea'],['black','Black','#33363d']].map(([id,n,c])=>({id,n,c}));
+const BOARDS=[{id:'navy',n:'Navy',c:'#1f3a78'},...COLS.filter(c=>c.id!=='gold').map(c=>({...c,c:c.id==='white'?'#c9ced8':c.id==='black'?'#2a2d33':c.c}))];
+const mix=(h,t,k)=>{const a=parseInt(h.slice(1),16),b=parseInt(t.slice(1),16);const f=s=>Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k);return '#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)};
+const discBg=c=>`radial-gradient(circle at 35% 30%,${mix(c,'#ffffff',.7)} 0 8%,${mix(c,'#ffffff',.12)} 30%,${c} 62%,${mix(c,'#000000',.35)})`;
+const colOf=id=>{const c=COLS.find(x=>x.id===id);if(c)return {n:c.n,bg:discBg(c.c)};const s=SKINS.find(x=>x.id===id);return s?{n:s.n,bg:s.bg}:{n:'Red',bg:discBg('#e53935')}};
+const NAMES=['Red','Blue'],LEVELS=['Easy','Medium','Hard'];
 const BOTS=[{n:'Pip',d:'Still learning',c1:'#8ff0bd',c2:'#2fb175'},{n:'Nova',d:'Plays smart',c1:'#ffb39d',c2:'#e0583a'},{n:'Titan',d:'Thinks far ahead',c1:'#b9a6ff',c2:'#5a3cc9'}];
 let gid=0;
 function botSVG(k,mood){const b=BOTS[k],id='bg'+(gid++);
@@ -356,7 +362,7 @@ const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFul
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const todayChal=()=>CHALS[hash('four'+today())%CHALS.length];
 
-const PDEF=()=>({xp:0,ach:{},skin:'coral',music:false,played:0,wins:[0,0,0],losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0],daily:{last:null,streak:0,best:0},sound:true});
+const PDEF=()=>({xp:0,ach:{},skin:'coral',c0:'red',c1:'blue',board:'navy',music:false,played:0,wins:[0,0,0],losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0],daily:{last:null,streak:0,best:0},sound:true});
 let P=Object.assign(PDEF(),store.get(PKEY)||{});
 PR=Object.assign({},store.get(PREFS)||{});
 Object.defineProperty(P,'sound',{get:()=>!PR.mute,set:v=>setPref('mute',!v),enumerable:false,configurable:true});
@@ -479,7 +485,12 @@ function buildFront(){let hm='',rims='',hit='';const VW=W*100,VH=H*100;
     hm+=`<circle cx="${x}" cy="${y}" r="40" fill="#000"/>`;rims+=`<circle cx="${x}" cy="${y}" r="40" fill="url(#hs)"/><circle cx="${x}" cy="${y}" r="41.5" fill="none" stroke="url(#rim)" stroke-width="5"/>`;}
     hit+=`<button data-c="${c}" aria-label="Column ${c+1}"></button>`;}
   $('hm').innerHTML=hm;$('rims').innerHTML=rims;$('hit').innerHTML=hit;}
-function applySkin(){const s=SKINS.find(k=>k.id===P.skin)||SKINS[0];document.documentElement.style.setProperty('--p0',s.bg)}
+function applySkin(){if(!P.c0)P.c0='red';if(!P.c1)P.c1='blue';if(!P.board)P.board='navy';
+  const st=document.documentElement.style,a=colOf(P.c0),b=colOf(P.c1);st.setProperty('--p0',a.bg);st.setProperty('--p1',b.bg);NAMES[0]=a.n;NAMES[1]=b.n;
+  const bd=(BOARDS.find(x=>x.id===P.board)||BOARDS[0]).c,stops=document.querySelectorAll('#fg stop');
+  if(P.board==='navy'){stops[0].setAttribute('stop-color','#3a5fb0');stops[1].setAttribute('stop-color','#1f3a78');stops[2].setAttribute('stop-color','#0c1631')}
+  else{stops[0].setAttribute('stop-color',mix(bd,'#ffffff',.28));stops[1].setAttribute('stop-color',bd);stops[2].setAttribute('stop-color',mix(bd,'#000000',.45))}
+  st.setProperty('--bd',P.board==='navy'?'#2a4a8f':bd);st.setProperty('--bd2',P.board==='navy'?'#0f1c3d':mix(bd,'#000000',.5));}
 function render(anim){
   const g=S.g;let h='';
   for(let c=0;c<W;c++)for(let r=0;r<H;r++){const v=g[c][r];if(v===-1)continue;
@@ -513,7 +524,7 @@ function topUI(){
   const cpu=S.mode==='cpu',mood=S.over?(S.over.p===1?'happy':S.over.p===0?'sad':'calm'):'calm';
   $('av0').innerHTML='<i class="dot p0"></i>';
   $('av1').innerHTML=cpu?botSVG(S.level,mood):'<i class="dot p1"></i>';
-  $('nm0').textContent=cpu?'You':NAMES[0];$('lv0').textContent=cpu?(rw()?`Level ${L.n}`:'Gold discs'):'Player 1';
+  $('nm0').textContent=cpu?'You':NAMES[0];$('lv0').textContent=cpu?(rw()?`Level ${L.n}`:NAMES[0]+' discs'):'Player 1';
   $('nm1').textContent=cpu?BOTS[S.level].n:NAMES[1];$('lv1').textContent=cpu?LEVELS[S.level]:'Player 2';
   $('sc0').textContent=S.daily?'':score[0];$('sc1').textContent=S.daily?'':score[1];
 }
@@ -617,7 +628,7 @@ function finish(){
 }
 let toastT=0;
 function toast(tag,msg){const t=$('toast');t.innerHTML=`<i>${tag}</i><span>${msg}</span>`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900)}
-function confetti(n){if(rm())return;const cols=[getComputedStyle(document.documentElement).getPropertyValue('--p0'),'radial-gradient(circle,#fffdf8,#e3dccb)','radial-gradient(circle,#ffe08a,#f5b942)','radial-gradient(circle,#6e93ff,#3b6cff)'];
+function confetti(n){if(rm())return;const cols=[getComputedStyle(document.documentElement).getPropertyValue('--p0'),getComputedStyle(document.documentElement).getPropertyValue('--p1'),'radial-gradient(circle,#ffe08a,#f5b942)','radial-gradient(circle,#6e93ff,#3b6cff)'];
   for(let i=0;i<n;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cols[i%4];const z=8+Math.random()*14;s.style.width=s.style.height=z+'px';
     s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDuration=(1.6+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4200)}}
 function floatText(t){const f=document.createElement('div');f.className='float';f.textContent=t;$('game').appendChild(f);setTimeout(()=>f.remove(),1500)}
@@ -642,9 +653,9 @@ function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves
    <div class="mlabel">Play the computer</div>
    <div class="bots">${BOTS.map((b,k)=>`<button class="card${cfg.mode==='cpu'&&cfg.level===k?' sel':''}" data-k="${k}">${botSVG(k,'calm')}<b>${b.n}</b><span>${LEVELS[k]} · ${b.d}</span><span class="pips">${stars0(k)}</span></button>`).join('')}</div>
    <div class="mlabel">More ways to play</div>
-   <button class="wide" id="m2"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="16" cy="23" r="13" fill="#f5b942"/><circle cx="30" cy="23" r="13" fill="#fffdf8" stroke="#15254d" stroke-width="2"/></svg></span><div><b>Two players</b><span>Pass the phone. Gold against cream.</span></div><span class="go">›</span></button>
+   <button class="wide" id="m2"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="16" cy="23" r="13" fill="${COLS.find(c=>c.id===P.c0)?.c||'#e53935'}"/><circle cx="30" cy="23" r="13" fill="${COLS.find(c=>c.id===P.c1)?.c||'#2f8cff'}" stroke="#15254d" stroke-width="2"/></svg></span><div><b>Two players</b><span>Pass the phone. ${NAMES[0]} against ${NAMES[1].toLowerCase()}.</span></div><span class="go">›</span></button>
    <button class="wide" id="md"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><rect x="5" y="8" width="36" height="33" rx="7" fill="#fffdf8"/><rect x="5" y="8" width="36" height="10" rx="5" fill="#f5b942"/><text x="23" y="36" font-size="16" font-weight="800" text-anchor="middle" fill="#15254d" font-family="Outfit,sans-serif">${new Date().getDate()}</text></svg></span><div><b>Daily challenge${done?' ✓':''}</b><span>${todayChal().t}${P.daily.streak&&(P.daily.last===today()||P.daily.last===yesterday())?` · ${P.daily.streak}-day streak`:''}</span></div><span class="go">›</span></button>
-   <div class="mfoot"><button id="mp">Rewards</button><button id="mset">Settings</button><button id="mh">How to play</button></div></div>`;
+   <div class="mfoot"><button id="mcol">Colours</button><button id="mp">Rewards</button><button id="mset">Settings</button><button id="mh">How to play</button></div></div>`;
   m.hidden=false;m.classList.remove('hide');
   const close=f=>{m.classList.add('hide');setTimeout(()=>{m.hidden=true},350);const g=$('game');g.classList.remove('enter');void g.offsetWidth;g.classList.add('enter');f&&f()};
   m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{cfg.v=b.dataset.v;SFX.tick();m.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -653,7 +664,7 @@ function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves
   $('m2').onclick=()=>start('two',cfg.level);
   $('md').onclick=()=>{if(done){dailyDialog()}else close(()=>newGame(true))};
   if($('cont'))$('cont').onclick=()=>close();
-  $('mp').onclick=progressDialog;$('mh').onclick=help;$('mset').onclick=settingsDialog;$('msnd').onclick=toggleSound;
+  $('mp').onclick=progressDialog;$('mcol').onclick=coloursDialog;$('mh').onclick=help;$('mset').onclick=settingsDialog;$('msnd').onclick=toggleSound;
 }
 function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
   const st=P.daily.last===today()||P.daily.last===yesterday()?P.daily.streak:0;
@@ -662,16 +673,30 @@ function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
    <div class="grid"><div class="stat"><b>${st}</b><span>Day streak</span></div><div class="stat"><b>${P.daily.best}</b><span>Best streak</span></div><div class="stat"><b>${done?'✓':'–'}</b><span>Today</span></div></div>
    <p class="small">A new challenge appears at midnight. Reach a 7-day streak to unlock Galaxy discs.</p>`,
    done?[{t:'Close',pri:true}]:[{t:'Not now'},{t:'Play challenge',pri:true,f:()=>newGame(true)}]);}
+function coloursDialog(){const L=lvlInfo(P.xp),unl=s=>s.ach?!!P.ach[s.ach]:L.n>=s.lv;
+  const cpu=S&&S.mode==='cpu';
+  const sw=(pl)=>{const mine=pl?P.c1:P.c0,other=pl?P.c0:P.c1;
+    return COLS.map(c=>`<button data-pl="${pl}" data-c="${c.id}" aria-pressed="${mine===c.id}" ${other===c.id?'disabled title="Taken by the other player"':''}><i class="dot" style="background:${discBg(c.c)}"></i>${c.n}</button>`).join('')
+     +SKINS.filter(s=>s.id!=='coral').map(s=>{const u=unl(s);return `<button data-pl="${pl}" data-c="${s.id}" aria-pressed="${mine===s.id}" ${!u||other===s.id?'disabled':''}><i class="dot" style="background:${s.bg}"></i>${u?s.n:(s.ach?'Badge':'Lv '+s.lv)}</button>`}).join('')};
+  const draw=()=>{const y=$('pan')?$('pan').scrollTop:0;dialog(`<h2>Colours</h2>
+   <h3>${cpu?'Your discs':'Player 1 discs'}</h3><div class="skins">${sw(0)}</div>
+   <h3>${cpu?'Computer’s discs':'Player 2 discs'}</h3><div class="skins">${sw(1)}</div>
+   <h3>Board</h3><div class="skins">${BOARDS.map(b=>`<button data-bd="${b.id}" aria-pressed="${P.board===b.id}"><i class="dot" style="background:linear-gradient(${b.id==='navy'?'#3a5fb0,#1f3a78,#0c1631':mix(b.c,'#ffffff',.28)+','+b.c+','+mix(b.c,'#000000',.45)});border-radius:8px"></i>${b.n}</button>`).join('')}</div>
+   <p class="small">Both players can’t share a colour. Extra colours unlock as you level up or earn badges.</p>`,[{t:'Done',pri:true}]);
+   const pan=$('pan');pan.scrollTop=y;
+   pan.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{if(b.dataset.pl==='0')P.c0=b.dataset.c;else P.c1=b.dataset.c;saveP();applySkin();topUI();status();SFX.tick();draw()});
+   pan.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{P.board=b.dataset.bd;saveP();applySkin();SFX.tick();draw()});};
+  draw();}
 function progressDialog(){const L=lvlInfo(P.xp),got=ACH.filter(a=>P.ach[a.id]).length,wins=P.wins.reduce((a,b)=>a+b,0);
   const unlocked=s=>s.ach?!!P.ach[s.ach]:L.n>=s.lv;
   const draw=()=>{dialog(`<h2>Level ${L.n}</h2><div class="small">${L.into} / ${L.need} XP to level ${L.n+1} · ${P.xp} XP total</div><div class="xpb"><i style="width:${L.into/L.need*100}%"></i></div>
    <div class="grid" style="margin-top:10px">
     <div class="stat"><b>${wins}</b><span>Wins</span></div><div class="stat"><b>${P.stars}</b><span>Stars</span></div><div class="stat"><b>${P.bestStreak}</b><span>Best win streak</span></div>
     <div class="stat"><b>${P.played}</b><span>Games</span></div><div class="stat"><b>${P.best[2]||P.best[1]||P.best[0]||0}</b><span>Best score${P.best[2]?' (Hard)':P.best[1]?' (Medium)':''}</span></div><div class="stat"><b>${P.daily.best}</b><span>Best daily streak</span></div></div>
-   <h3>Your disc colour</h3><div class="skins">${SKINS.map(s=>{const u=unlocked(s);return `<button data-s="${s.id}" ${u?'':'disabled'} aria-pressed="${P.skin===s.id}"><i class="dot" style="background:${s.bg}"></i>${u?s.n:(s.ach?'Badge':'Lv '+s.lv)}</button>`}).join('')}</div>
+   <h3>Colours</h3><button id="pcol">Choose disc and board colours</button>
    <h3>Badges · ${got} of ${ACH.length}</h3><div class="ach">${ACH.map(a=>`<div class="${P.ach[a.id]?'on':'off'}"><b>${a.n}</b>${a.d}</div>`).join('')}</div>
    <p class="small">Wins on Medium and Hard: ${P.wins[1]} and ${P.wins[2]}. Your progress is saved only on this device.</p>`,[{t:'Close',pri:true}]);
-   $('pan').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{P.skin=b.dataset.s;saveP();applySkin();SFX.tick();const y=$('pan').scrollTop;draw();$('pan').scrollTop=y});};
+   $('pcol').onclick=coloursDialog;};
   draw();}
 function help(){dialog(`<h2>How to play</h2>
   <p>Take turns dropping a disc into one of the seven columns. It falls to the lowest empty space. Line up <b>four of your discs</b> across, up and down, or on a diagonal to win.</p>
@@ -702,7 +727,7 @@ function musicStart(){const a=ctx();if(!a||mus)return;const g=a.createGain();g.g
   bar();mus={g,timer:setInterval(bar,6000)}}
 function musicStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.timer);try{m.g.gain.linearRampToValueAtTime(0,AC.currentTime+1);setTimeout(()=>m.g.disconnect(),1200)}catch(e){}}
 function syncMusic(){if(P.music&&P.sound)musicStart();else musicStop()}
-function resetDialog(){dialog(`<h2>Reset stats?</h2><p>This permanently clears your Four in a Row progress on this device: level ${lvlInfo(P.xp).n}, ${P.stars} stars, ${ACH.filter(a=>P.ach[a.id]).length} badge(s), your unlocked disc colours, daily streak and scores.</p><p class="small">Your settings, like theme and sound, are kept. This can’t be undone.</p>`,
+function resetDialog(){dialog(`<h2>Reset stats?</h2><p>This permanently clears your Four in a Row progress on this device: level ${lvlInfo(P.xp).n}, ${P.stars} stars, ${ACH.filter(a=>P.ach[a.id]).length} badge(s), your unlocked extra colours, daily streak and scores.</p><p class="small">Your settings, like theme and sound, are kept. This can’t be undone.</p>`,
   [{t:'Cancel',f:settingsDialog},{t:'Reset stats',pri:true,f:()=>{
     [KEY,PKEY,KEY+'-seen'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     const d=PDEF();delete d.sound;delete d.music;for(const k of Object.keys(P))if(k!=='sound'&&k!=='music')delete P[k];Object.assign(P,d);
