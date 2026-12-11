@@ -28,10 +28,10 @@ header{width:100%;max-width:780px;margin:0 auto;padding:8px 10px 4px;display:fle
 h1{font-size:24px;line-height:1.05;margin:0;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .score{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;line-height:1.15}
 .score b{font-size:22px;font-weight:800;display:block}
-.score small{font-size:13px;opacity:.8;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+#stats{font-size:13px;opacity:.8;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
 .score{min-width:0;flex:1}
 .top>div:nth-child(2){flex:none}
-@media(max-width:430px){h1{font-size:20px}.brand{font-size:12px}.score small{font-size:12px}}
+@media(max-width:430px){h1{font-size:20px}.brand{font-size:12px}#stats{font-size:12px}}
 #lvl{background:linear-gradient(180deg,rgba(255,201,77,.22),rgba(255,201,77,.06));border-color:rgba(255,201,77,.45);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;min-width:64px;padding:0 10px}
 #lvl span{font-size:14px;font-weight:800;color:var(--gold)}
 .xb{height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -126,6 +126,12 @@ svg.mini{border:0;overflow:hidden}
 .cf{position:fixed;top:-40px;font-size:28px;z-index:4999;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 #menu{flex:0 0 42px;padding:0}
+#pause{flex:0 0 42px;padding:0;min-height:48px}#pause[hidden]{display:none}
+#paused{position:fixed;left:0;right:0;bottom:0;top:var(--hh,120px);z-index:4700;display:grid;place-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(6,11,26,.55)}
+#paused[hidden]{display:none}
+.pp{text-align:center}.pp h2{font-size:40px;margin:0 0 4px}.pp button{min-height:54px;padding:0 28px;font-size:18px;margin-top:12px}
+body.light #paused{background:rgba(223,231,245,.6)}
+body.isp #board{filter:blur(10px)}
 #mute{flex:0 0 42px;padding:0;min-height:48px}#mute.off{color:#ffe08a;border-color:rgba(245,185,66,.5)}
 .spk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:4500;pointer-events:none;animation:spk .65s ease-out forwards;box-shadow:0 0 6px #ffd36b}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
@@ -185,7 +191,7 @@ body.big{font-size:18px}
 body.big button{font-size:17px;min-height:48px}
 body.big .bar button{font-size:15px}
 body.big .score b{font-size:26px}
-body.big .score small{font-size:15px}
+body.big #stats{font-size:15px}
 body.big .panel p,body.big .panel li,body.big .rows{font-size:18px}
 body.big .set,body.big .small,body.big .set small,body.big .diff button small{font-size:16px}
 body.big .ix{font-size:38px;letter-spacing:-2px}
@@ -202,7 +208,8 @@ body.norew #lvl{display:none}
   <div class="top">
     <button id="menu" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div><div class="brand">CyrusTech</div><h1 id="gt">Solitaire</h1></div>
-    <div class="score"><b id="sc">0</b><small id="stats">0 moves · 0:00</small></div>
+    <div class="score"><b id="sc">0</b></div>
+    <button id="pause" aria-label="Pause" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     <button id="mute" aria-label="Sound on" aria-pressed="false"></button>
     <button id="lvl" aria-label="Your progress"><span id="lvt">Lv 1</span><div class="xb"><i id="lvb" style="width:0"></i></div></button>
   </div>
@@ -214,6 +221,7 @@ body.norew #lvl{display:none}
     <button id="fin" class="pri" hidden>Finish</button>
     <button id="help" aria-label="Help">?</button>
   </div>
+  <div class="stline"><span id="stats">0 moves</span></div>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -226,6 +234,7 @@ body.norew #lvl{display:none}
 <symbol id="bk" viewBox="0 0 100 142"><rect x="5" y="5" width="90" height="132" rx="8" fill="url(#bpat)"/><rect x="5" y="5" width="90" height="132" rx="8" fill="url(#bsh)"/><rect x="9.5" y="9.5" width="81" height="123" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".6"/><circle cx="50" cy="71" r="24" fill="none" stroke="#fff" stroke-opacity=".7" stroke-dasharray="2 2.6"/><circle cx="50" cy="71" r="19" style="fill:var(--b3)" stroke="#fff" stroke-width="2"/><text x="50" y="76.5" text-anchor="middle" class="mono">CT</text></symbol>
 </defs></svg>
 <div id="board"><div id="sp"></div></div>
+<div id="paused" hidden><div class="pp"><h2>Paused</h2><p class="small">The clock is stopped.</p><button class="pri" id="resume"><svg class="ic" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Resume</button></div></div>
 <div id="toasts"></div>
 <div id="home" hidden></div>
 <div class="ovl" id="busy" hidden><div class="panel" style="text-align:center;max-width:300px"><div class="spin"></div><p><b>Shuffling a winnable deal</b></p><p class="small">Deals checked: <span id="busyN">0</span></p></div></div>
@@ -572,6 +581,7 @@ function buildSlots(){
   if(M()==='s'){add('stock',0,'');for(let f=0;f<8;f++)add('found',f,'');for(let c=0;c<10;c++)add('tab',c,'')}
 }
 function layout(){
+  document.documentElement.style.setProperty('--hh',document.querySelector('header').getBoundingClientRect().bottom+'px');
   if(!S)return;
   buildSlots();
   const W=board.clientWidth,H=board.clientHeight,n=NC();
@@ -630,6 +640,7 @@ function render(){
   $('hint').hidden=canFinish();
   const sk=streakNow(),done=me.daily.last===dayStr(0);
   $('dlb').textContent='Daily'+(done?' ✓':'')+(sk&&!S.daily?' '+sk+'d':'');
+  $('pause').hidden=!(S.started&&!S.untimed&&!S.won);
   $('gt').textContent=m==='s'?'Spider':m==='f'?'FreeCell':'Solitaire';
   stats();
 }
@@ -1047,11 +1058,14 @@ $('fin').onclick=finish;
 $('help').onclick=help;
 $('lvl').onclick=progress;
 $('menu').onclick=()=>{ac();home()};
+let paused=false;
+function setPause(v){paused=v;$('paused').hidden=!v;document.body.classList.toggle('isp',v);if(v)sfx.draw();}
+$('pause').onclick=()=>setPause(true);$('resume').onclick=()=>{setPause(false);ac()};
 function muteIcon(){const b=$('mute');b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'+(me.sound?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';b.setAttribute('aria-label',me.sound?'Mute sounds':'Turn sounds on');b.setAttribute('aria-pressed',String(!me.sound));b.classList.toggle('off',!me.sound)}
 $('mute').onclick=()=>{setPrefs({mute:me.sound});muteIcon();musicSync();if(me.sound){ac();sfx.badge()}toast(me.sound?'Sound on':'Sound off')};
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
-setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){if(S.untimed)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){if(S.untimed)return;if(paused)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
 loadMe();{const p=getPrefs(),o={};if(p.mute==null&&me.sound===false)o.mute=true;if(p.music==null&&me.music)o.music=true;if(Object.keys(o).length)setPrefs(o)}applyLook();applyPrefs();muteIcon();setTimeout(home,0);
 const ro=new ResizeObserver(layout);ro.observe(board);

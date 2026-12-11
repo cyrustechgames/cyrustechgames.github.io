@@ -56,7 +56,20 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 #snd{margin-left:auto}
 #snd.off{background:linear-gradient(180deg,rgba(255,122,89,.35),rgba(255,122,89,.18));border-color:rgba(255,122,89,.6)}
 #snd svg{width:20px;height:20px}
-#wrap{flex:1;width:100%;display:grid;place-items:center;padding:18px 14px;overflow:auto}
+#wrap{flex:1;width:100%;display:grid;place-items:center;padding:18px 14px;overflow:auto;position:relative}
+button.chip{min-height:32px;color:inherit;font:inherit;font-size:15px;border:0;cursor:pointer}
+button.chip b{font-weight:800}
+.pzi{display:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#241800;place-items:center;margin-left:2px}
+.pzi svg{width:14px!important;height:14px!important}
+#tchip.live .pzi{display:grid}
+#grid.paused{filter:blur(16px) saturate(.6);pointer-events:none}
+#pz{position:absolute;inset:0;display:grid;place-items:center;z-index:30}
+#pz[hidden]{display:none}
+.pzc{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 28px;border-radius:22px;background:linear-gradient(180deg,#1a2a55,#111d3d);color:#eef2ff;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(143,176,255,.2)}
+.pzc b{font-size:34px;font-weight:800}
+.pzc span{opacity:.75;max-width:240px}
+.pzc button{min-height:54px;min-width:180px;font-size:19px}
+.light .pzc{background:linear-gradient(180deg,#fff,#f2f5fc);color:#15254d}
 #grid{display:grid;gap:3px;padding:9px;border-radius:20px;touch-action:none;background:linear-gradient(180deg,#0a1330,#060b1a);box-shadow:inset 0 4px 14px rgba(0,0,0,.7),0 0 0 2px #060b1a,0 0 0 7px #22386e,0 0 0 8px rgba(255,255,255,.22),0 24px 50px rgba(0,0,0,.55)}
 #grid.shake{animation:shake .45s}
 @keyframes shake{15%{transform:translate(-6px,3px)}30%{transform:translate(5px,-4px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(3px,3px)}80%{transform:translate(-2px,1px)}}
@@ -254,7 +267,7 @@ body.light{--ink:#15254d;background:radial-gradient(900px 500px at 15% -10%,rgba
 <header><div class="hud">
   <div class="top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)"><g fill="url(#mS)"><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(45)"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(90)"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(135)"/></g><circle r="10" fill="url(#mB)"/><circle r="3.4" fill="url(#mC)"/><ellipse cx="-3.6" cy="-4.4" rx="3.2" ry="1.9" fill="#fff" opacity=".6" transform="rotate(-35 -3.6 -4.4)"/></g></svg>
     <div><div class="brand">CyrusTech</div><h1>Mines</h1></div>
-    <div class="stats"><span class="chip" aria-label="Mines left"><svg viewBox="0 0 32 32"><use href="#flagI"/></svg><b id="left"></b></span><span class="chip" id="tchip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="time">0:00</b></span>
+    <div class="stats"><span class="chip" aria-label="Mines left"><svg viewBox="0 0 32 32"><use href="#flagI"/></svg><b id="left"></b></span><button class="chip" id="tchip" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="time">0:00</b><span id="pzi" class="pzi"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></span></button>
     <button id="lvl" aria-label="Your profile"><span class="badge" id="lvn">1</span><span class="xb"><i id="lvx"></i></span></button></div></div>
   <div class="bar">
     <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -265,7 +278,7 @@ body.light{--ink:#15254d;background:radial-gradient(900px 500px at 15% -10%,rgba
     <button id="help" aria-label="Help">?</button>
   </div>
 </div></header>
-<div id="wrap"><div id="grid" role="grid" aria-label="Minefield"></div></div>
+<div id="wrap"><div id="grid" role="grid" aria-label="Minefield"></div><div id="pz" hidden><div class="pzc"><b>Paused</b><span>The board is hidden while the clock is stopped.</span><button class="pri" id="resume">Resume</button></div></div></div>
 <div id="hint">Tap to dig · long-press to flag · tap a number to clear around it</div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 <div id="toast" role="status"></div>
@@ -362,6 +375,7 @@ function nb(i){const x=i%W,y=(i/W)|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1
 function cur(){return daily?LV[1]:LV[D.lv]}
 
 function newGame(isDaily=false){
+  paused=false;
   daily=isDaily;
   const L=cur();M=L.m;
   const r=$('wrap').getBoundingClientRect();
@@ -372,7 +386,7 @@ function newGame(isDaily=false){
   rng=daily?mulberry(hash('ct-mines-'+today())):Math.random;
   timed=D.timer!==false;hints=3;hintsUsed=0;$('hn').textContent=hints;$('hintbtn').disabled=false;
   $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':(flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it');
-  build();stats();dailyDot();
+  build();stats();pauseUI();dailyDot();
 }
 function plant(safe){
   const ban=new Set([safe,...nb(safe)]);
@@ -385,7 +399,7 @@ function plant(safe){
     ok=!D.ng||solvable(safe);
   }while(!ok&&performance.now()-t<budget);
   if(!ok)toast('Could not build a no-guess board in time. This one may need a guess.');
-  state='play';t0=Date.now();timer=setInterval(stats,500);
+  state='play';t0=Date.now();timer=setInterval(stats,500);pauseUI();
 }
 function lvBudget(){return M>80?3500:1500}
 // logic-only solver: can this board be cleared from the first tap without guessing?
@@ -445,7 +459,13 @@ function paint(i,anim,d){
   else{el.innerHTML=c.f?FLAG:'';el.setAttribute('aria-label',c.f?'flagged':'hidden')}
 }
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function secs(){return t0?Math.floor((Date.now()-t0)/1000):0}
+let paused=false,pausedAt=0;
+function secs(){return t0?Math.floor(((paused?pausedAt:Date.now())-t0)/1000):0}
+function canPause(){return timed&&D.timer!==false&&state==='play'}
+function pauseUI(){$('grid').classList.toggle('paused',paused);$('pz').hidden=!paused;const t=$('tchip');t.classList.toggle('live',canPause()||paused);
+  t.setAttribute('aria-label',paused?'Resume':'Pause');$('pzi').innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>'}
+function pause(){if(paused||!canPause())return;paused=true;pausedAt=Date.now();clearInterval(timer);pauseUI();stats()}
+function resume(){if(!paused)return;t0+=Date.now()-pausedAt;paused=false;timer=setInterval(stats,500);pauseUI();stats()}
 function stats(){
   $('left').textContent=M-flags;
   if(state!=='over')$('time').textContent=fmt(secs());
@@ -583,7 +603,7 @@ function checkBadges(ctx){
   return got;
 }
 function lose(k){
-  state='over';clearInterval(timer);S.boom();
+  state='over';clearInterval(timer);pauseUI();S.boom();
   try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}
   const kx=k%W,ky=(k/W)|0,G=$('grid'),be=G.children[k];
   cells.forEach((c,i)=>{if(c.m&&!c.f&&!c.o){c.o=true;paint(i,true,.15+Math.hypot(i%W-kx,((i/W)|0)-ky)*.04)}else if(c.f&&!c.m)G.children[i].classList.add('wrong')});
@@ -600,7 +620,7 @@ function lose(k){
   },1100);
 }
 function win(){
-  state='over';clearInterval(timer);
+  state='over';clearInterval(timer);pauseUI();
   const L=cur(),s=secs(),k=daily?'Daily':L.n;
   const stars=timed?(s<=L.par?3:s<=L.par*2?2:1):Math.max(1,3-hintsUsed);
   let score=(L.base+(timed?Math.max(0,L.par*2-s)*L.k:0)+(flagsUsed?0:L.base/4))*(1-.15*hintsUsed);
@@ -729,7 +749,7 @@ function profile(){
 }
 function help(){
   show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
-  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li><b>No-guess boards</b> (on by default in Settings) can always be solved by logic, so you never have to gamble.</li><li>Prefer to relax? Turn the <b>timer off</b> in Settings. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
+  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li><b>No-guess boards</b> (on by default in Settings) can always be solved by logic, so you never have to gamble.</li><li>Need a break? Tap the clock (or press P) to <b>pause</b>. The board hides until you resume.</li><li>Prefer to relax? Turn the <b>timer off</b> in Settings. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
   <p class="small">Free from CyrusTech. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
 }
 
@@ -737,7 +757,7 @@ function help(){
 let press=null;
 const g=$('grid');
 g.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.c');if(!el||e.button===2)return;
+  const el=e.target.closest('.c');if(!el||e.button===2||paused)return;
   ac();
   const i=+el.dataset.i;
   press={i,x:e.clientX,y:e.clientY,long:false,el};
@@ -762,7 +782,10 @@ $('snd').onclick=()=>{D.snd=!D.snd;setPref('mute',!D.snd);if(!D.snd)music(false)
 $('lvl').onclick=profile;
 $('help').onclick=help;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')hide()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();if((e.key==='f'||e.key==='F')&&$('dlg').hidden)$('flagbtn').click();if(e.key==='m'||e.key==='M')$('snd').click()});
+$('tchip').onclick=()=>paused?resume():pause();
+$('resume').onclick=resume;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&$('dlg').hidden)paused?resume():pause();if(e.key==='Escape')hide();if((e.key==='f'||e.key==='F')&&$('dlg').hidden)$('flagbtn').click();if(e.key==='m'||e.key==='M')$('snd').click()});
 const ro=new ResizeObserver(()=>{
   if(!cells)return;
   const r=$('wrap').getBoundingClientRect(),L=cur();

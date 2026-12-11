@@ -243,6 +243,15 @@ body.rm #fx{display:none}
 body.rm .sq.sel svg.pc{transform:none}
 body.rm .tag{animation:fadeout 1.5s linear forwards!important}
 @keyframes fadeout{0%,70%{opacity:1}to{opacity:0}}
+
+#srow{display:flex;align-items:center;gap:8px}
+#srow #status{flex:1}
+#pause{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;font-size:16px}
+#pause[hidden]{display:none}
+#pzv{position:absolute;inset:0;z-index:20;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,19,48,.55);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff}
+#pzv[hidden]{display:none}
+#pzv b{font-size:34px}
+#pzv button{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;font-size:19px}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -262,9 +271,9 @@ body.rm .tag{animation:fadeout 1.5s linear forwards!important}
 </header>
 <div id="main">
   <div class="prow" id="ptop"><span class="av"></span><span class="nm"></span><span class="cap"></span><span class="adv"></span><span class="clk" hidden></span><div class="bub" id="bub" hidden></div></div>
-  <div id="frame"><div id="board"></div><svg id="arrow" viewBox="0 0 8 8" hidden><defs><marker id="ah" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z" fill="#f5b942"/></marker></defs><line id="arl" stroke="#f5b942" stroke-width=".17" stroke-linecap="round" marker-end="url(#ah)" opacity=".9"/></svg></div>
+  <div id="frame"><div id="board"></div><div id="pzv" hidden><b>Paused</b><span>The clock is stopped.</span><button id="resume" class="pri"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>Resume</button></div><svg id="arrow" viewBox="0 0 8 8" hidden><defs><marker id="ah" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z" fill="#f5b942"/></marker></defs><line id="arl" stroke="#f5b942" stroke-width=".17" stroke-linecap="round" marker-end="url(#ah)" opacity=".9"/></svg></div>
   <div class="prow" id="pbot"><span class="av"></span><span class="nm"></span><span class="cap"></span><span class="adv"></span><span class="clk" hidden></span></div>
-  <div id="info"><div id="status"></div><div id="mv"></div><div id="rbar" hidden><button id="rfirst" class="ic" aria-label="First move">⏮</button><button id="rprev" class="ic" aria-label="Previous move">◀</button><button id="rplay" class="ic" aria-label="Play">▶</button><button id="rnext" class="ic" aria-label="Next move">▶▶</button><button id="rlast" class="ic" aria-label="Last move">⏭</button><span id="rpn"></span><button id="rdone" class="pri">Done</button></div></div>
+  <div id="info"><div id="srow"><div id="status"></div><button id="pause" hidden aria-label="Pause the clock"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause</button></div><div id="mv"></div><div id="rbar" hidden><button id="rfirst" class="ic" aria-label="First move">⏮</button><button id="rprev" class="ic" aria-label="Previous move">◀</button><button id="rplay" class="ic" aria-label="Play">▶</button><button id="rnext" class="ic" aria-label="Next move">▶▶</button><button id="rlast" class="ic" aria-label="Last move">⏭</button><span id="rpn"></span><button id="rdone" class="pri">Done</button></div></div>
 </div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 <div id="home" hidden></div>
@@ -756,13 +765,14 @@ function render(){
   $('undo').disabled=pz()||G.states.length<2||RP!==null;
   const rpOk=G.over&&!pz()&&G.sans.length>0;$('hint').textContent=rpOk?'Replay':'Hint';$('hint').disabled=(!!G.over&&!rpOk)||G.mode==='lesson'||RP!==null;
   $('rbar').hidden=RP===null;if(RP!==null)$('rpn').textContent=RP+' / '+G.sans.length;
+  const pauseOk=!!G.clock&&!G.over&&RP===null;if(!pauseOk)G.paused=false;$('pause').hidden=!pauseOk||!!G.paused;$('pzv').hidden=!G.paused;
   showLvl();clocks();
 }
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function clocks(){if(!G)return;[['ptop',G.flip?1:-1],['pbot',G.flip?-1:1]].forEach(([id,t])=>{const e=$(id).querySelector('.clk');e.hidden=!G.clock;if(G.clock){const ms=G.tm[t];e.textContent=fmt(ms);e.classList.toggle('low',ms<20000)}})}
 let lastT=Date.now();
 setInterval(()=>{const now=Date.now(),dt=now-lastT;lastT=now;
-  if(!G||!G.clock||G.over||!$('dlg').hidden||!$('home').hidden||document.hidden)return;
+  if(!G||!G.clock||G.over||G.paused||!$('dlg').hidden||!$('home').hidden||document.hidden)return;
   G.tm[cur.t]-=dt;if(G.tm[cur.t]<=0){G.tm[cur.t]=0;aiTok++;G.over={type:'time',w:-cur.t};save();render();snd('bad');setTimeout(gameOver,500)}
   clocks();if(Math.random()<.05)save()},200);
 function rowFill(row,t){
@@ -775,6 +785,7 @@ function rowFill(row,t){
   row.querySelector('.cap').innerHTML=h;const adv=mat*t;row.querySelector('.adv').textContent=adv>0?'+'+adv:'';
 }
 function statusText(){
+  if(G.paused)return'Paused. Tap Resume to carry on.';
   if(RP!==null)return'Replay · '+(RP?'after '+(G.states[RP-1].t===1?G.states[RP-1].n+'. ':G.states[RP-1].n+'… ')+G.sans[RP-1]:'start position');
   if(G.over){const o=G.over;
     if(o.type==='mate')return'Checkmate. '+(G.mode==='ai'?(o.w===G.human?'You won!':'The computer won.'):G.mode==='puzzle'?'Solved!':side(o.w)+' wins.');
@@ -823,7 +834,7 @@ function tryMove(f,t){
   }
   play(ms[0],true);return true;
 }
-function canAct(){return G&&RP===null&&!G.over&&(G.mode==='2p'||cur.t===G.human)&&!busy}
+function canAct(){return G&&RP===null&&!G.paused&&!G.over&&(G.mode==='2p'||cur.t===G.human)&&!busy}
 let busy=false;
 
 // ---------- computer
@@ -1109,6 +1120,8 @@ $('new').onclick=()=>{if(RP!==null)replay(false);showHome()};
 $('rfirst').onclick=()=>{clearInterval(rpT);seekRP(0)};$('rprev').onclick=()=>{clearInterval(rpT);seekRP(RP-1)};$('rnext').onclick=()=>{clearInterval(rpT);seekRP(RP+1)};$('rlast').onclick=()=>{clearInterval(rpT);seekRP(G.sans.length)};
 $('rplay').onclick=()=>{if(rpT){clearInterval(rpT);rpT=0;$('rplay').textContent='▶';return}if(RP>=G.sans.length)seekRP(0);$('rplay').textContent='❚❚';rpT=setInterval(()=>{if(RP>=G.sans.length){clearInterval(rpT);rpT=0;$('rplay').textContent='▶';return}seekRP(RP+1)},1000)};
 $('rdone').onclick=()=>replay(false);
+$('pause').onclick=()=>{if(!G||!G.clock||G.over)return;G.paused=true;sel=-1;save();render();snd('tap')};
+$('resume').onclick=()=>{if(!G)return;G.paused=false;lastT=Date.now();save();render();snd('tap')};
 $('mute').onclick=()=>{setPF({mute:!muted()});muteBtn();if(!muted()){snd('ach');musicOn()}else musicOff();toast(muted()?'Sound off':'Sound on')};
 muteBtn();
 $('hint').onclick=()=>{

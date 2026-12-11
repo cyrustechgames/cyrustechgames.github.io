@@ -199,6 +199,12 @@ html.big .t svg text[font-size="10.5"]{font-size:13px}
 #board[data-ts=blossom] .t::before{content:"✿";color:#d9488f}
 #board[data-ts=lagoon] .t::before{content:"☀︎";color:#2aa198}
 #board[data-ts=ember] .t::before{content:"❦";color:#c8601e}
+#pause{position:absolute;right:8px;top:6px;z-index:9500;min-height:44px;padding:0 14px;font-size:15px}
+#pause[hidden],#pz[hidden]{display:none}
+#pz{position:absolute;inset:0;z-index:9400;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(6,11,26,.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:18px}
+#pz b{font-size:34px;font-weight:800}
+#pz button{min-height:56px;font-size:19px;padding:0 28px}
+html.light #pz{background:rgba(226,233,248,.6)}
 html.rm .lan,html.rm .hero .t,html.rm .panel .nd.cur,html.rm .t.no,html.rm .t.hint::after,html.rm .stars span.on,html.rm .bdg.new,html.rm .stats b.bump{animation:none}
 html.rm .cf,html.rm .spk,html.rm .ring,html.rm .flash{display:none}
 html.rm .panel{animation:fade .2s}
@@ -255,7 +261,7 @@ html.norew .xp,html.norew #lvl .lb,html.norew .hlv{display:none}
     <button id="help" aria-label="Help">?</button>
   </div>
 </header>
-<div id="board"></div>
+<div id="board"><button id="pause" hidden aria-label="Pause the game"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>Pause</button><div id="pz" hidden><b>Paused</b><span id="pzt"></span><button class="pri" id="resume"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 4l13 8-13 8z"/></svg>Resume</button></div></div>
 <div id="toasts"></div>
 <div id="home" hidden></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
@@ -458,7 +464,7 @@ function newGame(lay,diff,daily,jr){
   const pairs=shuffle(allPairs(),rng).slice(0,g.n/2);
   const faces=generate(g,Array(g.n).fill(true),pairs,rng);
   S={lay,diff,daily:daily||null,journey:jr||null,untimed:!PR.timer,faces,alive:Array(g.n).fill(true),score:0,moves:0,t:0,started:false,won:false,hints:0,shufs:0,combo:0,maxCombo:0};
-  hist=[];sel=-1;stuckShown=false;PR.games++;saveP();
+  hist=[];sel=-1;stuckShown=false;paused=false;PR.games++;saveP();
   build();after();
 }
 function playJ(i){i=Math.min(JN,i);const j=jOf(i);newGame(j.lay,j.diff,null,i)}
@@ -497,10 +503,12 @@ function render(){
   stats();xpUI();
 }
 const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-let bump=false;
+let bump=false,paused=false;
+function pauseUI(){const show=!!(S&&PR.timer&&!S.zen&&S.started&&!S.won);if(!show)paused=false;$('pause').hidden=!show||paused;$('pz').hidden=!paused;if(paused)$('pzt').textContent='Time '+fmt(S.t|0)}
+function setPause(v){paused=v;if(v)sel=-1;pauseUI();render()}
 function stats(){
   const left=S.alive.filter(Boolean).length;
-  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;
+  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;pauseUI();
 }
 function freeTiles(){const r=[];for(let i=0;i<G.n;i++)if(S.alive[i]&&isFree(G,i,S.alive))r.push(i);return r}
 function findPair(){
@@ -533,7 +541,7 @@ function match(a,b){
   after();
 }
 function tapTile(i){
-  if(busy||!S||S.won||!S.alive[i])return;
+  if(busy||paused||!S||S.won||!S.alive[i])return;
   const e=els[i];
   if(!isFree(G,i,S.alive)){e.classList.remove('no');void e.offsetWidth;e.classList.add('no');snd('no');return}
   if(sel===i){sel=-1;render();return}
@@ -553,7 +561,7 @@ function stuck(){
   dialog('<h2>No matches left</h2><p>Shuffle the tiles that are left'+(D.shuf?' for '+D.shuf+' points':'')+', or undo and try another path.</p>',[{t:'Undo',f:undo},{t:'Shuffle',pri:1,f:doShuffle}]);
 }
 function hint(){
-  if(!S||S.won||busy)return;
+  if(!S||S.won||busy||paused)return;
   const p=findPair();
   if(!p)return stuck();
   const D=DIFF[S.diff];
@@ -563,7 +571,7 @@ function hint(){
   snd('hint');save();stats();
 }
 function doShuffle(){
-  if(!S||S.won||busy)return;
+  if(!S||S.won||busy||paused)return;
   const al=S.alive,by={};
   al.forEach((a,i)=>{if(a){const g=grp(S.faces[i]);(by[g]=by[g]||[]).push(S.faces[i])}});
   const pairs=[];Object.values(by).forEach(l=>{for(let k=0;k+1<l.length;k+=2)pairs.push([l[k],l[k+1]])});
@@ -577,7 +585,7 @@ function doShuffle(){
   if(D.shuf){S.score=Math.max(0,S.score-D.shuf);toast('Shuffle <b>−'+D.shuf+'</b>')}
   snd('shuf');after();
 }
-function undo(){if(busy||!hist.length)return;S=JSON.parse(hist.pop());sel=-1;stuckShown=false;lastMatch=0;save();render()}
+function undo(){if(busy||paused||!hist.length)return;S=JSON.parse(hist.pop());sel=-1;stuckShown=false;lastMatch=0;save();render()}
 
 /* ---------- winning, stars, XP, badges ---------- */
 let pendingBadges=[];
@@ -809,9 +817,11 @@ $('shuf').onclick=()=>{if(!S||S.won)return;const c=DIFF[S.diff].shuf;if(c&&findP
 $('lvl').onclick=profile;
 $('help').onclick=help;
 $('mute').onclick=toggleSound;
-document.addEventListener('keydown',e=>{if(!$('dlg').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}else if(e.key==='h')hint();else if(e.key==='m')toggleSound()});
+$('pause').onclick=e=>{e.stopPropagation();setPause(true)};
+$('resume').onclick=e=>{e.stopPropagation();setPause(false)};
+document.addEventListener('keydown',e=>{if(!$('dlg').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}else if(e.key==='h')hint();else if(e.key==='m')toggleSound();else if(e.key==='p'&&!$('pause').hidden)setPause(true);else if((e.key==='p'||e.key===' ')&&paused){e.preventDefault();setPause(false)}});
 setInterval(()=>{if(S&&S.started&&!S.won&&!PR.timer)S.untimed=true;
-  if(S&&PR.timer&&!S.zen&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+  if(S&&PR.timer&&!paused&&!S.zen&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
 loadP();loadPF();applyLook();muteUI();
 new ResizeObserver(layout).observe(board);

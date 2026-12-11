@@ -43,6 +43,12 @@ button:disabled{opacity:.35}
 button.pri,button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));border-color:transparent;color:#10183a;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}
 #help{width:40px;padding:0}
 #pause{margin-left:auto}
+#daily[hidden]{display:none}
+.pz{display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
+.pz svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pz.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:var(--blk);border-color:transparent}
+body.paused #grid{filter:blur(16px) saturate(.6)}
+body.paused .pad,body.paused .tools{opacity:.35;pointer-events:none}
 #prog{width:40px;padding:0}
 main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:6px 12px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
 #wrap{flex:none;width:100%;display:grid;place-items:center}
@@ -290,11 +296,11 @@ body.rm .panel,body.rm .ovl{animation:fade .2s!important}
     <div class="right"><div style="display:flex;align-items:center;gap:8px"><button class="ib snd" id="music"></button><button class="ib snd" id="mute"></button><button class="xp" id="xp" aria-label="Your progress"><span class="streak" id="streakc"></span><span class="lvb" id="lvb">Lv 1</span><span class="xpbar"><i id="xpi" style="width:0"></i></span></button></div><div class="stats" id="stats">Easy · 0:00</div></div>
   </div>
   <div class="bar">
-    <button id="homeb" class="ib" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></button>
+    <button id="homeb" class="ib" aria-label="Sudoku menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <button id="new" class="pri">New</button>
-    <button id="daily">Daily</button>
+    <button id="daily" hidden>Daily</button>
     <button id="prog" aria-label="Progress and rewards">★</button>
-    <button id="pause" class="ib" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+    <button id="pause" class="pz" aria-label="Pause the game"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button>
     <button id="help" aria-label="Help">?</button>
   </div>
 </header>
@@ -713,7 +719,7 @@ const MN=['January','February','March','April','May','June','July','August','Sep
 function monthInfo(y,m){const days=new Date(y,m+1,0).getDate();let done=0;for(let d=1;d<=days;d++)if(P.daily[y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')])done++;return{days,done}}
 function trophyFill(svg,frac){const r=svg.querySelector('rect[id^=tclip]');if(r){r.setAttribute('y',String(8+38*(1-frac)));r.setAttribute('height','64')}}
 function showHome(){
-  document.body.classList.add('inhome');document.body.classList.remove('paused');sel=-1;
+  document.body.classList.add('inhome');document.body.classList.remove('paused');try{pzUI()}catch(e){}sel=-1;
   const L=lvInfo(P.xp);$('hlvb').textContent='Lv '+L.l;$('hxpi').style.width=Math.round(L.into/L.need*100)+'%';
   const st=liveStreak();$('hstreak').textContent=st?'🔥'+st:'';
   const c=$('cont'),live=S&&!S.won&&S.v.some((v,i)=>v&&!S.giv[i]);c.hidden=!live;
@@ -725,7 +731,10 @@ function showHome(){
   trophyFill($('dcard').querySelector('svg'),mi.done/mi.days);
 }
 function showGame(){document.body.classList.remove('inhome');header();render();setTimeout(size,50)}
-function pause(){if(!S||S.won)return;document.body.classList.add('paused');dialog('<h2>Paused</h2><p>'+(S.daily?'Daily ':'')+LV.find(l=>l.k===S.lv).name+(P.timer?' · '+fmt(S.t|0):'')+'</p>'+(P.timer?'<p class="small">The clock stops while you\'re away.</p>':''),[{t:'Home',f:showHome},{t:'Resume',pri:true,f:()=>document.body.classList.remove('paused')}])}
+const PZ_P='<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span>',PZ_R='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Resume</span>';
+function pzUI(){const b=$('pause'),on=document.body.classList.contains('paused');b.innerHTML=on?PZ_R:PZ_P;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Resume the game':'Pause the game')}
+function resume(){document.body.classList.remove('paused');$('dlg').hidden=true;pzUI()}
+function pause(){if(document.body.classList.contains('paused')){resume();return}if(!S||S.won)return;document.body.classList.add('paused');pzUI();dialog('<h2>Paused</h2><p>'+(S.daily?'Daily ':'')+LV.find(l=>l.k===S.lv).name+(P.timer?' · '+fmt(S.t|0):'')+'</p>'+(P.timer?'<p class="small">The clock stops while you\'re away.</p>':''),[{t:'Menu',f:()=>{resume();showHome()}},{t:'▶ Resume',pri:true,f:resume}])}
 function calendar(y,m){
   const now=new Date();if(y==null){y=now.getFullYear();m=now.getMonth()}
   const mi=monthInfo(y,m),first=(new Date(y,m,1).getDay()+6)%7,td=today();
@@ -794,7 +803,7 @@ function progress(){
   const db=pan.querySelector('#playdaily');if(db)db.onclick=()=>{$('dlg').hidden=true;setTimeout(startDaily,30)};
 }
 function help(){
-  dialog('<h2>How to play</h2><ul><li>Fill every row, column and 3×3 box with the numbers 1 to 9, each once.</li><li><b>Killer</b>: the dotted cages must add up to the small number in their corner, and a number can not repeat inside a cage.</li><li><b>Zen mode</b> hides the clock and the mistake counter, so you can play calmly.</li><li>Tap a square, then tap a number below.</li><li><b>Notes</b> switches to pencil marks, so you can jot down the numbers a square might be.</li><li><b>Fill notes</b> pencils in every possible number for you.</li><li>Numbers that clash turn red. The small figure under each number shows how many are left to place.</li><li>A wrong number turns red and counts as a mistake. Clashing numbers turn red too.</li><li><b>Hint</b> fills in the square you picked, or an easy one if none is picked.</li></ul><h3>Scoring and rewards</h3><ul><li>Each solve scores points for the level, plus a bonus for speed if the timer is on (you can switch it off under ★). Hints cost 250 and mistakes 100.</li><li>Earn up to 3 stars: no hints, few mistakes and a quick time.</li><li>Points become XP. Five colour themes are free from the start, and levelling up unlocks more.</li><li>Play the <b>Daily</b> challenge for double XP and keep your 🔥 streak going.</li><li>Collect badges under ★.</li></ul><p class="small">On a keyboard: 1 to 9 to enter, arrows to move, N for notes, M to mute, Backspace to erase, Ctrl+Z to undo.</p><p class="small">Free from CyrusTech. No ads, no payments, no tracking. Your game is saved on this device only.</p>',[{t:'Close',pri:true}]);
+  dialog('<h2>How to play</h2><ul><li>Fill every row, column and 3×3 box with the numbers 1 to 9, each once.</li><li><b>Killer</b>: the dotted cages must add up to the small number in their corner, and a number can not repeat inside a cage.</li><li><b>Zen mode</b> hides the clock and the mistake counter, so you can play calmly.</li><li>Tap a square, then tap a number below.</li><li><b>Notes</b> switches to pencil marks, so you can jot down the numbers a square might be.</li><li><b>Fill notes</b> pencils in every possible number for you.</li><li>Numbers that clash turn red. The small figure under each number shows how many are left to place.</li><li>A wrong number turns red and counts as a mistake. Clashing numbers turn red too.</li><li><b>Hint</b> fills in the square you picked, or an easy one if none is picked.</li></ul><h3>Scoring and rewards</h3><ul><li>Each solve scores points for the level, plus a bonus for speed if the timer is on (you can switch it off under ★). Hints cost 250 and mistakes 100.</li><li>Earn up to 3 stars: no hints, few mistakes and a quick time.</li><li>Points become XP. Five colour themes are free from the start, and levelling up unlocks more.</li><li>Play the <b>Daily</b> challenge for double XP and keep your 🔥 streak going.</li><li>Collect badges under ★.</li></ul><p class="small">On a keyboard: 1 to 9 to enter, arrows to move, N for notes, P to pause, M to mute, Backspace to erase, Ctrl+Z to undo.</p><p class="small">Free from CyrusTech. No ads, no payments, no tracking. Your game is saved on this device only.</p>',[{t:'Close',pri:true}]);
 }
 function size(){
   const m=document.querySelector('main');
@@ -815,7 +824,8 @@ $('undo').onclick=undo;$('hint').onclick=hint;$('help').onclick=help;
 $('erase').onclick=erase;$('auto').onclick=autoNotes;
 $('notes').onclick=()=>{noteMode=!noteMode;save();render()};
 document.addEventListener('keydown',e=>{
-  if(!$('dlg').hidden){if(e.key==='Escape'){$('dlg').hidden=true;document.body.classList.remove('paused')}return}
+  if(!$('dlg').hidden){if(e.key==='Escape'){$('dlg').hidden=true;document.body.classList.remove('paused');pzUI()}return}
+  if(e.key==='p'||e.key==='P'){pause();return}
   if(document.body.classList.contains('inhome'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
   if(/^[1-9]$/.test(e.key)){input(+e.key);return}
