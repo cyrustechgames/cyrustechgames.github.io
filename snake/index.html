@@ -133,14 +133,14 @@ button.gold:active{box-shadow:0 1px 0 #b88a12}
 .home .mus{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:44px;min-height:44px;animation:none}
 .mus{width:32px;min-height:32px;padding:0;border-radius:9px;display:grid;place-items:center}
 .mus.on,.mute.on{color:#2a1a00;background:#f5b942;border-color:#ffd27a}
-#fin[hidden]{display:none}
+#fin[hidden],#walls[hidden]{display:none}
 .tag{display:inline-block;font-size:12px;font-weight:800;background:rgba(59,108,255,.25);border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .set label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
-.set input{width:22px;height:22px}
+.set input{width:22px;height:22px;flex:none}
 .set small{display:block;opacity:.7;font-size:13px}
 body.light{background:radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 45%,#dde5f5);color:#15254d}
 body.light button:not(.pri):not(.gold):not(.maze){color:#15254d;background:#fff;border-color:#c9d3ea;box-shadow:0 3px 0 #c3cde6}
-body.light .seg button.on{background:#f5b942;color:#2a1a00;border-color:#ffd27a;box-shadow:0 3px 0 #a8761a}
+body.light .seg button.on{background:#f5b942!important;color:#2a1a00!important;border-color:#ffd27a!important;box-shadow:0 3px 0 #a8761a!important}body.light .chip{color:#15254d!important}
 body.light .mus.on,body.light .mute.on{background:#f5b942!important;color:#2a1a00!important}
 body.light .lv{color:#15254d}body.light .xpb{background:rgba(21,37,77,.12)}
 body.light .panel{background:#fff;color:#15254d;box-shadow:0 0 0 1px #d8e0f2,0 20px 60px rgba(20,30,60,.25)}
@@ -162,7 +162,7 @@ body.big .small,body.big .set small{font-size:15px}
 body.big .bd{font-size:16px}body.big .bd b{font-size:17px}
 body.big #msg h2{font-size:30px}body.big #msg p{font-size:17px}
 body.big .stats span,body.big .lv{font-size:16px}
-body.big .toast{font-size:17px}body.big .dcard span{font-size:16px}
+body.big .toast{font-size:17px}body.big .play{font-size:28px;min-height:66px}body.big .dcard span{font-size:16px}
 body.big .mute,body.big .mus,body.big #help{width:40px;min-height:40px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
 </style>
@@ -334,7 +334,7 @@ function ui(){
   const c=cur(),L=lvOf(P.xp),st=streakNow();
   $('score').textContent=score;$('combo').textContent=combo>1?'x'+combo:'';
   $('best').textContent=mode==='daily'?'Goal '+Math.min(eaten,spec.goal)+'/'+spec.goal:mode==='maze'?'Maze '+(spec.maze+1)+' · '+Math.min(eaten,MGOAL)+'/'+MGOAL:'Best '+(P.best[bkey()]||0);
-  $('fin').hidden=!(calmOn()&&(state==='run'||state==='paused'));
+  $('fin').hidden=!(calmOn()&&(state==='run'||state==='paused'));$('walls').hidden=!$('fin').hidden;
   $('diff').textContent=DIFF[c.diff].n;$('walls').textContent=c.wrap?'Wrap':'Walls';
   $('pause').textContent=state==='paused'?'Resume':'Pause';
   $('lvl').textContent='Lv '+L.l;$('xpf').style.width=(100*L.cur/L.need)+'%';
@@ -411,7 +411,7 @@ function mazeDone(){
 const starsFor=e=>STAR.filter(s=>e>=s).length;
 function die(full){
   const calmEnd=full==='calm';if(calmEnd)full=false;
-  state='over';$('fin').hidden=true;if(!full&&!calmEnd){shake=performance.now();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}SFX[full||calmEnd?'win':'die']();
+  state='over';$('fin').hidden=true;$('walls').hidden=false;if(!full&&!calmEnd){shake=performance.now();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}SFX[full||calmEnd?'win':'die']();
   P.games++;if(P.games>=25)award('games25');
   const c=cur(),stars=starsFor(eaten);
   if(stars===3){award('three');if(c.diff===2)award('hard3')}
@@ -636,6 +636,7 @@ function fruit(f,F,shine,now){
   cx.strokeStyle='rgba(20,80,40,.6)';cx.lineWidth=Math.max(1,px*.02);cx.beginPath();cx.moveTo(lx-r*.36,ly+r*.18);cx.lineTo(lx+r*.36,ly-r*.18);cx.stroke();
   if(shine){cx.fillStyle='#fffbe0';for(let i=0;i<4;i++){const a=now/600+i*1.571,d=r*(1.5+.2*Math.sin(now/200+i));star4(x+Math.cos(a)*d,y+Math.sin(a)*d,px*(.09+.04*Math.sin(now/150+i)))}}
 }
+const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()};
 function block(x,y){
   const X=x*px,Y=y*px,i=px*.04;
   cx.fillStyle='rgba(2,6,22,.45)';cx.fillRect(X+px*.1,Y+px*.16,px,px);
