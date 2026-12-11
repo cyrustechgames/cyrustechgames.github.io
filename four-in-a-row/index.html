@@ -701,12 +701,12 @@ function musicStart(){const a=ctx();if(!a||mus)return;const g=a.createGain();g.g
   bar();mus={g,timer:setInterval(bar,6000)}}
 function musicStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.timer);try{m.g.gain.linearRampToValueAtTime(0,AC.currentTime+1);setTimeout(()=>m.g.disconnect(),1200)}catch(e){}}
 function syncMusic(){if(P.music&&P.sound)musicStart();else musicStop()}
-function resetDialog(){dialog(`<h2>Reset stats?</h2><p>This permanently clears your Four in a Row progress on this device: level ${lvlInfo(P.xp).n}, ${P.stars} stars, ${ACH.filter(a=>P.ach[a.id]).length} badges, your unlocked disc colours, daily streak and scores.</p><p class="small">Your settings, like theme and sound, are kept. This can’t be undone.</p>`,
+function resetDialog(){dialog(`<h2>Reset stats?</h2><p>This permanently clears your Four in a Row progress on this device: level ${lvlInfo(P.xp).n}, ${P.stars} stars, ${ACH.filter(a=>P.ach[a.id]).length} badge(s), your unlocked disc colours, daily streak and scores.</p><p class="small">Your settings, like theme and sound, are kept. This can’t be undone.</p>`,
   [{t:'Cancel',f:settingsDialog},{t:'Reset stats',pri:true,f:()=>{
     [KEY,PKEY,KEY+'-seen'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     const d=PDEF();delete d.sound;delete d.music;for(const k of Object.keys(P))if(k!=='sound'&&k!=='music')delete P[k];Object.assign(P,d);
     clearTimeout(aiTimer);thinking=false;score={0:0,1:0,d:0};nextFirst=0;hist=[];fresh(false);buildFront();size();applySkin();render(false);save();saveP();queueCpu();
-    toast('Done','Stats reset')}}]);}
+    if(!$('menu').hidden)openMenu();toast('Done','Stats reset')}}]);}
 function settingsDialog(){const th=PR.theme||'auto';
   const row=(lab,key,opts,cur)=>`<h3>${lab}</h3><div class="opts">${opts.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
   dialog(`<h2>Settings</h2>${row('Sound effects','s',[['on','On'],['off','Off']],P.sound?'on':'off')}
