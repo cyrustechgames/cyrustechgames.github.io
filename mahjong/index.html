@@ -47,7 +47,7 @@ button.pri{background:linear-gradient(180deg,#ffd36b,var(--acc) 55%,#d99a1e);bor
 #mute.off{color:#ffe08a;border-color:rgba(245,185,66,.5)}
 @media(max-width:400px){.bar{gap:4px}.bar button .lb{display:none}.bar button{padding:0 10px}#lvl .lb{display:inline}#help,#mute{width:36px;padding:0}}
 @media(max-width:375px){#lvl svg{display:none}.bar button{padding:0 9px}}
-#board{position:relative;flex:1;width:100%;max-width:1100px;margin:0 auto;overflow:hidden}
+#board{isolation:isolate;position:relative;flex:1;width:100%;max-width:1100px;margin:0 auto;overflow:hidden}
 .t{position:absolute;left:0;top:0;width:calc(var(--tw) - 1px);height:calc(var(--th) - 1px);border-radius:var(--tr);cursor:pointer;
  background:radial-gradient(130% 90% at 22% 10%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 52%),linear-gradient(158deg,var(--f1) 0%,var(--f2) 100%);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset -2px -3px 5px rgba(140,105,50,.16),
@@ -278,6 +278,7 @@ html.norew .xp,html.norew #lvl .lb,html.norew .hlv{display:none}
 <div id="home" hidden></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 
+<script src="../music.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -605,7 +606,7 @@ function render(){
 const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 let bump=false,paused=false;
 function pauseUI(){const show=!!(S&&PR.timer&&!S.zen&&S.started&&!S.won);if(!show)paused=false;$('pause').hidden=!show||paused;$('pz').hidden=!paused;if(paused)$('pzt').textContent='Time '+fmt(S.t|0)}
-function setPause(v){paused=v;if(v)sel=-1;pauseUI();render()}
+function setPause(v){paused=v;if(hasCTM())try{v?CTMusic.pause():CTMusic.resume()}catch(e){}if(v)sel=-1;pauseUI();render()}
 function stats(){
   const left=S.alive.filter(Boolean).length;
   $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;pauseUI();
@@ -828,13 +829,17 @@ function musicTick(){
     const o=AC.createOscillator(),g=AC.createGain(),tt=t+.6+k*2+Math.random();o.type='sine';o.frequency.value=392*Math.pow(2,n/12);
     g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.03,tt+.02);g.gain.exponentialRampToValueAtTime(.0006,tt+2.2);o.connect(g).connect(MBUS);o.start(tt);o.stop(tt+2.3)}
 }
+const hasCTM=()=>typeof CTMusic!=='undefined'&&CTMusic&&typeof CTMusic.sync==='function';
 function music(){
+  if(hasCTM()){if(MT){clearInterval(MT);MT=null}try{CTMusic.sync()}catch(e){}return}
   if(PR.music&&PR.sound){try{audio()}catch(e){return}
     if(!MBUS){MBUS=AC.createGain();MBUS.gain.value=.8;MBUS.connect(BUS)}
     if(!MT){musicTick();MT=setInterval(musicTick,4800)}}
   else if(MT){clearInterval(MT);MT=null}
 }
-document.addEventListener('pointerdown',()=>{if(PR.music&&PR.sound&&!MT)music()},{passive:true});
+document.addEventListener('pointerdown',()=>{if(hasCTM())return;if(PR.music&&PR.sound&&!MT)music()},{passive:true});
+function trackList(){if(!hasCTM()||!CTMusic.tracks)return[];const t=CTMusic.tracks;return Array.isArray(t)?t.map(x=>typeof x==='string'?[x,x]:[x.id,x.label||x.name||x.id]):Object.entries(t).map(([k,v])=>[k,typeof v==='string'?v:(v.label||v.name||k)])}
+function trackPicker(){const l=trackList();if(!l.length)return'';const cur=PF.musicTrack||l[0][0];return'<h3>Music track</h3><div class="grid">'+l.map(([k,n])=>'<button class="opt'+(k===cur?' on':'')+'" data-trk="'+String(k).replace(/"/g,'')+'"><b>'+String(n).replace(/</g,'&lt;')+'</b><small>Shared by all games</small></button>').join('')+'</div>'}
 function settings(){
   const md=PF.theme==='light'?'Light':PF.theme==='dark'?'Dark':'Auto';
   const o=(id,on,t,s)=>'<button class="opt'+(on?' on':'')+'" id="'+id+'"><b>'+t+'</b><small>'+s+'</small></button>';
@@ -846,8 +851,9 @@ function settings(){
     o('s-big',PF.big,'Text: '+(PF.big?'Large':'Normal'),'Bigger words in menus')+
     o('s-rw',RW(),'Rewards '+(RW()?'on':'off'),RW()?'XP, levels and badges shown':'Progress kept quietly')+
     o('s-rm',RM(),'Motion: '+(PF.reduceMotion===undefined?'Auto':PF.reduceMotion?'Reduced':'Full'),'Reduced means simple fades only')+
-    '</div><p class="small">These settings are shared with the other CyrusTech games on this device.</p><h3>This game</h3><div class="grid"><button class="opt" id="s-rst"><b>Reset Mahjong stats</b><small>Clears level, XP, badges, Journey, best scores and the saved game here</small></button></div>',[{t:'Done',pri:1}]);
+    '</div>'+trackPicker()+'<p class="small">These settings are shared with the other CyrusTech games on this device.</p><h3>This game</h3><div class="grid"><button class="opt" id="s-rst"><b>Reset Mahjong stats</b><small>Clears level, XP, badges, Journey, best scores and the saved game here</small></button></div>',[{t:'Done',pri:1}]);
   $('s-rst').onclick=()=>dialog('<h2>Reset Mahjong stats?</h2><p>This clears your Mahjong level, XP, badges, Journey stars, streak, best scores, unlocked styles and the saved game on this device. Your site settings and other games are not touched. This can’t be undone.</p>',[{t:'Cancel',f:settings},{t:'Reset',pri:1,f:resetStats}]);
+  $('pan').querySelectorAll('[data-trk]').forEach(b=>b.onclick=()=>{setPF({musicTrack:b.dataset.trk,music:true,mute:false});settings()});
   $('s-snd').onclick=()=>{toggleSound();settings()};
   $('s-mus').onclick=()=>{const on=!PR.music;setPF(on?{music:true,mute:false}:{music:false});settings()};
   $('s-tmr').onclick=()=>{setPF({timer:!PR.timer});settings()};

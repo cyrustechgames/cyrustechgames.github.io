@@ -1,5 +1,5 @@
 /* CyrusTech Games offline service worker. VERSION and FILES are filled in by build.py. */
-const VERSION = 'abba2d532e';
+const VERSION = 'aa5addc245';
 const CACHE = 'cyrustech-' + VERSION;
 const FILES = ["./", "index.html", "hub.js", "manifest.webmanifest", "solitaire/", "solitaire/index.html", "sudoku/", "sudoku/index.html", "mines/", "mines/index.html", "mahjong/", "mahjong/index.html", "snake/", "snake/index.html", "chess/", "chess/index.html", "draughts/", "draughts/index.html", "four-in-a-row/", "four-in-a-row/index.html", "why-free.html", "prefs.js", "settings.html", "music.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener('install', e => {
