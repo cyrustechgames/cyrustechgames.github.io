@@ -238,6 +238,7 @@ body.light{--ink:#15254d;background:radial-gradient(900px 500px at 15% -10%,rgba
 @keyframes fadein{from{opacity:0}}
 .rm .c,.rm button{transition:none}
 .norw #lvl,.norw .lvcard{display:none}
+.hl{color:#ffe08a}.light .hl{color:#b07812}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -608,7 +609,7 @@ function win(){
   S.win();confetti();
   const G=$('grid');[...G.children].forEach((e,i)=>e.style.setProperty('--w',((i%W)+((i/W)|0))*.025+'s'));G.classList.remove('won');G.offsetWidth;G.classList.add('won');
   show(`<div class="hero"><div class="burst"></div><h2 style="text-align:center">Cleared!</h2>${D.rw?`<div class="stars">${[0,1,2].map(i=>STAR(i<stars).replace('<svg',`<svg style="animation-delay:${.25+i*.22}s"`)).join('')}</div>
-   <div class="score" id="sc">0</div>`:''}<div class="sub">${k} board${timed?' · '+fmt(s):' · untimed'}${recS?' · <b style="color:#ffe08a">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
+   <div class="score" id="sc">0</div>`:''}<div class="sub">${k} board${timed?' · '+fmt(s):' · untimed'}${recS&&D.rw?' · <b class="hl">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
    ${D.rw?xpBox(A,xp)+gotList(got,A):''}
    <div class="bar"><button id="cl">Close</button><button class="pri" id="again">Play again</button></div>`);
   if(D.rw){[0,1,2].forEach(i=>i<stars&&setTimeout(()=>S.star(i),(250+i*220)));countUp($('sc'),score)}
@@ -616,7 +617,7 @@ function win(){
 }
 function xpBox(A,xp){
   const b=A.before,a=A.after;
-  return `<div class="xpbox"><div class="xprow"><span>Level ${a.l}</span><span style="color:#ffe08a">+${xp} XP</span></div><div class="xpbar"><i id="xpf" data-from="${A.up?0:100*b.cur/b.need}" data-to="${100*a.cur/a.need}"></i></div><div class="small" style="margin-top:4px">${a.need-a.cur} XP to level ${a.l+1}</div></div>`;
+  return `<div class="xpbox"><div class="xprow"><span>Level ${a.l}</span><span class="hl">+${xp} XP</span></div><div class="xpbar"><i id="xpf" data-from="${A.up?0:100*b.cur/b.need}" data-to="${100*a.cur/a.need}"></i></div><div class="small" style="margin-top:4px">${a.need-a.cur} XP to level ${a.l+1}</div></div>`;
 }
 function gotList(got,A){
   let h='';
