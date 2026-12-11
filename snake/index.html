@@ -383,7 +383,7 @@ function profile(){
   if(state==='run')pause();
   const L=lvOf(P.xp),st=streakNow(),unlocked=s=>s.badge?P.badges.includes(s.badge):L.l>=s.lv;
   $('pan').innerHTML='<h2>Level '+L.l+'</h2><div class="pxb"><div style="width:'+(100*L.cur/L.need)+'%"></div></div><p class="small">'+L.cur+' of '+L.need+' XP to level '+(L.l+1)+'</p>'+
-   '<div class="kv"><div><b>'+P.games+'</b>rounds</div><div><b>'+P.berries+'</b>berries</div><div><b>'+st+'</b>day streak</div></div>'+
+   '<div class="kv"><div><b>'+P.games+'</b>rounds</div><div><b>'+P.berries+'</b>fruit eaten</div><div><b>'+st+'</b>day streak</div></div>'+
    '<h3>Best scores</h3><div class="kv">'+DIFF.map((d,i)=>'<div><b>'+Math.max(P.best[i+'b']||0,P.best[i+'w']||0)+'</b>'+d.n+'</div>').join('')+'</div>'+
    '<h3>Snake skins</h3><div class="grid">'+SKINS.map(s=>'<button class="sk'+(P.skin===s.id?' sel':'')+'" data-s="'+s.id+'"'+(unlocked(s)?'':' disabled')+'><span style="background:linear-gradient(90deg,'+[0,2,4,6,8].map(i=>s.c(i,8)).join(',')+')"></span>'+s.n+'<small>'+(unlocked(s)?(P.skin===s.id?'Wearing':'Tap to wear'):s.badge?'7 day daily streak':'Level '+s.lv)+'</small></button>').join('')+'</div>'+
    '<h3>Badges '+P.badges.length+' of '+BADGES.length+'</h3><div class="grid">'+BADGES.map(b=>'<div class="bd'+(P.badges.includes(b[0])?'':' off')+'"><b>'+b[1]+'</b>'+b[2]+'</div>').join('')+'</div>'+
@@ -476,7 +476,7 @@ function bake(){
   const S=px*N,r=devicePixelRatio||1;if(!S)return;
   bg=document.createElement('canvas');bg.width=bg.height=Math.round(S*r);
   const b=bg.getContext('2d');b.scale(r,r);const R=rngOf('garden');
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.fillStyle=(x+y)&1?'#16264c':'#1b2e5b';b.fillRect(x*px,y*px,px+.5,px+.5)}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.fillStyle=(x+y)&1?'#1c3163':'#233b74';b.fillRect(x*px,y*px,px+.5,px+.5)}
   const lg=b.createLinearGradient(0,0,0,S);lg.addColorStop(0,'rgba(130,160,255,.12)');lg.addColorStop(1,'rgba(3,6,20,.28)');b.fillStyle=lg;b.fillRect(0,0,S,S);
   b.lineCap='round';
   for(let i=0;i<S*S/90;i++){const x=R()*S,y=R()*S,h=px*(.12+R()*.16),lean=(R()-.5)*px*.12;
