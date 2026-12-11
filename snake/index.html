@@ -407,7 +407,8 @@ function help(){
    '<li>Don\'t hit your tail. With Walls on, the edges are out too. Normal scores double, and Hard adds rocks and scores triple.</li>'+
    '<li>Earn 1, 2 or 3 stars per round at '+STAR.join(', ')+' fruit. Every round earns XP toward your next level, and new levels unlock snake skins.</li>'+
    '<li>The daily challenge is a new board each day. Today: eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?' with wrap edges':' with walls')+'. Finish it on back-to-back days to build a streak.</li>'+
-   '<li>Swipe anywhere or use the arrow pad on a phone. On a computer, use the arrow keys or W A S D. Space pauses.</li></ul>'+
+   '<li>On a phone, swipe anywhere or use the arrow pad.</li>'+
+   '<li>On a computer: arrow keys or W A S D to steer, Space or Enter to start and pause, P to pause, M to mute, Esc for the menu. Click the game once first if the keys do nothing.</li></ul>'+
    '<p class="small">Free, no ads, no tracking. Your progress stays on this device.</p>'+
    '<div class="bar"><button class="pri" id="close">Play</button></div>';
   $('dlg').hidden=false;$('close').onclick=()=>{$('dlg').hidden=true};$('close').focus();
@@ -590,12 +591,16 @@ function loop(t){
 
 const KM={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3};
 addEventListener('keydown',e=>{
-  if(!$('home').hidden&&$('dlg').hidden){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('hplay').click()}return}
-  if(!$('dlg').hidden){if(e.key==='Escape'){$('dlg').hidden=true;e.preventDefault()}return}
-  if(e.key in KM){e.preventDefault();turn(KM[e.key])}
-  else if(e.key===' '){e.preventDefault();state==='run'||state==='paused'?pause():start()}
-  else if(e.key==='Enter'&&state!=='run'&&state!=='paused')start();
+  const k=e.key,act=k==='Enter'||k===' ';
+  if(!$('dlg').hidden){if(k==='Escape'){e.preventDefault();$('dlg').hidden=true;if(state==='over')home()}return}
+  if(!$('home').hidden){if(act||k in KM){e.preventDefault();$('hplay').click()}else if(k==='m'||k==='M')toggleMute();return}
+  if(k in KM){e.preventDefault();turn(KM[k])}
+  else if(act){e.preventDefault();if(state==='run'||state==='paused')pause();else if(state!=='count')start()}
+  else if(k==='p'||k==='P'){if(state==='run'||state==='paused')pause()}
+  else if(k==='m'||k==='M')toggleMute();
+  else if(k==='Escape'){e.preventDefault();cdTok++;if(state==='count'){state='ready';$('msg').classList.remove('cd')}home()}
 });
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('header button,#pad button');if(b)b.blur()});
 let t0=null;
 const area=$('wrap');
 area.addEventListener('pointerdown',e=>{t0=[e.clientX,e.clientY];e.preventDefault()});
