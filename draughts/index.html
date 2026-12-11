@@ -77,7 +77,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .pc.dead{opacity:0;transition:opacity .35s .1s}
 .pc.dead i{transform:scale(.4) rotate(40deg)}
 .spark{position:absolute;width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);border-radius:50%;pointer-events:none;z-index:6}
-.pl{width:min(100%,640px);display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:14px;background:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);transition:box-shadow .3s,border-color .3s}
+.pl{width:min(100%,var(--plw,640px));display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:14px;background:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);transition:box-shadow .3s,border-color .3s}
 .pl.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 18px rgba(59,108,255,.35)}
 .pl .av{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.5)}
 .pl .av.c{background:radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 50%,var(--a3))}
@@ -145,6 +145,16 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .panel{text-align:left}.pl>div{text-align:left;flex:1}
 [data-mode=light] .panel button{color:#15254d}[data-mode=light] .panel button.pri,[data-mode=light] .panel .seg button.on{color:#1a1200}
 .big .panel{max-width:440px}
+.rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ro{display:flex;gap:4px}.ro .rb{flex:1;min-height:50px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;line-height:1.15;padding:0 10px;font-size:15px}
+.ro .rb small{font-size:12px;opacity:.7;font-weight:400}
+.ro.on .rb{background:linear-gradient(#ffe08a,#f5b942);color:#1a1200;border-color:#ffe08a}
+.ib{width:34px;min-height:50px;padding:0;font-size:17px;flex:none}
+.tipbox{font-size:13.5px;line-height:1.35;opacity:.9;margin:2px 2px 0;text-align:left;min-height:3.6em}
+.tipbox b{color:var(--acc)}[data-mode=light] .tipbox b{color:#a86f00}
+.side main{display:grid;grid-template-columns:270px auto;grid-template-rows:auto 1fr auto auto auto;column-gap:20px;row-gap:10px;justify-content:center;align-content:center}
+.side #pT{grid-column:1;grid-row:1}.side #wrap{grid-column:2;grid-row:1/6}.side #pB{grid-column:1;grid-row:3}.side #msg{grid-column:1;grid-row:4;text-align:left}.side #daily{grid-column:1;grid-row:5;text-align:left}
+.bl main{padding:4px 3px 8px;gap:6px}.bl .pl{padding:5px 10px}.bl .pl .av{width:24px;height:24px}
 #msg{min-height:24px;font-size:16px;font-weight:600;text-align:center}
 #msg b{color:var(--acc)}
 .ovl{position:fixed;inset:0;background:rgba(4,8,20,.72);display:grid;place-items:center;padding:20px;z-index:5000}
@@ -218,8 +228,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   <div class="hero" aria-hidden="true"><div class="pc w k" style="transform:translate(18%,6%) rotate(-8deg)"><i></i></div><div class="pc c k" style="transform:translate(78%,22%) rotate(6deg)"><i></i></div><div class="pc c" style="transform:translate(-30%,70%)"><i></i></div><div class="pc w" style="transform:translate(128%,82%)"><i></i></div></div>
   <div class="hlv"><span id="hLv"></span><div class="xp"><b id="hXp"></b></div></div>
   <button id="hCont" class="pri wide">Continue game</button>
-  <div class="hcard"><div class="ht">Rules</div><div class="seg two" id="hVar"></div></div>
-  <div class="hcard"><div class="ht">1 Player <small>against the computer</small></div><div class="seg" id="hSeg"></div><button id="h1" class="pri wide">Play</button></div>
+  <div class="hcard"><div class="ht">Rules</div><div class="rl" id="hVar"></div><p class="tipbox" id="hVarTip" aria-live="polite"></p></div>
+  <div class="hcard"><div class="ht">1 Player <small>against the computer</small></div><div class="seg" id="hSeg"></div><p class="tipbox" id="hLvTip"></p><button id="h1" class="pri wide">Play</button></div>
   <button id="h2" class="wide">2 Players on this device</button>
   <div class="hrow"><button id="hLearn">Learn the rules</button><button id="hHelp">How to play</button></div>
   <div class="hrow three"><button id="hSty">Board &amp; pieces</button><button id="hProf">Rewards</button><button id="hSet">Settings</button></div>
@@ -232,56 +242,80 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 /* ---------- engine ---------- */
 /* board: n*n cells (n=8 English, n=10 International), 1 own man, 2 own king, -1/-2 opponent. Side 1 starts at the bottom and moves up. */
 const DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]];
+/* rule sets: n board size, back = men capture backwards, fly = flying kings, max = must take the most,
+   promo: 'stop' crowned and turn ends | 'end' crowned only if the move ends there | 'king' crowned at once and keeps capturing as a king,
+   forced = capturing is compulsory, noKings = men cannot capture kings, ita = Italian tie-break order */
+const RULES={
+ en:{n:8,back:0,fly:0,max:0,promo:'stop',forced:1,name:'English / British',sub:'8×8 · forced capture',tip:'The classic British game. Men move and capture forwards only. Kings move one square in any direction. If you can capture you must, but you can choose which capture. A man that reaches the far row is crowned and its turn ends.'},
+ casual:{n:8,back:0,fly:0,max:0,promo:'stop',forced:0,name:'Casual',sub:'8×8 · captures optional',tip:'English rules, but capturing is optional, so you are never forced to take. Relaxed, and good for learning.'},
+ intl:{n:10,back:1,fly:1,max:1,promo:'end',forced:1,name:'International',sub:'10×10 · take the most',tip:'The world championship game: 20 pieces each on a 10×10 board. Men capture backwards as well as forwards, kings fly any distance, and you must make the capture that takes the most pieces. A man is crowned only if it ends its move on the far row.'},
+ brazil:{n:8,back:1,fly:1,max:1,promo:'end',forced:1,name:'Brazilian',sub:'8×8 · international rules',tip:'International rules on an 8×8 board with 12 pieces each: backward captures, flying kings, and you must take the most pieces.'},
+ russian:{n:8,back:1,fly:1,max:0,promo:'king',forced:1,name:'Russian',sub:'8×8 · flying kings',tip:'Men capture backwards and kings fly. Capturing is compulsory, but you can choose any capture. A man that reaches the far row in the middle of a capture is crowned at once and carries on capturing as a king.'},
+ pool:{n:8,back:1,fly:1,max:0,promo:'end',forced:1,name:'Pool',sub:'8×8 · American pool',tip:'Popular in the USA. Men capture backwards and kings fly. Capturing is compulsory, but you can choose which. A man that reaches the far row mid-capture keeps jumping as a man if it can, and is crowned only if it finishes there.'},
+ italian:{n:8,back:0,fly:0,max:1,promo:'stop',forced:1,noKings:1,ita:1,name:'Italian',sub:'8×8 · men can’t take kings',tip:'Men move and capture forwards only and can never capture a king. Kings move one square. You must take the most pieces; if that ties, you must capture with a king, then take the most kings.'}};
+let RS=RULES.en;
+function setRules(id){RS=RULES[id]||RULES.en;return RS}
 const sizeOf=b=>b.length===100?10:8;
 function initBoard(n){n=n||8;const rows=n===10?4:3,b=new Array(n*n).fill(0);for(let s=0;s<n*n;s++){const r=Math.floor(s/n),c=s%n;if((r+c)&1){if(r<rows)b[s]=-1;else if(r>=n-rows)b[s]=1}}return b}
 function dirsOf(p){return Math.abs(p)===2?DIRS:(p>0?DIRS.slice(0,2):DIRS.slice(2))}
-function jumps(b,n,from,p,cur,path,taken,out){
-  const side=Math.sign(p),king=Math.abs(p)===2,intl=n===10,r0=Math.floor(cur/n),c0=cur%n,inb=(r,c)=>r>=0&&r<n&&c>=0&&c<n;
+function jumps(b,n,from,p,cur,path,taken,out,kd){
+  const side=Math.sign(p),king=Math.abs(p)===2,r0=Math.floor(cur/n),c0=cur%n,inb=(r,c)=>r>=0&&r<n&&c>=0&&c<n,last=side>0?0:n-1;
   let any=false;
-  for(const[dr,dc]of (intl||king)?DIRS:dirsOf(p)){
-    if(king&&intl){
+  for(const[dr,dc]of (RS.back||king)?DIRS:dirsOf(p)){
+    if(king&&RS.fly){
       let r=r0+dr,c=c0+dc;
       while(inb(r,c)&&(!b[r*n+c]||r*n+c===from)){r+=dr;c+=dc}
       if(!inb(r,c))continue;
       const m=r*n+c;
       if(Math.sign(b[m])===side||taken.includes(m))continue;
       let r2=r+dr,c2=c+dc;
-      while(inb(r2,c2)&&(!b[r2*n+c2]||r2*n+c2===from)){const t=r2*n+c2;any=true;jumps(b,n,from,p,t,path.concat(t),taken.concat(m),out);r2+=dr;c2+=dc}
+      while(inb(r2,c2)&&(!b[r2*n+c2]||r2*n+c2===from)){const t=r2*n+c2;any=true;jumps(b,n,from,p,t,path.concat(t),taken.concat(m),out,kd);r2+=dr;c2+=dc}
       continue;
     }
     const r=r0+dr,c=c0+dc,r2=r+dr,c2=c+dc;
     if(!inb(r2,c2))continue;
     const m=r*n+c,t=r2*n+c2,q=b[m];
     if(!q||Math.sign(q)===side||taken.includes(m))continue;
+    if(RS.noKings&&!king&&Math.abs(q)===2)continue;
     if(b[t]&&t!==from)continue;
     any=true;
     const np=path.concat(t),nt=taken.concat(m);
-    if(!intl&&!king&&r2===(side>0?0:n-1))out.push({path:np,caps:nt});
-    else jumps(b,n,from,p,t,np,nt,out);
+    if(!king&&r2===last&&RS.promo==='stop')out.push({path:np,caps:nt});
+    else if(!king&&r2===last&&RS.promo==='king')jumps(b,n,from,p*2,t,np,nt,out,1);
+    else jumps(b,n,from,p,t,np,nt,out,kd);
   }
-  if(!any&&taken.length)out.push({path,caps:taken});
+  if(!any&&taken.length)out.push(kd?{path,caps:taken,k:1}:{path,caps:taken});
 }
 function gen(b,side){
-  const n=sizeOf(b),N2=n*n,intl=n===10;let caps=[];const steps=[];
+  const n=sizeOf(b),N2=n*n;let caps=[];const steps=[];
   for(let s=0;s<N2;s++){
     const p=b[s];if(!p||Math.sign(p)!==side)continue;
-    jumps(b,n,s,p,s,[s],[],caps);
-    if(caps.length)continue;
+    jumps(b,n,s,p,s,[s],[],caps,0);
+    if(caps.length&&RS.forced)continue;
     const r0=Math.floor(s/n),c0=s%n;
     for(const[dr,dc]of dirsOf(p)){let r=r0+dr,c=c0+dc;
-      while(r>=0&&r<n&&c>=0&&c<n&&!b[r*n+c]){steps.push({path:[s,r*n+c],caps:[]});if(!(intl&&Math.abs(p)===2))break;r+=dr;c+=dc}}
+      while(r>=0&&r<n&&c>=0&&c<n&&!b[r*n+c]){steps.push({path:[s,r*n+c],caps:[]});if(!(RS.fly&&Math.abs(p)===2))break;r+=dr;c+=dc}}
   }
-  if(intl&&caps.length){const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx)}
+  if(RS.max&&caps.length){
+    const mx=Math.max(...caps.map(m=>m.caps.length));caps=caps.filter(m=>m.caps.length===mx);
+    if(RS.ita&&caps.length>1){
+      const kc=m=>m.caps.filter(c=>Math.abs(b[c])===2).length,fk=m=>{const i=m.caps.findIndex(c=>Math.abs(b[c])===2);return i<0?99:i};
+      if(caps.some(m=>Math.abs(b[m.path[0]])===2))caps=caps.filter(m=>Math.abs(b[m.path[0]])===2);
+      const mk=Math.max(...caps.map(kc));caps=caps.filter(m=>kc(m)===mk);
+      const ef=Math.min(...caps.map(fk));caps=caps.filter(m=>fk(m)===ef);
+    }
+  }
+  if(!RS.forced)return caps.concat(steps);
   return caps.length?caps:steps;
 }
 function apply(b,m){
   const n=sizeOf(b),nb=b.slice(),f=m.path[0],t=m.path[m.path.length-1];let p=nb[f];nb[f]=0;
   for(const c of m.caps)nb[c]=0;
-  if(Math.abs(p)===1&&Math.floor(t/n)===(p>0?0:n-1))p*=2;
+  if(Math.abs(p)===1&&(m.k||Math.floor(t/n)===(p>0?0:n-1)))p*=2;
   nb[t]=p;return nb;
 }
 function evalB(b,side){
-  const n=sizeOf(b),kv=n===10?320:165,mid=(n-1)/2;let s=0,cm=0,wm=0;
+  const n=sizeOf(b),kv=RS.fly?(n===10?320:270):165,mid=(n-1)/2;let s=0,cm=0,wm=0;
   for(let i=0;i<n*n;i++){const p=b[i];if(!p)continue;const r=Math.floor(i/n),c=i%n,a=Math.abs(p);let v;
     if(a===1){v=100+(p>0?n-1-r:r)*4;if((p>0&&r===n-1)||(p<0&&r===0))v+=10}
     else{v=kv;v-=(Math.abs(mid-r)+Math.abs(mid-c))*2}
@@ -325,7 +359,7 @@ function aiMove(b,side,lv){
   const m=rootSearch(b,side,L.d,L.noise);deadline=0;return m;
 }
 /* expose for tests */
-window.DraughtsEngine={initBoard,gen,apply,aiMove,evalB};
+window.DraughtsEngine={initBoard,gen,apply,aiMove,evalB,setRules,RULES};
 
 /* ---------- game ---------- */
 const $=id=>document.getElementById(id);
@@ -349,8 +383,8 @@ const pos=s=>'translate('+(s%NB)*100+'%,'+Math.floor(s/NB)*100+'%)';
 const PCS=()=>NB===10?20:12;
 
 function newGame(){
-  const b=initBoard(variant==='intl'?10:8),ids=b.map((p,i)=>p?i+1:0);
-  G={b,ids,turn:1,quiet:0,last:null,over:null,moves:0,st:{undos:0,kings:0,jump:0}};hist=[];sel=null;
+  setRules(variant);const b=initBoard(RS.n),ids=b.map((p,i)=>p?i+1:0);
+  G={b,ids,turn:1,quiet:0,last:null,over:null,moves:0,st:{undos:0,kings:0,jump:0},rules:variant};hist=[];sel=null;
   for(const k in els){els[k].remove();delete els[k]}
   buildSquares(sizeOf(b));
   after();
@@ -359,12 +393,12 @@ function cpuSide(){return mode==='cpu'?-1:0}
 function human(){return !G.over&&G.turn!==cpuSide()}
 
 function render(){
-  if(!G)return;buildSquares(sizeOf(G.b));
+  if(!G)return;setRules(G.rules||(G.b.length===100?'intl':'en'));buildSquares(sizeOf(G.b));
   const prev=sel&&sel.pre?sel.pre:null;
   sqs.forEach(d=>d.classList.remove('t','last'));
   if(G.last)G.last.forEach(s=>sqs[s].classList.add('last'));
   const legal=human()?gen(G.b,G.turn):[];
-  const mustCap=legal.length&&legal[0].caps.length;
+  const mustCap=RS.forced&&legal.length&&legal[0].caps.length;
   const live=new Set();
   for(let s=0;s<G.b.length;s++){
     const id=G.ids[s];if(!id)continue;live.add(String(id));
@@ -384,7 +418,7 @@ function render(){
   stats();msg(legal);hud();
   const bar=(side,el)=>{const nm=mode==='cpu'?(side===1?'You':'Computer'):sideName(side),cl=side===1?'c':'w',lost=mode==='learn'?0:PCS()-count(-side);
     el.className='pl'+(!G.over&&G.turn===side?' on':'');
-    el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='learn'?'':(NB===10?'International · ':'')+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':''))+count(side)+(count(side)===1?' piece':' pieces')+'</small></div><span class="tk" aria-label="'+lost+' captured">'+('<i class="'+(side===1?'w':'c')+'"></i>').repeat(lost)+'</span>'};
+    el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='learn'?'':(G.rules&&G.rules!=='en'?RS.name+' · ':'')+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':''))+count(side)+(count(side)===1?' piece':' pieces')+'</small></div><span class="tk" aria-label="'+lost+' captured">'+('<i class="'+(side===1?'w':'c')+'"></i>').repeat(lost)+'</span>'};
   bar(-1,$('pT'));bar(1,$('pB'));
   $('undo').disabled=busy||!hist.length||!!G.over;
   $('hint').disabled=busy||!human()||mode==='learn';
@@ -400,7 +434,7 @@ function msg(legal){
   if(G.over){m.innerHTML=G.over.text;return}
   const who=mode==='cpu'?(G.turn===1?'Your turn':'Computer is thinking…'):(G.turn===1?'<b>'+sideName(1)+'</b> to move':'<b>'+sideName(-1)+'</b> to move');
   let extra='';
-  if(human()&&legal.length&&legal[0].caps.length)extra=sel&&sel.pre.length>1?' · keep jumping':' · you must capture';
+  if(human()&&RS.forced&&legal.length&&legal[0].caps.length)extra=sel&&sel.pre.length>1?' · keep jumping':' · you must capture';
   m.innerHTML=who+extra;
 }
 
@@ -453,7 +487,7 @@ function commit(m){
     if(promo0)burst(t,['#ffe066','#ffc533','#fff6c8','#fff'],18);
     setTimeout(()=>lessonDone(m,b0,G.b),450);return;
   }
-  const promo=man&&(Math.floor(t/NB)===(G.b[f]>0?0:NB-1));
+  const promo=man&&(m.k||Math.floor(t/NB)===(G.b[f]>0?0:NB-1));
   if(G.turn===1&&mode==='cpu'){G.st=G.st||{undos:0,kings:0,jump:0};if(promo)G.st.kings++;G.st.jump=Math.max(G.st.jump,m.caps.length)}
   sfx(m.caps.length?(m.caps.length>1?'combo':'cap'):'move');if(promo)setTimeout(()=>sfx('king'),120);
   G.b=apply(G.b,m);
@@ -590,7 +624,7 @@ function reward(w){
   const rows=[],newAch=[];let pts=0,stars=0,daily=false;
   if(mode!=='cpu'){pts=40;rows.push(['Game played',40])}
   else if(r.win){
-    const base=[100,250,500][lvl]*(NB===10?1.5:1);rows.push([LEVELS[lvl].n+(NB===10?' international':'')+' win',base]);pts+=base;
+    const base=[100,250,500][lvl]*(NB===10?1.5:1);rows.push([LEVELS[lvl].n+(G.rules&&G.rules!=='en'?' '+RS.name:'')+' win',base]);pts+=base;
     const lp=Math.round(r.left*15*12/PCS());rows.push(['Pieces kept ('+r.left+')',lp]);pts+=lp;
     if(r.kings){rows.push(['Kings made',r.kings*25]);pts+=r.kings*25}
     if(r.jump>=2){rows.push(['Multi-jump',r.jump*30]);pts+=r.jump*30}
@@ -695,6 +729,8 @@ function settings(){
   dialog('<h2>Settings</h2>'+
     '<h3>Appearance</h3>'+seg('theme',[['auto','Auto'],['light','Light'],['dark','Dark']],th)+
     '<h3>Text size</h3>'+seg('big',[['false','Normal'],['true','Large']],!!pf.big)+
+    '<h3>Board size</h3>'+seg('bsize',[['s','Small'],['m','Medium'],['l','Large']],P.bsize||'m')+
+    '<p class="small">Large fills as much of the screen as it can.</p>'+
     '<h3>Sound</h3>'+seg('sound',[['true','On'],['false','Muted']],soundOn())+
     '<h3>Background music</h3>'+seg('music',[['true','On'],['false','Off']],!!pf.music)+
     '<p class="small">Calm music, off unless you turn it on. It only plays when sound is on.</p>'+
@@ -710,6 +746,7 @@ function settings(){
     if(k==='reset')return dialog('<h2>Reset Draughts stats?</h2><p>This clears your level, XP, points, stars, badges, daily streak, win record and saved game for Draughts only. Your site settings stay as they are. This can\u2019t be undone.</p>',[{t:'Cancel',f:settings},{t:'Reset stats',pri:1,f:resetStats}]);if(k==='learn'){$('dlg').hidden=true;return lesson(0)}
     if(k==='theme')setPrefs({theme:v==='auto'?undefined:v});
     else if(k==='big')setPrefs({big:v==='true'});
+    else if(k==='bsize'){P.bsize=v;psave();layout()}
     else if(k==='sound')setPrefs({mute:v!=='true'});
     else if(k==='music')setPrefs({music:v==='true'});
     else if(k==='rewards'){setPrefs({rewards:v==='true'});render()}
@@ -773,8 +810,8 @@ const LESSONS=[
  {t:'International: flying kings',n:10,pcs:[[9,0,2],[5,4,-1],[0,9,-1]],txt:'International kings fly any distance along a diagonal, and capture from far away. Take the piece in the middle.',goal:m=>m.caps.length>0,ok:'Flying kings are very strong, so protect your back row.'},
  {t:'International: take the most',n:10,pcs:[[6,3,1],[5,2,-1],[5,4,-1],[3,6,-1]],txt:'You must choose the capture that takes the most pieces. Only the double capture is allowed here.',goal:m=>m.caps.length>=2,ok:'You’ve finished the rules trainer!'}];
 function lesson(i){
-  const L=LESSONS[i],b=new Array(L.n*L.n).fill(0);L.pcs.forEach(([r,c,v])=>b[r*L.n+c]=v);
-  mode='learn';G={b,ids:b.map((p,k)=>p?k+1:0),turn:1,quiet:0,last:null,over:null,moves:0,st:{undos:0,kings:0,jump:0},lesson:i};
+  const L=LESSONS[i],b=new Array(L.n*L.n).fill(0);setRules(L.n===10?'intl':'en');L.pcs.forEach(([r,c,v])=>b[r*L.n+c]=v);
+  mode='learn';G={b,ids:b.map((p,k)=>p?k+1:0),turn:1,quiet:0,last:null,over:null,moves:0,st:{undos:0,kings:0,jump:0},lesson:i,rules:L.n===10?'intl':'en'};
   hist=[];sel=null;for(const k in els){els[k].remove();delete els[k]}
   buildSquares(L.n);$('home').hidden=true;render();
 }
@@ -789,7 +826,7 @@ function lessonDone(m,b0,b1){
   dialog('<h2>Nice!</h2><p>'+L.ok+'</p>',[{t:'Menu',f:()=>home(true)},{t:'Next lesson',pri:1,f:()=>lesson(i+1)}]);
 }
 function save(){if(mode==='learn')return;try{localStorage.setItem(KEY,JSON.stringify({G,hist:hist.slice(-120),mode:mode==='learn'?'cpu':mode,lvl,score,variant}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.G&&o.G.b){G=o.G;hist=o.hist||[];mode=o.mode==='two'?'two':'cpu';variant=o.variant==='intl'?'intl':'en';lvl=[0,1,2].includes(o.lvl)?o.lvl:1;score=Object.assign(score,o.score||{});return true}}catch(e){}return false}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.G&&o.G.b){G=o.G;hist=o.hist||[];mode=o.mode==='two'?'two':'cpu';variant=RULES[o.variant]?o.variant:'en';lvl=[0,1,2].includes(o.lvl)?o.lvl:1;score=Object.assign(score,o.score||{});return true}}catch(e){}return false}
 
 function dialog(html,btns){
   const p=$('pan');p.innerHTML=html+'<div class="bar">'+btns.map((b,i)=>'<button data-i="'+i+'"'+(b.pri?' class="pri"':'')+'>'+b.t+'</button>').join('')+'</div>';
@@ -803,7 +840,9 @@ function help(){
   '<li><b>Kings:</b> a piece that reaches the far side is crowned and can move forwards and backwards.</li>'+
   '<li><b>Winning:</b> take all the other side’s pieces, or leave them with no move.</li></ul>'+
   '<p>Pieces with a ring around them are the ones that must capture. Undo takes back your last move. International rules (10×10) are in the menu: every piece can capture backwards, kings fly any distance, and you must take the most pieces. Try Learn the rules for a quick walkthrough. Hint shows a good move. Using either halves the points for that game.</p>'+
-  '<h3>Points and rewards</h3><p>Beat the computer to score points: more for harder levels, pieces kept, kings, multi-jumps and quick wins. Undo halves the points. Earn up to 3 stars: win, win without Undo or Hint, and keep 6 or more pieces.</p><p>Points are XP. Choose from 5 boards and 5 piece sets under Style, and level up to unlock more, collect badges, and keep a streak going with the daily challenge. Tap the <b>Lv</b> button to see it all. Menu lets you change level or switch to 2 players.</p>'+
+  '<h3>Rule sets</h3>'+Object.values(RULES).map(r=>'<p><b>'+r.name+'</b> ('+r.sub+'): '+r.tip+'</p>').join('')+'<p class="small">Pick the rules on the main menu. Tap ⓘ next to a rule set to read about it, or hover over it with a mouse.</p>'+
+  '<h3>Options</h3><ul><li><b>Easy, Medium, Hard:</b> how far ahead the computer thinks.</li><li><b>2 Players:</b> take turns on one device.</li><li><b>Hint:</b> shows a good move (halves that game\u2019s points).</li><li><b>Undo:</b> takes back your last move (also halves points).</li><li><b>Learn the rules:</b> short hands-on lessons.</li><li><b>Settings:</b> light or dark, larger text, board size, sound, music, rewards, motion, board and pieces.</li></ul>'+
+  '<h3>Points and rewards</h3><p>Beat the computer to score points: more for harder levels, pieces kept, kings, multi-jumps and quick wins. Undo halves the points. Earn up to 3 stars: win, win without Undo or Hint, and keep 6 or more pieces.</p><p>Points are XP. Choose from 5 boards and 5 piece sets (and Small, Medium or Large board size) in Settings, and level up to unlock more, collect badges, and keep a streak going with the daily challenge. Tap the <b>Lv</b> button to see it all. Menu lets you change level or switch to 2 players.</p>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your game is saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }
@@ -835,8 +874,12 @@ function home(show){
   $('hDaily').innerHTML=P.daily.last===today()?'Daily challenge done ✓ · streak '+P.daily.streak:'Today’s challenge: <b>'+dailyNow().t+'</b>';
   $('hSeg').innerHTML=LEVELS.map((x,i)=>'<button data-l="'+i+'" class="'+(i===lvl?'on':'')+'">'+x.n+'<small>'+('★'.repeat(P.stars['l'+i]||0)||'&nbsp;')+'</small></button>').join('');
   $('hSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{lvl=+b.dataset.l;sfx('move');home(true)});
-  $('hVar').innerHTML=[['en','English','8×8 board'],['intl','International','10×10 board']].map(v=>'<button data-v="'+v[0]+'" class="'+(variant===v[0]?'on':'')+'">'+v[1]+'<small>'+v[2]+'</small></button>').join('');
-  $('hVar').querySelectorAll('button').forEach(b=>b.onclick=()=>{variant=b.dataset.v;sfx('move');home(true)});
+  $('hVar').innerHTML=Object.entries(RULES).map(([k,r])=>'<div class="ro'+(variant===k?' on':'')+'"><button class="rb" data-v="'+k+'" title="'+r.tip.replace(/"/g,'&quot;')+'">'+r.name+'<small>'+r.sub+'</small></button><button class="ib" data-i="'+k+'" aria-label="About '+r.name+'">ⓘ</button></div>').join('');
+  const tipR=k=>{$('hVarTip').innerHTML='<b>'+RULES[k].name+':</b> '+RULES[k].tip};tipR(variant);
+  $('hVar').querySelectorAll('.rb').forEach(b=>{b.onclick=()=>{variant=b.dataset.v;sfx('move');home(true)};b.onmouseenter=b.onfocus=()=>tipR(b.dataset.v);b.onmouseleave=()=>tipR(variant)});
+  $('hVar').querySelectorAll('.ib').forEach(b=>b.onclick=()=>{tipR(b.dataset.i);sfx('move')});
+  const LT=['Relaxed: the computer looks a couple of moves ahead and sometimes slips.','Solid: thinks about five moves ahead. A fair fight.','Tough: searches deeply and punishes mistakes. More points if you win.'];
+  $('hSeg').querySelectorAll('button').forEach((b,i)=>{b.title=LT[i];b.onmouseenter=b.onfocus=()=>{$('hLvTip').textContent=LT[i]};b.onmouseleave=()=>{$('hLvTip').textContent=LT[lvl]}});$('hLvTip').textContent=LT[lvl];
   H.hidden=false;
 }
 const startNew=m=>{mode=m;newGame();home(false)};
@@ -855,11 +898,14 @@ $('me').onclick=profile;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
 function layout(){
-  const m=document.querySelector('main'),w=$('wrap'),W=w.clientWidth;let used=0;
-  for(const c of m.children)if(c!==w)used+=c.offsetHeight+8;
-  const H=m.clientHeight-used-20,bs=Math.max(200,Math.floor(Math.min(W,H,640)));w.style.height=bs+'px';
-  const b=$('board');b.style.setProperty('--bs',bs+'px');b.style.setProperty('--pad',Math.round(bs*.045)+'px');b.style.setProperty('--u',(bs/100).toFixed(2)+'px');
-  grid.style.setProperty('--s','12.5%');
+  const m=document.querySelector('main'),w=$('wrap'),mw=m.clientWidth-20,mh=m.clientHeight-16;
+  const side=mw>=mh+300&&mw>760;document.body.classList.toggle('side',side);
+  let used=0;if(!side)for(const c of m.children)if(c!==w)used+=c.offsetHeight+8;
+  const sz=P.bsize||'m',W=side?mw-290:w.clientWidth,H=side?mh:m.clientHeight-used-(sz==='l'?6:16);
+  const cap=sz==='s'?Math.min(480,W*.82,H*.82):sz==='l'?1e5:Math.min(820,W,H);
+  const bs=Math.max(200,Math.floor(Math.min(W,H,cap)));w.style.height=bs+'px';w.style.width=side?bs+'px':'';
+  const b=$('board');b.style.setProperty('--bs',bs+'px');b.style.setProperty('--pad',Math.round(bs*(sz==='l'?.028:.045))+'px');b.style.setProperty('--u',(bs/100).toFixed(2)+'px');
+  document.documentElement.style.setProperty('--plw',side?'270px':Math.max(bs,Math.min(W,340))+'px');document.body.classList.toggle('bl',sz==='l');
 }
 window.layoutNow=layout;const ro=new ResizeObserver(layout);ro.observe(document.querySelector('main'));
 applyTheme();layout();

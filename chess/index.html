@@ -41,6 +41,15 @@ button.pri{background:linear-gradient(180deg,#ffe08a,#f5b942);border-color:#f5b9
 #mute svg{display:block;margin:auto}
 .dot{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--acc);color:#2a1a00;font-size:12px;padding:0 5px;margin-left:5px;text-align:center}
 #main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px 8px 8px;min-height:0}
+body.land #main{display:grid;grid-template-columns:auto minmax(240px,300px);grid-template-rows:auto auto 1fr;grid-template-areas:"f t" "f b" "f i";align-content:center;justify-content:center;column-gap:18px;row-gap:10px}
+body.land #frame{grid-area:f}body.land #ptop{grid-area:t}body.land #pbot{grid-area:b}body.land #info{grid-area:i;align-self:start}
+body.land .prow,body.land #info{width:100%}
+body.land #mv{white-space:normal;overflow:visible;max-height:40vh;overflow-y:auto}
+body.land #srow{flex-wrap:wrap}
+body.bl #main{padding:2px 0 6px;gap:4px}
+body.bl #frame{border-radius:10px}
+:root{--fp:10px}
+#bszb{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;font-size:15px}
 .prow{width:var(--bsz);display:flex;align-items:center;gap:8px;height:34px;font-size:14px;font-weight:600;padding:0 10px 0 4px;border-radius:17px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);transition:background .3s,box-shadow .3s}
 .prow.on{background:rgba(59,108,255,.18);box-shadow:0 0 0 1px rgba(245,185,66,.55),0 0 20px rgba(59,108,255,.35)}
 .prow .av{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2d4a8a,#0c1631);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
@@ -50,8 +59,8 @@ button.pri{background:linear-gradient(180deg,#ffe08a,#f5b942);border-color:#f5b9
 .prow .cap svg.b{stroke:#cfe3e6}
 .prow .adv{opacity:.75;font-size:13px}
 .prow .turn{display:none}
-#frame{padding:calc(var(--bsz)*.028);border-radius:16px;background:linear-gradient(145deg,var(--fr1),var(--fr2));box-shadow:0 18px 40px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.12) inset,0 -3px 0 rgba(0,0,0,.35) inset;position:relative}
-#frame::after{content:"";position:absolute;inset:calc(var(--bsz)*.028 - 3px);border-radius:6px;border:1.5px solid rgba(245,185,66,.55);pointer-events:none}
+#frame{padding:var(--fp);border-radius:16px;background:linear-gradient(145deg,var(--fr1),var(--fr2));box-shadow:0 18px 40px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.12) inset,0 -3px 0 rgba(0,0,0,.35) inset;position:relative}
+#frame::after{content:"";position:absolute;inset:calc(var(--fp) - 3px);border-radius:6px;border:1.5px solid rgba(245,185,66,.55);pointer-events:none}
 #board{position:relative;width:var(--bsz);height:var(--bsz);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 22px rgba(0,0,0,.25);touch-action:none}
 .sq{position:relative;background:var(--l) var(--tl);background-size:calc(var(--bsz)) calc(var(--bsz))}
 .sq.dk{background:var(--d) var(--td);background-size:calc(var(--bsz)) calc(var(--bsz))}
@@ -135,7 +144,7 @@ svg.pc.ghost{opacity:.3}
 #fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5500}
 @media (prefers-reduced-motion:reduce){#fx{display:none}.sq.chk::before{animation:none}.no,.stars span,.newb li{animation:none;opacity:1;transform:none}}
 
-#arrow{position:absolute;left:calc(var(--bsz)*.028);top:calc(var(--bsz)*.028);width:var(--bsz);height:var(--bsz);pointer-events:none;z-index:6;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#arrow{position:absolute;left:var(--fp);top:var(--fp);width:var(--bsz);height:var(--bsz);pointer-events:none;z-index:6;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 #arrow[hidden]{display:none}
 .prow{position:relative}
 .bub{position:absolute;left:44px;top:calc(100% + 6px);z-index:30;background:#fffdf8;color:#1b1e25;font-weight:600;font-size:14px;padding:7px 12px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.35);max-width:78%;animation:bub .3s cubic-bezier(.2,1.4,.4,1)}
@@ -273,7 +282,7 @@ body.rm .tag{animation:fadeout 1.5s linear forwards!important}
   <div class="prow" id="ptop"><span class="av"></span><span class="nm"></span><span class="cap"></span><span class="adv"></span><span class="clk" hidden></span><div class="bub" id="bub" hidden></div></div>
   <div id="frame"><div id="board"></div><div id="pzv" hidden><b>Paused</b><span>The clock is stopped.</span><button id="resume" class="pri"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>Resume</button></div><svg id="arrow" viewBox="0 0 8 8" hidden><defs><marker id="ah" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z" fill="#f5b942"/></marker></defs><line id="arl" stroke="#f5b942" stroke-width=".17" stroke-linecap="round" marker-end="url(#ah)" opacity=".9"/></svg></div>
   <div class="prow" id="pbot"><span class="av"></span><span class="nm"></span><span class="cap"></span><span class="adv"></span><span class="clk" hidden></span></div>
-  <div id="info"><div id="srow"><div id="status"></div><button id="pause" hidden aria-label="Pause the clock"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause</button></div><div id="mv"></div><div id="rbar" hidden><button id="rfirst" class="ic" aria-label="First move">⏮</button><button id="rprev" class="ic" aria-label="Previous move">◀</button><button id="rplay" class="ic" aria-label="Play">▶</button><button id="rnext" class="ic" aria-label="Next move">▶▶</button><button id="rlast" class="ic" aria-label="Last move">⏭</button><span id="rpn"></span><button id="rdone" class="pri">Done</button></div></div>
+  <div id="info"><div id="srow"><div id="status"></div><button id="bszb" aria-label="Change board size"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg><span id="bszl">Medium</span></button><button id="pause" hidden aria-label="Pause the clock"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pause</button></div><div id="mv"></div><div id="rbar" hidden><button id="rfirst" class="ic" aria-label="First move">⏮</button><button id="rprev" class="ic" aria-label="Previous move">◀</button><button id="rplay" class="ic" aria-label="Play">▶</button><button id="rnext" class="ic" aria-label="Next move">▶▶</button><button id="rlast" class="ic" aria-label="Last move">⏭</button><span id="rpn"></span><button id="rdone" class="pri">Done</button></div></div>
 </div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 <div id="home" hidden></div>
@@ -729,10 +738,15 @@ function names(t){
 // ---------- layout + render
 const board=$('board'),SQ=[];
 for(let i=0;i<64;i++){const d=document.createElement('div');d.className='sq';d.style.backgroundPosition=((i&7)/7*100)+'% '+((i>>3)/7*100)+'%';board.appendChild(d);SQ.push(d)}
+const BSZ={s:'Small',m:'Medium',l:'Large'};
 function layout(){
-  const m=$('main'),W=m.clientWidth-16,H=m.clientHeight-34*2-44-34;
-  const s=Math.max(200,Math.floor(Math.min(W,H,680)/1.06/8)*8);
-  document.documentElement.style.setProperty('--bsz',s+'px');
+  const z=PR.bsize||'m';document.body.classList.toggle('bl',z==='l');
+  const m=$('main'),land=m.clientWidth>m.clientHeight+340&&m.clientWidth>=760;document.body.classList.toggle('land',land);
+  const W=land?m.clientWidth-340:m.clientWidth-(z==='l'?0:16),H=land?m.clientHeight-24:m.clientHeight-34*2-44-(z==='l'?16:34);
+  const fpk=z==='l'?.012:.028,cap=z==='s'?480:z==='m'?640:2000,base=Math.min(W,H,cap)*(z==='s'?.78:1);
+  const s=Math.max(200,Math.floor(base/(1+2*fpk)/8)*8),r=document.documentElement.style;
+  r.setProperty('--bsz',s+'px');r.setProperty('--fp',Math.max(4,Math.round(s*fpk))+'px');
+  const l=$('bszl');if(l)l.textContent=BSZ[z];
 }
 const vis=i=>G.flip?63-i:i; // visual index -> square
 function render(){
@@ -1060,6 +1074,7 @@ function settingsDialog(){
   const B=(k,v,cur,t)=>'<button data-k="'+k+'" data-v="'+v+'" class="'+(cur===v?'on':'')+'">'+t+'</button>';
   const th=PF.theme||'auto';
   dialog('<h2>Settings</h2><h3>Appearance</h3><div class="seg">'+B('th','auto',th,'Auto')+B('th','light',th,'Light')+B('th','dark',th,'Dark')+'</div><p class="small">Auto follows your phone. This setting is shared by all CyrusTech games.</p>'+
+    '<h3>Board size</h3><div class="seg">'+B('bs','s',PR.bsize||'m','Small')+B('bs','m',PR.bsize||'m','Medium')+B('bs','l',PR.bsize||'m','Large')+'</div>'+
     '<h3>Text size</h3><div class="seg">'+B('big','0',PF.big?'1':'0','Normal')+B('big','1',PF.big?'1':'0','Large')+'</div>'+
     '<h3>Sound</h3><div class="seg">'+B('snd','1',muted()?'0':'1','On')+B('snd','0',muted()?'0':'1','Muted')+'</div>'+
     '<h3>Background music</h3><div class="seg">'+B('mus','0',PF.music?'1':'0','Off')+B('mus','1',PF.music?'1':'0','On')+'</div><p class="small">Calm, gentle music made on your device. It only plays when sound is on.</p>'+
@@ -1071,6 +1086,7 @@ function settingsDialog(){
     else if(k==='big'){setPF({big:v==='1'});layout()}
     else if(k==='snd'){setPF({mute:v==='0'});muteBtn();musicWanted()?musicOn():musicOff()}
     else if(k==='mus'){setPF({music:v==='1'});musicWanted()?musicOn():musicOff()}
+    else if(k==='bs'){PR.bsize=v;saveP();layout();if(G)render()}
     else if(k==='rew'){setPF({rewards:v==='1'})}
     else if(k==='tim'){setPF({timer:v==='1'})}
     else if(k==='rmo'){setPF({reduceMotion:v==='auto'?undefined:v==='1'})}
@@ -1120,6 +1136,7 @@ $('new').onclick=()=>{if(RP!==null)replay(false);showHome()};
 $('rfirst').onclick=()=>{clearInterval(rpT);seekRP(0)};$('rprev').onclick=()=>{clearInterval(rpT);seekRP(RP-1)};$('rnext').onclick=()=>{clearInterval(rpT);seekRP(RP+1)};$('rlast').onclick=()=>{clearInterval(rpT);seekRP(G.sans.length)};
 $('rplay').onclick=()=>{if(rpT){clearInterval(rpT);rpT=0;$('rplay').textContent='▶';return}if(RP>=G.sans.length)seekRP(0);$('rplay').textContent='❚❚';rpT=setInterval(()=>{if(RP>=G.sans.length){clearInterval(rpT);rpT=0;$('rplay').textContent='▶';return}seekRP(RP+1)},1000)};
 $('rdone').onclick=()=>replay(false);
+$('bszb').onclick=()=>{const o=['s','m','l'],z=o[(o.indexOf(PR.bsize||'m')+1)%3];PR.bsize=z;saveP();layout();if(G)render();snd('tap')};
 $('pause').onclick=()=>{if(!G||!G.clock||G.over)return;G.paused=true;sel=-1;save();render();snd('tap')};
 $('resume').onclick=()=>{if(!G)return;G.paused=false;lastT=Date.now();save();render();snd('tap')};
 $('mute').onclick=()=>{setPF({mute:!muted()});muteBtn();if(!muted()){snd('ach');musicOn()}else musicOff();toast(muted()?'Sound off':'Sound on')};
