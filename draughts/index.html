@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--felt:#15254d;--felt2:#0a1330;--ink:#f4f1ea;--acc:#f5b942;--acc2:#ffe08a;--glow:#3b6cff;--lt:#e8dcc4;--dk:#1b2d5c;--hl:#2a3f78;--card:#fffdf8;--a1:#ffe9a8;--a2:#f5b942;--a3:#d99a1f;--a4:#9c6a05;--b1:#fff;--b2:#f6f1e6;--b3:#ddd5c4;--b4:#b9b09d}
+:root{color-scheme:dark;--pfa:none;--pfb:none;--pfs:auto;--txl:none;--txd:none;--frt:none;--fr:#3e2213;--felt:#15254d;--felt2:#0a1330;--ink:#f4f1ea;--acc:#f5b942;--acc2:#ffe08a;--glow:#3b6cff;--lt:#e8dcc4;--dk:#1b2d5c;--hl:#2a3f78;--card:#fffdf8;--a1:#ffe9a8;--a2:#f5b942;--a3:#d99a1f;--a4:#9c6a05;--b1:#fff;--b2:#f6f1e6;--b3:#ddd5c4;--b4:#b9b09d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;height:100dvh;background:radial-gradient(90% 60% at 50% 40%,rgba(59,108,255,.10),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),radial-gradient(130% 90% at 50% 0%,#22386e,var(--felt) 45%,#060b1a);color:var(--ink);font:16px/1.4 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -28,20 +28,21 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.35}
 button.pri{background:linear-gradient(#ffe08a,var(--acc) 55%,#e0a024);border-color:#d99a1f;color:#1a1200;box-shadow:0 3px 0 #9c6a05,0 0 18px rgba(245,185,66,.25)}
 button:active{transform:translateY(1px)}
-#snd{margin-left:auto;width:44px;padding:0;display:grid;place-items:center}
+#sty{margin-left:auto}
+#snd{width:44px;padding:0;display:grid;place-items:center}
 #help{width:40px;padding:0}
 @media(max-width:420px){.bar button{padding:0 11px}}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 10px 12px;min-height:0}
 #wrap{flex:none;width:100%;display:grid;place-items:center}
 #board{position:relative;width:var(--bs);height:var(--bs);border-radius:calc(var(--u)*2.6);padding:var(--pad);
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(135deg,#6b3d22,#3e2213 55%,#2a160b);
+ background:var(--frt) 0 0/180px 180px,var(--fr);
  box-shadow:0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,0,0,.55),0 calc(var(--u)*1) 0 #1c0e06,inset 0 2px 1px rgba(255,220,180,.35),inset 0 -2px 2px rgba(0,0,0,.5)}
 #board::before{content:"";position:absolute;inset:calc(var(--pad)*.45);border-radius:calc(var(--u)*1.6);border:1px solid rgba(255,214,160,.28);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
 #board.won{animation:glow 1.6s ease-in-out 3}
 @keyframes glow{50%{box-shadow:0 0 calc(var(--u)*8) rgba(255,176,32,.75),0 calc(var(--u)*1) 0 #1c0e06}}
 #grid{position:relative;width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:calc(var(--u)*.8);overflow:hidden;box-shadow:0 0 0 2px #1c0e06,inset 0 0 calc(var(--u)*4) rgba(0,0,0,.35)}
-.sq{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.06)),var(--lt);background-size:240px 240px,100% 100%,auto}
-.sq.d{background-color:var(--dk);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.18));cursor:pointer}
+.sq{position:relative;background:var(--txl),linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.06)),var(--lt);background-size:240px 240px,100% 100%,auto}
+.sq.d{background-color:var(--dk);background-image:var(--txd),linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.18));cursor:pointer}
 .sq.last{background-color:var(--hl);box-shadow:inset 0 0 0 calc(var(--u)*.5) rgba(255,214,120,.45),inset 0 0 calc(var(--u)*3) rgba(255,214,120,.25)}
 .sq.t::after{content:"";position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff1c2,var(--acc) 60%,#d99a1f);box-shadow:0 0 0 calc(var(--u)*.6) rgba(59,108,255,.28),0 0 calc(var(--u)*3) rgba(59,108,255,.6);animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(.78);opacity:.75}}
@@ -51,11 +52,11 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .pc i{display:block;width:100%;height:100%;border-radius:50%;position:relative;transition:transform .2s cubic-bezier(.3,1.4,.5,1);
  background:radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.16) 48% 50%,rgba(255,255,255,.22) 51% 52%,transparent 53%),
   radial-gradient(circle,transparent 0 24%,rgba(0,0,0,.12) 25% 26%,transparent 27%),
-  radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 48%,var(--a3) 100%);
+  var(--pfa),radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 48%,var(--a3) 100%);background-size:auto,auto,var(--pfs),auto;
  box-shadow:0 var(--h) 0 var(--a4),0 calc(var(--h)*.5) 0 var(--a3),inset 0 calc(var(--u)*-.5) calc(var(--u)*1) rgba(0,0,0,.28),inset 0 calc(var(--u)*.3) calc(var(--u)*.4) rgba(255,255,255,.55)}
 .pc.w i{background:radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.12) 48% 50%,rgba(255,255,255,.5) 51% 52%,transparent 53%),
   radial-gradient(circle,transparent 0 24%,rgba(0,0,0,.08) 25% 26%,transparent 27%),
-  radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 48%,var(--b3) 100%);
+  var(--pfb),radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 48%,var(--b3) 100%);background-size:auto,auto,var(--pfs),auto;
  box-shadow:0 var(--h) 0 var(--b4),0 calc(var(--h)*.5) 0 var(--b3),inset 0 calc(var(--u)*-.5) calc(var(--u)*1) rgba(0,0,0,.2),inset 0 calc(var(--u)*.3) calc(var(--u)*.4) rgba(255,255,255,.9)}
 .pc.k.c i{box-shadow:0 var(--h) 0 var(--a4),0 calc(var(--h)*.5) 0 var(--a3),0 calc(var(--h)*.5 - 1px) 0 rgba(255,255,255,.35),inset 0 calc(var(--u)*-.5) calc(var(--u)*1) rgba(0,0,0,.28),inset 0 calc(var(--u)*.3) calc(var(--u)*.4) rgba(255,255,255,.55)}
 .pc.k.w i{box-shadow:0 var(--h) 0 var(--b4),0 calc(var(--h)*.5) 0 var(--b3),0 calc(var(--h)*.5 - 1px) 0 rgba(0,0,0,.18),inset 0 calc(var(--u)*-.5) calc(var(--u)*1) rgba(0,0,0,.2),inset 0 calc(var(--u)*.3) calc(var(--u)*.4) rgba(255,255,255,.9)}
@@ -105,6 +106,16 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrow button{min-height:46px}
 .hd{font-size:14px;opacity:.85;margin:4px 0 0}.hd b{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.hero,.hin{animation:none}.home{transition:none}}
+.stys{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 10px}
+.sty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;min-height:0;height:auto;border-radius:14px;font-size:13px;line-height:1.15;text-align:center}
+.sty b{font-size:13px}.sty small{font-size:11px;opacity:.75;font-weight:400}
+.sty.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(245,185,66,.35)}
+.sty:disabled{opacity:.55}
+.mb{display:grid;grid-template-columns:repeat(3,1fr);width:66px;height:66px;padding:5px;border-radius:7px;background:var(--frt) 0 0/120px 120px,var(--fr);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.mb i{background:var(--txl) 0 0/120px 120px,var(--lt)}.mb i.d{background:var(--txd) 0 0/120px 120px,var(--dk)}
+.mpc{display:flex;height:66px;align-items:center}
+.mpc i{width:42px;height:42px;border-radius:50%;margin:0 -5px;box-shadow:0 4px 0 var(--a4),0 6px 8px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.55);background:var(--pfa) 0 0/60px 60px,radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.16) 48% 50%,transparent 51%),radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 48%,var(--a3))}
+.mpc i.w{box-shadow:0 4px 0 var(--b4),0 6px 8px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.8);background:var(--pfb) 0 0/60px 60px,radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.12) 48% 50%,transparent 51%),radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 48%,var(--b3))}
 #msg{min-height:24px;font-size:16px;font-weight:600;text-align:center}
 #msg b{color:var(--acc)}
 .ovl{position:fixed;inset:0;background:rgba(4,8,20,.72);display:grid;place-items:center;padding:20px;z-index:5000}
@@ -159,6 +170,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <button id="menu">Menu</button>
     <button id="undo">Undo</button>
     <button id="hint">Hint</button>
+    <button id="sty" aria-label="Board and pieces">Style</button>
     <button id="snd" aria-label="Sound"></button>
     <button id="help" aria-label="Help">?</button>
   </div>
@@ -178,7 +190,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
   <button id="hCont" class="pri wide">Continue game</button>
   <div class="hcard"><div class="ht">1 Player <small>against the computer</small></div><div class="seg" id="hSeg"></div><button id="h1" class="pri wide">Play</button></div>
   <button id="h2" class="wide">2 Players on this device</button>
-  <div class="hrow"><button id="hProf">Rewards &amp; themes</button><button id="hHelp">How to play</button></div>
+  <div class="hrow"><button id="hSty">Board &amp; pieces</button><button id="hProf">Rewards</button></div>
+  <button id="hHelp">How to play</button>
   <p id="hDaily" class="hd"></p>
 </div></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
@@ -426,17 +439,48 @@ const need=L=>75*L*(L-1);            /* total XP to reach level L: 2=150, 3=450,
 function levelOf(x){let L=1;while(x>=need(L+1))L++;return L}
 const TITLES=['Beginner','Beginner','Learner','Player','Tactician','Strategist','Expert','Master','Grandmaster','Champion','Legend'];
 const title=L=>TITLES[Math.min(L,TITLES.length-1)];
+const svgU=f=>'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'>"+f+"</filter><rect width='100%' height='100%' filter='url(#n)'/></svg>").replace(/'/g,'%27')+'")';
+const TX={
+ grain:svgU("<feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .45 0'/>"),
+ grainL:svgU("<feTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .3 0'/>"),
+ marble:svgU("<feTurbulence type='turbulence' baseFrequency='0.011 0.024' numOctaves='5' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .25 0 0 0 0 .26 0 0 0 0 .3 -4 0 0 0 .95'/>"),
+ marbleL:svgU("<feTurbulence type='turbulence' baseFrequency='0.011 0.024' numOctaves='5' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .95 0 0 0 0 .95 0 0 0 0 .92 -4 0 0 0 .8'/>"),
+ stone:svgU("<feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/>"),
+ none:'none'};
+const FR={
+ walnut:['linear-gradient(135deg,#6b3d22,#3e2213 55%,#2a160b)','grain'],
+ ebony:['linear-gradient(135deg,#3b261a,#1a0f08 55%,#0d0704)','grainL'],
+ stone:['linear-gradient(135deg,#4a4d55,#26282e 55%,#17181c)','marble'],
+ slate:['linear-gradient(135deg,#3d4652,#232a33 55%,#151a20)','stone'],
+ gold:['linear-gradient(135deg,#ffe9a8,#e0a024 40%,#9c6a05 75%,#d99a1f)','grain'],
+ navy:['linear-gradient(135deg,#22386e,#111d3d 55%,#0a1330)','grainL']};
+/* id kept from older saves: 'coral' = Gold & Ivory, 'gold' = Coral & Navy, 'teal' = Midnight, 'night' = Teal */
 const PIECES=[
  {id:'coral',n:'Gold & Ivory',lv:1,a:['#ffe9a8','#f5b942','#d99a1f','#9c6a05'],b:['#ffffff','#f6f1e6','#ddd5c4','#b9b09d'],na:'Gold',nb:'Ivory'},
+ {id:'classic',n:'Red & Black',lv:1,a:['#ff8a8a','#d62f3a','#a3111f','#6e0912'],b:['#73737d','#2e2e36','#19191e','#050507'],na:'Red',nb:'Black'},
+ {id:'wood',n:'Maple & Walnut',lv:1,fin:'wood',a:['#f8e2b8','#e2b878','#c08f4f','#8a5f2c'],b:['#9a6a48','#5e3a22','#432614','#26150a'],na:'Maple',nb:'Walnut'},
+ {id:'marble',n:'Marble',lv:1,fin:'marble',a:['#ffffff','#f1f1f3','#d5d6db','#a9abb3'],b:['#62656e','#2a2c33','#1a1b20','#08090b'],na:'White',nb:'Black'},
+ {id:'mint',n:'Mint & Plum',lv:1,a:['#c9f7e2','#5fd3a7','#2fae83','#1f7d5d'],b:['#c69ad9','#8a4fa6','#6b3585','#4a2160'],na:'Mint',nb:'Plum'},
  {id:'gold',n:'Coral & Navy',lv:3,a:['#ffa184','#ff7a59','#e25a37','#b8432a'],b:['#6d8ccf','#2f4f8f','#1f3a70','#12254b'],na:'Coral',nb:'Navy'},
- {id:'mint',n:'Mint & Plum',lv:5,a:['#c9f7e2','#5fd3a7','#2fae83','#1f7d5d'],b:['#c69ad9','#8a4fa6','#6b3585','#4a2160'],na:'Mint',nb:'Plum'},
- {id:'ruby',n:'Ruby & Pearl',lv:8,a:['#ff8a9a','#e0314b','#b81d35','#7d0f20'],b:['#ffffff','#e9eef5','#c7d1de','#8d9aae'],na:'Ruby',nb:'Pearl'}];
+ {id:'ruby',n:'Ruby & Pearl',lv:5,a:['#ff8a9a','#e0314b','#b81d35','#7d0f20'],b:['#ffffff','#e9eef5','#c7d1de','#8d9aae'],na:'Ruby',nb:'Pearl'},
+ {id:'metal',n:'Silver & Bronze',lv:8,a:['#ffffff','#d9dde3','#a8afb9','#6c7480'],b:['#f3c592','#c07a3a','#965624','#5f3212'],na:'Silver',nb:'Bronze'}];
 const BOARDS=[
- {id:'teal',n:'Midnight',lv:1,lt:'#e8dcc4',dk:'#1b2d5c',hl:'#2a3f78'},
- {id:'walnut',n:'Walnut',lv:2,lt:'#ecd3a8',dk:'#8a5a33',hl:'#a8703f'},
- {id:'slate',n:'Slate',lv:4,lt:'#dfe3e8',dk:'#46525f',hl:'#5d6d7e'},
- {id:'night',n:'Teal',lv:6,lt:'#e8dcc4',dk:'#1d5a66',hl:'#2c7480'},
- {id:'rose',n:'Rose',lv:10,lt:'#fbe3e0',dk:'#b5536a',hl:'#c96a80'}];
+ {id:'teal',n:'Midnight',lv:1,lt:'#e8dcc4',dk:'#1b2d5c',hl:'#2a3f78',tl:'grain',td:'grainL',fr:'walnut'},
+ {id:'classic',n:'Classic wood',lv:1,lt:'#f0d6a8',dk:'#a5683a',hl:'#c07f48',tl:'grain',td:'grain',fr:'walnut'},
+ {id:'walnut',n:'Walnut',lv:1,lt:'#d8a96e',dk:'#5a3420',hl:'#7a4a2c',tl:'grain',td:'grain',fr:'ebony'},
+ {id:'marble',n:'Marble',lv:1,lt:'#f4f2ee',dk:'#2e5145',hl:'#3f6a5b',tl:'marble',td:'marbleL',fr:'stone'},
+ {id:'slate',n:'Slate',lv:1,lt:'#cdd2d9',dk:'#3c4652',hl:'#56657a',tl:'stone',td:'stone',fr:'slate'},
+ {id:'night',n:'Teal',lv:4,lt:'#e8dcc4',dk:'#1d5a66',hl:'#2c7480',tl:'grain',td:'grainL',fr:'walnut'},
+ {id:'rose',n:'Rose',lv:6,lt:'#fbe3e0',dk:'#b5536a',hl:'#c96a80',tl:'marble',td:'marbleL',fr:'stone'},
+ {id:'royal',n:'Royal gold',lv:10,lt:'#f6e7bd',dk:'#15254d',hl:'#2a3f78',tl:'grain',td:'grainL',fr:'gold'}];
+function themeVars(pc,bd){
+  const v={};pc.a.forEach((c,i)=>v['--a'+(i+1)]=c);pc.b.forEach((c,i)=>v['--b'+(i+1)]=c);
+  v['--pfa']=pc.fin==='wood'?TX.grain:pc.fin==='marble'?TX.marble:'none';
+  v['--pfb']=pc.fin==='wood'?TX.grainL:pc.fin==='marble'?TX.marbleL:'none';
+  v['--pfs']=pc.fin==='wood'?'36px 36px':pc.fin==='marble'?'48px 48px':'auto';
+  Object.assign(v,{'--lt':bd.lt,'--dk':bd.dk,'--hl':bd.hl,'--txl':TX[bd.tl],'--txd':TX[bd.td],'--fr':FR[bd.fr][0],'--frt':TX[FR[bd.fr][1]]});
+  return v;
+}
 const ACH=[
  ['first','First win','Beat the computer once'],
  ['med','Sharp','Win on Medium'],
@@ -463,9 +507,8 @@ function dayNum(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),
 function dailyNow(){return DAILY[dayNum()%DAILY.length]}
 function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d)}
 function applyTheme(){
-  const pc=PIECES.find(x=>x.id===P.theme)||PIECES[0],bd=BOARDS.find(x=>x.id===P.board)||BOARDS[0],st=document.documentElement.style;
-  pc.a.forEach((c,i)=>st.setProperty('--a'+(i+1),c));pc.b.forEach((c,i)=>st.setProperty('--b'+(i+1),c));
-  st.setProperty('--lt',bd.lt);st.setProperty('--dk',bd.dk);st.setProperty('--hl',bd.hl);
+  const pc=PIECES.find(x=>x.id===P.theme)||PIECES[0],bd=BOARDS.find(x=>x.id===P.board)||BOARDS[0],st=document.documentElement.style,v=themeVars(pc,bd);
+  for(const k in v)st.setProperty(k,v[k]);
 }
 function sideName(s){const pc=PIECES.find(x=>x.id===P.theme)||PIECES[0];return s===1?pc.na:pc.nb}
 function hud(){
@@ -540,14 +583,27 @@ function profile(){
   LEVELS.map((x,i)=>'<div><span>Best on '+x.n+'</span><b style="color:#e0a000">'+st('l'+i)+'</b></div>').join('')+'</div>'+
   '<h3>Today’s challenge</h3><p>'+dailyNow().t+(P.daily.last===today()?' ✓ done':'')+'</p>'+
   '<h3>Badges ('+Object.keys(P.ach).length+'/'+ACH.length+')</h3><div class="badges">'+ACH.map(a=>'<div class="badge'+(P.ach[a[0]]?' got':'')+'"><b>'+a[1]+'</b>'+a[2]+'</div>').join('')+'</div>'+
-  '<h3>Pieces</h3>'+sw(PIECES,'theme')+'<h3>Board</h3>'+sw(BOARDS,'board')+
+  '<h3>Board &amp; pieces</h3><div class="themes"><button data-k="style">Choose board &amp; pieces</button></div>'+
   '<h3>Sound</h3><div class="themes"><button data-k="sound" class="'+(P.sound?'on':'')+'">'+(P.sound?'Sound on':'Sound off')+'</button></div>'+
   '<p class="small">Everything here is saved on this device only.</p>';
   dialog(html,[{t:'Done',pri:1}]);
   $('pan').querySelectorAll('.themes button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.k==='style')return style();
     if(b.dataset.k==='sound')P.sound=!P.sound;else P[b.dataset.k]=b.dataset.v;
     psave();applyTheme();render();profile();sndBtn();sfx('move');
   });
+}
+function style(){
+  const L=levelOf(P.xp);
+  const css=v=>Object.entries(v).map(([k,x])=>k+':'+x.replace(/"/g,"'")).join(';');
+  const pc0=PIECES.find(x=>x.id===P.theme)||PIECES[0],bd0=BOARDS.find(x=>x.id===P.board)||BOARDS[0];
+  const card=(x,key,v)=>{const ok=L>=x.lv,on=P[key]===x.id;
+    const prev=key==='board'?'<span class="mb">'+[0,1,2,3,4,5,6,7,8].map(i=>'<i class="'+(i%2?'d':'')+'"></i>').join('')+'</span>':'<span class="mpc"><i class="c"></i><i class="w"></i></span>';
+    return '<button class="sty'+(on?' on':'')+'" data-k="'+key+'" data-v="'+x.id+'"'+(ok?'':' disabled')+' style="'+css(v)+'">'+prev+'<b>'+x.n+'</b>'+(ok?(on?'<small>In use</small>':''):'<small>🔒 Level '+x.lv+'</small>')+'</button>'};
+  const html='<h2>Board &amp; pieces</h2><h3>Board</h3><div class="stys">'+BOARDS.map(b=>card(b,'board',themeVars(pc0,b))).join('')+'</div>'+
+    '<h3>Pieces</h3><div class="stys">'+PIECES.map(p=>card(p,'theme',themeVars(p,bd0))).join('')+'</div><p class="small">Locked styles unlock as you level up.</p>';
+  dialog(html,[{t:'Done',pri:1}]);
+  $('pan').querySelectorAll('.sty').forEach(b=>b.onclick=()=>{P[b.dataset.k]=b.dataset.v;psave();applyTheme();render();sfx('move');const sc=$('pan').scrollTop;style();$('pan').scrollTop=sc});
 }
 let AC=null,OUT=null,NB=null;
 function audio(){
@@ -597,7 +653,7 @@ function help(){
   '<li><b>Kings:</b> a piece that reaches the far side is crowned and can move forwards and backwards.</li>'+
   '<li><b>Winning:</b> take all the other side’s pieces, or leave them with no move.</li></ul>'+
   '<p>Pieces with a ring around them are the ones that must capture. Undo takes back your last move. Hint shows a good move. Using either halves the points for that game.</p>'+
-  '<h3>Points and rewards</h3><p>Beat the computer to score points: more for harder levels, pieces kept, kings, multi-jumps and quick wins. Undo halves the points. Earn up to 3 stars: win, win without Undo or Hint, and keep 6 or more pieces.</p><p>Points are XP. Level up to unlock new piece and board colours, collect badges, and keep a streak going with the daily challenge. Tap the <b>Lv</b> button to see it all. Menu lets you change level or switch to 2 players.</p>'+
+  '<h3>Points and rewards</h3><p>Beat the computer to score points: more for harder levels, pieces kept, kings, multi-jumps and quick wins. Undo halves the points. Earn up to 3 stars: win, win without Undo or Hint, and keep 6 or more pieces.</p><p>Points are XP. Choose from 5 boards and 5 piece sets under Style, and level up to unlock more, collect badges, and keep a streak going with the daily challenge. Tap the <b>Lv</b> button to see it all. Menu lets you change level or switch to 2 players.</p>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your game is saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }
@@ -634,7 +690,7 @@ const startNew=m=>{mode=m;newGame();home(false)};
 $('hCont').onclick=()=>{sfx('move');home(false)};
 $('h1').onclick=()=>{sfx('move');startNew('cpu')};
 $('h2').onclick=()=>{sfx('move');startNew('two')};
-$('hProf').onclick=profile;$('hHelp').onclick=help;
+$('hProf').onclick=profile;$('hHelp').onclick=help;$('hSty').onclick=style;$('sty').onclick=style;
 $('help').onclick=help;
 const SPK=['<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'];
 function sndBtn(){const b=$('snd');b.innerHTML=SPK[P.sound?1:0];b.setAttribute('aria-label',P.sound?'Sound on, tap to mute':'Muted, tap for sound');b.setAttribute('aria-pressed',String(!P.sound))}

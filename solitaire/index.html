@@ -110,10 +110,11 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
 .badge{border-radius:12px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#22386e,#0a1330);font-size:13px;line-height:1.2}
 .badge i{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(135deg,#ffe08a,#f5b942);color:#1a1200;font-style:normal;font-size:20px;font-weight:800}
 .badge.off{opacity:.45}.badge.off i{background:#2a3b66;color:#8090b8}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
 .pick button{height:auto;min-height:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600}
 .pick button.on{outline:3px solid var(--acc)}
-.mini{position:relative;width:40px;height:56px;border-radius:6px;border:3px solid #fffdf8;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mini{position:relative;width:58px;height:82px;border-radius:7px;border:3px solid #fffdf8;box-shadow:0 2px 8px rgba(0,0,0,.45);display:block}
+svg.mini{border:0;overflow:hidden}
 .sw{width:56px;height:40px;border-radius:8px}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .stat div{background:linear-gradient(180deg,#22386e,#0a1330);border-radius:12px;padding:8px 4px}
@@ -198,7 +199,7 @@ const BADGES=[['first','First win','1'],['wins10','10 wins','10'],['wins50','50 
   ['three','Three stars','★'],['fast','Win in under 3 minutes','3m'],['pure','Win with no undo or hint','✓'],['combo5','Combo x5','x5'],
   ['k1','Score 1,000 in a game','1k'],['daily1','First daily challenge','D'],['streak3','3-day daily streak','3d'],['streak7','7-day daily streak','7d'],
   ['lvl5','Reach level 5','L5'],['lvl10','Reach level 10','L10']];
-const BACKS=[['coral','Navy gold',1,'#15254d','#c99a3a','#0a1330'],['coral2','Coral',2,'#ff7a59','#e6603e','#123f48'],['tide','Tide',3,'#1f6f7c','#2b8a99','#ff7a59'],['gold','Gold',5,'#c9962e','#e8b84a','#23356b'],['night','Night',8,'#1d2547','#33407a','#c9962e'],['ember','Ember','streak7','#c2185b','#ff7a59','#5a1030'],['royal','Royal',12,'#58309c','#6a3fb5','#c9962e']];
+const BACKS=[['coral','Navy gold',1],['wood','Wood inlay',1],['deco','Art deco',1],['floral','Floral',1],['celestial','Celestial',1],['coral2','Coral',2,'#ff7a59','#e6603e','#123f48'],['tide','Tide',3,'#1f6f7c','#2b8a99','#ff7a59'],['gold','Gold',5,'#c9962e','#e8b84a','#23356b'],['night','Night',8,'#1d2547','#33407a','#c9962e'],['ember','Ember','streak7','#c2185b','#ff7a59','#5a1030'],['royal','Royal',12,'#58309c','#6a3fb5','#c9962e']];
 const TABLES=[['teal','Navy',1,'#15254d'],['plum','Plum',2,'#4a2346'],['slate','Slate',4,'#3a434f'],['wine','Wine',6,'#581828'],['moss','Moss',9,'#304a21'],['midnight','Teal','hard','#123f48']];
 const suit=id=>Math.floor(id/13),rank=id=>id%13+1,red=id=>suit(id)===1||suit(id)===2;
 const $=id=>document.getElementById(id);
@@ -213,7 +214,7 @@ function loadMe(){let o={};try{o=JSON.parse(localStorage.getItem(PKEY))||{}}catc
 function saveMe(){try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}}
 function lv(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,into:xp,need}}
 const unlocked=req=>typeof req==='number'?lv(me.xp).l>=req:!!me.badges[req];
-function applyLook(){document.body.dataset.back=me.back;document.body.dataset.table=me.table;const t=TABLES.find(x=>x[0]===me.table);if(t)$('tc').content=t[3];
+function applyLook(){if(!BACKS.some(b=>b[0]===me.back))me.back='coral';document.body.dataset.back=me.back;const bs='#'+backSym(me.back);document.querySelectorAll('.back use').forEach(u=>u.setAttribute('href',bs));document.body.dataset.table=me.table;const t=TABLES.find(x=>x[0]===me.table);if(t)$('tc').content=t[3];
   const i=lv(me.xp);$('lvt').textContent='Lv '+i.l;$('lvb').style.width=(i.into/i.need*100)+'%'}
 function streakNow(){return me.daily.last===dayStr(0)||me.daily.last===dayStr(-1)?me.daily.streak:0}
 
@@ -248,6 +249,60 @@ const sfx={
   level:()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,1.1,.06,i*.09));[130.81,196,261.63].forEach(f=>soft(f,1.4,.04,.35))},
   badge:()=>{bell(1174.66,.6,.06);bell(1567.98,.8,.06,.12)}
 };
+
+/* ---------- card back designs ---------- */
+const DESIGNS=['coral','wood','deco','floral','celestial'];
+const backSym=id=>DESIGNS.includes(id)?'bk-'+id:'bk';
+function buildBacks(){
+  const R=rng(7),f=n=>n.toFixed(1);
+  const frame='<rect x="5" y="5" width="90" height="132" rx="8"';
+  // wood inlay
+  let w='<symbol id="bk-wood" viewBox="0 0 100 142"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6638"/><stop offset=".5" stop-color="#7d4c26"/><stop offset="1" stop-color="#5e3719"/></linearGradient>'+
+    '<linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d6a0"/><stop offset="1" stop-color="#d9b072"/></linearGradient><clipPath id="wc"><rect x="5" y="5" width="90" height="132" rx="8"/></clipPath></defs>'+frame+' fill="url(#wg)"/><g clip-path="url(#wc)">';
+  for(let i=0;i<34;i++){const x=6+i*2.65+R()*1.2,a=R()*2.5+.6,ph=R()*6;let d='M'+f(x)+' 5';for(let y=5;y<=137;y+=6)d+='L'+f(x+Math.sin(y/14+ph)*a)+' '+y;
+    w+='<path d="'+d+'" fill="none" stroke="'+(i%3?'#5a3317':'#b07a46')+'" stroke-opacity="'+f(.25+R()*.35)+'" stroke-width="'+f(.4+R()*1.1)+'"/>'}
+  w+='</g><ellipse cx="30" cy="104" rx="5" ry="2.5" fill="none" stroke="#4a2810" stroke-opacity=".5"/><ellipse cx="30" cy="104" rx="2.5" ry="1.2" fill="#4a2810" fill-opacity=".4"/>';
+  w+='<rect x="10.5" y="10.5" width="79" height="121" rx="4" fill="none" stroke="url(#wl)" stroke-width="2.2"/><rect x="14" y="14" width="72" height="114" rx="2.5" fill="none" stroke="#3d220e" stroke-width=".9"/>';
+  for(const [x,y] of [[18,18],[82,18],[18,124],[82,124]])w+='<path d="M'+x+' '+(y-4)+'l4 4-4 4-4-4z" fill="url(#wl)" stroke="#3d220e" stroke-width=".5"/>';
+  w+='<circle cx="50" cy="71" r="24" fill="#3d220e"/><circle cx="50" cy="71" r="22.5" fill="none" stroke="url(#wl)" stroke-width="1.6"/>';
+  for(let k=0;k<16;k++){const a=k*Math.PI/8,L=k%2?13:20,c=Math.cos(a),s=Math.sin(a),pc=Math.cos(a+Math.PI/2),ps=Math.sin(a+Math.PI/2),wd=k%2?2.6:3.6;
+    w+='<path d="M50 71L'+f(50+c*L/2+pc*wd)+' '+f(71+s*L/2+ps*wd)+'L'+f(50+c*L)+' '+f(71+s*L)+'L'+f(50+c*L/2-pc*wd)+' '+f(71+s*L/2-ps*wd)+'Z" fill="'+(k%2?'#a0682f':(k%4?'#f1d6a0':'#d9b072'))+'" stroke="#3d220e" stroke-width=".35"/>'}
+  w+='<circle cx="50" cy="71" r="3" fill="#3d220e" stroke="url(#wl)" stroke-width=".8"/>'+frame+' fill="url(#bsh)" opacity=".7"/></symbol>';
+  // art deco
+  let d='<symbol id="bk-deco" viewBox="0 0 100 142"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dd8a"/><stop offset=".5" stop-color="#d4a93a"/><stop offset="1" stop-color="#a67c1c"/></linearGradient><clipPath id="dc"><rect x="12" y="12" width="76" height="118"/></clipPath></defs>'+frame+' fill="#0c0c12"/>';
+  d+='<g clip-path="url(#dc)">';for(let k=0;k<36;k++){const a=k*Math.PI/18;d+='<path d="M50 71L'+f(50+Math.cos(a)*90)+' '+f(71+Math.sin(a)*90)+'" stroke="url(#dg)" stroke-width=".45" stroke-opacity=".55"/>'}d+='</g>';
+  d+='<rect x="9" y="9" width="82" height="124" rx="5" fill="none" stroke="url(#dg)" stroke-width="1.4"/><rect x="12" y="12" width="76" height="118" fill="none" stroke="url(#dg)" stroke-width=".6"/>';
+  for(const [x,y,r] of [[12,12,0],[88,12,90],[88,130,180],[12,130,270]]){d+='<g transform="translate('+x+' '+y+') rotate('+r+')">';for(const q of [4,8,12,16])d+='<path d="M'+q+' 0A'+q+' '+q+' 0 0 1 0 '+q+'" fill="none" stroke="url(#dg)" stroke-width="'+(q===16?1.2:.7)+'"/>';d+='<path d="M0 0L11 11" stroke="url(#dg)" stroke-width=".7"/></g>'}
+  for(const s of [30,23,16,9]){d+='<path d="M50 '+(71-s*1.4)+'L'+(50+s)+' 71L50 '+(71+s*1.4)+'L'+(50-s)+' 71Z" fill="#0c0c12" stroke="url(#dg)" stroke-width="'+(s===30?1.4:.8)+'"/>'}
+  for(const y of [24,118])d+='<path d="M38 '+y+'h24M42 '+(y+(y<71?4:-4))+'h16M46 '+(y+(y<71?8:-8))+'h8" stroke="url(#dg)" stroke-width="1.2"/>';
+  d+='<text x="50" y="75.5" text-anchor="middle" style="font:800 11px Outfit,system-ui;letter-spacing:.5px" fill="url(#dg)">CT</text></symbol>';
+  // floral
+  let fl='<symbol id="bk-floral" viewBox="0 0 100 142"><defs><radialGradient id="fg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#8a2340"/><stop offset="1" stop-color="#4f0f22"/></radialGradient><pattern id="fd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".55" fill="#f3d9a4" fill-opacity=".25"/></pattern></defs>'+frame+' fill="url(#fg)"/>'+frame+' fill="url(#fd)"/>';
+  fl+='<rect x="9.5" y="9.5" width="81" height="123" rx="5" fill="none" stroke="#f3d9a4" stroke-width="1"/><rect x="12" y="12" width="76" height="118" rx="3.5" fill="none" stroke="#f3d9a4" stroke-opacity=".5" stroke-width=".5" stroke-dasharray="1.5 1.5"/>';
+  const flower=(x,y,r,col,n=6)=>{let s='';for(let k=0;k<n;k++)s+='<ellipse cx="'+x+'" cy="'+f(y-r*.55)+'" rx="'+f(r*.34)+'" ry="'+f(r*.6)+'" fill="'+col+'" transform="rotate('+(k*360/n)+' '+x+' '+y+')"/>';return s+'<circle cx="'+x+'" cy="'+y+'" r="'+f(r*.28)+'" fill="#f5b942"/>'};
+  const leaf=(x,y,a)=>'<path d="M0 0Q3-3.2 7 0Q3 3.2 0 0Z" fill="#4f8a55" transform="translate('+x+' '+y+') rotate('+a+')"/>';
+  let vine='<path d="M50 52Q38 44 42 34Q46 24 38 18" fill="none" stroke="#6fae6a" stroke-width="1.1"/>'+leaf(41.5,40,200)+leaf(43,30,-60)+leaf(40,22,210)+flower(38,18,6,'#f7c6d0',5);
+  vine+='<path d="M50 52Q62 44 58 34Q54 24 62 18" fill="none" stroke="#6fae6a" stroke-width="1.1"/>'+leaf(58.5,40,-20)+leaf(57,30,240)+leaf(60,22,-30)+flower(62,18,6,'#ffe2b8',5);
+  vine+='<path d="M41 50Q30 54 24 46" fill="none" stroke="#6fae6a" stroke-width=".9"/>'+flower(24,45,4.5,'#ffe2b8',5)+'<path d="M59 50Q70 54 76 46" fill="none" stroke="#6fae6a" stroke-width=".9"/>'+flower(76,45,4.5,'#f7c6d0',5);
+  fl+=vine+'<g transform="rotate(180 50 71)">'+vine+'</g>';
+  fl+=flower(50,71,22,'#f7c6d0',8)+flower(50,71,14,'#fbe0e6',8)+'<circle cx="50" cy="71" r="4.5" fill="#f5b942" stroke="#b9822a" stroke-width=".6"/>';
+  for(const [x,y] of [[17,17],[83,17],[17,125],[83,125]])fl+=flower(x,y,4,'#f3d9a4',6);
+  fl+='</symbol>';
+  // celestial
+  let c='<symbol id="bk-celestial" viewBox="0 0 100 142"><defs><radialGradient id="cg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2a4590"/><stop offset=".55" stop-color="#15254d"/><stop offset="1" stop-color="#060b1a"/></radialGradient><radialGradient id="cs" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f5b942"/></radialGradient></defs>'+frame+' fill="url(#cg)"/>';
+  const st=[];for(let i=0;i<55;i++){const x=9+R()*82,y=9+R()*124;if(Math.hypot(x-50,y-71)<30)continue;st.push([x,y]);c+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(.25+R()*.75)+'" fill="#fff" fill-opacity="'+f(.4+R()*.6)+'"/>'}
+  c+='<path d="M'+st.slice(0,5).map(p=>f(p[0])+' '+f(p[1])).join('L')+'" fill="none" stroke="#9fb8ff" stroke-opacity=".35" stroke-width=".4"/>';
+  for(const [x,y,s] of [[22,24,3],[78,30,2.4],[24,112,2.6],[80,118,3.2],[70,16,1.8]])c+='<path d="M'+x+' '+(y-s)+'Q'+x+' '+y+' '+(x+s)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+s)+'Q'+x+' '+y+' '+(x-s)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-s)+'Z" fill="#ffe08a"/>';
+  c+='<rect x="9.5" y="9.5" width="81" height="123" rx="5" fill="none" stroke="#f5b942" stroke-width=".9"/>';
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;c+='<circle cx="'+f(50+Math.cos(a)*28)+'" cy="'+f(71+Math.sin(a)*28)+'" r="1" fill="#f5b942"/>'}
+  c+='<circle cx="50" cy="71" r="28" fill="none" stroke="#f5b942" stroke-width=".5"/><circle cx="50" cy="71" r="24.5" fill="none" stroke="#f5b942" stroke-width=".9" stroke-dasharray="1 2"/>';
+  for(let k=0;k<16;k++){const a=k*Math.PI/8,L=k%2?19:22.5;c+='<path d="M'+f(50+Math.cos(a-.09)*12.5)+' '+f(71+Math.sin(a-.09)*12.5)+'L'+f(50+Math.cos(a)*L)+' '+f(71+Math.sin(a)*L)+'L'+f(50+Math.cos(a+.09)*12.5)+' '+f(71+Math.sin(a+.09)*12.5)+'Z" fill="#f5b942"/>'}
+  c+='<circle cx="50" cy="71" r="12" fill="url(#cs)"/><circle cx="54" cy="68.5" r="9.5" fill="#15254d"/><circle cx="47" cy="66" r=".8" fill="#b9822a"/></symbol>';
+  const nv='<pattern id="bpat0" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#15254d"/><path d="M0 4.5H9M4.5 0V9" stroke="#c99a3a" stroke-width="2"/><circle cx="4.5" cy="4.5" r="1.3" fill="#fff" fill-opacity=".35"/></pattern>'+
+    document.getElementById('bk').outerHTML.replace('id="bk"','id="bk-coral"').replace('url(#bpat)','url(#bpat0)').replace('style="fill:var(--b3)"','fill="#0a1330"');
+  document.querySelector('svg defs').insertAdjacentHTML('beforeend',nv+w+d+fl+c);
+}
+buildBacks();
 
 /* ---------- cards ---------- */
 const COL=['#1b1e25','#c62a3f','#c62a3f','#1b1e25'];
@@ -614,12 +669,12 @@ function home(){
     '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+
     '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Easy, Medium or Hard</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
-    '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="help">How to play</button><button data-h="set">Settings</button></div></div>'+
+    '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="style">Card backs</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="set">Settings</button></div></div>'+
     '<p class="small">Free. No ads, no purchases, no tracking.</p></div>';
   $('home').hidden=false;
   $('home').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ac();const h=b.dataset.h;
     if(h==='cont'||h==='new'||h==='daily')$('home').hidden=true;
-    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings})[h]()});
+    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style})[h]()});
 }
 function daily(){
   if(S.daily===dayStr(0)&&!S.won){toast('You are playing today’s daily challenge');return}
@@ -629,19 +684,27 @@ function daily(){
     cal()+(done?'<p class="small">You already won today. You can replay it, but the bonus is once a day.</p>':''),
     [{t:'Not now'},{t:done?'Replay':'Play today’s deal',pri:1,f:()=>deal(1,dayStr(0))}]);
 }
+function style(){
+  const pick=(arr,key)=>arr.map(x=>{const ok=unlocked(x[2]);return '<button data-'+key+'="'+x[0]+'"'+(me[key==='bk'?'back':'table']===x[0]?' class="on"':'')+(ok?'':' disabled')+'>'+
+    (key==='bk'?(x[3]?'<span class="mini" style="background:radial-gradient(circle,'+x[5]+' 0 30%,transparent 32%),repeating-linear-gradient(45deg,'+x[3]+' 0 4px,'+x[4]+' 4px 7px)"></span>':'<svg class="mini" viewBox="0 0 100 142"><rect width="100" height="142" rx="8" fill="#fffdf8"/><use href="#bk-'+x[0]+'"/></svg>'):'<span class="sw" style="background:'+x[3]+'"></span>')+(ok?x[1]:unlockName(x[2]))+'</button>'}).join('');
+  dialog('<h2>Card backs</h2><p class="small">Tap one to use it. Locked designs open up as you level up and win badges.</p><div class="pick">'+pick(BACKS,'bk')+'</div><h3>Tables</h3><div class="pick">'+pick(TABLES,'tb')+'</div>',
+    [{t:'Done',pri:1}],p=>{
+      p.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{me.back=b.dataset.bk;saveMe();applyLook();sfx.flip();style()});
+      p.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{me.table=b.dataset.tb;saveMe();applyLook();sfx.flip();style()});
+    });
+}
 function progress(){
   const i=lv(me.xp),wr=me.played?Math.round(me.wins/me.played*100):0,lvl=i.l;
   const pick=(arr,key)=>arr.map(x=>{const ok=unlocked(x[2]);return '<button data-'+key+'="'+x[0]+'"'+(me[key==='bk'?'back':'table']===x[0]?' class="on"':'')+(ok?'':' disabled')+'>'+
-    (key==='bk'?'<span class="mini" style="background:radial-gradient(circle,'+x[5]+' 0 30%,transparent 32%),repeating-linear-gradient(45deg,'+x[3]+' 0 4px,'+x[4]+' 4px 7px)"></span>':'<span class="sw" style="background:'+x[3]+'"></span>')+(ok?x[1]:unlockName(x[2]))+'</button>'}).join('');
+    (key==='bk'?(x[3]?'<span class="mini" style="background:radial-gradient(circle,'+x[5]+' 0 30%,transparent 32%),repeating-linear-gradient(45deg,'+x[3]+' 0 4px,'+x[4]+' 4px 7px)"></span>':'<svg class="mini" viewBox="0 0 100 142"><rect width="100" height="142" rx="8" fill="#fffdf8"/><use href="#bk-'+x[0]+'"/></svg>'):'<span class="sw" style="background:'+x[3]+'"></span>')+(ok?x[1]:unlockName(x[2]))+'</button>'}).join('');
   dialog('<h2>Level '+lvl+'</h2><div class="xb"><i style="width:'+(i.into/i.need*100)+'%"></i></div><p class="small">'+i.into+' / '+i.need+' XP to level '+(lvl+1)+'</p>'+
     '<div class="stat"><div><b>'+me.wins+'</b><span>Wins</span></div><div><b>'+wr+'%</b><span>Win rate</span></div><div><b>'+me.best+'</b><span>Best score</span></div>'+
     '<div><b>'+(me.bestT?mmss(me.bestT):'–')+'</b><span>Fastest win</span></div><div><b>'+streakNow()+'</b><span>Daily streak</span></div><div><b>x'+me.maxCombo+'</b><span>Best combo</span></div></div>'+
     '<h3>Badges ('+Object.keys(me.badges).length+' of '+BADGES.length+')</h3><div class="grid">'+BADGES.map(b=>'<div class="badge'+(me.badges[b[0]]?'':' off')+'"><i>'+b[2]+'</i>'+b[1]+'</div>').join('')+'</div>'+
-    '<h3>Card backs</h3><div class="pick">'+pick(BACKS,'bk')+'</div><h3>Tables</h3><div class="pick">'+pick(TABLES,'tb')+'</div>'+
+    '<h3>Card backs and tables</h3><button id="sty">Choose card back and table</button>'+
     '<h3>Settings</h3><button id="snd">Sound, layout and auto-move</button>',
     [{t:'Close',pri:1}],p=>{
-      p.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{me.back=b.dataset.bk;saveMe();applyLook();progress()});
-      p.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{me.table=b.dataset.tb;saveMe();applyLook();progress()});
+      $('sty').onclick=style;
       $('snd').onclick=settings;
     });
 }
