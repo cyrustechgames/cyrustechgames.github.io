@@ -28,7 +28,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.35}
 button.pri{background:linear-gradient(#ff9878,var(--acc) 55%,#ee6440);border-color:#e85f3b;color:#2b0e05;box-shadow:0 3px 0 #b8432a}
 button:active{transform:translateY(1px)}
-#help{margin-left:auto;width:40px;padding:0}
+#snd{margin-left:auto;width:44px;padding:0;display:grid;place-items:center}
+#help{width:40px;padding:0}
 @media(max-width:420px){.bar button{padding:0 11px}}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 10px 12px;min-height:0}
 #wrap{flex:none;width:100%;display:grid;place-items:center}
@@ -157,6 +158,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <button id="menu">Menu</button>
     <button id="undo">Undo</button>
     <button id="hint">Hint</button>
+    <button id="snd" aria-label="Sound"></button>
     <button id="help" aria-label="Help">?</button>
   </div>
 </header>
@@ -543,23 +545,40 @@ function profile(){
   dialog(html,[{t:'Done',pri:1}]);
   $('pan').querySelectorAll('.themes button').forEach(b=>b.onclick=()=>{
     if(b.dataset.k==='sound')P.sound=!P.sound;else P[b.dataset.k]=b.dataset.v;
-    psave();applyTheme();render();profile();sfx('move');
+    psave();applyTheme();render();profile();sndBtn();sfx('move');
   });
 }
-let AC=null;
+let AC=null,OUT=null,NB=null;
+function audio(){
+  if(AC)return AC;
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;
+  const master=AC.createGain();master.gain.value=.55;
+  const dl=AC.createDelay();dl.delayTime.value=.13;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.18;
+  lp.connect(master);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(master);master.connect(AC.destination);
+  OUT=lp;
+  NB=AC.createBuffer(1,AC.sampleRate*.08,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  return AC;
+}
 function sfx(kind){
   if(!P.sound)return;
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
-  const tone=(f,d,type,v,at)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(at||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.15,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)};
-  ({move:()=>tone(520,.08,'triangle',.12),
-    cap:()=>{tone(300,.1,'square',.07);tone(620,.12,'triangle',.12,.05)},
-    combo:()=>[523,659,784].forEach((f,i)=>tone(f,.12,'triangle',.13,i*.07)),
-    king:()=>[784,988,1319].forEach((f,i)=>tone(f,.18,'sine',.13,i*.08)),
-    star:()=>tone(1046,.25,'sine',.14),
-    level:()=>[523,659,784,1046,1319].forEach((f,i)=>tone(f,.25,'triangle',.13,i*.09)),
-    win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.12)),
-    lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'sine',.11,i*.15)),
-    draw:()=>[440,440].forEach((f,i)=>tone(f,.2,'sine',.1,i*.2))}[kind]||(()=>{}))();
+  try{audio();if(AC.state==='suspended')AC.resume()}catch(e){return}
+  const now=AC.currentTime;
+  /* soft bell: sine + quiet octave, gentle attack, long smooth decay */
+  const bell=(f,at,v,d)=>{for(const[m,g]of[[1,1],[2,.25],[3,.06]]){const o=AC.createOscillator(),a=AC.createGain(),t=now+(at||0);o.type='sine';o.frequency.value=f*m;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime((v||.12)*g,t+.015);a.gain.exponentialRampToValueAtTime(.0005,t+(d||.6)/m);o.connect(a).connect(OUT);o.start(t);o.stop(t+(d||.6)+.05)}};
+  /* wooden tap: filtered noise click + low body thump */
+  const wood=(at,pitch,v)=>{const t=now+(at||0),n=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();n.buffer=NB;bp.type='bandpass';bp.frequency.value=pitch||1400;bp.Q.value=4;g.gain.value=(v||.5);n.connect(bp).connect(g).connect(OUT);n.start(t);
+    const o=AC.createOscillator(),a=AC.createGain();o.type='sine';o.frequency.setValueAtTime((pitch||1400)/7,t);o.frequency.exponentialRampToValueAtTime((pitch||1400)/10,t+.08);a.gain.setValueAtTime(.18*(v||.5)/.5,t);a.gain.exponentialRampToValueAtTime(.0005,t+.1);o.connect(a).connect(OUT);o.start(t);o.stop(t+.12)};
+  const N={C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,C6:1046.5,E6:1318.5,G4:392,E4:329.63,C4:261.63,A4:440};
+  ({move:()=>wood(0,1500,.45),
+    cap:()=>{wood(0,1200,.5);wood(.07,1700,.35);bell(N.G5,.05,.05,.35)},
+    combo:()=>{wood(0,1200,.5);[N.C5,N.E5,N.G5].forEach((f,i)=>bell(f,.05+i*.08,.06,.5))},
+    king:()=>[N.G5,N.C6,N.E6].forEach((f,i)=>bell(f,i*.09,.07,.9)),
+    star:()=>bell(N.E6,0,.06,.7),
+    level:()=>[N.C5,N.E5,N.G5,N.C6,N.E6].forEach((f,i)=>bell(f,i*.1,.07,1)),
+    win:()=>{[N.C5,N.E5,N.G5].forEach((f,i)=>bell(f,i*.12,.08,.9));[N.C5,N.E5,N.G5,N.C6].forEach(f=>bell(f,.42,.045,1.6))},
+    lose:()=>[N.A4,N.G4,N.E4].forEach((f,i)=>bell(f,i*.18,.06,.9)),
+    draw:()=>[N.E5,N.D5].forEach((f,i)=>bell(f,i*.2,.06,.8))}[kind]||(()=>{}))();
 }
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify({G,hist:hist.slice(-120),mode,lvl,score}))}catch(e){}}
@@ -616,6 +635,9 @@ $('h1').onclick=()=>{sfx('move');startNew('cpu')};
 $('h2').onclick=()=>{sfx('move');startNew('two')};
 $('hProf').onclick=profile;$('hHelp').onclick=help;
 $('help').onclick=help;
+const SPK=['<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'];
+function sndBtn(){const b=$('snd');b.innerHTML=SPK[P.sound?1:0];b.setAttribute('aria-label',P.sound?'Sound on, tap to mute':'Muted, tap for sound');b.setAttribute('aria-pressed',String(!P.sound))}
+$('snd').onclick=()=>{P.sound=!P.sound;psave();sndBtn();sfx('move')};sndBtn();
 $('me').onclick=profile;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 

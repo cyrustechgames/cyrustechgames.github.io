@@ -33,6 +33,8 @@ button:active:not(:disabled){transform:translateY(1px) scale(.97)}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.35}
 button.pri{background:linear-gradient(#ff9a7e,#ff7a59 50%,#e8603f);border-color:#ff9a7e;color:#2b0e05;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(255,122,89,.4)}
+#snd{display:grid;place-items:center}#snd.muted{color:#ff9a7e;border-color:rgba(255,122,89,.6)}
+.msnd{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:44px;display:grid;place-items:center}
 #daily.todo{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .ib{width:44px;padding:0}
 #help{margin-left:auto}
@@ -206,7 +208,7 @@ header,#wrap{position:relative;z-index:1}
     <button id="undo">Undo</button>
     <button id="mode">Menu</button>
     <button id="daily">Daily</button>
-    <button id="snd" class="ib" aria-label="Sound on" title="Sound">♪</button>
+    <button id="snd" class="ib" aria-label="Sound" title="Mute"></button>
   </div>
 </header>
 <div id="vs"><div class="side" id="s0"><div class="av" id="av0"></div><div class="who"><b id="nm0">You</b><span id="lv0"></span></div><div class="sc" id="sc0">0</div></div>
@@ -248,6 +250,7 @@ header,#wrap{position:relative;z-index:1}
 {
 const W=7,H=6,KEY='ct-four-v1',PKEY='ct-four-prog-v1';
 const $=id=>document.getElementById(id);
+const SPK=['<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'];
 const NAMES=['Coral','Cream'],LEVELS=['Easy','Medium','Hard'];
 const BOTS=[{n:'Pip',d:'Still learning',c1:'#8ff0bd',c2:'#2fb175'},{n:'Nova',d:'Plays smart',c1:'#ffb39d',c2:'#e0583a'},{n:'Titan',d:'Thinks far ahead',c1:'#b9a6ff',c2:'#5a3cc9'}];
 let gid=0;
@@ -316,22 +319,39 @@ let P=Object.assign({xp:0,ach:{},skin:'coral',played:0,wins:[0,0,0],losses:0,dra
 const saveP=()=>store.set(PKEY,P);
 
 // ---------- sound ----------
-let AC=null;
-function tone(f,t0,dur,type='triangle',vol=.18,slide){if(!P.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+let AC=null,OUT=null;
+function ctx(){if(!P.sound)return null;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+    const m=AC.createGain();m.gain.value=.55;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+    const dl=AC.createDelay();dl.delayTime.value=.19;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.16;
+    m.connect(lp);lp.connect(AC.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination);OUT=m;}
+  if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+// one soft voice: gentle attack, smooth exponential release
+function voice(f,t0,dur,vol,type='sine'){const a=ctx();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(OUT);o.start(t);o.stop(t+dur+.05)}
+// warm mallet note (marimba-like): fundamental + a quiet bright partial that fades fast
+function mallet(f,t0=0,vol=.16,dur=.7){voice(f,t0,dur,vol);voice(f*4,t0,.09,vol*.18);voice(f*2,t0,.25,vol*.12,'triangle')}
+// soft bell for rewards
+function bell(f,t0=0,vol=.1){voice(f,t0,1.4,vol);voice(f*2.76,t0,.5,vol*.25);voice(f*5.4,t0,.2,vol*.08)}
+// airy filtered noise
+function air(t0,dur,vol,f1,f2){const a=ctx();if(!a)return;try{const n=a.sampleRate*dur|0,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const src=a.createBufferSource();src.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;const t=a.currentTime+t0;bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(bp);bp.connect(g);g.connect(OUT);src.start(t)}catch(e){}}
+const NOTE=n=>261.63*Math.pow(2,n/12); // semitones from middle C
+const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
+let lastCount=0;
 const SFX={
- drop:(r)=>{tone(320-r*25,0,.09,'square',.06,120);tone(90,.0,.12,'sine',.2,50)},
- win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,'triangle',.18)),
- big:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.4,'triangle',.16));tone(1568,.5,.6,'sine',.12)},
- lose:()=>[392,330,262].forEach((f,i)=>tone(f,i*.16,.35,'sine',.15)),
- draw:()=>[440,440].forEach((f,i)=>tone(f,i*.18,.2,'sine',.12)),
- star:(i)=>tone(880+i*220,0,.25,'triangle',.14),
- level:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.3,'square',.07)),
- badge:()=>{tone(988,0,.15,'triangle',.15);tone(1319,.12,.35,'triangle',.15)},
- tick:()=>tone(660,0,.04,'sine',.05),
- whoosh:()=>{for(let i=0;i<6;i++)tone(200+Math.random()*120,i*.05,.12,'square',.03,90)},
- count:()=>tone(1200,0,.03,'sine',.04)
+ drop:(r)=>{const t=(.3+(H-r)*.08)*.62;voice(NOTE(-17+r*0),t,.16,.22);mallet(NOTE(PENTA[(r+2)%6]),t,.07,.35);air(t,.12,.05,900,400)},
+ win:()=>[0,4,7,12].forEach((n,i)=>mallet(NOTE(n),i*.12,.15,.9)),
+ big:()=>{[0,4,7,12,16].forEach((n,i)=>mallet(NOTE(n),i*.1,.14,1));bell(NOTE(24),.55,.09)},
+ lose:()=>{mallet(NOTE(7),0,.12,.8);mallet(NOTE(3),.22,.12,1.1)},
+ draw:()=>{mallet(NOTE(5),0,.12);mallet(NOTE(5),.2,.1)},
+ star:(i)=>bell(NOTE([12,16,19][i]||19),0,.08),
+ level:()=>{[0,2,4,7,9,12].forEach((n,i)=>mallet(NOTE(n+12),i*.07,.1,.6));bell(NOTE(24),.45,.08)},
+ badge:()=>{bell(NOTE(19),0,.09);bell(NOTE(24),.14,.08)},
+ tick:()=>mallet(NOTE(19),0,.06,.25),
+ whoosh:()=>air(0,.5,.09,300,1800),
+ count:()=>{const n=performance.now();if(n-lastCount<110)return;lastCount=n;voice(NOTE(31),0,.06,.025)}
 };
 
 // ---------- board ----------
@@ -433,7 +453,7 @@ function topUI(){
   const L=lvlInfo(P.xp);$('lvn').textContent=L.n;$('lvt').textContent=`Level ${L.n}`;$('lvf').style.width=(L.into/L.need*100)+'%';
   const done=P.daily.last===today();$('daily').textContent=done?'Daily ✓':(P.daily.streak&&P.daily.last===yesterday()?`Daily · ${P.daily.streak}`:'Daily');
   $('daily').classList.toggle('todo',!done);
-  $('snd').textContent=P.sound?'♪':'–';$('snd').setAttribute('aria-label',P.sound?'Sound on':'Sound off');
+  $('snd').innerHTML=SPK[+P.sound];$('snd').setAttribute('aria-label',P.sound?'Sound on, tap to mute':'Muted, tap for sound');$('snd').title=P.sound?'Mute':'Unmute';$('snd').classList.toggle('muted',!P.sound);
   const cpu=S.mode==='cpu',mood=S.over?(S.over.p===1?'happy':S.over.p===0?'sad':'calm'):'calm';
   $('av0').innerHTML='<i class="dot p0"></i>';
   $('av1').innerHTML=cpu?botSVG(S.level,mood):'<i class="dot p1"></i>';
@@ -558,7 +578,7 @@ function logoSVG(){const d=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${
   ${[0,1,2].map(i=>`<circle cx="${22+i*28}" cy="46" r="10" fill="#05191e"/><circle cx="${22+i*28}" cy="72" r="10" fill="#05191e"/>`).join('')}
   ${d(22,72,'#ff7a59')}${d(50,72,'#fffdf8')}${d(78,72,'#ff7a59')}${d(50,46,'#ff7a59')}${d(30,14,'#fffdf8')}${d(70,10,'#ffc93c')}</svg>`}
 function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves>0,done=P.daily.last===today();
-  m.innerHTML=`<div class="mwrap"><div class="logo">${logoSVG()}<div><div class="brand">CyrusTech</div><h2>Four in a Row</h2><div class="small" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
+  m.innerHTML=`<button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><div class="brand">CyrusTech</div><h2>Four in a Row</h2><div class="small" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
    ${inGame?`<button class="pri" id="cont">Continue game</button>`:''}
    <div class="mlabel">Play the computer</div>
    <div class="bots">${BOTS.map((b,k)=>`<button class="card${cfg.mode==='cpu'&&cfg.level===k?' sel':''}" data-k="${k}">${botSVG(k,'calm')}<b>${b.n}</b><span>${LEVELS[k]} · ${b.d}</span><span class="pips">${stars0(k)}</span></button>`).join('')}</div>
@@ -573,7 +593,7 @@ function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves
   $('m2').onclick=()=>start('two',cfg.level);
   $('md').onclick=()=>{if(done){dailyDialog()}else close(()=>newGame(true))};
   if($('cont'))$('cont').onclick=()=>close();
-  $('mp').onclick=progressDialog;$('mh').onclick=help;
+  $('mp').onclick=progressDialog;$('mh').onclick=help;$('msnd').onclick=toggleSound;
 }
 function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
   const st=P.daily.last===today()||P.daily.last===yesterday()?P.daily.streak:0;
@@ -620,7 +640,8 @@ document.addEventListener('keydown',e=>{
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 $('new').onclick=()=>newGame(false);$('undo').onclick=undo;$('mode').onclick=openMenu;$('daily').onclick=dailyDialog;
 $('lvl').onclick=progressDialog;$('help').onclick=help;
-$('snd').onclick=()=>{P.sound=!P.sound;saveP();topUI();SFX.tick()};
+function toggleSound(){P.sound=!P.sound;saveP();if(!P.sound&&AC)AC.suspend();topUI();const ms=$('msnd');if(ms)ms.innerHTML=SPK[+P.sound];SFX.tick()}
+$('snd').onclick=toggleSound;
 new ResizeObserver(size).observe($('wrap'));
 
 buildFront();applySkin();

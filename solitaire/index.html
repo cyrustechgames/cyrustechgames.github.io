@@ -121,6 +121,7 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
 .cf{position:fixed;top:-40px;font-size:28px;z-index:4999;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 #menu{flex:0 0 42px;padding:0}
+#mute{flex:0 0 42px;padding:0;min-height:48px}#mute.off{color:#ffb4a0;border-color:rgba(255,122,89,.5)}
 .spk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:4500;pointer-events:none;animation:spk .65s ease-out forwards;box-shadow:0 0 6px #ffd36b}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .flash{position:absolute;width:var(--cw);height:var(--ch);border-radius:var(--r);z-index:4400;pointer-events:none;box-shadow:0 0 0 2px #ffd36b,0 0 24px 6px rgba(255,211,107,.8);animation:fl .5s ease-out forwards}
@@ -158,6 +159,7 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
     <button id="menu" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div><div class="brand">CyrusTech</div><h1>Solitaire</h1></div>
     <div class="score"><b id="sc">0</b><small id="stats">0 moves · 0:00</small></div>
+    <button id="mute" aria-label="Sound on" aria-pressed="false"></button>
     <button id="lvl" aria-label="Your progress"><span id="lvt">Lv 1</span><div class="xb"><i id="lvb" style="width:0"></i></div></button>
   </div>
   <div class="bar">
@@ -215,21 +217,35 @@ function applyLook(){document.body.dataset.back=me.back;document.body.dataset.ta
 function streakNow(){return me.daily.last===dayStr(0)||me.daily.last===dayStr(-1)?me.daily.streak:0}
 
 /* ---------- sound ---------- */
-let AC=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-function tone(f,d=.1,type='sine',v=.12,when=0){if(!me.sound)return;const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();
-  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+let AC=null,OUT=null,NZ=null;
+function ac(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;
+    const m=AC.createGain();m.gain.value=.55;m.connect(lp);lp.connect(AC.destination);
+    const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.17;fb.gain.value=.28;wet.gain.value=.16;
+    m.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp);OUT=m;
+    NZ=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }catch(e){AC=null}}
+  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function env(g,t,v,a,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+a+d)}
+function bell(f,d=.6,v=.1,when=0){if(!me.sound)return;const a=ac();if(!a)return;const t=a.currentTime+when;
+  [[1,'sine',1],[2,'sine',.22],[3.01,'sine',.06],[1.003,'triangle',.35]].forEach(([m,ty,k])=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f*m;env(g,t,v*k,.008,d*(m>1.5?.5:1));o.connect(g);g.connect(OUT);o.start(t);o.stop(t+d+.05)})}
+function soft(f,d=.15,v=.08,when=0,slide){if(!me.sound)return;const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();
+  o.type='sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);env(g,t,v,.01,d);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+d+.05)}
+function swish(freq=1800,d=.09,v=.07,when=0){if(!me.sound)return;const a=ac();if(!a)return;const t=a.currentTime+when,s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=NZ;bp.type='bandpass';bp.frequency.setValueAtTime(freq*1.4,t);bp.frequency.exponentialRampToValueAtTime(freq*.7,t+d);bp.Q.value=1.1;env(g,t,v,.012,d);s.connect(bp);bp.connect(g);g.connect(OUT);s.start(t);s.stop(t+d+.05)}
+const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1568,1760];
 const sfx={
-  place:()=>{tone(220,.06,'triangle',.14);tone(440,.03,'sine',.05)},
-  flip:()=>tone(660,.05,'triangle',.07),
-  draw:()=>tone(330,.04,'triangle',.08),
-  found:c=>{const f=523*2**(Math.min(c,12)/12);tone(f,.3,'sine',.12);tone(f*2,.2,'sine',.04)},
-  no:()=>tone(130,.14,'square',.04),
-  hint:()=>{tone(880,.12,'sine',.06);tone(1175,.15,'sine',.05,.08)},
-  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.11,i*.09)),
-  star:i=>tone(784*2**(i*4/12),.3,'sine',.12),
-  level:()=>[523,784,1047].forEach((f,i)=>{tone(f,.6,'triangle',.08,.0+i*.02);tone(f*1.5,.5,'sine',.04,.15+i*.05)}),
-  badge:()=>{tone(988,.15,'sine',.08);tone(1319,.3,'sine',.08,.1)}
+  place:()=>{swish(1500,.08,.06);soft(170,.09,.07,.02,120)},
+  flip:()=>swish(2600,.06,.045),
+  draw:()=>swish(2000,.07,.05),
+  found:c=>{bell(PENTA[Math.min(c-1,PENTA.length-1)],.7,.075)},
+  no:()=>soft(220,.16,.05,0,165),
+  hint:()=>{bell(1046.5,.5,.045);bell(1568,.6,.035,.12)},
+  win:()=>{[523.25,659.25,783.99,1046.5,1318.5,1568].forEach((f,i)=>bell(f,.9,.07,i*.11));[261.63,329.63,392].forEach(f=>soft(f,1.6,.035,.7))},
+  star:i=>bell([783.99,987.77,1174.66][i]||1174.66,.7,.08),
+  level:()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,1.1,.06,i*.09));[130.81,196,261.63].forEach(f=>soft(f,1.4,.04,.35))},
+  badge:()=>{bell(1174.66,.6,.06);bell(1567.98,.8,.06,.12)}
 };
 
 /* ---------- cards ---------- */
@@ -584,7 +600,7 @@ function settings(){
   const row=(id,label,on,sub)=>'<label class="set"><span>'+label+'<small>'+sub+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>';
   dialog('<h2>Settings</h2>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+row('o-auto','Auto-move to suit piles',me.auto,'Safe cards fly up on their own')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left'),
     [{t:'Done',pri:1}],p=>{
-      $('o-snd').onchange=e=>{me.sound=e.target.checked;saveMe();sfx.badge()};
+      $('o-snd').onchange=e=>{me.sound=e.target.checked;saveMe();muteIcon();sfx.badge()};
       $('o-tim').onchange=e=>{me.timer=e.target.checked;saveMe();if(!me.timer){S.untimed=true;save();stats()}else if(S.untimed&&S.started)toast('The timer starts with your next game');else{S.untimed=false;stats()}};
       $('o-auto').onchange=e=>{me.auto=e.target.checked;saveMe()};
       $('o-left').onchange=e=>{me.lefty=e.target.checked;saveMe();layout()};
@@ -684,11 +700,13 @@ $('fin').onclick=finish;
 $('help').onclick=help;
 $('lvl').onclick=progress;
 $('menu').onclick=()=>{ac();home()};
+function muteIcon(){const b=$('mute');b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'+(me.sound?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';b.setAttribute('aria-label',me.sound?'Mute sounds':'Turn sounds on');b.setAttribute('aria-pressed',String(!me.sound));b.classList.toggle('off',!me.sound)}
+$('mute').onclick=()=>{me.sound=!me.sound;saveMe();muteIcon();if(me.sound){ac();sfx.badge()}toast(me.sound?'Sound on':'Sound off')};
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
 setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){if(S.untimed)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
-loadMe();applyLook();setTimeout(home,0);
+loadMe();applyLook();muteIcon();setTimeout(home,0);
 const ro=new ResizeObserver(layout);ro.observe(board);
 if(!load())deal(me.diff);
 layout();

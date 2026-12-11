@@ -43,7 +43,8 @@ button:disabled{opacity:.35}
 button.pri{background:linear-gradient(180deg,#ff9572,var(--acc) 55%,#f0603d);border-color:#ff9a7c;color:#2b0e05;box-shadow:0 4px 12px rgba(255,122,89,.4),inset 0 1px 0 rgba(255,255,255,.45)}
 #lvl{margin-left:auto;background:linear-gradient(180deg,#ffd27a,#f4a632);border-color:#ffe2a8;color:#3a2100;box-shadow:0 3px 10px rgba(244,166,50,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 #lvl svg{fill:#3a2100;stroke:none}
-#help{width:40px;padding:0;justify-content:center}
+#help,#mute{width:40px;padding:0;justify-content:center}
+#mute.off{color:#ffb39c;border-color:rgba(255,122,89,.5)}
 @media(max-width:400px){.bar button .lb{display:none}.bar button{padding:0 12px}#lvl .lb{display:inline}}
 #board{position:relative;flex:1;width:100%;max-width:1100px;margin:0 auto;overflow:hidden}
 .t{position:absolute;left:0;top:0;width:calc(var(--tw) - 1px);height:calc(var(--th) - 1px);border-radius:var(--tr);cursor:pointer;
@@ -193,6 +194,7 @@ button.pri{background:linear-gradient(180deg,#ff9572,var(--acc) 55%,#f0603d);bor
     <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="lb">Hint</span></button>
     <button id="shuf"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="lb">Shuffle</span></button>
     <button id="lvl" aria-label="Your level and rewards"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><span class="lb" id="lvt">Lv 1</span></button>
+    <button id="mute" aria-label="Mute sounds"></button>
     <button id="help" aria-label="Help">?</button>
   </div>
 </header>
@@ -342,27 +344,41 @@ function xpUI(){const l=lvOf(PR.xp),a=lvStart(l),b=lvStart(l+1);$('lvt').textCon
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const liveStreak=()=>PR.lastDaily===today()||PR.lastDaily===today(-1)?PR.streak:0;
 
-/* ---------- sound (made on the fly, no files) ---------- */
-let AC=null;
-function tone(f,at,dur,type='sine',vol=.12){
-  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;
-  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);
+/* ---------- sound (soft chimes made on the fly, no files) ---------- */
+let AC=null,BUS=null;
+function audio(){
+  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;
+    const out=AC.createGain();out.gain.value=.55;
+    const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.19;fb.gain.value=.28;wet.gain.value=.22;
+    lp.connect(out);lp.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(out);out.connect(AC.destination);BUS=lp}
+  if(AC.state==='suspended')AC.resume();
 }
+/* a warm bell: sine fundamental with a soft octave and fifth partial, gentle attack, long smooth fade */
+function bell(f,at=0,dur=.9,vol=.16){
+  const t=AC.currentTime+at,g=AC.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);g.connect(BUS);
+  [[1,1],[2,.22],[3,.07]].forEach(([m,a])=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.value=f*m;og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+dur+.05)});
+}
+function wood(f,at=0,vol=.12){const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.7,t+.12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+.16);o.connect(g).connect(BUS);o.start(t);o.stop(t+.2)}
 function snd(kind,k=1){
   if(!PR.sound)return;
-  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
-  const C=523.25,st=n=>C*Math.pow(2,n/12);
-  if(kind==='sel')tone(880,0,.05,'triangle',.05);
-  else if(kind==='no')tone(150,0,.14,'square',.04);
-  else if(kind==='match'){const b=[0,2,4,7,9,12][Math.min(5,k-1)];tone(st(b),0,.18,'triangle',.11);tone(st(b+7),.06,.22,'sine',.09)}
-  else if(kind==='hint')tone(st(9),0,.12,'sine',.07),tone(st(14),.08,.16,'sine',.06);
-  else if(kind==='shuf')[0,4,2,7].forEach((n,i)=>tone(st(n),i*.04,.08,'triangle',.05));
-  else if(kind==='win')[0,4,7,12,16,19,24].forEach((n,i)=>tone(st(n),i*.09,.4,'triangle',.1));
-  else if(kind==='star')tone(st(12+k*4),0,.3,'sine',.1);
-  else if(kind==='lvl')[7,12,16,19,24].forEach((n,i)=>tone(st(n),i*.07,.35,'square',.04));
-  else if(kind==='badge')tone(st(16),0,.25,'sine',.09),tone(st(23),.1,.4,'sine',.08);
+  try{audio()}catch(e){return}
+  const P=[0,2,4,7,9,12,14,16,19,21,24],n=i=>392*Math.pow(2,P[Math.min(P.length-1,i)]/12); /* G major pentatonic */
+  if(kind==='sel')wood(880,0,.07);
+  else if(kind==='no')wood(240,0,.1);
+  else if(kind==='match'){const b=Math.min(5,k-1);bell(n(b+2),0,.8,.13);bell(n(b+4),.07,1,.1)}
+  else if(kind==='hint'){bell(n(4),0,.7,.08);bell(n(6),.12,.9,.07)}
+  else if(kind==='shuf')[3,1,4,2,5].forEach((x,i)=>wood(n(x),i*.05,.06));
+  else if(kind==='win')[0,2,4,5,7,9,10].forEach((x,i)=>bell(n(x),i*.13,1.6,.11));
+  else if(kind==='star')bell(n(5+k*2),0,1.2,.12);
+  else if(kind==='lvl')[[4,7],[5,8],[7,10]].forEach(([a,b],i)=>{bell(n(a),i*.16,1.4,.09);bell(n(b),i*.16,1.4,.07)});
+  else if(kind==='badge'){bell(n(7),0,1.2,.1);bell(n(9),.14,1.4,.09)}
 }
+function muteUI(){const b=$('mute');if(!b)return;b.setAttribute('aria-pressed',String(!PR.sound));b.setAttribute('aria-label',PR.sound?'Mute sounds':'Turn sounds on');
+  b.innerHTML=PR.sound?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';b.classList.toggle('off',!PR.sound)}
+function toggleSound(){PR.sound=!PR.sound;saveP();muteUI();snd('sel')}
 
 /* ---------- game state ---------- */
 let S=null,G=null,hist=[],els=[],sel=-1,L={},lastMatch=0,busy=false,stuckShown=false;
@@ -575,7 +591,7 @@ function profile(){
     '<p class="small">Level up by winning games. Stars, combos, daily challenges and badges give extra XP. Rewards are looks only.</p>',[{t:'Done',pri:1}]);
   p.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{PR.tiles=b.dataset.tile;saveP();applyLook();profile()});
   p.querySelectorAll('[data-felt]').forEach(b=>b.onclick=()=>{PR.felt=b.dataset.felt;saveP();applyLook();profile()});
-  $('snd').onclick=()=>{PR.sound=!PR.sound;saveP();snd('sel');profile()};
+  $('snd').onclick=()=>{toggleSound();profile()};
   $('tmr').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();profile()};
 }
 function help(){
@@ -609,7 +625,7 @@ function home(){
   $('h-q').onclick=askNew;
   $('h-r').onclick=profile;$('h-h').onclick=help;
   $('h-t').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();home()};
-  $('h-s').onclick=()=>{PR.sound=!PR.sound;saveP();snd('sel');home()};
+  $('h-s').onclick=()=>{toggleSound();home()};
 }
 function journey(){
   const nx=jNext();let html='<h2>Journey</h2><p class="small">'+JN+' set deals in 5 chapters. Clear a level to open the next. Replay any level for more stars.</p>';
@@ -635,11 +651,12 @@ $('hint').onclick=hint;
 $('shuf').onclick=()=>{if(!S||S.won)return;const c=DIFF[S.diff].shuf;if(c&&findPair())dialog('<h2>Shuffle?</h2><p>There are still matches on the board. Shuffling costs '+c+' points.</p>',[{t:'Cancel'},{t:'Shuffle',pri:1,f:doShuffle}]);else doShuffle()};
 $('lvl').onclick=profile;
 $('help').onclick=help;
-document.addEventListener('keydown',e=>{if(!$('dlg').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}else if(e.key==='h')hint()});
+$('mute').onclick=toggleSound;
+document.addEventListener('keydown',e=>{if(!$('dlg').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}else if(e.key==='h')hint();else if(e.key==='m')toggleSound()});
 setInterval(()=>{if(S&&S.started&&!S.won&&!PR.timer)S.untimed=true;
   if(S&&PR.timer&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
-loadP();applyLook();
+loadP();applyLook();muteUI();
 new ResizeObserver(layout).observe(board);
 if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP();S.fresh=true}
 home();
