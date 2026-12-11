@@ -92,10 +92,13 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 .panel button.pri{background:linear-gradient(180deg,#ff9c74,#ff6a45);border-color:#ff8a62;color:#3a1206;box-shadow:0 3px 0 #b9411f,0 6px 14px rgba(255,106,69,.3)}
 .small{font-size:13px;opacity:.7}
 .hero{position:relative;text-align:center;margin:-6px -6px 0;padding-top:4px;overflow:hidden;border-radius:16px}
-.burst{position:absolute;left:50%;top:60px;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(rgba(255,201,77,.28) 0 9deg,transparent 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:spin 14s linear infinite;pointer-events:none}
+.burst{position:absolute;left:50%;top:70px;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(rgba(255,201,77,.28) 0 9deg,transparent 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:spin 14s linear infinite;pointer-events:none}
 .burst.red{background:repeating-conic-gradient(rgba(255,122,89,.2) 0 9deg,transparent 9deg 22.5deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.hero>*{position:relative}
+.hero>:not(.burst){position:relative}
+.got div>span:last-child{flex:1;text-align:left}
+@media(max-width:480px){.hud{padding:8px 10px}.logo{width:32px;height:32px}h1{font-size:21px}.stats{gap:4px;font-size:14px}.chip{height:30px;padding:0 8px 0 4px}.chip svg{width:17px;height:17px}#lvl{padding:0 4px;min-height:36px}#lvl .xb{display:none}.bar{gap:5px}.bar button{padding:0 10px;font-size:14px;min-height:38px}#snd,#help{width:38px}}
+@media(max-width:360px){.brand{display:none}}
 .stars{display:flex;gap:4px;justify-content:center;align-items:flex-end;margin:6px 0 4px}
 .stars svg{width:56px;height:56px;transform:scale(0);animation:star .5s cubic-bezier(.3,1.7,.5,1) forwards;filter:drop-shadow(0 4px 4px rgba(170,110,0,.35))}
 .stars svg:nth-child(2){width:70px;height:70px;margin-bottom:10px}

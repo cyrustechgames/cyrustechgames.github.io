@@ -126,7 +126,7 @@ button.pri{background:linear-gradient(#ff9a7e,#ff7a59 50%,#e8603f);border-color:
 <body>
 <header>
   <div class="top"><div><div class="brand">CyrusTech</div><h1>Four in a Row</h1></div>
-    <button id="help" class="ib" aria-label="Help">?</button>
+    <button id="help" class="ib" aria-label="How to play" title="How to play">?</button>
     <button id="lvl" aria-label="Progress and rewards"><span class="badge" id="lvn">1</span><span class="xp"><span id="lvt">Level 1</span><span class="track"><span class="fill" id="lvf" style="width:0"></span></span></span></button></div>
   <div class="bar">
     <button id="new">New</button>
@@ -496,7 +496,6 @@ new ResizeObserver(size).observe($('wrap'));
 buildFront();applySkin();
 if(!load())fresh(false);
 size();render(false);queueCpu();
-if(!store.get(KEY+'-seen')){store.set(KEY+'-seen',1);help()}
 }
 </script>
 </body>
