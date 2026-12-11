@@ -302,11 +302,10 @@ body.wide .tools button{min-height:64px}
 .lsn{display:grid;gap:8px;margin-top:10px}
 .lsn button{min-height:54px;border-radius:14px;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:0 14px}
 .lsn small{display:block;font-weight:400;opacity:.7;font-size:12px}
-.lb{display:grid;grid-template-columns:repeat(9,1fr);width:min(330px,76vw);aspect-ratio:1;margin:10px auto;background:#0c1631;padding:3px;border-radius:10px;gap:1px}
+.lbd{display:grid;grid-template-columns:repeat(3,1fr);width:min(330px,76vw);aspect-ratio:1;margin:10px auto;background:#0c1631;padding:3px;border-radius:10px;gap:3px}
+.lbx{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
 .lc{position:relative;background:#fffdf8;color:#2d5bd8;display:grid;place-items:center;font-weight:700;font-size:min(20px,4.6vw);cursor:pointer;border-radius:2px}
 .lc.g{color:#10183a;font-weight:800;background:#efe9dd}
-.lc:nth-child(9n+3),.lc:nth-child(9n+6){margin-right:2px}
-.lc:nth-child(n+19):nth-child(-n+27),.lc:nth-child(n+46):nth-child(-n+54){margin-bottom:2px}
 .lc.hl{background:#dde5f8}.lc.g.hl{background:#cfd8ef}
 .lc.pr{box-shadow:inset 0 0 0 2px #e09a1f}
 .lc.tg{background:linear-gradient(160deg,#f5b942,#e09a1f);color:#10183a}
@@ -1070,10 +1069,10 @@ function lesson(ix){
   if(!L){toast('Could not build that lesson, please try again.');return}
   let stage=D.type==='num'?'num':'cell',msg='';
   const draw=()=>{
-    let h='<div class="lb">';for(let i=0;i<81;i++){const v=L.g[i],cl=['lc'];if(v)cl.push('g');if(L.hl.includes(i))cl.push('hl');if(L.pr.includes(i))cl.push('pr');if(L.tg.includes(i))cl.push('tg');
+    const bx=[[],[],[],[],[],[],[],[],[]];for(let i=0;i<81;i++){const v=L.g[i],cl=['lc'];if(v)cl.push('g');if(L.hl.includes(i))cl.push('hl');if(L.pr.includes(i))cl.push('pr');if(L.tg.includes(i))cl.push('tg');
       let inner=v||'';if(!v&&L.notes[i]){inner='<div class="ln">'+[1,2,3,4,5,6,7,8,9].map(n=>'<span'+((L.keys||bit(L.ans))&bit(n)?' class="k"':'')+'>'+(L.notes[i]&bit(n)?n:'')+'</span>').join('')+'</div>'}
-      h+='<div class="'+cl.join(' ')+'" data-i="'+i+'">'+inner+'</div>'}
-    h+='</div>';
+      bx[Math.floor(i/27)*3+Math.floor(i%9/3)].push('<div class="'+cl.join(' ')+'" data-i="'+i+'">'+inner+'</div>')}
+    const h='<div class="lbd">'+bx.map(b=>'<div class="lbx">'+b.join('')+'</div>').join('')+'</div>';
     dialog('<h2>'+(ix+1)+'. '+D.t+'</h2><p>'+D.d+'</p>'+h+'<p class="task">'+(msg||L.task)+'</p>'+(stage==='num'?'<div class="lnum">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('')+'</div>':''),
       stage==='done'?[{t:'All lessons',f:lessons},...(ix<LES.length-1?[{t:'Next lesson',pri:true,f:()=>lesson(ix+1)}]:[{t:'Done',pri:true}])]:[{t:'Back',f:lessons}]);
     $('pan').querySelectorAll('.lc').forEach(c=>c.onclick=()=>{if(stage!=='cell')return;const i=+c.dataset.i;

@@ -393,19 +393,19 @@ function buildSeasonBacks(){
   const flake=(x,y,r,o)=>{let p='';for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),s=Math.sin(a);p+='M'+f(x)+' '+f(y)+'L'+f(x+c*r)+' '+f(y+s*r)+'M'+f(x+c*r*.55)+' '+f(y+s*r*.55)+'L'+f(x+c*r*.55+Math.cos(a+.7)*r*.3)+' '+f(y+s*r*.55+Math.sin(a+.7)*r*.3)+'M'+f(x+c*r*.55)+' '+f(y+s*r*.55)+'L'+f(x+c*r*.55+Math.cos(a-.7)*r*.3)+' '+f(y+s*r*.55+Math.sin(a-.7)*r*.3)}
     return '<path d="'+p+'" stroke="#fff" stroke-opacity="'+o+'" stroke-width="'+f(Math.max(.5,r/7))+'" stroke-linecap="round" fill="none"/>'};
   // winter frost
-  let w='<symbol id="bk-frost" viewBox="0 0 100 142"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6fa8"/><stop offset=".6" stop-color="#1a4675"/><stop offset="1" stop-color="#0d2547"/></linearGradient>'+cp('fc')+'</defs>'+fr+' fill="url(#fg)"/><g clip-path="url(#fc)">';
+  let w='<symbol id="bk-frost" viewBox="0 0 100 142"><defs><linearGradient id="sfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6fa8"/><stop offset=".6" stop-color="#1a4675"/><stop offset="1" stop-color="#0d2547"/></linearGradient>'+cp('sfc')+'</defs>'+fr+' fill="url(#sfg)"/><g clip-path="url(#sfc)">';
   for(let i=0;i<22;i++)w+=flake(8+R()*84,8+R()*126,1.5+R()*3.5,f(.35+R()*.45));
   w+='<path d="M5 120Q30 108 52 118T95 112V137H5z" fill="#e8f3ff" fill-opacity=".9"/><path d="M5 128Q35 118 60 127T95 124V137H5z" fill="#fff"/></g>';
   w+='<rect x="10" y="10" width="80" height="122" rx="5" fill="none" stroke="#cfe6ff" stroke-width="1.2"/><circle cx="50" cy="66" r="22" fill="#0d2547" fill-opacity=".55" stroke="#cfe6ff" stroke-width="1"/>'+flake(50,66,18,1)+'<circle cx="50" cy="66" r="2.5" fill="#fff"/>'+fr+' fill="url(#bsh)" opacity=".6"/></symbol>';
   // spring blossom
   const bloom=(x,y,r,c)=>{let p='';for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;p+='<ellipse cx="'+f(x+Math.cos(a)*r*.55)+'" cy="'+f(y+Math.sin(a)*r*.55)+'" rx="'+f(r*.5)+'" ry="'+f(r*.36)+'" transform="rotate('+f(a*180/Math.PI)+' '+f(x+Math.cos(a)*r*.55)+' '+f(y+Math.sin(a)*r*.55)+')" fill="'+c+'"/>'}return p+'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r*.22)+'" fill="#f5b942"/>'};
-  let b='<symbol id="bk-blossom" viewBox="0 0 100 142"><defs><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe3ec"/><stop offset="1" stop-color="#e9a9c2"/></linearGradient>'+cp('bc')+'</defs>'+fr+' fill="url(#bg2)"/><g clip-path="url(#bc)">';
+  let b='<symbol id="bk-blossom" viewBox="0 0 100 142"><defs><linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe3ec"/><stop offset="1" stop-color="#e9a9c2"/></linearGradient>'+cp('sbc')+'</defs>'+fr+' fill="url(#sbg)"/><g clip-path="url(#sbc)">';
   b+='<path d="M2 140C25 110 30 80 60 60S90 20 102 8" stroke="#5a3424" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M38 90C50 92 62 100 70 112M60 60C66 50 64 40 70 30" stroke="#5a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
   [[60,60,9],[70,30,7],[38,92,8],[70,112,7],[86,22,6],[22,122,7],[48,74,6],[80,44,5]].forEach(([x,y,r],i)=>b+=bloom(x,y,r,i%2?'#fff4f8':'#f7b8cf'));
   for(let i=0;i<14;i++){const x=8+R()*84,y=8+R()*126;b+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="1.8" ry="1.1" transform="rotate('+f(R()*180)+' '+f(x)+' '+f(y)+')" fill="#f39abb" fill-opacity=".7"/>'}
   b+='</g><rect x="10" y="10" width="80" height="122" rx="5" fill="none" stroke="#b5546f" stroke-opacity=".6" stroke-width="1"/>'+fr+' fill="url(#bsh)" opacity=".5"/></symbol>';
   // summer sunset
-  let u='<symbol id="bk-sunset" viewBox="0 0 100 142"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f5c"/><stop offset=".45" stop-color="#d8513a"/><stop offset=".62" stop-color="#ffb347"/><stop offset=".62" stop-color="#1d3e6e"/><stop offset="1" stop-color="#0c1d3c"/></linearGradient>'+cp('uc')+'</defs>'+fr+' fill="url(#sg)"/><g clip-path="url(#uc)">';
+  let u='<symbol id="bk-sunset" viewBox="0 0 100 142"><defs><linearGradient id="ssg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f5c"/><stop offset=".45" stop-color="#d8513a"/><stop offset=".62" stop-color="#ffb347"/><stop offset=".62" stop-color="#1d3e6e"/><stop offset="1" stop-color="#0c1d3c"/></linearGradient>'+cp('suc')+'</defs>'+fr+' fill="url(#ssg)"/><g clip-path="url(#suc)">';
   u+='<circle cx="50" cy="88" r="20" fill="#ffd77a"/><circle cx="50" cy="88" r="26" fill="#ffd77a" fill-opacity=".25"/><rect x="5" y="88" width="90" height="50" fill="#1d3e6e"/>';
   for(let i=0;i<9;i++){const y=92+i*5,wd=36-i*3;u+='<rect x="'+f(50-wd/2+(R()-.5)*4)+'" y="'+y+'" width="'+f(wd)+'" height="1.4" rx=".7" fill="#ffd77a" fill-opacity="'+f(.8-i*.07)+'"/>'}
   u+='<path d="M20 40q3-3 6 0q3-3 6 0M62 30q2.5-2.5 5 0q2.5-2.5 5 0M72 50q2-2 4 0q2-2 4 0" stroke="#2a1530" stroke-width="1.1" fill="none"/>';
@@ -413,7 +413,7 @@ function buildSeasonBacks(){
   u+='<rect x="10" y="10" width="80" height="122" rx="5" fill="none" stroke="#ffd77a" stroke-opacity=".7" stroke-width="1"/>'+fr+' fill="url(#bsh)" opacity=".5"/></symbol>';
   // autumn harvest
   const leaf=(x,y,r,a,c)=>'<path transform="translate('+f(x)+' '+f(y)+') rotate('+f(a)+') scale('+f(r/10)+')" d="M0 10L0 3M0 3L-2 6-7 4-6 1-10-1-6-3-7-7-3-6-2-10 0-6 2-10 3-6 7-7 6-3 10-1 6 1 7 4 2 6Z" fill="'+c+'" stroke="#3a1d08" stroke-width=".6" stroke-linejoin="round"/>';
-  let h='<symbol id="bk-harvest" viewBox="0 0 100 142"><defs><radialGradient id="hg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#b3651d"/><stop offset=".7" stop-color="#7a3a12"/><stop offset="1" stop-color="#4c210a"/></radialGradient>'+cp('hc2')+'</defs>'+fr+' fill="url(#hg)"/><g clip-path="url(#hc2)">';
+  let h='<symbol id="bk-harvest" viewBox="0 0 100 142"><defs><radialGradient id="shg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#b3651d"/><stop offset=".7" stop-color="#7a3a12"/><stop offset="1" stop-color="#4c210a"/></radialGradient>'+cp('hc2')+'</defs>'+fr+' fill="url(#shg)"/><g clip-path="url(#hc2)">';
   const LC=['#e8a33a','#d0602a','#f2c24f','#a8341f','#c98a2e'];
   for(let i=0;i<18;i++)h+=leaf(8+R()*84,8+R()*126,4+R()*4,R()*360,LC[i%5]);
   h+='</g><rect x="10" y="10" width="80" height="122" rx="5" fill="none" stroke="#f2c24f" stroke-opacity=".8" stroke-width="1.2"/><circle cx="50" cy="71" r="21" fill="#3a1d08" fill-opacity=".7" stroke="#f2c24f" stroke-width="1"/>'+leaf(50,69,15,0,'#e8a33a')+fr+' fill="url(#bsh)" opacity=".5"/></symbol>';
@@ -762,7 +762,7 @@ function legal(s,d){
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>400)hist.shift()}
 function lift(ids){lifted=new Set(ids);clearTimeout(liftT);liftT=setTimeout(()=>{lifted.clear();render()},240)}
-function start(){if(!S.started){S.started=true;me.played++;stRec(gkey()).p++;ddAdd(0);saveMe()}}
+function start(){if(!S.started&&!autoing){S.started=true;me.played++;stRec(gkey()).p++;ddAdd(0);saveMe()}}
 function pop(txt,x,y){const p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.left=(x+L.cw/2)+'px';p.style.top=(y+L.ch*.2)+'px';board.appendChild(p);setTimeout(()=>p.remove(),1000)}
 function addScore(n,x,y,label){S.score=Math.max(0,S.score+n);if(n&&x!=null)pop((n>0?'+':'')+n+(label?' '+label:''),x,y)}
 function bumpCombo(){const now=Date.now();S.combo=now-S.lastF<5000?S.combo+1:1;S.lastF=now;if(S.combo>me.maxCombo){me.maxCombo=S.combo;saveMe()}if(S.combo>=5)award('combo5')}
@@ -899,7 +899,7 @@ function finish(){
 function isWon(){return M()==='s'?S.found.length===8:S.found.every(f=>f.length===13)}
 function after(){save();render();if(!S.won&&isWon()){S.won=true;save();busy=true;setTimeout(win,400);return}
   if(me.auto&&!busy&&M()!=='s'){clearTimeout(autoT);autoT=setTimeout(autoMove,me.autoMs)}}
-let autoT=0;
+let autoT=0,autoing=0;
 function safe(id){const r=rank(id);if(r<=2)return true;const opp=red(id)?[0,3]:[1,2];
   return opp.every(su=>S.found.some(f=>f.length&&suit(f[0])===su&&f.length>=r-1))}
 function autoMove(){
@@ -907,7 +907,7 @@ function autoMove(){
   const srcs=[];if(M()==='k'&&S.waste.length)srcs.push({from:'waste'});
   if(M()==='f')S.cells.forEach((x,i)=>{if(x!=null)srcs.push({from:'cell',i})});
   for(const c of cols())if(S.tab[c].length)srcs.push({from:'tab',i:c,idx:S.tab[c].length-1});
-  for(const s of srcs){const id=cardsOf(s)[0];if(!safe(id))continue;for(let f=0;f<4;f++)if(legal(s,{to:'found',i:f})){S.lastF=Date.now();return doMove(s,{to:'found',i:f})}}
+  for(const s of srcs){const id=cardsOf(s)[0];if(!safe(id))continue;for(let f=0;f<4;f++)if(legal(s,{to:'found',i:f})){S.lastF=Date.now();autoing=S.started?0:1;try{return doMove(s,{to:'found',i:f})}finally{autoing=0}}}
 }
 function sparkle(x,y,n){
   if(RM())return;
@@ -1082,7 +1082,7 @@ function statsPage(){
   vals.forEach((v,i)=>{const x=pl+i*bw,w=(bw-4)/2,d=new Date(days[i]+'T12:00:00');
     const bar=(xx,val,col)=>val?'<path d="M'+xx+' '+(H-pb)+'V'+(y(val)+2)+'q0-2 2-2h'+(w-4)+'q2 0 2 2V'+(H-pb)+'z" fill="'+col+'"/>':'';
     c+='<g><title>'+d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+': '+v[0]+' played, '+v[1]+' won</title><rect x="'+x+'" y="0" width="'+bw+'" height="'+H+'" fill="transparent"/>'+bar(x+1,v[0],'var(--cp)')+bar(x+3+w,v[1],'var(--cw)')+'</g>';
-    if(i%2===1||i===13)c+='<text x="'+(x+bw/2)+'" y="'+(H-4)+'" text-anchor="middle">'+(i===13?'Today':d.getDate())+'</text>'});
+    if(i%2===1||i===13)c+='<text x="'+(i===13?W:x+bw/2)+'" y="'+(H-4)+'" text-anchor="'+(i===13?'end':'middle')+'">'+(i===13?'Today':d.getDate())+'</text>'});
   c+='</svg>';
   const rows=GT.filter(g=>me.st[g[0]]&&me.st[g[0]].p).map(g=>{const r=me.st[g[0]];return '<tr><td>'+g[1]+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+Math.round(r.w/r.p*100)+'%</td><td>'+(r.bt?mmss(r.bt):'–')+'</td><td>'+(r.bs||'–')+'</td><td>'+r.cs+' / '+r.ls+'</td></tr>'}).join('');
   dialog('<h2>Statistics</h2><div class="stat"><div><b>'+me.played+'</b><span>Played</span></div><div><b>'+me.wins+'</b><span>Won</span></div><div><b>'+wr+'%</b><span>Win rate</span></div>'+
