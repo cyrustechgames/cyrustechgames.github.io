@@ -511,7 +511,7 @@ function topUI(){
   const cpu=S.mode==='cpu',mood=S.over?(S.over.p===1?'happy':S.over.p===0?'sad':'calm'):'calm';
   $('av0').innerHTML='<i class="dot p0"></i>';
   $('av1').innerHTML=cpu?botSVG(S.level,mood):'<i class="dot p1"></i>';
-  $('nm0').textContent=cpu?'You':NAMES[0];$('lv0').textContent=cpu?`Level ${L.n}`:'Player 1';
+  $('nm0').textContent=cpu?'You':NAMES[0];$('lv0').textContent=cpu?(rw()?`Level ${L.n}`:'Gold discs'):'Player 1';
   $('nm1').textContent=cpu?BOTS[S.level].n:NAMES[1];$('lv1').textContent=cpu?LEVELS[S.level]:'Player 2';
   $('sc0').textContent=S.daily?'':score[0];$('sc1').textContent=S.daily?'':score[1];
 }
