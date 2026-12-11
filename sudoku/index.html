@@ -217,6 +217,7 @@ body.paused #grid{filter:blur(14px)}
 .c.sel .sum{color:var(--blk)}
 #grid.killer .n{inset:24% 5% 4% 5%}
 #grid.killer .c{font-size:calc(var(--s,320px)/9*.5)}
+.opts{display:flex;gap:7px;flex-wrap:wrap}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .seg button{min-height:50px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .seg small,.zent small{font-size:11px;font-weight:500;opacity:.75}
@@ -543,10 +544,10 @@ document.addEventListener('pointerdown',()=>{if(P.music&&!musT)startMusic()},{pa
 function settings(){
   const light=document.body.classList.contains('light');
   const opt=(id,on,label)=>'<button id="'+id+'"'+(on?' class="pri"':'')+'>'+label+'</button>';
-  dialog('<h2>Settings</h2><h3>Look</h3><div class="bar" style="justify-content:flex-start">'+opt('lt-d',!light,'🌙 Dark')+opt('lt-l',light,'☀️ Light')+opt('lt-a',!PR.theme,'Match device')+'</div>'+
-    '<h3>Text size</h3><div class="bar" style="justify-content:flex-start">'+opt('tx-n',!PR.big,'Normal')+opt('tx-b',!!PR.big,'Larger')+'</div>'+
-    '<h3>Sound</h3><div class="bar" style="justify-content:flex-start">'+opt('st-s',P.sound,P.sound?'🔊 Effects on':'🔇 Effects off')+opt('st-m',P.music,P.music?'🎵 Music on':'🎵 Music off')+'</div>'+
-    '<h3>Timer</h3><div class="bar" style="justify-content:flex-start">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. Look and text size apply to every CyrusTech game on this device.</p>',[{t:'Done',pri:true}]);
+  dialog('<h2>Settings</h2><h3>Look</h3><div class="opts">'+opt('lt-d',!light,'🌙 Dark')+opt('lt-l',light,'☀️ Light')+opt('lt-a',!PR.theme,'Match device')+'</div>'+
+    '<h3>Text size</h3><div class="opts">'+opt('tx-n',!PR.big,'Normal')+opt('tx-b',!!PR.big,'Larger')+'</div>'+
+    '<h3>Sound</h3><div class="opts">'+opt('st-s',P.sound,P.sound?'🔊 Effects on':'🔇 Effects off')+opt('st-m',P.music,P.music?'🎵 Music on':'🎵 Music off')+'</div>'+
+    '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. Look and text size apply to every CyrusTech game on this device.</p>',[{t:'Done',pri:true}]);
   const re=()=>{applyPrefs();settings()};
   $('lt-d').onclick=()=>{PR.theme='dark';savePR();re()};$('lt-l').onclick=()=>{PR.theme='light';savePR();re()};$('lt-a').onclick=()=>{delete PR.theme;savePR();re()};
   $('tx-n').onclick=()=>{PR.big=false;savePR();re()};$('tx-b').onclick=()=>{PR.big=true;savePR();re()};
@@ -654,7 +655,7 @@ function stats(){const t=S.t|0;$('stats').textContent=(S.daily?'Daily ':'')+(S.z
 function dialog(html,btns){
   const p=$('pan');p.innerHTML=html+(btns&&btns.length?'<div class="bar">'+btns.map((b,i)=>'<button data-i="'+i+'"'+(b.pri?' class="pri"':'')+'>'+b.t+'</button>').join('')+'</div>':'');
   $('dlg').hidden=false;
-  p.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;const f=btns[+b.dataset.i].f;f&&f()});
+  p.querySelectorAll('.bar button[data-i]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;const f=btns[+b.dataset.i].f;f&&f()});
 }
 function chooser(canCancel){
   dialog('<h2>New puzzle</h2><p class="small">Every puzzle is made fresh on your device and has exactly one answer.</p>'+dailyCard()+
