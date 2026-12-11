@@ -153,6 +153,8 @@ svg.mini{border:0;overflow:hidden}
 .cal svg{width:62%;fill:#1a1200}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600}
 .set small{display:block;font-weight:400;font-size:13px;opacity:.7}
+.panel button.danger{background:#7a1f2b;border-color:#a83242;color:#fff;width:100%}
+body.light .panel button.danger{background:#c62a3f;color:#fff}
 .set input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{outline:3px solid var(--acc)}
 .spin{width:42px;height:42px;margin:6px auto 10px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--acc);animation:sp 0.8s linear infinite}
@@ -256,6 +258,14 @@ let S=null,hist=[],L={},cur=[],lifted=new Set(),liftT=0,busy=false,D=null,me;
 /* ---------- profile ---------- */
 function loadMe(){let o={};try{o=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
   me=Object.assign({xp:0,played:0,wins:0,winsD:[0,0,0],best:0,bestT:0,maxCombo:0,badges:{},daily:{last:'',streak:0,best:0},back:'coral',table:'teal',sound:true,diff:0,lefty:false,auto:true,timer:true,music:false,winnable:false},o);me.daily.days=me.daily.days||{}}
+function resetStats(){
+  const keep={back:me.back,table:me.table,diff:me.diff,lefty:me.lefty,auto:me.auto,winnable:me.winnable,mode:me.mode,ds:me.ds};
+  try{localStorage.removeItem(PKEY)}catch(e){}
+  loadMe();Object.assign(me,keep);
+  if(!unlocked((BACKS.find(b=>b[0]===me.back)||[0,0,1])[2]))me.back='coral';
+  if(!unlocked((TABLES.find(b=>b[0]===me.table)||[0,0,1])[2]))me.table='teal';
+  saveMe();applyPrefs();applyLook();if(S)render();toast('Solitaire stats reset');
+}
 function saveMe(){try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}}
 function lv(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,into:xp,need}}
 const unlocked=req=>typeof req==='number'?lv(me.xp).l>=req:!!me.badges[req];
@@ -914,7 +924,7 @@ function settings(){
   const row=(id,label,on,sub)=>'<label class="set"><span>'+label+'<small>'+sub+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>';
   const pr=getPrefs();
   dialog('<h2>Settings</h2><h3>Look</h3><div class="seg" id="o-theme">'+[['','Auto'],['dark','Dark'],['light','Light']].map(x=>'<button data-t="'+x[0]+'"'+((pr.theme||'')===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'+
-    row('o-big','Larger text',!!pr.big,'Bigger card numbers, buttons and menus')+row('o-rm','Reduce motion',RM(),'Simple fades instead of flying cards, confetti and sparkles')+row('o-rew','Rewards',me.rewards,'XP, levels, badges and reward screens. Progress is still saved when off')+'<h3>Sound</h3>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-mus','Background music',me.music,'Calm, gentle music while you play')+'<h3>Play</h3>'+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+row('o-auto','Auto-move to suit piles',me.auto,'Safe cards fly up on their own')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left'),
+    row('o-big','Larger text',!!pr.big,'Bigger card numbers, buttons and menus')+row('o-rm','Reduce motion',RM(),'Simple fades instead of flying cards, confetti and sparkles')+row('o-rew','Rewards',me.rewards,'XP, levels, badges and reward screens. Progress is still saved when off')+'<h3>Sound</h3>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-mus','Background music',me.music,'Calm, gentle music while you play')+'<h3>Play</h3>'+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+row('o-auto','Auto-move to suit piles',me.auto,'Safe cards fly up on their own')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left')+'<h3>Stats</h3><button id="o-reset" class="danger">Reset Solitaire stats</button><p class="small">Clears your level, XP, wins, badges, best scores and daily streak for Solitaire only. Your current game and settings stay.</p>',
     [{t:'Done',pri:1}],p=>{
       $('o-snd').onchange=e=>{setPrefs({mute:!e.target.checked});muteIcon();sfx.badge();musicSync()};
       $('o-mus').onchange=e=>{const o={music:e.target.checked};if(o.music&&!me.sound){o.mute=false;$('o-snd').checked=true}setPrefs(o);muteIcon();ac();musicSync()};
@@ -925,6 +935,8 @@ function settings(){
       $('o-tim').onchange=e=>{setPrefs({timer:e.target.checked});if(!me.timer){S.untimed=true;save();stats()}else if(S.untimed&&S.started)toast('The timer starts with your next game');else{S.untimed=false;stats()}};
       $('o-auto').onchange=e=>{me.auto=e.target.checked;saveMe()};
       $('o-left').onchange=e=>{me.lefty=e.target.checked;saveMe();layout()};
+      $('o-reset').onclick=()=>dialog('<h2>Reset Solitaire stats?</h2><p>This clears your level, XP, wins, badges, best scores and daily streak for Solitaire. It can\u2019t be undone. Other CyrusTech games and your settings are not affected.</p>',
+        [{t:'Cancel',f:settings},{t:'Reset stats',pri:1,f:resetStats}]);
     });
 }
 function home(){

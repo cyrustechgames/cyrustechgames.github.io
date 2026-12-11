@@ -736,7 +736,8 @@ function settings(){
     o('s-big',PF.big,'Text: '+(PF.big?'Large':'Normal'),'Bigger words in menus')+
     o('s-rw',RW(),'Rewards '+(RW()?'on':'off'),RW()?'XP, levels and badges shown':'Progress kept quietly')+
     o('s-rm',RM(),'Motion: '+(PF.reduceMotion===undefined?'Auto':PF.reduceMotion?'Reduced':'Full'),'Reduced means simple fades only')+
-    '</div><p class="small">These settings are shared with the other CyrusTech games on this device.</p>',[{t:'Done',pri:1}]);
+    '</div><p class="small">These settings are shared with the other CyrusTech games on this device.</p><h3>This game</h3><div class="grid"><button class="opt" id="s-rst"><b>Reset Mahjong stats</b><small>Clears level, XP, badges, Journey, best scores and the saved game here</small></button></div>',[{t:'Done',pri:1}]);
+  $('s-rst').onclick=()=>dialog('<h2>Reset Mahjong stats?</h2><p>This clears your Mahjong level, XP, badges, Journey stars, streak, best scores, unlocked styles and the saved game on this device. Your site settings and other games are not touched. This can’t be undone.</p>',[{t:'Cancel',f:settings},{t:'Reset',pri:1,f:resetStats}]);
   $('s-snd').onclick=()=>{toggleSound();settings()};
   $('s-mus').onclick=()=>{const on=!PR.music;setPF(on?{music:true,mute:false}:{music:false});settings()};
   $('s-tmr').onclick=()=>{setPF({timer:!PR.timer});settings()};
@@ -745,6 +746,7 @@ function settings(){
   $('s-rw').onclick=()=>{setPF({rewards:!RW()});settings()};
   $('s-rm').onclick=()=>{const n=PF.reduceMotion===undefined?true:PF.reduceMotion===true?false:null;n===null?setPF({},['reduceMotion']):setPF({reduceMotion:n});settings()};
 }
+function resetStats(){try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(e){}location.reload()}
 /* zen mode: endless boards, no clock, no penalties, auto shuffle */
 function zen(board=1,score=0){
   const lv=lvOf(PR.xp),ls=Object.keys(LAYS).filter(k=>LAYS[k].lv<=lv);

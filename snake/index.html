@@ -129,7 +129,7 @@ button.gold:active{box-shadow:0 1px 0 #b88a12}
 
 .dcard.maze{background:linear-gradient(#3b6cff,#2a4fd0);border-color:#5b84ff;color:#fff;box-shadow:0 3px 0 #1a2f8a,0 0 18px rgba(59,108,255,.35)}
 .dcard.maze i{background:rgba(255,255,255,.18)}
-.hrow3{grid-template-columns:1fr 1fr 1fr}
+.hrow3{grid-template-columns:1fr 1fr 1fr}.seg2{grid-template-columns:1fr 1fr}.home .hint{margin:-6px 0 0;font-size:13px;opacity:.75;text-align:center}body.big .home .hint{font-size:15px}.danger{color:#ff8a7a!important;border-color:#7a2a3a!important}
 .home .mus{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:44px;min-height:44px;animation:none}
 .mus{width:32px;min-height:32px;padding:0;border-radius:9px;display:grid;place-items:center}
 .mus.on,.mute.on{color:#2a1a00;background:#f5b942;border-color:#ffd27a}
@@ -375,13 +375,13 @@ function tick(){
   const c=cur(),now=performance.now();
   prev=snake.map(p=>p.slice());
   if(queue.length)dir=queue.shift();
-  const calm=calmOn(),nxt=d=>{let x=snake[0][0]+DX[d],y=snake[0][1]+DY[d];if(c.wrap||calm){x=(x+N)%N;y=(y+N)%N}return[x,y]};
+  const cm=calmOn(),nxt=d=>{let x=snake[0][0]+DX[d],y=snake[0][1]+DY[d];if(c.wrap||cm){x=(x+N)%N;y=(y+N)%N}return[x,y]};
   let [x,y]=nxt(dir);
-  if(calm&&rocks.some(r=>hit(r,x,y))){const alt=[(dir+1)%4,(dir+3)%4].find(d=>{const q=nxt(d);return!rocks.some(r=>hit(r,q[0],q[1]))});if(alt==null){prev=snake.map(p=>p.slice());return}dir=alt;queue=[];[x,y]=nxt(dir)}
+  if(cm&&rocks.some(r=>hit(r,x,y))){const alt=[(dir+1)%4,(dir+3)%4].find(d=>{const q=nxt(d);return!rocks.some(r=>hit(r,q[0],q[1]))});if(alt==null){prev=snake.map(p=>p.slice());return}dir=alt;queue=[];[x,y]=nxt(dir)}
   if(x<0||y<0||x>=N||y>=N)return die();
   if(rocks.some(r=>hit(r,x,y)))return die();
   const tailMoves=grow===0;
-  if(!calm)for(let i=0;i<snake.length-(tailMoves?1:0);i++)if(hit(snake[i],x,y))return die();
+  if(!cm)for(let i=0;i<snake.length-(tailMoves?1:0);i++)if(hit(snake[i],x,y))return die();
   snake.unshift([x,y]);
   if(hit(food,x,y)||hit(gold,x,y)){
     const g=hit(gold,x,y);
@@ -499,11 +499,14 @@ function home(){
    '<button class="chip" id="hp" style="width:100%;min-height:52px;color:var(--ink)"><span class="lvb">Lv '+L.l+'</span><div class="xpb"><div style="width:'+(100*L.cur/L.need)+'%"></div></div><span class="st">'+P.badges.length+'/'+BADGES.length+' badges</span></button>'+
    '<button class="pri play" id="hplay">Play'+(P.calm?'<span class="tag">Calm</span>':'')+'</button>'+
    '<div class="seg">'+DIFF.map((x,i)=>'<button data-i="'+i+'" class="'+(P.diff===i?'on':'')+'">'+x.n+'</button>').join('')+'</div>'+
+   '<div class="seg seg2"><button data-w="0" class="'+(P.wrap?'':'on')+'">Solid walls</button><button data-w="1" class="'+(P.wrap?'on':'')+'">Wrap edges</button></div>'+
+   '<p class="hint">'+(P.calm?'Calm mode is on: no crashes at all.':P.wrap?'Go off one side to come back on the other. Hitting your tail still ends the round.':'Touching an edge or your tail ends the round.')+'</p>'+
    '<button class="gold dcard" id="hd"><div><b>Daily challenge</b><span>Eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?', wrap edges':', walls')+'</span></div><i>'+(dd?'Done today':st?st+' day streak':'+150 XP')+'</i></button>'+
    '<button class="dcard maze" id="hz"><div><b>Mazes</b><span>Clear '+MGOAL+' fruit to open the next maze</span></div><i>'+Math.min(MAZES.length,(P.mzMax||0)+1)+' of '+MAZES.length+'</i></button>'+
    '<div class="hrow hrow3"><button id="hs">Skins and badges</button><button id="hset">Settings</button><button id="hh">How to play</button></div><button class="mute" id="hm"></button><button class="mus" id="hmu"></button>';
   H.hidden=false;H.classList.remove('out');
-  for(const b of H.querySelectorAll('.seg button'))b.onclick=()=>{P.diff=+b.dataset.i;save();for(const o of H.querySelectorAll('.seg button'))o.classList.toggle('on',o===b);tone(659.25,.08,0,0,.06);mode='free';reset();ui()};
+  for(const b of H.querySelectorAll('.seg2 button'))b.onclick=()=>{P.wrap=b.dataset.w==='1';save();tone(659.25,.08,0,0,.06);mode='free';reset();ui();home()};
+  for(const b of H.querySelectorAll('.seg:not(.seg2) button'))b.onclick=()=>{P.diff=+b.dataset.i;save();for(const o of H.querySelectorAll('.seg button'))o.classList.toggle('on',o===b);tone(659.25,.08,0,0,.06);mode='free';reset();ui()};
   const go=f=>{H.classList.add('out');cancelAnimationFrame(masRaf);setTimeout(()=>{H.hidden=true;f()},300)};
   $('hplay').onclick=()=>go(()=>{mode='free';start()});
   $('hd').onclick=()=>go(()=>{mode='daily';spec=dailySpec();start()});
@@ -559,7 +562,7 @@ function settings(){
    row('s_light',isLight(),'Light mode','Shared across all CyrusTech games')+
    row('s_big',!!PR.big,'Larger text','Shared across all CyrusTech games')+
    row('s_pad',P.pad,'Arrow pad on touch screens')+
-   '</div><div class="bar"><button class="pri" id="close">Done</button></div>';
+   '</div><h3>Reset</h3><p class="small">Clears your Snake level, XP, best scores, badges, skins, mazes and daily streak. Your settings and other games are not touched.</p><div class="bar" id="rsbar" style="justify-content:flex-start"><button class="danger" id="rs1">Reset this game\'s stats</button></div><div class="bar"><button class="pri" id="close">Done</button></div>';
   $('dlg').hidden=false;$('pan').scrollTop=0;
   $('s_snd').onchange=e=>{P.snd=e.target.checked;save();setPR('mute',!P.snd);muteUI();musicSync()};
   $('s_mus').onchange=e=>{P.music=e.target.checked;save();setPR('music',P.music);musicUI();musicSync()};
@@ -567,6 +570,10 @@ function settings(){
   $('s_light').onchange=e=>{setPR('theme',e.target.checked?'light':'dark');applyPrefs()};
   $('s_big').onchange=e=>{setPR('big',e.target.checked);applyPrefs()};
   $('s_pad').onchange=e=>{P.pad=e.target.checked;save();ui()};
+  $('rs1').onclick=()=>{$('rsbar').innerHTML='<span style="align-self:center">Are you sure? This can\'t be undone.</span><button id="rsn">Cancel</button><button class="danger" id="rsy">Yes, reset</button>';
+    $('rsn').onclick=settings;
+    $('rsy').onclick=()=>{Object.assign(P,{best:{},xp:0,games:0,berries:0,badges:[],skin:'coral',mzMax:0,daily:{streak:0,last:'',done:'',best:0,bestDay:''}});save();
+      mode='free';state='ready';reset();ui();$('rsbar').innerHTML='<span>Stats reset. Fresh start!</span>';if(!$('home').hidden)home()}};
   $('close').onclick=()=>{$('dlg').hidden=true};
 }
 // background music

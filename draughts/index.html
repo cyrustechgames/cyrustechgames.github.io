@@ -682,6 +682,12 @@ function music(on){
 }
 document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
 document.addEventListener('pointerdown',function first(){document.removeEventListener('pointerdown',first);if(musicOn())music(true)});
+function resetStats(){
+  try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(e){}
+  P={xp:0,games:0,wins:0,best:0,stars:{},ach:{},daily:{last:'',streak:0,best:0},theme:'coral',board:'teal',sound:true,music:false};
+  score={you:0,cpu:0,c:0,w:0,d:0};mode='cpu';applyTheme();newGame();hud();home(true);
+  dialog('<h2>Stats reset</h2><p>Draughts is back to level 1 with a fresh record.</p>',[{t:'OK',pri:1}]);
+}
 function settings(){
   const pf=getPrefs(),th=pf.theme==='light'||pf.theme==='dark'?pf.theme:'auto';
   const seg=(k,opts,cur)=>'<div class="seg'+(opts.length===2?' two':'')+'">'+opts.map(o=>'<button data-k="'+k+'" data-v="'+o[0]+'" class="'+(String(cur)===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>';
@@ -695,10 +701,12 @@ function settings(){
     '<p class="small">Hiding rewards removes points, levels and badge pop-ups. Progress is still saved quietly.</p>'+
     '<h3>Motion</h3>'+seg('motion',[['auto','Auto'],['true','Reduced'],['false','Full']],typeof pf.reduceMotion==='boolean'?String(pf.reduceMotion):'auto')+
     '<h3>Board &amp; pieces</h3><div class="themes"><button data-k="style">Choose board &amp; pieces</button></div>'+
-    '<h3>Help</h3><div class="themes"><button data-k="help">How to play</button><button data-k="learn">Learn the rules</button></div>',[{t:'Done',pri:1}]);
+    '<h3>Help</h3><div class="themes"><button data-k="help">How to play</button><button data-k="learn">Learn the rules</button></div>'+
+    '<h3>Stats</h3><div class="themes"><button data-k="reset">Reset this game\u2019s stats</button></div>',[{t:'Done',pri:1}]);
   $('pan').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k,v=b.dataset.v;
-    if(k==='style')return style();if(k==='help')return help();if(k==='learn'){$('dlg').hidden=true;return lesson(0)}
+    if(k==='style')return style();if(k==='help')return help();
+    if(k==='reset')return dialog('<h2>Reset Draughts stats?</h2><p>This clears your level, XP, points, stars, badges, daily streak, win record and saved game for Draughts only. Your site settings stay as they are. This can\u2019t be undone.</p>',[{t:'Cancel',f:settings},{t:'Reset stats',pri:1,f:resetStats}]);if(k==='learn'){$('dlg').hidden=true;return lesson(0)}
     if(k==='theme')setPrefs({theme:v==='auto'?undefined:v});
     else if(k==='big')setPrefs({big:v==='true'});
     else if(k==='sound')setPrefs({mute:v!=='true'});

@@ -566,13 +566,23 @@ function settings(){
   dialog('<h2>Settings</h2><h3>Look</h3><div class="opts">'+opt('lt-d',!light,'🌙 Dark')+opt('lt-l',light,'☀️ Light')+opt('lt-a',!PR.theme,'Match device')+'</div>'+
     '<h3>Text size</h3><div class="opts">'+opt('tx-n',!PR.big,'Normal')+opt('tx-b',!!PR.big,'Larger')+'</div>'+
     '<h3>Sound</h3><div class="opts">'+opt('st-s',P.sound,P.sound?'🔊 Effects on':'🔇 Effects off')+opt('st-m',P.music,P.music?'🎵 Music on':'🎵 Music off')+'</div>'+
-    '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><h3>Comfort</h3><div class="opts">'+opt('rm-t',RM(),RM()?'Reduced motion: on':'Reduced motion: off')+opt('rw-t',REW(),REW()?'Rewards pop-ups: on':'Rewards pop-ups: off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. These settings apply to every CyrusTech game on this device.</p>',[{t:'Done',pri:true}]);
+    '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><h3>Comfort</h3><div class="opts">'+opt('rm-t',RM(),RM()?'Reduced motion: on':'Reduced motion: off')+opt('rw-t',REW(),REW()?'Rewards pop-ups: on':'Rewards pop-ups: off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. These settings apply to every CyrusTech game on this device.</p><h3>Sudoku data</h3><button id="rst">Reset Sudoku stats and progress…</button>',[{t:'Done',pri:true}]);
   const re=()=>{applyPrefs();settings()};
   $('lt-d').onclick=()=>{PR.theme='dark';savePR();re()};$('lt-l').onclick=()=>{PR.theme='light';savePR();re()};$('lt-a').onclick=()=>{delete PR.theme;savePR();re()};
   $('tx-n').onclick=()=>{PR.big=false;savePR();re()};$('tx-b').onclick=()=>{PR.big=true;savePR();re()};
   $('st-s').onclick=()=>{toggleSound();settings()};$('st-m').onclick=()=>{toggleMusic();settings()};
+  $('rst').onclick=resetAsk;
   $('st-t').onclick=()=>{P.timer=!P.timer;setPR({timer:P.timer});if(S)stats();settings()};
   $('rm-t').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settings()};$('rw-t').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settings()};
+}
+function resetAsk(){
+  dialog('<h2>Reset Sudoku?</h2><p>This clears your Sudoku level, XP, badges, stars, statistics, daily calendar, unlocked themes and the game in progress.</p><p class="small">Your site-wide settings and your other CyrusTech games are not touched. This can\'t be undone.</p>',
+    [{t:'Cancel',f:settings},{t:'Reset Sudoku',pri:true,f:resetAll}]);
+}
+function resetAll(){
+  try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(e){}
+  P={xp:0,solves:{},total:0,best:{},badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},theme:'classic',sound:true,stars:0,st:{},music:false,timer:false,mode:'classic',zen:false};
+  syncPR();S=null;hist=[];sel=-1;grid.classList.remove('won');header();showHome();toast('Sudoku stats reset');
 }
 function toggleSound(){P.sound=!P.sound;setPR({mute:!P.sound});muteUI();if(!P.sound)stopMusic();else startMusic();if(P.sound)SND.place();toast(P.sound?'Sound on':'Sound off')}
 const grid=$('grid'),pad=$('pad'),cells=[];

@@ -467,6 +467,7 @@ function settings(){
   <div class="srow"><div>Larger text</div>${onoff('big')}</div>
   <div class="srow"><div>Rewards<small>XP, levels, badges and stars on screen</small></div>${onoff('rw')}</div>
   <div class="srow"><div>Reduce motion<small>No confetti, shaking or particles</small></div>${seg('rmPref',[['auto','Auto'],[true,'On'],[false,'Off']])}</div>
+  <div class="srow"><div>Reset this game's stats<small>Clears Mines scores, stars, best times, badges, streaks and level. Your settings stay.</small></div><button id="rst">Reset</button></div>
   </div><p class="small">Saved on this device. A new setting for no-guess or the timer starts with your next board.</p><div class="bar"><button class="pri" id="cl">Done</button></div>`);
   $('pan').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k,v=b.dataset.v;D[k]=v==='true'?true:v==='false'?false:v;
@@ -481,6 +482,17 @@ function settings(){
     if(k==='music'||k==='snd')music(D.music&&D.snd);if(k==='snd'&&D.snd)S.flag();
     applyLook();header();if(state==='ready'&&(k==='ng'||k==='timer'))newGame(daily);
     const y=$('pan').scrollTop;settings();$('pan').scrollTop=y});
+  $('rst').onclick=confirmReset;
+}
+function confirmReset(){
+  show(`<h2>Reset stats?</h2><p>This clears your Mines scores, stars, best times, badges, streaks, XP and level on this device. It can't be undone. Your settings stay as they are.</p><div class="bar"><button id="cl">Cancel</button><button class="pri" id="yes">Reset stats</button></div>`);
+  $('cl').onclick=settings;
+  $('yes').onclick=()=>{
+    Object.assign(D,{th:'lagoon',best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0});
+    PROF.xp=0;
+    try{localStorage.removeItem('ct-mines-best');localStorage.removeItem('ct-mines-lv')}catch(e){}
+    save();header();newGame(false);hide();toast('Mines stats reset');
+  };
 }
 // ---------- calm generative music ----------
 let musT=null,musStep=0;
