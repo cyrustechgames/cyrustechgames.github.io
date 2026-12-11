@@ -365,14 +365,21 @@ function art(k){
 const ART=[];for(let k=0;k<42;k++)ART.push(art(k));
 
 /* ---------- cosmetics, badges, profile ---------- */
-const TILES={ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:2,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
+const TILES={ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:1,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
   frost:{name:'Winter Frost',season:'frost',when:'Dec to Feb',v:['#f7fbff','#e3eefa','#cddff2','#9bb8da','#8fb6e6','#3d6aa8']},
   blossom:{name:'Spring Blossom',season:'blossom',when:'Mar to May',v:['#fff8fb','#fbe3ec','#f3cada','#d99ab3','#e07aa3','#9c3d68']},
   lagoon:{name:'Summer Lagoon',season:'lagoon',when:'Jun to Aug',v:['#f7fffd','#ddf3ef','#bfe6df','#86c4ba','#2aa198','#126b64']},
   ember:{name:'Autumn Ember',season:'ember',when:'Sep to Nov',v:['#fffaf2','#f7e4c8','#eccfa3','#c99a5e','#d9772b','#8a3f12']},
-  sky:{name:'Sky',lv:5,v:['#f8fbff','#e0ebf8','#c6d7ec','#93aed0','#2f5fa8','#1a2f5c']},gold:{name:'Gold',lv:8,v:['#fffbf0','#f8e7bd','#f0d48e','#d1a650','#c8302f','#7d1712']}};
-const FELTS={teal:{name:'Midnight Navy',lv:1,v:['#22386e','#15254d','#060b1a']},plum:{name:'Plum',lv:3,v:['#5a3566','#3d2347','#24132b']},
-  forest:{name:'Forest',lv:6,v:['#2c5a3c','#1d3d2a','#10261a']},night:{name:'Teal',lv:10,v:['#1d6170','#123f48','#071f26']}};
+  sky:{name:'Sky',lv:1,v:['#f8fbff','#e0ebf8','#c6d7ec','#93aed0','#2f5fa8','#1a2f5c']},gold:{name:'Crimson',lv:1,v:['#fffbf0','#f8e7bd','#f0d48e','#d1a650','#c8302f','#7d1712']},
+  bone:{name:'Ink & bone',lv:1,v:['#fbf8f1','#e9e2d2','#d8cfbb','#a99e86','#2b2b33','#111116']},
+  royal:{name:'Royal',lv:3,v:['#fffcf7','#efe6f6','#ddd0ec','#a993c9','#6a3fb0','#38206a']},
+  aurum:{name:'Aurum',lv:6,v:['#fffaf0','#fbecc8','#efcd7e','#b98a2a','#f5b942','#9a6a10']},
+  onyx:{name:'Onyx',lv:9,v:['#ffffff','#eceff4','#d5dae3','#9aa3b3','#3a4150','#101318']}};
+const FELTS={teal:{name:'Midnight Navy',lv:1,v:['#22386e','#15254d','#060b1a']},plum:{name:'Plum',lv:1,v:['#5a3566','#3d2347','#24132b']},
+  forest:{name:'Forest',lv:1,v:['#2c5a3c','#1d3d2a','#10261a']},night:{name:'Teal',lv:1,v:['#1d6170','#123f48','#071f26']},
+  wine:{name:'Burgundy',lv:1,v:['#6a2436','#4a1726','#260a12']},
+  ink:{name:'Ink',lv:4,v:['#35353f','#1f1f27','#0c0c10']},
+  royalt:{name:'Royal purple',lv:7,v:['#4b3a8a','#2f2462','#150f30']}};
 const BADGES=[
   ['first','First clear','Win any game'],['solo','Solo','Win with no hints or shuffles'],['fire','On fire','Reach a ×5 combo'],
   ['perfect','Perfect','Earn 3 stars'],['classic','Classic','Clear the Turtle'],['quick','Quick hands','Clear 144 tiles in under 6 minutes'],

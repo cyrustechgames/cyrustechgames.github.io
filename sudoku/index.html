@@ -215,7 +215,8 @@ body.paused #grid{filter:blur(14px)}
 .cg{position:absolute;border:1.6px dashed transparent;border-radius:3px;pointer-events:none}
 .sum{position:absolute;top:2px;left:3px;font-style:normal;font-weight:800;font-size:calc(var(--s,320px)/9*.19);line-height:1;color:#3d4a78;background:inherit;padding:0 1px;border-radius:3px;z-index:1}
 .c.sel .sum{color:var(--blk)}
-#grid.killer .n{inset:24% 5% 4% 5%}
+#grid.killer .n{inset:26% 9% 8% 9%;font-size:calc(var(--s,320px)/9*.2)}
+body.light .brand{color:#a8700a}
 #grid.killer .c{font-size:calc(var(--s,320px)/9*.5)}
 .opts{display:flex;gap:7px;flex-wrap:wrap}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -726,7 +727,7 @@ function win(){
   if(S.daily){const d=S.daily;if(!P.daily[d]&&d!==today())P.daily[d]=stars;if(!P.daily[d]){P.daily[d]=stars;P.streak=P.lastDaily===yesterday()||P.lastDaily===d?(P.lastDaily===d?P.streak:P.streak+1):1;P.lastDaily=d;P.bestStreak=Math.max(P.bestStreak||0,P.streak)}}
   const after=lvInfo(P.xp).l,newB=[];
   const give=b=>{if(!P.badges[b]){P.badges[b]=today();newB.push(b)}};
-  give('first');give(k);if(S.killer)give('killer');if(S.zen)give('zen');if(!mist&&!hints)give('flawless');if(stars===3)give('three');if(timed&&k==='easy'&&t<180)give('speedy');
+  give('first');give(k);if(S.killer)give('killer');if(S.zen)give('zen');if(!S.zen&&!mist&&!hints)give('flawless');if(stars===3)give('three');if(timed&&k==='easy'&&t<180)give('speedy');
   if((k==='hard'||k==='expert')&&!S.usedNotes)give('nonotes');if(S.daily)give('daily1');if(P.streak>=3)give('streak3');if(P.streak>=7)give('streak7');
   if(P.total>=10)give('ten');if(P.total>=50)give('fifty');if(after>=5)give('lv5');if(after>=10)give('lv10');
   saveP();

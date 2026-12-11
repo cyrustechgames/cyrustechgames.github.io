@@ -140,7 +140,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 [data-mode=light] .logo{background:linear-gradient(#22386e,#15254d);-webkit-background-clip:text;background-clip:text;filter:none}
 [data-mode=light] .hcard{background:rgba(255,255,255,.75);border-color:rgba(21,37,77,.12);box-shadow:0 8px 24px rgba(21,37,77,.1)}
 [data-mode=light] .ovl{background:rgba(21,37,77,.45)}
-.big header,.big #msg,.big #daily,.big .pl,.big .panel,.big .hin{zoom:1.15}
+.big #msg,.big #daily,.big .pl,.big .panel,.big .hin{zoom:1.15}.big header{zoom:1.04}
+.panel{text-align:left}.pl>div{text-align:left;flex:1}
+[data-mode=light] .panel button{color:#15254d}[data-mode=light] .panel button.pri,[data-mode=light] .panel .seg button.on{color:#1a1200}
 .big .panel{max-width:440px}
 #msg{min-height:24px;font-size:16px;font-weight:600;text-align:center}
 #msg b{color:var(--acc)}
@@ -376,9 +378,9 @@ function render(){
   for(const k in els)if(!live.has(k)){els[k].remove();delete els[k]}
   if(sel){for(const m of sel.cands){const n=m.path[sel.pre.length];if(n!==undefined)sqs[n].classList.add('t')}}
   stats();msg(legal);hud();
-  const bar=(side,el)=>{const nm=mode==='cpu'?(side===1?'You':'Computer'):sideName(side),cl=side===1?'c':'w',lost=PCS()-count(-side);
+  const bar=(side,el)=>{const nm=mode==='cpu'?(side===1?'You':'Computer'):sideName(side),cl=side===1?'c':'w',lost=mode==='learn'?0:PCS()-count(-side);
     el.className='pl'+(!G.over&&G.turn===side?' on':'');
-    el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='learn'?'':(NB===10?'International · ':'')+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':''))+count(side)+' pieces</small></div><span class="tk" aria-label="'+lost+' captured">'+('<i class="'+(side===1?'w':'c')+'"></i>').repeat(lost)+'</span>'};
+    el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='learn'?'':(NB===10?'International · ':'')+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':''))+count(side)+(count(side)===1?' piece':' pieces')+'</small></div><span class="tk" aria-label="'+lost+' captured">'+('<i class="'+(side===1?'w':'c')+'"></i>').repeat(lost)+'</span>'};
   bar(-1,$('pT'));bar(1,$('pB'));
   $('undo').disabled=busy||!hist.length||!!G.over;
   $('hint').disabled=busy||!human()||mode==='learn';
