@@ -544,7 +544,6 @@ document.addEventListener('visibilitychange',save);
 loadP();applyLook();
 new ResizeObserver(layout).observe(board);
 if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP()}
-if(!PR.seenHelp)help();
 }
 </script>
 </body>

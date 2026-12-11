@@ -31,7 +31,7 @@ button:active{transform:translateY(1px)}
 #help{margin-left:auto;width:40px;padding:0}
 @media(max-width:420px){.bar button{padding:0 11px}}
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 10px 12px;min-height:0}
-#wrap{flex:1;width:100%;min-height:0;display:grid;place-items:center}
+#wrap{flex:none;width:100%;display:grid;place-items:center}
 #board{position:relative;width:var(--bs);height:var(--bs);border-radius:calc(var(--u)*2.6);padding:var(--pad);
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.32' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px,linear-gradient(135deg,#6b3d22,#3e2213 55%,#2a160b);
  box-shadow:0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,0,0,.55),0 calc(var(--u)*1) 0 #1c0e06,inset 0 2px 1px rgba(255,220,180,.35),inset 0 -2px 2px rgba(0,0,0,.5)}
@@ -282,7 +282,7 @@ function render(){
   stats();msg(legal);hud();
   const bar=(side,el)=>{const nm=mode==='cpu'?(side===1?'You':'Computer'):sideName(side),cl=side===1?'c':'w',lost=12-count(-side);
     el.className='pl'+(!G.over&&G.turn===side?' on':'');
-    el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':'')+count(side)+' pieces</small></div><span class="tk" aria-label="'+lost+' captured">'+'<i class="'+(side===1?'w':'c')+'"></i>'.repeat(lost)+'</span>'};
+    el.innerHTML='<i class="av '+cl+'"></i><div><b>'+nm+'</b><small>'+(mode==='cpu'&&side===-1?LEVELS[lvl].n+' · ':'')+count(side)+' pieces</small></div><span class="tk" aria-label="'+lost+' captured">'+('<i class="'+(side===1?'w':'c')+'"></i>').repeat(lost)+'</span>'};
   bar(-1,$('pT'));bar(1,$('pB'));
   $('undo').disabled=busy||!hist.length||!!G.over;
   $('mode').textContent=mode==='cpu'?'1 Player':'2 Players';
@@ -571,11 +571,13 @@ $('me').onclick=profile;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
 function layout(){
-  const w=$('wrap'),W=w.clientWidth,H=w.clientHeight,bs=Math.max(200,Math.floor(Math.min(W,H,640)));
+  const m=document.querySelector('main'),w=$('wrap'),W=w.clientWidth;let used=0;
+  for(const c of m.children)if(c!==w)used+=c.offsetHeight+8;
+  const H=m.clientHeight-used-20,bs=Math.max(200,Math.floor(Math.min(W,H,640)));w.style.height=bs+'px';
   const b=$('board');b.style.setProperty('--bs',bs+'px');b.style.setProperty('--pad',Math.round(bs*.045)+'px');b.style.setProperty('--u',(bs/100).toFixed(2)+'px');
   grid.style.setProperty('--s','12.5%');
 }
-const ro=new ResizeObserver(layout);ro.observe($('wrap'));
+const ro=new ResizeObserver(layout);ro.observe(document.querySelector('main'));
 applyTheme();layout();
 if(!load())newGame();else{render();if(!G.over&&G.turn===cpuSide()){busy=true;setTimeout(cpu,380)}}
 }
