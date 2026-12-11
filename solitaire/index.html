@@ -304,6 +304,66 @@ function buildBacks(){
 }
 buildBacks();
 
+/* ---------- winnable-deal solver ---------- */
+function makeDeal(seed){
+  const d=shuffle([...Array(52).keys()],seed),tab=[];
+  for(let c=0;c<7;c++){tab.push([]);for(let k=0;k<=c;k++)tab[c].push({id:d.pop(),up:k===c})}
+  return{tab,stock:d};
+}
+function solvable(dl,k,limit=50000){
+  const T0=dl.stock.slice().reverse();
+  const tab0=dl.tab.map(c=>({h:c.filter(x=>!x.up).map(x=>x.id),u:c.filter(x=>x.up).map(x=>x.id)}));
+  const seen=new Set();let nodes=0;
+  const fits=(a,b)=>red(a)!==red(b)&&rank(b)===rank(a)+1; // a onto b
+  const safe=(id,F)=>{const r=rank(id);if(r<=2)return true;const o=red(id)?[0,3]:[1,2];return F[o[0]]>=r-1&&F[o[1]]>=r-1};
+  const reveal=c=>{if(!c.u.length&&c.h.length){c.h=c.h.slice();c.u=[c.h.pop()]}};
+  function plays(T,w){const r=new Set();if(w>0)r.add(w-1);
+    for(let p=w-1+k;;p+=k){if(p>=T.length-1){if(T.length>w)r.add(T.length-1);break}r.add(p)}
+    for(let p=k-1;;p+=k){if(p>=T.length-1){if(T.length)r.add(T.length-1);break}r.add(p)}
+    return[...r]}
+  function go(tab,T,w,F){
+    if(++nodes>limit)throw 0;
+    let moved=true;
+    while(moved){moved=false;
+      for(let c=0;c<7;c++){const col=tab[c];if(!col.u.length)continue;const id=col.u[col.u.length-1];
+        if(F[suit(id)]===rank(id)-1&&safe(id,F)){tab=tab.slice();tab[c]={h:col.h,u:col.u.slice(0,-1)};reveal(tab[c]);F=F.slice();F[suit(id)]++;moved=true}}}
+    if(F.every(x=>x===13))return true;
+    const key=F.join(',')+'|'+tab.map(c=>c.h.length+':'+c.u.join('.')).join('|')+'|'+T.join('.')+'@'+w;
+    if(seen.has(key))return false;seen.add(key);
+    // foundation moves
+    for(let c=0;c<7;c++){const col=tab[c];if(!col.u.length)continue;const id=col.u[col.u.length-1];
+      if(F[suit(id)]===rank(id)-1){const t=tab.slice();t[c]={h:col.h,u:col.u.slice(0,-1)};reveal(t[c]);const f=F.slice();f[suit(id)]++;if(go(t,T,w,f))return true}}
+    const P=plays(T,w);
+    for(const p of P){const id=T[p];if(F[suit(id)]===rank(id)-1){const t2=T.slice();t2.splice(p,1);const f=F.slice();f[suit(id)]++;if(go(tab,t2,p,f))return true}}
+    // tableau to tableau (whole face-up run, or to free a card for the foundation)
+    for(let c=0;c<7;c++){const col=tab[c];if(!col.u.length)continue;
+      for(let s=0;s<col.u.length;s++){
+        if(s>0){const under=col.u[s-1];if(F[suit(under)]!==rank(under)-1)continue}
+        const id=col.u[s];
+        for(let d=0;d<7;d++){if(d===c)continue;const dc=tab[d];
+          const ok=dc.u.length?fits(id,dc.u[dc.u.length-1]):(!dc.h.length&&rank(id)===13&&(s>0||col.h.length>0));
+          if(!ok)continue;
+          const t=tab.slice();t[c]={h:col.h,u:col.u.slice(0,s)};reveal(t[c]);t[d]={h:dc.h,u:dc.u.concat(col.u.slice(s))};
+          if(go(t,T,w,F))return true;
+          if(!dc.u.length)break}}}
+    // talon to tableau
+    for(const p of P){const id=T[p];
+      for(let d=0;d<7;d++){const dc=tab[d];const ok=dc.u.length?fits(id,dc.u[dc.u.length-1]):(!dc.h.length&&rank(id)===13);if(!ok)continue;
+        const t=tab.slice();t[d]={h:dc.h,u:dc.u.concat([id])};const t2=T.slice();t2.splice(p,1);if(go(t,t2,p,F))return true;if(!dc.u.length)break}}
+    return false;
+  }
+  try{return go(tab0,T0,0,[0,0,0,0])}catch(e){return false}
+}
+function findWinnable(k,seedBase,done){
+  let n=0;const t0=Date.now();
+  const step=()=>{
+    for(let i=0;i<3;i++){const seed=seedBase==null?null:seedBase+n;const dl=makeDeal(seed);n++;
+      if(solvable(dl,k)||n>=60){done(dl,n<60||solvable(dl,k));return}}
+    $('busyN').textContent=n;setTimeout(step,0);
+  };
+  setTimeout(step,30);
+}
+
 /* ---------- cards ---------- */
 const COL=['#1b1e25','#c62a3f','#c62a3f','#1b1e25'];
 const ROBE=[['#23356b','#3b6cff'],['#b8233a','#15254d'],['#e0582f','#23356b'],['#145c66','#3b6cff']];
@@ -374,11 +434,17 @@ function abandon(){
   if(S&&S.started&&!S.won){const n=S.found.reduce((a,f)=>a+f.length,0);if(n){me.xp+=n;saveMe();applyLook();toast('+'+n+' XP for '+n+' card'+(n>1?'s':'')+' home')}}
 }
 function deal(diff,daily){
+  if(daily)diff=1;
+  const k=DIFF[diff].draw,wantWin=daily||me.winnable;
+  if(!wantWin)return startDeal(diff,daily,makeDeal(null),false);
+  let base=null;if(daily){base=0;for(const ch of 'cyrus'+daily)base=Math.imul(base^ch.charCodeAt(0),16777619)}
+  $('busy').hidden=false;$('busyN').textContent='0';
+  findWinnable(k,base,(dl,ok)=>{$('busy').hidden=true;startDeal(diff,daily,dl,ok)});
+}
+function startDeal(diff,daily,dl,checked){
   abandon();
-  let seed=null;if(daily){seed=0;for(const ch of 'cyrus'+daily)seed=Math.imul(seed^ch.charCodeAt(0),16777619);diff=1}
-  const d=shuffle([...Array(52).keys()],seed),tab=[];
-  for(let c=0;c<7;c++){tab.push([]);for(let k=0;k<=c;k++)tab[c].push({id:d.pop(),up:k===c})}
-  S={stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,t:0,started:false,won:false,score:0,diff,daily:daily||null,hints:0,undos:0,passes:0,combo:0,lastF:0,untimed:me.timer===false};
+  const {tab,stock:d}=dl;
+  S={stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,t:0,started:false,won:false,score:0,diff,daily:daily||null,hints:0,undos:0,passes:0,combo:0,lastF:0,untimed:me.timer===false,winnable:!!checked};
   hist=[];els.forEach(e=>e.classList.remove('boom'));
   if(L.cw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     els.forEach(e=>{e.style.transition='none';e.classList.remove('up');e.style.transform='translate('+X(0)+'px,'+L.y0+'px)'});void board.offsetWidth;

@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#15254d">
 <meta name="description" content="Free classic games from CyrusTech. No ads, no payments, no sign-up. Play on iPhone, iPad, Android or computer, even offline.">
 <title>CyrusTech Games</title>
+<script src="prefs.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -84,6 +85,37 @@ dialog h3{margin:0 0 8px;font-size:22px}
 dialog ol{padding-left:20px;margin:8px 0}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .badges span{background:linear-gradient(135deg,rgba(245,197,66,.25),rgba(255,122,89,.2));border:1px solid rgba(245,197,66,.4);border-radius:99px;padding:3px 11px;font-size:13px}
+.tools{display:flex;gap:8px;align-items:center}
+#installBtn{white-space:nowrap}
+.word{white-space:nowrap}
+@media (max-width:440px){.word{font-size:16px}.logo{gap:8px}.logo img{width:36px;height:36px}.tools{gap:6px}button.icon{width:36px;height:36px}#installBtn{padding:8px 12px}}
+@media (max-width:360px){.word span+span,.word{font-size:15px}}
+button.icon{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:18px;line-height:1}
+#prefBig{display:flex;align-items:center;justify-content:center;gap:1px;font-weight:800;line-height:1}
+#prefBig[aria-pressed=true]{background:var(--acc);color:#1a1405;border-color:transparent}
+html.light{color-scheme:light}
+html.light body{--ink:#121a33;--mute:#4a5578;--line:rgba(18,26,51,.14);--glass:rgba(18,26,51,.05);--acc:#c98a12;--acc2:#9a6a00}
+html.light{background:#eef1f8}
+html.light body{background:radial-gradient(60% 40% at 85% 0%,rgba(245,185,66,.22),transparent 70%),radial-gradient(50% 35% at 0% 20%,rgba(59,108,255,.12),transparent 70%),linear-gradient(180deg,#f8f9fd,#eef1f8);background-attachment:fixed}
+html.light body::before{opacity:.03}
+html.light .orb{opacity:.18}
+html.light button:hover,html.light .btn:hover{background:rgba(18,26,51,.09)}
+html.light .chips span{background:#fff}
+html.light .player{background:linear-gradient(160deg,#fff,#f3f5fb);box-shadow:0 18px 40px rgba(18,26,51,.12)}
+html.light .lvl b{background:radial-gradient(circle at 35% 30%,#fff,#e6ebf7);color:#121a33}
+html.light .game{background:#fff;box-shadow:0 12px 30px rgba(18,26,51,.12)}
+html.light .game:hover{box-shadow:0 22px 44px rgba(18,26,51,.18),0 0 0 1px rgba(18,26,51,.12)}
+html.light .play{background:rgba(18,26,51,.08)}
+html.light .game:hover .play{color:#1a1405}
+html.light dialog{background:#fff;color:#121a33}
+html.light .badges span{color:#121a33}
+html.big body{font-size:19px}
+html.big .hero p{font-size:20px}
+html.big .pstats,html.big .game p,html.big .note{font-size:16px}
+html.big .game h3{font-size:22px}
+html.big .meta,html.big .chips span,html.big .play{font-size:15px}
+html.big button,html.big .btn{font-size:16px}
+@media (max-width:720px){html.big .grid{grid-template-columns:1fr}html.big .game p{font-size:16px}html.big .game h3{font-size:22px}}
 @media (max-width:720px){.hero{grid-template-columns:1fr;margin:18px 0 20px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.info{padding:10px 12px 12px}.game h3{font-size:17px}.game p{font-size:12.5px}.play{display:none}}
 @media (max-width:360px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.game{opacity:1}}
@@ -94,7 +126,7 @@ dialog ol{padding-left:20px;margin:8px 0}
 <main>
 <header>
   <div class="logo"><img src="icons/icon-192.png" alt=""><div class="word">Cyrus<span>Tech</span> Games</div></div>
-  <button id="installBtn" type="button">Install app</button>
+  <div class="tools"><button id="prefBig" class="icon" type="button" aria-label="Larger text"><span style="font-size:13px">A</span><span style="font-size:18px">A</span></button><button id="prefTheme" class="icon" type="button" aria-label="Switch to light mode">&#9728;</button><button id="installBtn" type="button">Install</button></div>
 </header>
 
 <section class="hero">

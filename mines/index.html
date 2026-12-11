@@ -188,6 +188,47 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 .burst.red{background:repeating-conic-gradient(rgba(255,122,89,.18) 0 9deg,transparent 9deg 22.5deg)}
 #lvl .badge,.medal,.lvcard .badge{box-shadow:0 0 12px rgba(245,185,66,.4)}
 .hud{box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(143,176,255,.15),0 0 30px rgba(59,108,255,.12)}
+
+/* settings rows */
+.set{display:flex;flex-direction:column;gap:10px}
+.srow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.srow div{flex:1}.srow small{display:block;opacity:.7;font-size:13px}
+.seg{display:flex;gap:4px;flex:none}
+.seg button{min-height:40px;padding:0 12px}
+.panel .seg button.on{background:linear-gradient(180deg,#ffe08a,#f5b942);color:#241800;border-color:#ffd36a}
+/* light look */
+body.light{--ink:#15254d;background:radial-gradient(900px 500px at 15% -10%,rgba(245,185,66,.25),transparent 60%),radial-gradient(800px 600px at 110% 110%,rgba(59,108,255,.18),transparent 60%),linear-gradient(180deg,#f4f7fd,#e3e9f6 50%,#d5ddef)}
+.light h1{background:linear-gradient(180deg,#22386e,#15254d);-webkit-background-clip:text;background-clip:text}
+.light .hud{background:rgba(255,255,255,.72);border-color:rgba(21,37,77,.12);box-shadow:0 10px 30px rgba(21,37,77,.12)}
+.light button{background:linear-gradient(180deg,#fff,#e8edf8);border-color:#c9d3ea;box-shadow:0 2px 0 #b9c5e0}
+.light button.pri,.light #flagbtn.on{background:linear-gradient(180deg,#ffe08a,#f5b942);border-color:#e6b445;box-shadow:0 3px 0 #b78512}
+.light button.on{background:#15254d;color:#fff}
+.light #snd.off{background:linear-gradient(180deg,#ffd9cc,#ffc2ad);border-color:#ff9c74}
+.light .chip{background:rgba(21,37,77,.08);box-shadow:inset 0 1px 2px rgba(21,37,77,.15)}
+.light #lvl .xb{background:rgba(21,37,77,.15)}
+.light #hint{opacity:.75}
+.light .orb{opacity:.18}
+.light #home{background:radial-gradient(700px 420px at 50% 12%,rgba(245,185,66,.3),transparent 65%),linear-gradient(180deg,#f4f7fd,#e3e9f6 55%,#d5ddef)}
+.light .mode{background:linear-gradient(180deg,#fff,#eef2fb);color:#15254d}
+.light .mode.dly{background:linear-gradient(160deg,#ffe08a,#f5b942)}
+.light .lvcard{background:rgba(255,255,255,.7);box-shadow:0 2px 8px rgba(21,37,77,.1)}
+.light .lvcard .xb{background:rgba(21,37,77,.15)}
+.light .mode .st{color:#c98a0c}
+.light .panel{background:linear-gradient(180deg,#fff,#f2f5fc);color:#15254d;box-shadow:0 30px 80px rgba(6,11,26,.4)}
+.light .panel button{color:#15254d;background:linear-gradient(180deg,#fff,#e8edf8);border-color:#c9d3ea;box-shadow:0 2px 0 #b9c5e0}
+.light .panel button.pri,.light .panel .seg button.on{background:linear-gradient(180deg,#ffe08a,#f5b942);color:#241800;border-color:#e6b445;box-shadow:0 3px 0 #b78512}
+.light .score{color:#15254d;text-shadow:none}
+.light .sub,.light .panel .small{color:#5b6890}
+.light .xpbox{background:#eef2fb;box-shadow:inset 0 1px 3px rgba(21,37,77,.1)}
+.light .xpbar{background:#d6deef}
+.light .bd{background:linear-gradient(180deg,#f4f7fd,#e8edf8);box-shadow:0 2px 0 #d3dbec}
+.light #toast{background:#fff;color:#15254d;box-shadow:0 8px 24px rgba(6,11,26,.25)}
+.light .ovl{background:rgba(21,37,77,.45)}
+/* larger text */
+.big .bar button{font-size:17px}.big #hint{font-size:16px;opacity:.85}.big .chip{font-size:17px}
+.big .panel p,.big .panel li,.big .kv{font-size:19px}.big .small,.big .srow small,.big .got div small,.big .sub{font-size:16px}
+.big .bd{font-size:16px}.big .bd b{font-size:17px}.big .mode span{font-size:15px}.big .hm .tag,.big .foot{font-size:17px}
+.big .panel h3{font-size:20px}.big .xprow{font-size:17px}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -252,23 +293,25 @@ const SOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const PROF=rd('ct-profile',{xp:0}); // shared CyrusTech player XP
-const D=Object.assign({timer:true,lv:0,th:'lagoon',snd:true,best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0},rd('ct-mines',{}));
+const D=Object.assign({ng:true,look:'auto',big:false,music:false,timer:true,lv:0,th:'lagoon',snd:true,best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0},rd('ct-mines',{}));
 // carry over best times from the first version
 const old=rd('ct-mines-best',null);if(old)for(const k in old)if(!D.best[k]||old[k]<D.best[k])D.best[k]=old[k];
 try{const s=+localStorage.getItem('ct-mines-lv');if(s>=0&&s<3&&!localStorage.getItem('ct-mines'))D.lv=s}catch(e){}
-function save(){wr('ct-mines',D);wr('ct-profile',PROF)}
+const PR=rd('cyrustech.prefs.v1',{});D.look=PR.theme==='light'||PR.theme==='dark'?PR.theme:'auto';D.big=!!PR.big;
+function save(){wr('ct-mines',D);wr('ct-profile',PROF);const q=Object.assign({},rd('cyrustech.prefs.v1',{}),{big:!!D.big});if(D.look==='auto')delete q.theme;else q.theme=D.look;wr('cyrustech.prefs.v1',q)}
 function lvlOf(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,cur:xp,need}}
 function today(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d)}
 
 // ---------- sound ----------
-let AC=null,OUT=null;
-function ac(){if(!D.snd)return null;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+let AC=null,OUT=null,MUS=null;
+function ctx(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
   const m=AC.createGain();m.gain.value=.55;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
   const cp=AC.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=4;
   const dl=AC.createDelay();dl.delayTime.value=.19;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.16;
-  m.connect(lp);lp.connect(cp);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(cp);cp.connect(AC.destination);OUT=m}
+  const mu=AC.createGain();mu.gain.value=.0001;mu.connect(lp);MUS=mu;m.connect(lp);lp.connect(cp);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(cp);cp.connect(AC.destination);OUT=m}
   if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function ac(){return D.snd?ctx():null}
 // soft voice: sine with a quiet overtone, gentle attack, smooth decay
 function tone(f,dur=.25,vol=.08,delay=0,f2,over=.18){const a=ac();if(!a)return;const t=a.currentTime+delay,g=a.createGain();
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+dur);g.connect(OUT);
@@ -313,9 +356,54 @@ function newGame(isDaily=false){
 function plant(safe){
   const ban=new Set([safe,...nb(safe)]);
   const pool=[];for(let i=0;i<W*H;i++)if(!ban.has(i))pool.push(i);
-  for(let k=0;k<M;k++){const j=k+Math.floor(rng()*(pool.length-k));[pool[k],pool[j]]=[pool[j],pool[k]];cells[pool[k]].m=true}
-  cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length);
+  const t=performance.now(),budget=lvBudget();let ok=false,tries=0;
+  do{tries++;
+    cells.forEach(c=>c.m=false);
+    for(let k=0;k<M;k++){const j=k+Math.floor(rng()*(pool.length-k));[pool[k],pool[j]]=[pool[j],pool[k]];cells[pool[k]].m=true}
+    cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length);
+    ok=!D.ng||solvable(safe);
+  }while(!ok&&performance.now()-t<budget);
+  if(!ok)toast('Could not build a no-guess board in time. This one may need a guess.');
   state='play';t0=Date.now();timer=setInterval(stats,500);
+}
+function lvBudget(){return M>80?3500:1500}
+// logic-only solver: can this board be cleared from the first tap without guessing?
+function solvable(start){
+  const N=W*H,st=new Uint8Array(N);let open=0,known=0;
+  const NB=[];for(let i=0;i<N;i++)NB.push(nb(i));
+  const op=i=>{const q=[i];while(q.length){const k=q.pop();if(st[k])continue;st[k]=1;open++;if(!cells[k].n)for(const j of NB[k])if(!st[j])q.push(j)}};
+  op(start);
+  for(;;){
+    if(open===N-M)return true;
+    let ch=false;const cons=[];
+    for(let i=0;i<N;i++){if(st[i]!==1||!cells[i].n)continue;
+      let need=cells[i].n;const u=[];
+      for(const j of NB[i]){if(st[j]===2)need--;else if(!st[j])u.push(j)}
+      if(!u.length)continue;
+      if(need===0){u.forEach(op);ch=true}
+      else if(need===u.length){u.forEach(j=>{if(!st[j]){st[j]=2;known++}});ch=true}
+      else cons.push({u,need,set:new Set(u)});
+    }
+    if(ch)continue;
+    // subset rule
+    const byCell=new Map();cons.forEach((c,ci)=>c.u.forEach(j=>{(byCell.get(j)||byCell.set(j,[]).get(j)).push(ci)}));
+    outer:for(let a=0;a<cons.length;a++){
+      const A=cons[a],seen=new Set();
+      for(const j of A.u)for(const b of byCell.get(j)){
+        if(b===a||seen.has(b))continue;seen.add(b);const B=cons[b];
+        if(A.u.length>=B.u.length||!A.u.every(x=>B.set.has(x)))continue;
+        const rest=B.u.filter(x=>!A.set.has(x)),m=B.need-A.need;
+        if(m===0){rest.forEach(op);ch=true;break outer}
+        if(m===rest.length){rest.forEach(x=>{if(!st[x]){st[x]=2;known++}});ch=true;break outer}
+      }
+    }
+    if(ch)continue;
+    // mine count rule
+    let unk=0;for(let i=0;i<N;i++)if(!st[i])unk++;
+    if(M-known===0&&unk){for(let i=0;i<N;i++)if(!st[i])op(i);continue}
+    if(M-known===unk&&unk){for(let i=0;i<N;i++)if(!st[i]){st[i]=2;known++}continue}
+    return false;
+  }
 }
 function build(){
   const g=$('grid');
@@ -341,6 +429,45 @@ function stats(){
   $('left').textContent=M-flags;
   if(state!=='over')$('time').textContent=fmt(secs());
 }
+function applyLook(){
+  const dark=D.look==='dark'||(D.look==='auto'&&!matchMedia('(prefers-color-scheme: light)').matches);
+  document.body.classList.toggle('light',!dark);document.body.classList.toggle('big',!!D.big);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#15254d':'#eef2fb';
+}
+function settings(){
+  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-k="${k}" data-v="${v}" class="${String(D[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+  const onoff=k=>seg(k,[[true,'On'],[false,'Off']]);
+  show(`<h2>Settings</h2><div class="set">
+  <div class="srow"><div>No-guess boards<small>Every board can be solved by logic alone</small></div>${onoff('ng')}</div>
+  <div class="srow"><div>Timer<small>Off hides the clock and skips the speed bonus</small></div>${onoff('timer')}</div>
+  <div class="srow"><div>Sound effects</div>${onoff('snd')}</div>
+  <div class="srow"><div>Music<small>Calm background music</small></div>${onoff('music')}</div>
+  <div class="srow"><div>Look</div>${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div>
+  <div class="srow"><div>Larger text</div>${onoff('big')}</div>
+  </div><p class="small">Saved on this device. A new setting for no-guess or the timer starts with your next board.</p><div class="bar"><button class="pri" id="cl">Done</button></div>`);
+  $('pan').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k,v=b.dataset.v;D[k]=v==='true'?true:v==='false'?false:v;save();
+    if(k==='music')music(D.music);if(k==='snd'&&D.snd)S.flag();
+    applyLook();header();if(state==='ready'&&(k==='ng'||k==='timer'))newGame(daily);
+    const y=$('pan').scrollTop;settings();$('pan').scrollTop=y});
+}
+// ---------- calm generative music ----------
+let musT=null,musStep=0;
+const CHORDS=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+const MEL=[523.25,587.33,659.25,783.99,880,1046.5];
+function pad(f,t,dur,vol){const a=AC,g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.6);g.gain.setValueAtTime(vol,t+dur-1.6);g.gain.linearRampToValueAtTime(0,t+dur+.4);g.connect(MUS);
+  [-4,4].forEach(dt=>{const o=a.createOscillator();o.type='sine';o.frequency.value=f;o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+dur+.5)})}
+function pluck(f,t,vol){const a=AC,g=a.createGain(),o=a.createOscillator();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+2.2);o.connect(g).connect(MUS);o.start(t);o.stop(t+2.3)}
+function musBar(){if(!AC||!D.music||document.hidden)return;const t=AC.currentTime+.1,ch=CHORDS[musStep%4];
+  ch.forEach(f=>pad(f/2,t,6,.035));pad(ch[0]/4,t,6,.04);
+  for(let b=0;b<6;b++)if(Math.random()<.55)pluck(MEL[Math.floor(Math.random()*MEL.length)],t+b+Math.random()*.15,.03);
+  musStep++}
+function music(on){
+  if(on){if(!ctx())return;MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setTargetAtTime(.9,AC.currentTime,.8);if(!musT){musBar();musT=setInterval(musBar,6000)}}
+  else{if(AC&&MUS)MUS.gain.setTargetAtTime(.0001,AC.currentTime,.4);clearInterval(musT);musT=null}
+}
+document.addEventListener('visibilitychange',()=>{if(D.music)music(!document.hidden)});
+addEventListener('pointerdown',()=>{if(D.music&&!musT)music(true)},{passive:true});
 function header(){
   $('tchip').hidden=D.timer===false;
   const L=lvlOf(PROF.xp);$('lvn').textContent=L.l;$('lvx').style.width=(100*L.cur/L.need)+'%';
@@ -502,13 +629,13 @@ function home(){
   <div style="text-align:center"><div class="brand">CyrusTech</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
   <div class="lvcard"><span class="badge">${L.l}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Level ${L.l}</span><span style="opacity:.75;font-weight:400">${L.need-L.cur} XP to next</span></div><div class="xb"><i style="width:${100*L.cur/L.need}%"></i></div></div></div>
   <div class="modes">${LV.map(card).join('')}<button class="mode dly" data-m="d"><b>Daily</b><span>${today()}</span><span>${D.dDate===today()?'Cleared today':'New board waiting'}</span><span class="st">${ds?ds+' day streak':'Start a streak'}</span></button></div>
-  <div class="hrow"><button id="ht">Timer: ${D.timer===false?'off':'on'}</button><button id="hp">Profile</button><button id="hh">How to play</button></div>
+  <div class="hrow"><button id="hs">Settings</button><button id="hp">Profile</button><button id="hh">How to play</button></div>
   <div class="foot">Free from CyrusTech. No ads, no payments, no tracking.</div></div>`;
   h.hidden=false;h.classList.remove('out');
   h.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(m==='d')newGame(true);else{D.lv=+m;save();newGame(false)}closeHome();S.flag()});
   $('hp').onclick=()=>{closeHome();profile()};
   $('hh').onclick=()=>{closeHome();help()};
-  $('ht').onclick=()=>{D.timer=D.timer===false;save();header();if(state==='ready')newGame(daily);$('ht').textContent='Timer: '+(D.timer?'on':'off')};
+  $('hs').onclick=()=>{closeHome();settings()};
 }
 function closeHome(){const h=$('home');h.classList.add('out');setTimeout(()=>h.hidden=true,350)}
 // ---------- hints ----------
@@ -558,7 +685,7 @@ function profile(){
 }
 function help(){
   show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
-  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li>Prefer to relax? Turn the <b>timer off</b> on the home screen. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
+  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li><b>No-guess boards</b> (on by default in Settings) can always be solved by logic, so you never have to gamble.</li><li>Prefer to relax? Turn the <b>timer off</b> in Settings. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
   <p class="small">Free from CyrusTech. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
 }
 
@@ -599,7 +726,7 @@ const ro=new ResizeObserver(()=>{
   if(want!==wide&&state==='ready')newGame(daily);else size();
 });
 ro.observe($('wrap'));
-header();newGame(false);home();
+applyLook();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyLook);header();newGame(false);home();
 }
 </script>
 </body>

@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#15254d">
 <meta name="description" content="Why CyrusTech Games are free: relaxing games with no ads, no payments, no gambling, no tracking and no accounts.">
 <title>Why free? · CyrusTech Games</title>
+<script src="prefs.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -31,11 +32,26 @@ p{margin:0 0 14px;color:var(--mute)}
 .cta{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:linear-gradient(135deg,var(--acc),#ffd36b);color:#1a1405;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(245,185,66,.35)}
 .note{margin-top:34px;font-size:14px}
 .note a{color:var(--acc2)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tools{display:flex;gap:8px}
+button.icon{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;gap:1px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:800 18px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+#prefBig[aria-pressed=true]{background:var(--acc);color:#1a1405;border-color:transparent}
+html.light{color-scheme:light}
+html.light body{--ink:#121a33;--mute:#4a5578;--line:rgba(18,26,51,.14);--glass:rgba(18,26,51,.05);--acc:#c98a12;--acc2:#9a6a00}
+html.light{background:#eef1f8}
+html.light body{background:radial-gradient(60% 40% at 85% 0%,rgba(245,185,66,.22),transparent 70%),linear-gradient(180deg,#f8f9fd,#eef1f8);background-attachment:fixed}
+html.light .list div{background:#fff;box-shadow:0 8px 20px rgba(18,26,51,.08)}
+html.light a.back,html.light button.icon{background:#fff}
+html.big body{font-size:20px}
+html.big .lead{font-size:23px}
+html.big .list span{font-size:17px}
+html.big .list b{font-size:19px}
+html.big .note{font-size:17px}
 </style>
 </head>
 <body>
 <main>
-<a class="back" href="./">&#8249; All games</a>
+<div class="top"><a class="back" href="./">&#8249; All games</a><div class="tools"><button id="prefBig" class="icon" type="button" aria-label="Larger text"><span style="font-size:13px">A</span><span style="font-size:18px">A</span></button><button id="prefTheme" class="icon" type="button" aria-label="Switch to light mode">&#9728;</button></div></div>
 <h1>Why are these games <em>free?</em></h1>
 <p class="lead">Because we think everyone should be able to enjoy a relaxing game without anything getting in the way.</p>
 
