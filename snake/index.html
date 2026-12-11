@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Snake">
 <meta name="theme-color" content="#123f48">
 <title>CyrusTech Snake</title>
-<meta name="claude:search" content="A free, ad-free game of classic Snake. Steer a coral snake around a teal grid with swipes, an on-screen pad or the arrow keys, eat berries to grow and chain combos for points. Earn stars, XP, player levels, badges and new snake skins, and keep a daily challenge streak going. Easy, normal and hard levels, walls or wrap-around edges. Also known as a nibbles or serpent arcade game.">
+<meta name="claude:search" content="A free, ad-free game of classic Snake. Steer a coral snake around a teal grid with swipes, an on-screen pad or the arrow keys, eat fruit to grow and chain combos for points. Earn stars, XP, player levels, badges and new snake skins, and keep a daily challenge streak going. Easy, normal and hard levels, walls or wrap-around edges. Also known as a nibbles or serpent arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ button.done{opacity:.6}
 .row{display:flex;gap:10px;align-items:center}.row .lv{flex:1}#help{width:32px;min-height:32px;padding:0;border-radius:9px}
 main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
 #wrap{position:relative;flex:1;width:100%;min-height:0;display:grid;place-items:center}
-canvas{display:block;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);touch-action:none}
+canvas{display:block;border-radius:16px;border:5px solid #0c3238;box-shadow:0 0 0 2px rgba(255,122,89,.55),0 14px 36px rgba(0,0,0,.5);touch-action:none;background:#1c6158}
 #msg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #msg div{background:rgba(255,253,248,.96);color:#1b1e25;border-radius:16px;padding:16px 22px;text-align:center;max-width:84%;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 #msg[hidden]{display:none}
@@ -136,11 +136,11 @@ const SKINS=[
  {id:'gold',n:'Gold',lv:99,badge:'streak7',c:i=>`hsl(44 ${90-(i%3)*10}% ${62-(i%2)*10}%)`}
 ];
 const BADGES=[
- ['first','First bite','Eat a berry'],
- ['ten','Snacker','Eat 10 berries in one round'],
- ['quarter','Long one','Eat 25 berries in one round'],
- ['fifty','Feast','Eat 50 berries in one round'],
- ['golden','Golden touch','Eat a golden berry'],
+ ['first','First bite','Eat a fruit'],
+ ['ten','Snacker','Eat 10 fruit in one round'],
+ ['quarter','Long one','Eat 25 fruit in one round'],
+ ['fifty','Feast','Eat 50 fruit in one round'],
+ ['golden','Golden touch','Eat a golden apple'],
  ['combo5','On a roll','Reach a x5 combo'],
  ['three','Superstar','Earn 3 stars in a round'],
  ['hard3','Fearless','Earn 3 stars on Hard'],
@@ -150,7 +150,7 @@ const BADGES=[
  ['lv5','Rising star','Reach level 5'],
  ['lv10','Snake charmer','Reach level 10'],
  ['games25','Regular','Play 25 rounds'],
- ['berries500','Berry hoard','Eat 500 berries in total']
+ ['berries500','Fruit bowl','Eat 500 fruit in total']
 ];
 
 let P={diff:1,wrap:false,pad:true,snd:true,skin:'coral',best:{},xp:0,games:0,berries:0,badges:[],daily:{streak:0,last:'',done:'',best:0,bestDay:''}};
@@ -210,7 +210,7 @@ function addXP(n){
     if(after>=5)award('lv5');if(after>=10)award('lv10')}
 }
 
-let snake,dir,queue,food,gold,rocks,score,eaten,combo,lastEat,state='ready',acc=0,last=0,step,px=0,grow=0,mode='free',spec=null,goalHit=false,maxCombo=0;
+let prev=null,bulges=[],shake=0,snake,dir,queue,food,gold,rocks,score,eaten,combo,lastEat,state='ready',acc=0,last=0,step,px=0,grow=0,mode='free',spec=null,goalHit=false,maxCombo=0;
 const floats=[],parts=[];
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 const cur=()=>mode==='daily'?spec:{diff:P.diff,wrap:P.wrap};
@@ -222,8 +222,9 @@ function reset(){
   floats.length=0;parts.length=0;rnd=mode==='daily'?rngOf('food-'+today()):Math.random;
   step=DIFF[c.diff].ms;rocks=[];
   while(rocks.length<DIFF[c.diff].rocks){const x=rnd()*N|0,y=rnd()*N|0;if(Math.abs(x-m)<=1&&y>=m-5)continue;if(!rocks.some(r=>r[0]===x&&r[1]===y))rocks.push([x,y])}
-  food=spot();ui();
+  food=newFood();prev=snake.map(p=>p.slice());bulges=[];shake=0;ui();
 }
+function newFood(){const f=spot();if(f){f.k=Math.random()*3|0;f.t=performance.now()}return f}
 function spot(){
   const used=new Set([...snake,...rocks,...(food?[food]:[]),...(gold?[gold]:[])].map(p=>p[0]+','+p[1]));const free=[];
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!used.has(x+','+y))free.push([x,y]);
@@ -254,6 +255,7 @@ function turn(d){
 const hit=(a,x,y)=>a&&a[0]===x&&a[1]===y;
 function tick(){
   const c=cur(),now=performance.now();
+  prev=snake.map(p=>p.slice());
   if(queue.length)dir=queue.shift();
   let [x,y]=snake[0];x+=DX[dir];y+=DY[dir];
   if(c.wrap){x=(x+N)%N;y=(y+N)%N}
@@ -267,9 +269,12 @@ function tick(){
     combo=now-lastEat<3200?Math.min(5,combo+1):1;lastEat=now;maxCombo=Math.max(maxCombo,combo);
     const pts=(g?50:10)*DIFF[c.diff].mult*combo;score+=pts;eaten++;grow++;P.berries++;
     floats.push({x:x+.5,y:y,t:now,txt:'+'+pts,g});
-    for(let k=0;k<12;k++)parts.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,t:now,c:g?'#fff3b0':'#ffd166'});
-    if(g){gold=null;SFX.gold();award('golden')}else{food=spot();SFX.eat(combo)}
-    if(!g&&!gold&&eaten%6===0&&rnd()<.6){gold=spot();if(gold)gold[2]=45}
+    const FC=g?'#ffd54f':FR[food.k||0].c;bulges.push(now);
+    parts.push({x:x+.5,y:y+.5,vx:0,vy:0,t:now,c:'rgba(255,253,248,.9)',ring:1,life:420});
+    for(let k=0;k<14;k++){const a=Math.random()*6.283,v=.08+Math.random()*.2;parts.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.12,g:1.2,t:now,c:FC,r:.07+Math.random()*.07,life:550})}
+    for(let k=0;k<(g?10:4);k++){const a=Math.random()*6.283,v=.1+Math.random()*.15;parts.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:now,c:'#fff6c2',s:1,life:700})}
+    if(g){gold=null;SFX.gold();award('golden')}else{food=newFood();SFX.eat(combo)}
+    if(!g&&!gold&&eaten%6===0&&rnd()<.6){gold=spot();if(gold){gold[2]=45;gold.t=performance.now()}}
     if(eaten%5===0)step=Math.max(58,step*.94);
     if(eaten===1)award('first');if(eaten===10)award('ten');if(eaten===25)award('quarter');if(eaten===50)award('fifty');
     if(combo===5)award('combo5');if(P.berries>=500)award('berries500');
@@ -293,7 +298,7 @@ function dailyDone(){
 }
 const starsFor=e=>STAR.filter(s=>e>=s).length;
 function die(full){
-  state='over';SFX[full?'win':'die']();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  state='over';if(!full)shake=performance.now();SFX[full?'win':'die']();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
   P.games++;if(P.games>=25)award('games25');
   const c=cur(),stars=starsFor(eaten);
   if(stars===3){award('three');if(c.diff===2)award('hard3')}
@@ -310,9 +315,9 @@ function results(stars,xp,nb,before,full){
   $('pan').innerHTML=
    '<h2 class="ctr">'+(full?'You filled the board!':nb?'New best!':stars===3?'Brilliant!':stars?'Nice round!':'Game over')+'</h2>'+
    '<div class="stars">'+[0,1,2].map(i=>STARSVG.replace('<svg','<svg class="'+(i<stars?'on':'')+'" style="animation-delay:'+(.2+i*.35)+'s"')).join('')+'</div>'+
-   '<div class="big">'+score+'</div><p class="ctr small">'+eaten+' berries · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(c.wrap?' · wrap':'')+'</p>'+
-   (next?'<p class="ctr">Eat '+next+' berries for '+(ni+1)+' star'+(ni?'s':'')+'.</p>':'')+
-   (mode==='daily'?'<p class="ctr">Daily goal: '+Math.min(eaten,spec.goal)+' of '+spec.goal+' berries'+(goalHit?', done!':'')+'</p>':'')+
+   '<div class="big">'+score+'</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(c.wrap?' · wrap':'')+'</p>'+
+   (next?'<p class="ctr">Eat '+next+' fruit for '+(ni+1)+' star'+(ni?'s':'')+'.</p>':'')+
+   (mode==='daily'?'<p class="ctr">Daily goal: '+Math.min(eaten,spec.goal)+' of '+spec.goal+' fruit'+(goalHit?', done!':'')+'</p>':'')+
    '<h3>+'+xp+' XP</h3><div class="pxb"><div id="rx" style="width:'+(after.l>before.l?0:100*before.cur/before.need)+'%"></div></div>'+
    '<p class="small">Level '+after.l+' · '+after.cur+' of '+after.need+' XP to level '+(after.l+1)+'</p>'+
    (roundBadges.length?'<h3>New badges</h3><div class="grid">'+roundBadges.map(id=>{const b=BADGES.find(x=>x[0]===id);return'<div class="bd new"><b>'+b[1]+'</b>'+b[2]+'</div>'}).join('')+'</div>':'')+
@@ -345,12 +350,12 @@ function help(){
   if(state==='run')pause();
   const d=dailySpec();
   $('pan').innerHTML='<h2>How to play</h2><ul>'+
-   '<li>Guide the snake to the berries. Each one makes it longer and scores points.</li>'+
-   '<li>Eat berries within about 3 seconds of each other to build a combo, up to x5.</li>'+
-   '<li>Golden berries appear now and then. Grab one before it fades for 5 times the points.</li>'+
+   '<li>Guide the snake to the fruit. Each one makes it longer and scores points.</li>'+
+   '<li>Eat fruit within about 3 seconds of each other to build a combo, up to x5.</li>'+
+   '<li>Golden apples appear now and then. Grab one before it fades for 5 times the points.</li>'+
    '<li>Don\'t hit your tail. With Walls on, the edges are out too. Normal scores double, and Hard adds rocks and scores triple.</li>'+
-   '<li>Earn 1, 2 or 3 stars per round at '+STAR.join(', ')+' berries. Every round earns XP toward your next level, and new levels unlock snake skins.</li>'+
-   '<li>The daily challenge is a new board each day. Today: eat '+d.goal+' berries on '+DIFF[d.diff].n+(d.wrap?' with wrap edges':' with walls')+'. Finish it on back-to-back days to build a streak.</li>'+
+   '<li>Earn 1, 2 or 3 stars per round at '+STAR.join(', ')+' fruit. Every round earns XP toward your next level, and new levels unlock snake skins.</li>'+
+   '<li>The daily challenge is a new board each day. Today: eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?' with wrap edges':' with walls')+'. Finish it on back-to-back days to build a streak.</li>'+
    '<li>Swipe anywhere or use the arrow pad on a phone. On a computer, use the arrow keys or W A S D. Space pauses.</li></ul>'+
    '<p class="small">Free, no ads, no tracking. Your progress stays on this device.</p>'+
    '<div class="bar"><button class="pri" id="close">Play</button></div>';
@@ -363,54 +368,126 @@ function pause(){
 }
 
 function size(){
-  const w=$('wrap'),s=Math.floor(Math.min(w.clientWidth,w.clientHeight)/N)*N;
+  const w=$('wrap'),s=Math.floor((Math.min(w.clientWidth,w.clientHeight)-12)/N)*N;
   const r=devicePixelRatio||1;px=s/N;
   cv.style.width=cv.style.height=s+'px';cv.width=cv.height=Math.round(s*r);
-  cx.setTransform(r,0,0,r,0,0);draw();
+  cx.setTransform(r,0,0,r,0,0);bake();draw();
 }
-const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);cx.fill()};
-function berry(f,col,shine){
-  const now=performance.now(),fx=(f[0]+.5)*px,fy=(f[1]+.55)*px,pr=px*(.34+.03*Math.sin(now/400));
-  if(shine){if(f[2]<12&&Math.floor(now/120)%2)return;
-    cx.fillStyle='rgba(255,230,140,.28)';cx.beginPath();cx.arc(fx,fy,pr*1.7+Math.sin(now/120)*2,0,7);cx.fill()}
-  cx.fillStyle=col;cx.beginPath();cx.arc(fx,fy,pr,0,7);cx.fill();
-  cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(fx-pr*.35,fy-pr*.35,pr*.28,0,7);cx.fill();
-  cx.fillStyle='#5cc98b';cx.beginPath();cx.ellipse(fx+pr*.35,fy-pr*1.05,pr*.45,pr*.2,-.6,0,7);cx.fill();
+const FR=[
+ {c:'#ff5148',d:'#a91f2a',l:'#ffb0a0',k:'apple'},
+ {c:'#ffa24a',d:'#c95a1b',l:'#ffe0b0',k:'peach'},
+ {c:'#9d5ce6',d:'#4c2290',l:'#e0c4ff',k:'plum'}
+];
+const GOLD={c:'#ffd54f',d:'#c98a12',l:'#fffbe0',k:'apple'};
+let bg=null;
+function bake(){
+  const S=px*N,r=devicePixelRatio||1;if(!S)return;
+  bg=document.createElement('canvas');bg.width=bg.height=Math.round(S*r);
+  const b=bg.getContext('2d');b.scale(r,r);const R=rngOf('garden');
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){b.fillStyle=(x+y)&1?'#1c6158':'#216d61';b.fillRect(x*px,y*px,px+.5,px+.5)}
+  const lg=b.createLinearGradient(0,0,0,S);lg.addColorStop(0,'rgba(255,255,220,.10)');lg.addColorStop(1,'rgba(0,30,30,.18)');b.fillStyle=lg;b.fillRect(0,0,S,S);
+  b.lineCap='round';
+  for(let i=0;i<S*S/90;i++){const x=R()*S,y=R()*S,h=px*(.12+R()*.16),lean=(R()-.5)*px*.12;
+    b.strokeStyle=R()<.5?'rgba(120,210,170,.22)':'rgba(5,40,35,.25)';b.lineWidth=Math.max(1,px*.035);
+    b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);b.stroke()}
+  for(let i=0;i<N*1.2;i++){const x=R()*S,y=R()*S,fr=px*.06,col=R()<.6?'rgba(255,253,248,.75)':'rgba(255,150,120,.75)';
+    b.fillStyle=col;for(let k=0;k<5;k++){const a=k*1.2566;b.beginPath();b.arc(x+Math.cos(a)*fr,y+Math.sin(a)*fr,fr*.75,0,7);b.fill()}
+    b.fillStyle='#ffd166';b.beginPath();b.arc(x,y,fr*.6,0,7);b.fill()}
+  for(let i=0;i<N*.8;i++){const x=R()*S,y=R()*S,s=px*(.05+R()*.05);b.fillStyle='rgba(10,40,40,.35)';b.beginPath();b.ellipse(x,y,s*1.4,s,R()*3,0,7);b.fill()}
+  const vg=b.createRadialGradient(S/2,S/2,S*.35,S/2,S/2,S*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,15,20,.45)');b.fillStyle=vg;b.fillRect(0,0,S,S);
+}
+const ease=k=>{const c=1.7;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
+function star4(x,y,r){cx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr2=k%2?r*.32:r;cx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}cx.closePath();cx.fill()}
+function fruit(f,F,shine,now){
+  if(shine&&f[2]<12&&Math.floor(now/120)%2)return;
+  const k=Math.min(1,(now-(f.t||0))/380),sc=f.t?ease(k):1;if(sc<=0)return;
+  const x=(f[0]+.5)*px,y=(f[1]+.52)*px+Math.sin(now/320+f[0])*px*.04,r=px*.36*sc;
+  cx.fillStyle='rgba(0,20,20,.3)';cx.beginPath();cx.ellipse(x+px*.04,(f[1]+.9)*px,r*.85,r*.28,0,0,7);cx.fill();
+  if(shine){const gl=cx.createRadialGradient(x,y,r*.4,x,y,r*2.4);gl.addColorStop(0,'rgba(255,230,120,.55)');gl.addColorStop(1,'rgba(255,230,120,0)');cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,r*2.4,0,7);cx.fill()}
+  const g=cx.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r*1.05);g.addColorStop(0,F.l);g.addColorStop(.45,F.c);g.addColorStop(1,F.d);
+  cx.fillStyle=g;cx.beginPath();
+  if(F.k==='apple'){cx.moveTo(x,y-r*.7);cx.bezierCurveTo(x+r*.5,y-r*1.15,x+r*1.15,y-r*.6,x+r*1.02,y+r*.05);cx.bezierCurveTo(x+r*.95,y+r*.75,x+r*.45,y+r*1.05,x,y+r*.9);
+    cx.bezierCurveTo(x-r*.45,y+r*1.05,x-r*.95,y+r*.75,x-r*1.02,y+r*.05);cx.bezierCurveTo(x-r*1.15,y-r*.6,x-r*.5,y-r*1.15,x,y-r*.7)}
+  else if(F.k==='plum')cx.ellipse(x,y,r*.88,r*1.02,.25,0,7);else cx.arc(x,y,r,0,7);
+  cx.fill();
+  if(F.k==='peach'){cx.strokeStyle='rgba(150,50,20,.35)';cx.lineWidth=px*.03;cx.beginPath();cx.moveTo(x-r*.1,y-r*.85);cx.quadraticCurveTo(x-r*.55,y,x-r*.05,y+r*.85);cx.stroke()}
+  if(F.k==='plum'){cx.fillStyle='rgba(255,255,255,.12)';cx.beginPath();cx.ellipse(x+r*.2,y+r*.2,r*.55,r*.7,.25,0,7);cx.fill()}
+  cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.ellipse(x-r*.42,y-r*.32,r*.16,r*.26,.6,0,7);cx.fill();
+  cx.strokeStyle='#6b3d1f';cx.lineWidth=px*.06;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y-r*.6);cx.quadraticCurveTo(x+r*.05,y-r*1.05,x+r*.2,y-r*1.25);cx.stroke();
+  const lx=x+r*.42,ly=y-r*1.05,lg=cx.createLinearGradient(lx-r*.4,ly,lx+r*.4,ly);lg.addColorStop(0,'#8be78f');lg.addColorStop(1,'#2a9150');
+  cx.fillStyle=lg;cx.beginPath();cx.ellipse(lx,ly,r*.46,r*.2,-.5,0,7);cx.fill();
+  cx.strokeStyle='rgba(20,80,40,.6)';cx.lineWidth=Math.max(1,px*.02);cx.beginPath();cx.moveTo(lx-r*.36,ly+r*.18);cx.lineTo(lx+r*.36,ly-r*.18);cx.stroke();
+  if(shine){cx.fillStyle='#fffbe0';for(let i=0;i<4;i++){const a=now/600+i*1.571,d=r*(1.5+.2*Math.sin(now/200+i));star4(x+Math.cos(a)*d,y+Math.sin(a)*d,px*(.09+.04*Math.sin(now/150+i)))}}
+}
+function rock(x,y){
+  const X=(x+.5)*px,Y=(y+.55)*px,r=px*.42;
+  cx.fillStyle='rgba(0,20,20,.35)';cx.beginPath();cx.ellipse(X+px*.05,Y+r*.55,r,r*.35,0,0,7);cx.fill();
+  const g=cx.createRadialGradient(X-r*.4,Y-r*.5,r*.1,X,Y,r*1.1);g.addColorStop(0,'#c9d6d2');g.addColorStop(.5,'#7f9692');g.addColorStop(1,'#3d5552');
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(X-r,Y+r*.35);cx.bezierCurveTo(X-r*1.05,Y-r*.5,X-r*.3,Y-r*.95,X+r*.25,Y-r*.8);cx.bezierCurveTo(X+r*.9,Y-r*.6,X+r*1.05,Y,X+r*.95,Y+r*.4);cx.quadraticCurveTo(X,Y+r*.62,X-r,Y+r*.35);cx.fill();
+  cx.fillStyle='rgba(110,200,120,.55)';cx.beginPath();cx.ellipse(X-r*.35,Y-r*.55,r*.3,r*.12,-.4,0,7);cx.fill();
 }
 function draw(){
   if(!px)return;const S=px*N,now=performance.now(),c=cur();
-  cx.fillStyle='#0e3740';cx.fillRect(0,0,S,S);
-  cx.fillStyle='#134650';
-  for(let y=0;y<N;y++)for(let x=(y&1);x<N;x+=2)cx.fillRect(x*px,y*px,px,px);
-  if(!c.wrap){cx.strokeStyle='rgba(255,122,89,.55)';cx.lineWidth=3;cx.strokeRect(1.5,1.5,S-3,S-3)}
-  for(const [x,y] of rocks){cx.fillStyle='#5d7a80';rr(x*px+px*.1,y*px+px*.14,px*.8,px*.74,px*.3);cx.fillStyle='#7f9ca1';rr(x*px+px*.22,y*px+px*.2,px*.38,px*.22,px*.11)}
-  if(food)berry(food,'#ffd166');
-  if(gold)berry(gold,'#fff3b0',true);
-  const n=snake.length,g=px*.08,sk=SKINS.find(s=>s.id===P.skin)||SKINS[0],dead=state==='over';
-  if(dead)cx.globalAlpha=.6;
-  for(let i=n-1;i>=0;i--){
-    const [x,y]=snake[i];
-    cx.fillStyle=sk.c(i,Math.max(1,n-1));
-    rr(x*px+g,y*px+g,px-2*g,px-2*g,px*.32);
-    if(i<n-1){const [a,b]=snake[i+1];if(Math.abs(a-x)+Math.abs(b-y)===1)
-      cx.fillRect(Math.min(a,x)*px+g+(a!==x?px/2:0),Math.min(b,y)*px+g+(b!==y?px/2:0),px-2*g,px-2*g)}
-  }
-  cx.globalAlpha=1;
-  const [hx,hy]=snake[0],d=dir,ex=(hx+.5)*px,ey=(hy+.5)*px,f=px*.18,sx=-DY[d]*px*.2,sy=DX[d]*px*.2;
-  for(const s of[1,-1]){
-    const a=ex+DX[d]*f+sx*s,b=ey+DY[d]*f+sy*s;
-    cx.fillStyle='#fffdf8';cx.beginPath();cx.arc(a,b,px*.13,0,7);cx.fill();
-    cx.fillStyle='#1b1e25';
-    if(dead)cx.fillRect(a-px*.08,b-px*.02,px*.16,px*.04);else{cx.beginPath();cx.arc(a+DX[d]*px*.04,b+DY[d]*px*.04,px*.065,0,7);cx.fill()}
-  }
-  for(let i=parts.length-1;i>=0;i--){const p=parts[i],k=(now-p.t)/450;if(k>1){parts.splice(i,1);continue}
-    cx.globalAlpha=1-k;cx.fillStyle=p.c;cx.beginPath();cx.arc((p.x+p.vx*k*8)*px,(p.y+p.vy*k*8)*px,px*.1*(1-k)+1,0,7);cx.fill()}
+  cx.save();
+  if(shake&&now-shake<450){const k=1-(now-shake)/450;cx.translate((Math.random()-.5)*px*.5*k,(Math.random()-.5)*px*.5*k)}
+  if(bg)cx.drawImage(bg,0,0,S,S);else{cx.fillStyle='#1c6158';cx.fillRect(0,0,S,S)}
+  if(!c.wrap){cx.strokeStyle='rgba(255,122,89,.9)';cx.lineWidth=3;cx.shadowColor='#ff7a59';cx.shadowBlur=10;cx.strokeRect(1.5,1.5,S-3,S-3);cx.shadowBlur=0}
+  else{cx.setLineDash([px*.3,px*.3]);cx.strokeStyle='rgba(255,253,248,.3)';cx.lineWidth=2;cx.strokeRect(1,1,S-2,S-2);cx.setLineDash([])}
+  for(const [x,y] of rocks)rock(x,y);
+  if(food)fruit(food,FR[food.k||0],false,now);
+  if(gold)fruit(gold,GOLD,true,now);
+  // smooth snake
+  const t=state==='run'?Math.min(1,acc/step):1,n=snake.length,pv=prev||snake;
+  const pts=snake.map((p,i)=>{const q=pv[Math.min(i,pv.length-1)];let x=p[0],y=p[1];
+    if(Math.abs(q[0]-x)+Math.abs(q[1]-y)===1){x=q[0]+(x-q[0])*t;y=q[1]+(y-q[1])*t}return[(x+.5)*px,(y+.5)*px]});
+  const sk=SKINS.find(s=>s.id===P.skin)||SKINS[0],dead=state==='over';
+  for(let i=bulges.length-1;i>=0;i--)if((now-bulges[i])/step>n+2)bulges.splice(i,1);
+  const W=pts.map((_,i)=>{let w=px*(.74-.3*i/Math.max(1,n-1));for(const b of bulges){const d=Math.abs(i-(now-b)/step*1.2);if(d<1.6)w+=px*.22*(1-d/1.6)}return w});
+  const seg=(fn)=>{for(let i=n-1;i>0;i--){const a=pts[i],b=pts[i-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])>px*1.5)continue;fn(a,b,i)}};
+  const line=(a,b,w,col,ox=0,oy=0)=>{cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(a[0]+ox,a[1]+oy);cx.lineTo(b[0]+ox,b[1]+oy);cx.stroke()};
+  cx.lineCap='round';cx.lineJoin='round';
+  if(dead)cx.globalAlpha=.8;
+  seg((a,b,i)=>line(a,b,W[i],'rgba(0,25,25,.28)',px*.08,px*.16));
+  seg((a,b,i)=>line(a,b,W[i]+px*.1,'rgba(30,10,5,.45)'));
+  seg((a,b,i)=>line(a,b,W[i],sk.c(i,Math.max(1,n-1))));
+  seg((a,b,i)=>line(a,b,W[i]*.32,'rgba(255,255,255,.28)',-W[i]*.16,-W[i]*.18));
+  for(let i=1;i<n;i++){const [x,y]=pts[i],w=W[i];
+    cx.fillStyle='rgba(40,10,0,.16)';cx.beginPath();cx.arc(x+w*.08,y+w*.1,w*.2,0,7);cx.fill();
+    if(i%2){cx.fillStyle='rgba(255,255,255,.16)';cx.beginPath();cx.arc(x-w*.14,y-w*.12,w*.09,0,7);cx.fill()}}
+  // head
+  const [hx,hy]=pts[0],nb=pts[1]||pts[0];let ang=Math.atan2(DY[dir],DX[dir]);
+  if(Math.hypot(hx-nb[0],hy-nb[1])>px*.2&&Math.hypot(hx-nb[0],hy-nb[1])<px*1.5)ang=Math.atan2(hy-nb[1],hx-nb[0]);
+  cx.save();cx.translate(hx,hy);cx.rotate(ang);
+  if(!dead&&now%2400<260){cx.strokeStyle='#e8344f';cx.lineWidth=px*.05;const tl=px*(.25+.15*Math.sin((now%2400)/260*Math.PI));
+    cx.beginPath();cx.moveTo(px*.4,0);cx.lineTo(px*.4+tl,0);cx.lineTo(px*.4+tl+px*.1,-px*.07);cx.moveTo(px*.4+tl,0);cx.lineTo(px*.4+tl+px*.1,px*.07);cx.stroke()}
+  cx.fillStyle='rgba(0,25,25,.28)';cx.beginPath();cx.ellipse(px*.05,px*.14,px*.5,px*.42,0,0,7);cx.fill();
+  cx.fillStyle='rgba(30,10,5,.45)';cx.beginPath();cx.ellipse(0,0,px*.55,px*.47,0,0,7);cx.fill();
+  cx.fillStyle=sk.c(0,Math.max(1,n-1));cx.beginPath();cx.ellipse(0,0,px*.5,px*.42,0,0,7);cx.fill();
+  const hg=cx.createRadialGradient(-px*.15,-px*.18,px*.02,0,0,px*.5);hg.addColorStop(0,'rgba(255,255,255,.45)');hg.addColorStop(.6,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(0,0,0,.18)');
+  cx.fillStyle=hg;cx.beginPath();cx.ellipse(0,0,px*.5,px*.42,0,0,7);cx.fill();
+  cx.fillStyle='rgba(60,20,10,.5)';for(const s of[1,-1]){cx.beginPath();cx.arc(px*.38,s*px*.1,px*.025,0,7);cx.fill()}
+  cx.fillStyle='rgba(255,110,130,.35)';for(const s of[1,-1]){cx.beginPath();cx.ellipse(px*.02,s*px*.3,px*.1,px*.06,0,0,7);cx.fill()}
+  const blink=!dead&&now%3700<130;let lx=0,ly=0;
+  const tg=gold||food;if(tg&&!dead){const a=Math.atan2((tg[1]+.5)*px-hy,(tg[0]+.5)*px-hx)-ang;lx=Math.cos(a)*px*.045;ly=Math.sin(a)*px*.045}
+  for(const s of[1,-1]){const ex=px*.14,ey=s*px*.2;
+    cx.fillStyle='#fffdf8';cx.beginPath();cx.ellipse(ex,ey,px*.15,blink?px*.025:px*.15,0,0,7);cx.fill();
+    if(dead){cx.strokeStyle='#1b1e25';cx.lineWidth=px*.04;cx.beginPath();cx.moveTo(ex-px*.07,ey-px*.07);cx.lineTo(ex+px*.07,ey+px*.07);cx.moveTo(ex+px*.07,ey-px*.07);cx.lineTo(ex-px*.07,ey+px*.07);cx.stroke()}
+    else if(!blink){cx.fillStyle='#1b1e25';cx.beginPath();cx.arc(ex+lx+px*.02,ey+ly,px*.085,0,7);cx.fill();
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(ex+lx-px*.01,ey+ly-px*.035,px*.03,0,7);cx.fill()}}
+  cx.restore();cx.globalAlpha=1;
+  // particles
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i],life=p.life||500,k=(now-p.t)/life;if(k>1){parts.splice(i,1);continue}
+    const x=(p.x+p.vx*k*8)*px,y=(p.y+p.vy*k*8+(p.g||0)*k*k)*px;cx.globalAlpha=1-k;cx.fillStyle=p.c;
+    if(p.ring){cx.strokeStyle=p.c;cx.lineWidth=px*.08*(1-k);cx.beginPath();cx.arc(p.x*px,p.y*px,px*(.3+1.1*k),0,7);cx.stroke()}
+    else if(p.s)star4(x,y,px*.14*(1-k*.5));else{cx.beginPath();cx.arc(x,y,px*p.r*(1-k*.6),0,7);cx.fill()}}
   cx.globalAlpha=1;cx.textAlign='center';cx.font='800 '+Math.round(px*.62)+'px Outfit,system-ui,sans-serif';
   for(let i=floats.length-1;i>=0;i--){const f=floats[i],k=(now-f.t)/900;if(k>1){floats.splice(i,1);continue}
-    const fx=Math.min(Math.max(f.x*px,px),S-px),fy=Math.max((f.y-k*1.4)*px,px*.7);
-    cx.globalAlpha=1-k*k;cx.fillStyle='#1b1e25';cx.fillText(f.txt,fx+1,fy+1);cx.fillStyle=f.g?'#fff3b0':'#fffdf8';cx.fillText(f.txt,fx,fy)}
+    const fx=Math.min(Math.max(f.x*px,px),S-px),fy=Math.max((f.y-k*1.4)*px,px*.7),sc=k<.15?.6+k/.15*.4*1.15:1;
+    cx.save();cx.translate(fx,fy);cx.scale(sc,sc);cx.globalAlpha=1-k*k;cx.fillStyle='rgba(10,30,30,.6)';cx.fillText(f.txt,1.5,1.5);cx.fillStyle=f.g?'#ffe27a':'#fffdf8';cx.fillText(f.txt,0,0);cx.restore()}
   cx.globalAlpha=1;
-  if(state==='run'&&combo>1){const k=Math.max(0,1-(now-lastEat)/3200);cx.fillStyle='rgba(255,209,102,.85)';cx.fillRect(0,S-4,S*k,4)}
+  if(state==='run'&&combo>1){const k=Math.max(0,1-(now-lastEat)/3200);cx.fillStyle='rgba(255,209,102,.9)';cx.fillRect(0,S-5,S*k,5)}
+  if(shake&&now-shake<350){cx.fillStyle='rgba(255,60,60,'+(.3*(1-(now-shake)/350))+')';cx.fillRect(0,0,S,S)}
+  cx.restore();
 }
 function loop(t){
   if(state==='run'){acc+=Math.min(250,t-last);while(acc>=step&&state==='run'){acc-=step;tick()}
@@ -441,7 +518,7 @@ $('diff').onclick=()=>{toFree();P.diff=(P.diff+1)%3;save();state='ready';reset()
   show(DIFF[P.diff].n,['Slow and steady, normal points','Double points','Rocks on the board, triple points'][P.diff]+'. Swipe to start');draw()};
 $('walls').onclick=()=>{toFree();P.wrap=!P.wrap;save();state='ready';reset();show(P.wrap?'Wrap edges':'Walls on',P.wrap?'Go off one side to come back on the other':'The edges are out of bounds');draw()};
 $('daily').onclick=()=>{mode='daily';spec=dailySpec();state='ready';reset();
-  show('Daily challenge','Eat '+spec.goal+' berries on '+DIFF[spec.diff].n+(spec.wrap?' with wrap edges':' with walls')+(P.daily.done===today()?'. Done today, play for fun!':'. Swipe to start'));draw()};
+  show('Daily challenge','Eat '+spec.goal+' fruit on '+DIFF[spec.diff].n+(spec.wrap?' with wrap edges':' with walls')+(P.daily.done===today()?'. Done today, play for fun!':'. Swipe to start'));draw()};
 $('help').onclick=help;$('prof').onclick=profile;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
 new ResizeObserver(size).observe(area);

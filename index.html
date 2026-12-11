@@ -17,84 +17,151 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--felt0:#1b5662;--felt:#123f48;--felt2:#0b2b33;--ink:#f4f1ea;--acc:#ff7a59;--card:#fffdf8;--blk:#1b1e25;--teal:#16707f}
+:root{color-scheme:dark;--bg0:#08232a;--bg1:#0d3640;--bg2:#123f48;--ink:#f6f2ea;--mute:#b9cdd0;--acc:#ff7a59;--acc2:#ffb347;--gold:#f5c542;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--felt2)}
-body{margin:0;min-height:100dvh;background:radial-gradient(130% 70% at 50% 0%,var(--felt0),var(--felt) 45%,var(--felt2));color:var(--ink);font:16px/1.45 Outfit,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-main{max-width:920px;margin:0 auto;padding:18px 16px 40px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.logo{display:flex;align-items:center;gap:10px}
-.logo img{width:40px;height:40px;border-radius:10px}
-.brand{font-size:13px;font-weight:600;color:var(--acc);letter-spacing:.02em}
-h1{font-size:26px;line-height:1;margin:2px 0 0;font-weight:800}
-.tag{opacity:.8;margin:0 0 16px;font-size:15px}
-button,.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:99px;padding:8px 14px;cursor:pointer;background:rgba(255,255,255,.12);color:var(--ink);text-decoration:none}
-button:hover,.btn:hover{background:rgba(255,255,255,.2)}
-.btn.acc{background:var(--acc);color:#1b1e25}
-.player{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin-bottom:18px}
-.lvl{grid-row:span 3;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--acc) var(--p,0%),rgba(255,255,255,.12) 0);display:grid;place-items:center}
-.lvl b{width:52px;height:52px;border-radius:50%;background:var(--felt);display:grid;place-items:center;font-size:22px;font-weight:800}
-.ptitle{font-weight:800;font-size:18px}
-.pstats{font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
-.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.game{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:var(--card);color:var(--blk);text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}
-.game:hover{transform:translateY(-3px)}
+html{background:var(--bg0)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:
+  radial-gradient(60% 40% at 85% 0%,rgba(255,122,89,.22),transparent 70%),
+  radial-gradient(50% 35% at 0% 20%,rgba(46,196,182,.18),transparent 70%),
+  radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg1) 45%,var(--bg0));background-attachment:fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;z-index:0;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#ff7a59;top:-120px;right:-80px}
+.orb.b{width:300px;height:300px;background:#1fb5a8;bottom:-120px;left:-100px;animation-delay:-9s}
+@keyframes drift{to{transform:translate(-40px,60px) scale(1.15)}}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:18px 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:44px;height:44px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1)}
+.word{font-weight:800;font-size:20px;letter-spacing:-.01em}.word span{color:var(--acc)}
+button,.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:9px 16px;cursor:pointer;background:var(--glass);color:var(--ink);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,transform .15s}
+button:hover,.btn:hover{background:rgba(255,255,255,.14)}
+button:active,.btn:active{transform:scale(.96)}
+.btn.acc,button.acc{background:linear-gradient(135deg,var(--acc),#ff9a6b);border-color:transparent;color:#2a120a;box-shadow:0 8px 24px rgba(255,122,89,.35)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:center;margin:28px 0 26px}
+.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.02;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 0 16px;color:var(--mute);font-size:17px;max-width:34ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.player{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.lvl{grid-row:span 3;width:84px;height:84px;border-radius:50%;background:conic-gradient(from -90deg,var(--acc),var(--acc2) var(--p,0%),rgba(255,255,255,.1) 0);display:grid;place-items:center;box-shadow:0 0 30px rgba(255,122,89,.3)}
+.lvl b{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d5562,#0b2b33);display:grid;place-items:center;font-size:28px;font-weight:800;line-height:1}
+.lvl small{display:block;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;text-align:center}
+.rank{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2)}
+.ptitle{font-weight:800;font-size:21px;line-height:1.1}
+.pstats{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pbtns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cont{display:none;align-items:center;gap:10px;margin:0 0 22px}
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 14px}
+.sect h2{margin:0;font-size:22px;font-weight:800}
+.sect span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.game{--c1:#1d5562;--c2:#0b2b33;position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;opacity:0;animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.game:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.18)}
 .game:active{transform:scale(.98)}
-.art{aspect-ratio:1.6;border-radius:12px;display:grid;place-items:center;background:var(--felt)}
-.art svg{width:62%;height:auto}
-.game h2{font-size:18px;margin:0;font-weight:800;line-height:1.1}
-.game p{margin:0;font-size:13px;opacity:.7;line-height:1.3}
-.meta{font-size:12px;font-weight:600;color:var(--teal);font-variant-numeric:tabular-nums;margin-top:auto}
-.game.soon{opacity:.55;pointer-events:none}
-.ribbon{position:absolute;top:18px;right:18px;background:var(--acc);color:#1b1e25;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}
-.cont{display:none;align-items:center;gap:10px;margin:-6px 0 16px}
-.note{margin-top:26px;font-size:13px;opacity:.75;text-align:center}
-.note a{color:var(--acc)}
-dialog{border:0;border-radius:18px;background:var(--card);color:var(--blk);max-width:min(420px,92vw);padding:18px 20px}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-dialog h3{margin:0 0 8px;font-size:20px}
+.art{position:relative;aspect-ratio:16/10;display:grid;place-items:center;background:radial-gradient(120% 100% at 30% 10%,var(--c1),var(--c2));overflow:hidden}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35));pointer-events:none}
+.art svg{width:78%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.game:hover .art svg{transform:scale(1.06) rotate(-1.5deg)}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.game h3{font-size:20px;margin:0;font-weight:800;line-height:1.1}
+.game p{margin:0;font-size:14px;color:var(--mute);line-height:1.35}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px}
+.meta{font-size:12px;font-weight:700;color:var(--acc2);font-variant-numeric:tabular-nums}
+.play{font-size:13px;font-weight:800;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .2s}
+.game:hover .play{background:var(--acc);color:#2a120a}
+.game.soon{pointer-events:none;filter:saturate(.4);opacity:.6}
+.ribbon{position:absolute;top:12px;right:12px;z-index:2;background:var(--acc);color:#2a120a;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
+.note{margin-top:34px;font-size:13px;color:var(--mute);text-align:center}
+dialog{border:1px solid var(--line);border-radius:22px;background:#0f3a43;color:var(--ink);max-width:min(440px,92vw);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(3,15,18,.7);backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 8px;font-size:22px}
 dialog ol{padding-left:20px;margin:8px 0}
-dialog button{background:var(--felt);color:#fff}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.badges span{background:#f1ece0;border-radius:99px;padding:2px 10px;font-size:13px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.badges span{background:linear-gradient(135deg,rgba(245,197,66,.25),rgba(255,122,89,.2));border:1px solid rgba(245,197,66,.4);border-radius:99px;padding:3px 11px;font-size:13px}
+@media (max-width:720px){.hero{grid-template-columns:1fr;margin:18px 0 20px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.info{padding:10px 12px 12px}.game h3{font-size:17px}.game p{font-size:12.5px}.play{display:none}}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.game{opacity:1}}
 </style>
 </head>
 <body>
+<div class="orb a"></div><div class="orb b"></div>
 <main>
 <header>
-  <div class="logo"><img src="icons/icon-192.png" alt=""><div><div class="brand">CyrusTech</div><h1>Games</h1></div></div>
-  <button id="installBtn" type="button">Install</button>
+  <div class="logo"><img src="icons/icon-192.png" alt=""><div class="word">Cyrus<span>Tech</span> Games</div></div>
+  <button id="installBtn" type="button">Install app</button>
 </header>
-<p class="tag">Classic games, free for everyone. No ads, no payments, no sign-up.</p>
 
-<section class="player" aria-label="Your player profile">
-  <div class="lvl" id="ring"><b id="lv">1</b></div>
-  <div class="ptitle" id="ptitle">Player level 1</div>
-  <div class="pstats" id="pstats">Play any game to start earning XP.</div>
-  <div class="pbtns"><button id="badgeBtn" type="button">Badges</button><button id="saveBtn" type="button">Back up</button><button id="loadBtn" type="button">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<section class="hero">
+  <div>
+    <h1>Classic games,<br><em>beautifully free.</em></h1>
+    <p>Eight timeless games, made to look and feel great on every screen. Earn XP, collect badges and keep your daily streak going.</p>
+    <div class="chips"><span>No ads</span><span>No payments</span><span>No sign-up</span><span>Works offline</span></div>
+  </div>
+  <section class="player" aria-label="Your player profile">
+    <div class="lvl" id="ring"><b><span><small>Level</small><span id="lv">1</span></span></b></div>
+    <div class="rank" id="rank">Rookie</div>
+    <div class="ptitle" id="ptitle">Player level 1</div>
+    <div class="pstats" id="pstats">Play any game to start earning XP.</div>
+    <div class="pbtns"><button id="badgeBtn" type="button">Badges</button><button id="saveBtn" type="button">Back up</button><button id="loadBtn" type="button">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  </section>
 </section>
 
-<div class="cont" id="cont"><a class="btn acc" id="contBtn" href="#">Continue</a><span id="contTxt" style="opacity:.8;font-size:14px"></span></div>
+<div class="cont" id="cont"><a class="btn acc" id="contBtn" href="#">Continue</a></div>
 
+<div class="sect"><h2>All games</h2><span id="count"></span></div>
 <div class="grid" id="grid"></div>
 
-<p class="note">Your progress is saved on this device only. Nothing is tracked or sent anywhere.<br>Use Back up to move your progress to another device. &copy; CyrusTech</p>
+<p class="note">Your progress stays on this device. Nothing is tracked or sent anywhere.<br>Use Back up to move it to another device. &copy; CyrusTech</p>
 </main>
 
-<dialog id="dlg"><div id="dlgBody"></div><form method="dialog" style="text-align:right;margin-top:10px"><button>Close</button></form></dialog>
+<dialog id="dlg"><div id="dlgBody"></div><form method="dialog" style="text-align:right;margin-top:10px"><button class="acc">Close</button></form></dialog>
 
 <script>
 const GAMES = [{"id": "solitaire", "slug": "solitaire", "name": "Solitaire", "blurb": "Classic Klondike patience.", "keys": ["cyrustech.solitaire*"], "ready": true}, {"id": "sudoku", "slug": "sudoku", "name": "Sudoku", "blurb": "Number puzzles from easy to expert.", "keys": ["cyrustech.sudoku*"], "ready": true}, {"id": "mines", "slug": "mines", "name": "Mines", "blurb": "Clear the field, flag the mines.", "keys": ["ct-mines*", "ct-profile", "cyrustech.mines*"], "ready": true}, {"id": "mahjong", "slug": "mahjong", "name": "Mahjong", "blurb": "Match free tiles to clear the stack.", "keys": ["cyrustech.mahjong*"], "ready": true}, {"id": "snake", "slug": "snake", "name": "Snake", "blurb": "Eat, grow, and don’t bite your tail.", "keys": ["cyrustech.snake*"], "ready": true}, {"id": "chess", "slug": "chess", "name": "Chess", "blurb": "Play the computer or a friend.", "keys": ["cyrustech.chess*", "ct-chess*"], "ready": true}, {"id": "draughts", "slug": "draughts", "name": "Draughts", "blurb": "Jump and crown your pieces.", "keys": ["cyrustech.draughts*", "ct-draughts*"], "ready": true}, {"id": "four", "slug": "four-in-a-row", "name": "Four in a Row", "blurb": "Drop discs, line up four.", "keys": ["ct-four*", "cyrustech.four*"], "ready": true}];
+const TINT = {solitaire:['#1f7a4f','#0b3322'],sudoku:['#2b4c8c','#121f3d'],mines:['#5a6b7a','#1e262e'],mahjong:['#8a2f3a','#3a1016'],snake:['#2f8a5b','#0e3321'],chess:['#6b4a2b','#2a1b0e'],draughts:['#7a2e2e','#2e0f0f'],four:['#1f5fa8','#0b2547']};
 const ART = {
- solitaire:'<svg viewBox="0 0 100 70"><rect x="18" y="8" width="34" height="50" rx="5" fill="#fffdf8" transform="rotate(-10 35 33)"/><rect x="46" y="10" width="34" height="50" rx="5" fill="#fffdf8" transform="rotate(8 63 35)"/><path d="M63 26c-4-6-12-2-9 5l9 9 9-9c3-7-5-11-9-5z" fill="#ff7a59" transform="rotate(8 63 35)"/></svg>',
- mines:'<svg viewBox="0 0 100 70"><g fill="#cfe5e6"><rect x="10" y="5" width="18" height="18" rx="3"/><rect x="32" y="5" width="18" height="18" rx="3"/><rect x="54" y="5" width="18" height="18" rx="3"/><rect x="76" y="5" width="18" height="18" rx="3"/><rect x="10" y="27" width="18" height="18" rx="3"/><rect x="76" y="27" width="18" height="18" rx="3"/><rect x="10" y="49" width="18" height="18" rx="3"/><rect x="32" y="49" width="18" height="18" rx="3"/><rect x="54" y="49" width="18" height="18" rx="3"/><rect x="76" y="49" width="18" height="18" rx="3"/></g><circle cx="52" cy="36" r="11" fill="#1b1e25"/><path d="M52 21v30M37 36h30M42 26l20 20M62 26 42 46" stroke="#1b1e25" stroke-width="3"/><circle cx="48" cy="32" r="3" fill="#fff"/></svg>',
- sudoku:'<svg viewBox="0 0 100 70"><rect x="20" y="5" width="60" height="60" rx="5" fill="#fffdf8"/><path d="M40 5v60M60 5v60M20 25h60M20 45h60" stroke="#123f48" stroke-width="2"/><g font-family="Outfit,sans-serif" font-weight="800" font-size="14" text-anchor="middle" fill="#123f48"><text x="30" y="20">5</text><text x="70" y="40" fill="#ff7a59">3</text><text x="50" y="60">9</text><text x="70" y="20">1</text></g></svg>',
- snake:'<svg viewBox="0 0 100 70"><path d="M15 55h30V30h25V15" fill="none" stroke="#7fd3a0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="70" cy="15" r="2" fill="#123f48"/><circle cx="85" cy="50" r="7" fill="#ff7a59"/></svg>',
- mahjong:'<svg viewBox="0 0 100 70"><rect x="22" y="14" width="30" height="42" rx="5" fill="#d8d0bd"/><rect x="20" y="10" width="30" height="42" rx="5" fill="#fffdf8"/><circle cx="35" cy="31" r="9" fill="none" stroke="#ff7a59" stroke-width="4"/><rect x="52" y="18" width="30" height="42" rx="5" fill="#d8d0bd"/><rect x="50" y="14" width="30" height="42" rx="5" fill="#fffdf8"/><path d="M58 24h14M65 24v24M58 36h14M58 48h14" stroke="#16707f" stroke-width="4" stroke-linecap="round"/></svg>',
- chess:'<svg viewBox="0 0 100 70"><path d="M38 62h24l-3-8H41zM43 54l2-22h10l2 22zM41 32h18l-2-6H43z" fill="#fffdf8"/><circle cx="50" cy="16" r="8" fill="#fffdf8"/><path d="M50 6v6M47 9h6" stroke="#ff7a59" stroke-width="2.5"/></svg>',
- draughts:'<svg viewBox="0 0 100 70"><ellipse cx="40" cy="44" rx="22" ry="9" fill="#a13d26"/><ellipse cx="40" cy="38" rx="22" ry="9" fill="#ff7a59"/><ellipse cx="40" cy="38" rx="14" ry="5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><ellipse cx="64" cy="30" rx="22" ry="9" fill="#c9c2b0"/><ellipse cx="64" cy="24" rx="22" ry="9" fill="#fffdf8"/><ellipse cx="64" cy="24" rx="14" ry="5" fill="none" stroke="#123f48" stroke-opacity=".3" stroke-width="2"/></svg>',
- four:'<svg viewBox="0 0 100 70"><rect x="15" y="6" width="70" height="60" rx="8" fill="#16707f"/><g fill="#0b2b33"><circle cx="30" cy="21" r="7"/><circle cx="50" cy="21" r="7"/><circle cx="70" cy="21" r="7"/><circle cx="70" cy="36" r="7"/></g><g fill="#ff7a59"><circle cx="30" cy="51" r="7"/><circle cx="50" cy="36" r="7"/><circle cx="70" cy="51" r="7" fill="#ffd166"/></g><circle cx="30" cy="36" r="7" fill="#ffd166"/><circle cx="50" cy="51" r="7" fill="#ffd166"/></svg>'
+ solitaire:`<svg viewBox="0 0 200 130"><defs><linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#efe8da"/></linearGradient><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#c2412a"/></linearGradient></defs>
+  <g transform="rotate(-14 70 70)"><rect x="40" y="18" width="62" height="88" rx="7" fill="url(#sb)" stroke="#fff" stroke-width="3"/><rect x="48" y="26" width="46" height="72" rx="4" fill="none" stroke="#ffd2c4" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M71 48l8 14-8 14-8-14z" fill="#ffd2c4"/></g>
+  <g transform="rotate(10 130 70)"><rect x="98" y="16" width="62" height="88" rx="7" fill="url(#sc)" stroke="#d9d0bd"/><text x="106" y="34" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#c8243a">K</text><path d="M110 40c-3-5-10-2-7 4l7 7 7-7c3-6-4-9-7-4z" fill="#c8243a"/>
+   <g transform="translate(129 62)"><circle r="15" fill="#f6dcc4"/><path d="M-15-6l5-14 5 8 5-10 5 10 5-8 5 14z" fill="#f5c542" stroke="#b8860b"/><circle cx="-5" cy="2" r="2" fill="#2a1b0e"/><circle cx="5" cy="2" r="2" fill="#2a1b0e"/><path d="M-9 8q9 10 18 0q-4 14-9 14t-9-14z" fill="#7a4a2a"/><path d="M-20 16h40v20h-40z" fill="#c8243a"/><path d="M-20 16h40l-4 6h-32z" fill="#f5c542"/></g></g>
+  <g transform="rotate(26 170 90)"><rect x="150" y="40" width="46" height="66" rx="6" fill="url(#sc)" stroke="#d9d0bd"/><text x="156" y="58" font-family="Outfit,sans-serif" font-weight="800" font-size="14" fill="#1b1e25">A</text><path d="M173 70c-6 8-14 12-8 18 3 2 6 1 8-2l-2 8h4l-2-8c2 3 5 4 8 2 6-6-2-10-8-18z" fill="#1b1e25"/></g></svg>`,
+ sudoku:`<svg viewBox="0 0 200 130"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9eef8"/></linearGradient></defs>
+  <g transform="rotate(-6 100 65)"><rect x="52" y="10" width="108" height="108" rx="10" fill="url(#kg)" stroke="#9fb3d9" stroke-width="2"/>
+  <g stroke="#c5d2ea" stroke-width="1"><path d="M64 10v108M76 10v108M100 10v108M112 10v108M136 10v108M148 10v108M52 22h108M52 34h108M52 58h108M52 70h108M52 94h108M52 106h108"/></g>
+  <g stroke="#2b4c8c" stroke-width="2.5"><path d="M88 10v108M124 10v108M52 46h108M52 82h108"/></g>
+  <rect x="88" y="46" width="36" height="36" fill="#ffb347" opacity=".28"/><rect x="100" y="58" width="12" height="12" fill="#ff7a59" opacity=".55"/>
+  <g font-family="Outfit,sans-serif" font-weight="800" font-size="10" text-anchor="middle" fill="#2b4c8c"><text x="58" y="20">5</text><text x="82" y="32">3</text><text x="118" y="20">7</text><text x="142" y="44">6</text><text x="70" y="68">8</text><text x="106" y="67" fill="#fff">4</text><text x="130" y="80">1</text><text x="58" y="104">9</text><text x="94" y="116">2</text><text x="154" y="104">8</text><text x="118" y="92" fill="#ff7a59">6</text></g></g>
+  <g transform="translate(160 96) rotate(35)"><rect x="-4" y="-34" width="8" height="40" rx="2" fill="#f5c542"/><path d="M-4 6l4 9 4-9z" fill="#f6dcc4"/><rect x="-4" y="-38" width="8" height="6" rx="2" fill="#ff7a59"/></g></svg>`,
+ mines:`<svg viewBox="0 0 200 130"><defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c8d4"/><stop offset="1" stop-color="#7f93a3"/></linearGradient><radialGradient id="mb" cx=".35" cy=".3"><stop offset="0" stop-color="#5b6470"/><stop offset="1" stop-color="#0c0f13"/></radialGradient></defs>
+  <g>${Array.from({length:24},(_,i)=>{const x=30+(i%6)*24,y=8+Math.floor(i/6)*28;const open=[7,8,13,14,15,9].includes(i);return open?`<rect x="${x}" y="${y}" width="22" height="26" rx="4" fill="#e4ebf0"/>`:`<rect x="${x}" y="${y}" width="22" height="26" rx="4" fill="url(#mt)"/><rect x="${x+2}" y="${y+2}" width="18" height="4" rx="2" fill="#fff" opacity=".35"/>`}).join('')}</g>
+  <g font-family="Outfit,sans-serif" font-weight="800" font-size="15" text-anchor="middle"><text x="65" y="59" fill="#1f5fa8">1</text><text x="89" y="59" fill="#2f8a5b">2</text><text x="113" y="59" fill="#c8243a">3</text><text x="137" y="87" fill="#1f5fa8">1</text></g>
+  <g transform="translate(101 80)"><g stroke="#0c0f13" stroke-width="4" stroke-linecap="round"><path d="M0-20v40M-20 0h40M-14-14l28 28M14-14l-28 28"/></g><circle r="14" fill="url(#mb)"/><circle cx="-5" cy="-5" r="4" fill="#fff" opacity=".8"/></g>
+  <g transform="translate(150 6)"><rect x="0" y="0" width="3" height="34" rx="1" fill="#2a2f36"/><path d="M3 2l22 8-22 9z" fill="#ff7a59"/><ellipse cx="2" cy="34" rx="9" ry="3" fill="#000" opacity=".3"/></g></svg>`,
+ mahjong:`<svg viewBox="0 0 200 130"><defs><linearGradient id="jt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#eee5cf"/></linearGradient></defs>
+  ${[[30,40,-8],[78,26,0],[126,40,8]].map(([x,y,r],i)=>`<g transform="rotate(${r} ${x+22} ${y+30})"><rect x="${x+5}" y="${y+6}" width="46" height="64" rx="7" fill="#2f8a5b"/><rect x="${x+3}" y="${y+3}" width="46" height="64" rx="7" fill="#d8ccb0"/><rect x="${x}" y="${y}" width="46" height="64" rx="7" fill="url(#jt)" stroke="#cbbf9f"/>${i==0?`<g transform="translate(${x+23} ${y+32})"><circle r="15" fill="none" stroke="#1f5fa8" stroke-width="4"/><circle r="9" fill="none" stroke="#c8243a" stroke-width="3"/><circle r="3.5" fill="#2f8a5b"/></g>`:i==1?`<g transform="translate(${x+23} ${y+32})" fill="none" stroke-linecap="round"><path d="M-12-18c6 6 6 14 0 20s-6 14 0 18" stroke="#2f8a5b" stroke-width="5"/><path d="M12-18c-6 6-6 14 0 20s6 14 0 18" stroke="#2f8a5b" stroke-width="5"/><path d="M0-22v44" stroke="#c8243a" stroke-width="4"/></g>`:`<g transform="translate(${x+23} ${y+32})"><path d="M0-20c9 8 15 14 15 22a15 15 0 0 1-30 0c0-8 6-14 15-22z" fill="#c8243a"/><path d="M0-8c4 4 7 7 7 11a7 7 0 0 1-14 0c0-4 3-7 7-11z" fill="#f5c542"/></g>`}</g>`).join('')}</svg>`,
+ snake:`<svg viewBox="0 0 200 130"><defs><linearGradient id="nk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fbf71"/><stop offset="1" stop-color="#a3e635"/></linearGradient><radialGradient id="ap" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9a7a"/><stop offset="1" stop-color="#c8243a"/></radialGradient></defs>
+  <g opacity=".18" fill="#fff">${Array.from({length:40},(_,i)=>`<rect x="${10+(i%10)*19}" y="${10+Math.floor(i/10)*29}" width="15" height="15" rx="3"/>`).join('')}</g>
+  <path d="M26 104c30 0 30-40 60-40s32 40 62 40" fill="none" stroke="#0e3321" stroke-width="24" stroke-linecap="round" opacity=".5" transform="translate(3 5)"/>
+  <path d="M26 104c30 0 30-40 60-40s32 40 62 40" fill="none" stroke="url(#nk)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M26 104c30 0 30-40 60-40s32 40 62 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 12" opacity=".6"/>
+  <g transform="translate(150 104)"><ellipse rx="16" ry="13" fill="#a3e635"/><circle cx="4" cy="-5" r="4.5" fill="#fff"/><circle cx="5" cy="-5" r="2.3" fill="#111"/><path d="M15 2l10 0M25 2l4-3M25 2l4 3" stroke="#c8243a" stroke-width="2" stroke-linecap="round"/></g>
+  <g transform="translate(160 34)"><circle r="14" fill="url(#ap)"/><path d="M0-14c0-6 3-9 6-10" stroke="#5a3a1a" stroke-width="2.5" fill="none"/><path d="M2-16c6-6 12-4 14-1-6 3-10 3-14 1z" fill="#2fbf71"/><circle cx="-5" cy="-5" r="3" fill="#fff" opacity=".7"/></g></svg>`,
+ chess:`<svg viewBox="0 0 200 130"><defs><linearGradient id="cw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#cdbfa3"/></linearGradient><linearGradient id="ck" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3a2e"/><stop offset="1" stop-color="#14100c"/></linearGradient></defs>
+  <g transform="translate(100 108) scale(1 .45)"><g>${Array.from({length:16},(_,i)=>`<rect x="${-120+(i%8)*30}" y="${-60+Math.floor(i/8)*30}" width="30" height="30" fill="${(i+Math.floor(i/8))%2?'#c9a27a':'#f0dcc0'}"/>`).join('')}</g></g>
+  <g transform="translate(70 100)"><ellipse cy="4" rx="26" ry="6" fill="#000" opacity=".35"/><path d="M-24 0h48l-4-10h-40z" fill="url(#ck)"/><path d="M-14-10c0-20 4-34 14-44 10 10 14 24 14 44z" fill="url(#ck)"/><circle cy="-62" r="10" fill="url(#ck)"/><path d="M0-80v12M-6-74h12" stroke="#f5c542" stroke-width="3"/></g>
+  <g transform="translate(132 104)"><ellipse cy="4" rx="22" ry="5" fill="#000" opacity=".3"/><path d="M-20 0h40l-4-9h-32z" fill="url(#cw)"/><path d="M-12-9c-2-14 0-22 4-30-8-2-10-10-4-18 8-10 22-8 24 4l-2 14c4 8 4 18 2 30z" fill="url(#cw)"/><circle cx="2" cy="-46" r="2.5" fill="#2a1b0e"/><path d="M-10-54l6-6" stroke="#cdbfa3" stroke-width="2"/></g></svg>`,
+ draughts:`<svg viewBox="0 0 200 130"><defs><radialGradient id="dr" cx=".4" cy=".35"><stop offset="0" stop-color="#ff6b5a"/><stop offset="1" stop-color="#8a1c1c"/></radialGradient><radialGradient id="dw" cx=".4" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbbd9e"/></radialGradient></defs>
+  <g transform="translate(100 96) scale(1 .42) rotate(45)"><g>${Array.from({length:36},(_,i)=>`<rect x="${-90+(i%6)*30}" y="${-90+Math.floor(i/6)*30}" width="30" height="30" fill="${(i+Math.floor(i/6))%2?'#3a1d12':'#e8d2b0'}"/>`).join('')}</g></g>
+  ${[[64,84,'dr'],[100,70,'dw'],[136,88,'dr'],[100,98,'dw']].map(([x,y,g])=>`<g transform="translate(${x} ${y})"><ellipse cy="10" rx="22" ry="9" fill="#000" opacity=".3"/><ellipse cy="6" rx="21" ry="9" fill="${g=='dr'?'#5a1010':'#9c8f72'}"/><ellipse rx="21" ry="9" fill="url(#${g})"/><ellipse rx="13" ry="5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/></g>`).join('')}
+  <g transform="translate(100 48)"><ellipse cy="6" rx="21" ry="9" fill="#5a1010"/><ellipse rx="21" ry="9" fill="url(#dr)"/><path d="M-10-2l4-12 6 8 6-8 4 12z" fill="#f5c542" stroke="#b8860b"/></g></svg>`,
+ four:`<svg viewBox="0 0 200 130"><defs><linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e40af"/></linearGradient><radialGradient id="fr" cx=".35" cy=".3"><stop offset="0" stop-color="#ffa08a"/><stop offset="1" stop-color="#d9452a"/></radialGradient><radialGradient id="fy" cx=".35" cy=".3"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#e0a800"/></radialGradient></defs>
+  <rect x="36" y="22" width="128" height="100" rx="12" fill="url(#fb)"/><rect x="36" y="22" width="128" height="8" rx="4" fill="#fff" opacity=".2"/>
+  ${(()=>{const g=['....','..y.','.ry.','rryr'];let s='';for(let r=0;r<4;r++)for(let c=0;c<5;c++){const ch=(g[r]+'.')[c]||'.';s+=`<circle cx="${56+c*22}" cy="${40+r*22}" r="8.5" fill="${ch=='r'?'url(#fr)':ch=='y'?'url(#fy)':'#0b2547'}"/>`}return s})()}
+  <g transform="translate(144 8)"><circle r="9" fill="url(#fr)"/><path d="M0 12v6M-3 15l3 3 3-3" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></g></svg>`
 };
 const need = l => 150 * l;
 function lvInfo(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,into:xp,next:need(l)}}
@@ -132,19 +199,22 @@ function render(){
   document.getElementById('lv').textContent=L.l;
   document.getElementById('ring').style.setProperty('--p',(L.into/L.next*100).toFixed(1)+'%');
   document.getElementById('ptitle').textContent='Player level '+L.l;
+  const RANKS=['Rookie','Rookie','Apprentice','Apprentice','Challenger','Challenger','Expert','Expert','Master','Master','Grandmaster'];document.getElementById('rank').textContent=RANKS[Math.min(L.l,10)]+(L.l>10?' '+(L.l-10):'');
+  document.getElementById('count').textContent=GAMES.filter(g=>g.ready).length+' games';
   document.getElementById('pstats').textContent=total?`${total.toLocaleString()} XP · ${played} game${played==1?'':'s'} played · ${badges} badge${badges==1?'':'s'}${best?' · best daily streak '+best:''} · ${L.next-L.into} XP to level ${L.l+1}`:'Play any game to start earning XP.';
   const grid=document.getElementById('grid');grid.innerHTML='';
-  for(const g of GAMES){
+  GAMES.forEach((g,i)=>{
     const a=document.createElement('a');a.className='game'+(g.ready?'':' soon');
     if(g.ready)a.href=g.slug+'/';
     const s=per[g.id];
     const meta=!g.ready?'':s&&s.xp?`${s.xp.toLocaleString()} XP · ${s.badges.size} badge${s.badges.size==1?'':'s'}`:s&&s.played?'In progress':'New';
-    a.innerHTML=`<div class="art">${ART[g.id]||''}</div><h2>${g.name}</h2><p>${g.blurb}</p><div class="meta">${meta}</div>${g.ready?'':'<span class="ribbon">Soon</span>'}`;
+    const t=TINT[g.id]||[];if(t[0]){a.style.setProperty('--c1',t[0]);a.style.setProperty('--c2',t[1])}a.style.animationDelay=(i*60)+'ms';
+    a.innerHTML=`<div class="art">${ART[g.id]||''}</div><div class="info"><h3>${g.name}</h3><p>${g.blurb}</p><div class="row"><span class="meta">${meta}</span><span class="play">Play</span></div></div>${g.ready?'':'<span class="ribbon">Soon</span>'}`;
     grid.appendChild(a);
-  }
+  });
   const h=hub(),last=GAMES.find(g=>g.ready&&g.slug===h.last);
   const c=document.getElementById('cont');
-  if(last){c.style.display='flex';document.getElementById('contBtn').href=last.slug+'/';document.getElementById('contBtn').textContent='Continue '+last.name}
+  if(last){c.style.display='flex';document.getElementById('contBtn').href=last.slug+'/';document.getElementById('contBtn').textContent='\u25B6  Continue '+last.name}
   window._per=per;
 }
 render();
