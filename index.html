@@ -98,7 +98,7 @@ dialog ol{padding-left:20px;margin:8px 0}
 <section class="hero">
   <div>
     <h1>Classic games,<br><em>beautifully free.</em></h1>
-    <p>Eight timeless games, made to look and feel great on every screen. Earn XP, collect badges and keep your daily streak going.</p>
+    <p>Timeless classics, made to look and feel great on every screen. Earn XP, collect badges and keep your daily streak going.</p>
     <div class="chips"><span>No ads</span><span>No payments</span><span>No sign-up</span><span>Works offline</span></div>
   </div>
   <section class="player" aria-label="Your player profile">
@@ -112,7 +112,7 @@ dialog ol{padding-left:20px;margin:8px 0}
 
 <div class="cont" id="cont"><a class="btn acc" id="contBtn" href="#">Continue</a></div>
 
-<div class="sect"><h2>All games</h2><span id="count"></span></div>
+<div class="sect"><h2>All games</h2></div>
 <div class="grid" id="grid"></div>
 
 <p class="note">Your progress stays on this device. Nothing is tracked or sent anywhere.<br>Use Back up to move it to another device. &copy; CyrusTech</p>
@@ -200,7 +200,6 @@ function render(){
   document.getElementById('ring').style.setProperty('--p',(L.into/L.next*100).toFixed(1)+'%');
   document.getElementById('ptitle').textContent='Player level '+L.l;
   const RANKS=['Rookie','Rookie','Apprentice','Apprentice','Challenger','Challenger','Expert','Expert','Master','Master','Grandmaster'];document.getElementById('rank').textContent=RANKS[Math.min(L.l,10)]+(L.l>10?' '+(L.l-10):'');
-  document.getElementById('count').textContent=GAMES.filter(g=>g.ready).length+' games';
   document.getElementById('pstats').textContent=total?`${total.toLocaleString()} XP · ${played} game${played==1?'':'s'} played · ${badges} badge${badges==1?'':'s'}${best?' · best daily streak '+best:''} · ${L.next-L.into} XP to level ${L.l+1}`:'Play any game to start earning XP.';
   const grid=document.getElementById('grid');grid.innerHTML='';
   GAMES.forEach((g,i)=>{
