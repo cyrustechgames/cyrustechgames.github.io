@@ -152,6 +152,53 @@ button.pri{background:linear-gradient(180deg,#ffd36b,var(--acc) 55%,#d99a1e);bor
 .panel .nd.cur{background:radial-gradient(circle at 35% 30%,#fff0b0,#f5b942 60%,#c48a12);border-color:#c48a12;color:#2a1a00;animation:pulse 1.6s ease-in-out infinite}
 .panel .nd.cur small{color:#5a3a00}
 @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(245,185,66,.25)}}
+html.light body{color:#15254d}
+html.light body::before{background:radial-gradient(ellipse 70% 55% at 50% 48%,rgba(255,255,255,.8),transparent 70%),radial-gradient(120% 95% at 50% 40%,#f7f9ff,#e2e9f8 50%,#c6d2ec)}
+html.light body::after{opacity:.08}
+html.light #scene{opacity:.5}
+html.light header{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.6));border-color:rgba(21,37,77,.12);box-shadow:0 8px 24px rgba(21,37,77,.12)}
+html.light h1,html.light .htitle b{background:linear-gradient(180deg,#22386e,#0c1631);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.light .stats,html.light .hlv{color:#15254d}
+html.light .stats b{color:#15254d;text-shadow:none}
+html.light .brand{color:#b07a00}
+html.light button{color:#15254d;background:linear-gradient(180deg,#fff,#edf1fb);border-color:rgba(21,37,77,.16);box-shadow:0 2px 5px rgba(21,37,77,.1),inset 0 1px 0 #fff}
+html.light button.pri,html.light #lvl{color:#2a1a00;background:linear-gradient(180deg,#ffd36b,#f5b942 55%,#d99a1e);border-color:#ffe08a}
+html.light #mute.off{color:#b0402a}
+html.light .xp{background:rgba(21,37,77,.12)}
+html.light .ovl{background:radial-gradient(circle at 50% 40%,rgba(21,37,77,.3),rgba(21,37,77,.6))}
+html.light .panel{background:linear-gradient(180deg,#fff,#f3f6fd);color:#15254d;box-shadow:0 24px 60px rgba(21,37,77,.35),0 0 0 1px rgba(245,185,66,.4)}
+html.light .panel .opt.on{background:linear-gradient(180deg,#fff6dd,#ffeab0)}
+html.light .rows{background:rgba(21,37,77,.06)}
+html.light .rows .tot{border-color:rgba(21,37,77,.15)}
+html.light .lvbar{background:rgba(21,37,77,.1)}
+html.light .bdg{border-color:rgba(21,37,77,.12)}
+html.light .bdg.on{background:linear-gradient(180deg,#fff8e6,#ffefc4)}
+html.light .chap{background:#f6f8fe;border-color:rgba(21,37,77,.12)}
+html.light .chap .nodes{background:#f6f8fe}
+html.light .stars span{color:#d5dcef;text-shadow:none}
+html.light .stars span.on{color:#ffb21e;text-shadow:0 2px 0 #d77f00}
+html.light #home{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.55),rgba(198,210,236,.85))}
+html.light .menu .ic{background:rgba(21,37,77,.08)}
+html.light .daily{color:#fff!important}
+html.big body{font-size:18px}
+html.big button{font-size:16px}
+html.big .stats{font-size:15px}
+html.big .stats b{font-size:24px}
+html.big .panel p,html.big .panel li,html.big .rows{font-size:19px}
+html.big .panel h2{font-size:31px}
+html.big .panel h3{font-size:20px}
+html.big .panel .opt small,html.big .bdg{font-size:14.5px}
+html.big .small,html.big .hlv{font-size:15.5px}
+html.big .menu button{font-size:20px;min-height:66px}
+html.big .menu small{font-size:14.5px}
+html.big .mini button{font-size:15.5px}
+html.big .toast{font-size:17px}
+html.big .t svg text[font-size="10.5"]{font-size:13px}
+.t::before{position:absolute;right:5%;bottom:1%;font-size:calc(var(--tw)*.17);line-height:1;pointer-events:none;opacity:.55}
+#board[data-ts=frost] .t::before{content:"❄︎";color:#4f86c6}
+#board[data-ts=blossom] .t::before{content:"✿";color:#d9488f}
+#board[data-ts=lagoon] .t::before{content:"☀︎";color:#2aa198}
+#board[data-ts=ember] .t::before{content:"❦";color:#c8601e}
 @media (prefers-reduced-motion:reduce){.lan,.hero .t,.panel .nd.cur{animation:none}}
 @media (prefers-reduced-motion:reduce){.t{transition:none}.cf,.pop,.spk,.ring,.flash{display:none}.t.no,.t.hint::after,.panel,.ovl{animation:none}.t.hint::after{background:rgba(255,214,80,.55)}}
 </style>
@@ -235,6 +282,7 @@ const DIFF={
   easy:{name:'Easy',note:'Blocked tiles shaded, free help',mult:1,hint:0,shuf:0,win:5000,dim:true,par:4},
   normal:{name:'Normal',note:'Help costs points, ×2 score',mult:2,hint:30,shuf:60,win:4500,dim:true,par:3},
   hard:{name:'Hard',note:'No shading, ×3 score',mult:3,hint:80,shuf:150,win:3500,dim:false,par:2.5},
+  zen:{name:'Zen',note:'Endless, relaxed',mult:1,hint:0,shuf:0,win:6000,dim:true,par:99},
 };
 const geoCache={};
 function geo(name){
@@ -318,6 +366,10 @@ const ART=[];for(let k=0;k<42;k++)ART.push(art(k));
 
 /* ---------- cosmetics, badges, profile ---------- */
 const TILES={ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:2,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
+  frost:{name:'Winter Frost',season:'frost',when:'Dec to Feb',v:['#f7fbff','#e3eefa','#cddff2','#9bb8da','#8fb6e6','#3d6aa8']},
+  blossom:{name:'Spring Blossom',season:'blossom',when:'Mar to May',v:['#fff8fb','#fbe3ec','#f3cada','#d99ab3','#e07aa3','#9c3d68']},
+  lagoon:{name:'Summer Lagoon',season:'lagoon',when:'Jun to Aug',v:['#f7fffd','#ddf3ef','#bfe6df','#86c4ba','#2aa198','#126b64']},
+  ember:{name:'Autumn Ember',season:'ember',when:'Sep to Nov',v:['#fffaf2','#f7e4c8','#eccfa3','#c99a5e','#d9772b','#8a3f12']},
   sky:{name:'Sky',lv:5,v:['#f8fbff','#e0ebf8','#c6d7ec','#93aed0','#2f5fa8','#1a2f5c']},gold:{name:'Gold',lv:8,v:['#fffbf0','#f8e7bd','#f0d48e','#d1a650','#c8302f','#7d1712']}};
 const FELTS={teal:{name:'Midnight Navy',lv:1,v:['#22386e','#15254d','#060b1a']},plum:{name:'Plum',lv:3,v:['#5a3566','#3d2347','#24132b']},
   forest:{name:'Forest',lv:6,v:['#2c5a3c','#1d3d2a','#10261a']},night:{name:'Teal',lv:10,v:['#1d6170','#123f48','#071f26']}};
@@ -325,21 +377,22 @@ const BADGES=[
   ['first','First clear','Win any game'],['solo','Solo','Win with no hints or shuffles'],['fire','On fire','Reach a ×5 combo'],
   ['perfect','Perfect','Earn 3 stars'],['classic','Classic','Clear the Turtle'],['quick','Quick hands','Clear 144 tiles in under 6 minutes'],
   ['hard','Steel nerves','Win on Hard'],['daily','Daily player','Win a daily challenge'],['streak3','Habit','3 day daily streak'],
-  ['streak7','Devoted','7 day daily streak'],['wins10','Tile master','Win 10 games'],['fort','Stormed it','Clear the Fortress']];
+  ['streak7','Devoted','7 day daily streak'],['wins10','Tile master','Win 10 games'],['fort','Stormed it','Clear the Fortress'],['zen','Zen garden','Clear 5 boards in Zen mode'],['season','In season','Keep a seasonal tile set']];
 const JL=['pyramid','diamond','cross','tower','butterfly','steps','fortress','turtle'],JN=40;
 const CHAP=[['Jade Garden','#2f8a4e'],['Lantern Bridge','#e8573a'],['Red Mountain','#b8322a'],['Silver Lake','#2f5fa8'],['Golden Temple','#c98a12']];
 const jOf=i=>({lay:JL[(i-1)%8],diff:i<=8?'easy':i<=24?'normal':'hard'});
 const jNext=()=>{for(let i=1;i<=JN;i++)if(!PR.journey[i])return i;return JN};
-let PR={journey:{},timer:true,xp:0,wins:0,games:0,badges:{},streak:0,bestStreak:0,lastDaily:'',best:{},tiles:'ivory',felt:'teal',sound:true,seenHelp:false};
+let PR={journey:{},kept:{},music:false,zenBoards:0,timer:true,xp:0,wins:0,games:0,badges:{},streak:0,bestStreak:0,lastDaily:'',best:{},tiles:'ivory',felt:'teal',sound:true,seenHelp:false};
 const lvOf=xp=>{let l=1;while(xp>=50*l*(l+1))l++;return l};          // level L starts at 50*L*(L-1) XP
 const lvStart=l=>50*l*(l-1);
 function saveP(){try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}}
 function loadP(){try{const o=JSON.parse(localStorage.getItem(PKEY));if(o)PR=Object.assign(PR,o)}catch(e){}}
 function applyLook(){
+  if(!tileOpen(PR.tiles))PR.tiles='ivory';board.dataset.ts=TILES[PR.tiles].season||'';
   const t=(TILES[PR.tiles]||TILES.ivory).v,f=(FELTS[PR.felt]||FELTS.teal).v,r=document.documentElement.style;
   ['--f1','--f2','--s1','--s2','--b1','--b2'].forEach((k,i)=>r.setProperty(k,t[i]));
   ['--felt1','--felt','--felt2'].forEach((k,i)=>r.setProperty(k,f[i]));
-  document.querySelector('meta[name=theme-color]').content=f[1];
+  applyPrefs();
 }
 function xpUI(){const l=lvOf(PR.xp),a=lvStart(l),b=lvStart(l+1);$('lvt').textContent='Lv '+l;$('xpbar').style.width=((PR.xp-a)/(b-a)*100).toFixed(1)+'%'}
 const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -379,7 +432,7 @@ function snd(kind,k=1){
 }
 function muteUI(){const b=$('mute');if(!b)return;b.setAttribute('aria-pressed',String(!PR.sound));b.setAttribute('aria-label',PR.sound?'Mute sounds':'Turn sounds on');
   b.innerHTML=PR.sound?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';b.classList.toggle('off',!PR.sound)}
-function toggleSound(){PR.sound=!PR.sound;saveP();muteUI();snd('sel')}
+function toggleSound(){PR.sound=!PR.sound;saveP();muteUI();snd('sel');if(typeof music==='function')music()}
 
 /* ---------- game state ---------- */
 let S=null,G=null,hist=[],els=[],sel=-1,L={},lastMatch=0,busy=false,stuckShown=false;
@@ -431,7 +484,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 let bump=false;
 function stats(){
   const left=S.alive.filter(Boolean).length;
-  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer?' · '+fmt(S.t|0):'')+(S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;
+  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;
 }
 function freeTiles(){const r=[];for(let i=0;i<G.n;i++)if(S.alive[i]&&isFree(G,i,S.alive))r.push(i);return r}
 function findPair(){
@@ -474,11 +527,12 @@ function tapTile(i){
 function after(){
   save();render();
   if(S.won)return;
-  if(S.alive.every(a=>!a)){S.won=true;save();busy=true;setTimeout(()=>{busy=false;win()},450);return}
+  if(S.alive.every(a=>!a)){S.won=true;save();if(S.zen){zenNext();return}busy=true;setTimeout(()=>{busy=false;win()},450);return}
   if(!findPair()&&!stuckShown){stuckShown=true;setTimeout(stuck,500)}
 }
 function stuck(){
   if(!S||S.won||findPair())return;
+  if(S.zen){toast('No matches left, <b>mixing</b> the tiles');return doShuffle()}
   const D=DIFF[S.diff];
   dialog('<h2>No matches left</h2><p>Shuffle the tiles that are left'+(D.shuf?' for '+D.shuf+' points':'')+', or undo and try another path.</p>',[{t:'Undo',f:undo},{t:'Shuffle',pri:1,f:doShuffle}]);
 }
@@ -498,6 +552,7 @@ function doShuffle(){
   al.forEach((a,i)=>{if(a){const g=grp(S.faces[i]);(by[g]=by[g]||[]).push(S.faces[i])}});
   const pairs=[];Object.values(by).forEach(l=>{for(let k=0;k+1<l.length;k+=2)pairs.push([l[k],l[k+1]])});
   const f=generate(G,al,pairs,cryptoRng());
+  if(!f&&S.zen){toast('Fresh board');return zen(S.board+1,S.score)}
   if(!f)return dialog('<h2>Stuck</h2><p>The tiles that are left are stacked so they can’t all be cleared. Undo a few moves and try another path.</p>',[{t:'New game',f:askNew},{t:'Undo',pri:1,f:undo}]);
   snap();
   const D=DIFF[S.diff];
@@ -528,10 +583,11 @@ function win(){
     dailyNote='<p><b>Daily challenge done.</b> Streak: '+PR.streak+' day'+(PR.streak>1?'s':'')+'.</p>';
   }
   pendingBadges=[];
+  let sNote='';const ts=TILES[PR.tiles];if(ts.season&&ts.season===seasonNow()&&!PR.kept[PR.tiles]){PR.kept[PR.tiles]=1;sNote='<p><b>'+ts.name+' tiles are yours to keep!</b></p>'}
   const tryB=(c,id)=>c&&award(id);
   tryB(true,'first');tryB(help===0,'solo');tryB(stars===3,'perfect');tryB(S.lay==='turtle','classic');
   tryB(timed&&n>=144&&t<360&&help<=2,'quick');tryB(S.diff==='hard','hard');tryB(!!S.daily,'daily');tryB(PR.streak>=3&&liveStreak()>=3,'streak3');
-  tryB(PR.streak>=7&&liveStreak()>=7,'streak7');tryB(PR.wins>=10,'wins10');tryB(S.lay==='fortress','fort');
+  tryB(PR.streak>=7&&liveStreak()>=7,'streak7');tryB(PR.wins>=10,'wins10');tryB(S.lay==='fortress','fort');tryB(Object.keys(PR.kept).length>0,'season');
   saveP();
   const lv1=lvOf(PR.xp),unl=[];
   for(let l=lv0+1;l<=lv1;l++){for(const[set,kind]of[[TILES,'tiles'],[FELTS,'table'],[LAYS,'layout']])for(const k in set)if(set[k].lv===l)unl.push(set[k].name+' '+kind)}
@@ -540,7 +596,7 @@ function win(){
   dialog('<h2 class="won">Board cleared!</h2><div class="stars" id="st">'+[1,2,3].map(k=>'<span'+(k<=stars?' class="on" style="animation-delay:'+(0.25+k*.3)+'s"':'')+'>★</span>').join('')+'</div>'+
     '<div class="rows"><span>Matches</span><span>'+S.score.toLocaleString()+'</span>'+(timed?'<span>Time bonus ('+fmt(t)+' vs par '+fmt(par)+')</span><span>+'+timeB.toLocaleString()+'</span>':'<span>Untimed game</span><span>–</span>')+''+
     '<span>No help bonus</span><span>+'+cleanB.toLocaleString()+'</span><span class="tot">Score'+(newBest?' · New best!':'')+'</span><span class="tot">'+final.toLocaleString()+'</span></div>'+
-    dailyNote+jNote+'<p><b>+'+xp+' XP</b>'+(pendingBadges.length?' and +'+pendingBadges.length*50+' from badges':'')+'. Best combo ×'+S.maxCombo+'.</p>'+
+    dailyNote+jNote+sNote+'<p><b>+'+xp+' XP</b>'+(pendingBadges.length?' and +'+pendingBadges.length*50+' from badges':'')+'. Best combo ×'+S.maxCombo+'.</p>'+
     '<div class="lvbar"><i id="wl" style="width:'+from+'%"></i></div><p class="small">Level '+lv1+(lv1>lv0?' · Level up!':'')+' · '+(b-PR.xp)+' XP to level '+(lv1+1)+'</p>'+
     (unl.length?'<p><b>Unlocked:</b> '+unl.join(', ')+'. Pick it in Rewards (the Lv button).</p>':'')+
     (pendingBadges.length?'<div class="badges">'+pendingBadges.map(id=>{const x=BADGES.find(q=>q[0]===id);return'<div class="bdg on new"><b>'+x[1]+'</b>'+x[2]+'</div>'}).join('')+'</div>':''),
@@ -569,12 +625,12 @@ function dialog(html,btns){
 let pick={lay:null,diff:null};
 function askNew(){
   const lv=lvOf(PR.xp);
-  pick.lay=pick.lay||S?.lay||(board.clientHeight>board.clientWidth*1.15?'tower':'turtle');pick.diff=pick.diff||S?.diff||'normal';
+  pick.lay=pick.lay||S?.lay||(board.clientHeight>board.clientWidth*1.15?'tower':'turtle');pick.diff=pick.diff||S?.diff||'normal';if(pick.diff==='zen')pick.diff='normal';
   const doneToday=PR.lastDaily===today(),stk=liveStreak();
   const p=dialog('<h2>New game</h2>'+
     '<button class="opt daily" id="dly"><span class="fl">'+stk+'<small>day'+(stk===1?'':'s')+'</small></span><span><b>Daily challenge</b><br><small>'+(doneToday?'Done today. Play again for fun, streak is safe.':'Turtle, Normal. Same deal for everyone today. Win it to grow your streak.')+'</small></span></button>'+
     '<h3>Layout</h3><div class="grid">'+Object.entries(LAYS).map(([k,v])=>'<button class="opt'+(k===pick.lay?' on':'')+'" data-lay="'+k+'"'+(v.lv>lv?' disabled':'')+'><b>'+v.name+'</b><small>'+(v.lv>lv?'Unlocks at level '+v.lv:v.note)+'</small></button>').join('')+'</div>'+
-    '<h3>Difficulty</h3><div class="grid">'+Object.entries(DIFF).map(([k,v])=>'<button class="opt'+(k===pick.diff?' on':'')+'" data-diff="'+k+'"><b>'+v.name+'</b><small>'+v.note+'</small></button>').join('')+'</div>',
+    '<h3>Difficulty</h3><div class="grid">'+Object.entries(DIFF).filter(([k])=>k!=='zen').map(([k,v])=>'<button class="opt'+(k===pick.diff?' on':'')+'" data-diff="'+k+'"><b>'+v.name+'</b><small>'+v.note+'</small></button>').join('')+'</div>',
     [{t:'Cancel'},{t:'Start',pri:1,f:()=>newGame(pick.lay,pick.diff,null)}]);
   p.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{pick.lay=b.dataset.lay;p.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x===b))});
   p.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{pick.diff=b.dataset.diff;p.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('on',x===b))});
@@ -583,26 +639,94 @@ function askNew(){
 function profile(){
   const lv=lvOf(PR.xp),a=lvStart(lv),b=lvStart(lv+1),got=Object.keys(PR.badges).length;
   const best=Object.entries(PR.best).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([k,v])=>{const[l,d]=k.split('.');return'<span>'+LAYS[l].name+' · '+DIFF[d].name+'</span><span>'+v.toLocaleString()+'</span>'}).join('');
-  const sw=(set,cur,attr)=>'<div class="grid">'+Object.entries(set).map(([k,v])=>'<button class="opt'+(k===cur?' on':'')+'" data-'+attr+'="'+k+'"'+(v.lv>lv?' disabled':'')+'><b><span class="sw" style="background:'+(attr==='tile'?v.v[1]:v.v[1])+'"></span>'+v.name+'</b><small>'+(v.lv>lv?'Level '+v.lv:'Unlocked')+'</small></button>').join('')+'</div>';
+  const sw=(set,cur,attr)=>'<div class="grid">'+Object.entries(set).map(([k,v])=>{const open=attr==='tile'?tileOpen(k):v.lv<=lv;
+    const note=v.season?(PR.kept[k]?'Yours to keep':v.season===seasonNow()?'In season now. Win with it to keep it':'Seasonal, back '+v.when):open?'Unlocked':'Level '+v.lv;
+    return'<button class="opt'+(k===cur?' on':'')+'" data-'+attr+'="'+k+'"'+(open?'':' disabled')+'><b><span class="sw" style="background:linear-gradient(135deg,'+v.v[1]+' 50%,'+(v.v[4]||v.v[1])+' 50%)"></span>'+v.name+'</b><small>'+note+'</small></button>'}).join('')+'</div>';
   const p=dialog('<h2>Level '+lv+'</h2><div class="lvbar"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div><p class="small">'+PR.xp.toLocaleString()+' XP · '+(b-PR.xp)+' to level '+(lv+1)+'</p>'+
     '<div class="rows"><span>Games won</span><span>'+PR.wins+'</span><span>Daily streak</span><span>'+liveStreak()+' (best '+PR.bestStreak+')</span>'+best+'</div>'+
     '<h3>Badges · '+got+' of '+BADGES.length+'</h3><div class="badges">'+BADGES.map(([id,n,d])=>'<div class="bdg'+(PR.badges[id]?' on':'')+'"><b>'+n+'</b>'+d+'</div>').join('')+'</div>'+
     '<h3>Tile style</h3>'+sw(TILES,PR.tiles,'tile')+'<h3>Table</h3>'+sw(FELTS,PR.felt,'felt')+
-    '<h3>Settings</h3><div class="grid"><button class="opt'+(PR.sound?' on':'')+'" id="snd"><b>Sound '+(PR.sound?'on':'off')+'</b><small>Tap to switch</small></button><button class="opt'+(PR.timer?' on':'')+'" id="tmr"><b>Timer '+(PR.timer?'on':'off')+'</b><small>'+(PR.timer?'Time bonus counts':'Relaxed, no clock')+'</small></button></div>'+
+    '<h3>Settings</h3><div class="grid"><button class="opt" id="snd"><b>Open settings</b><small>Sound, music, timer, look, text size</small></button></div>'+
     '<p class="small">Level up by winning games. Stars, combos, daily challenges and badges give extra XP. Rewards are looks only.</p>',[{t:'Done',pri:1}]);
   p.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{PR.tiles=b.dataset.tile;saveP();applyLook();profile()});
   p.querySelectorAll('[data-felt]').forEach(b=>b.onclick=()=>{PR.felt=b.dataset.felt;saveP();applyLook();profile()});
-  $('snd').onclick=()=>{toggleSound();profile()};
-  $('tmr').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();profile()};
+  $('snd').onclick=settings;
 }
 function help(){
   PR.seenHelp=true;saveP();
   dialog('<h2>How to play</h2><p>Clear the board by matching pairs of the same tile. Any flower matches any flower, and any season matches any season.</p>'+
   '<p>You can only take a tile that is <b>free</b>: nothing on top of it, and nothing next to it on the left or on the right. On Easy and Normal, blocked tiles look shaded.</p>'+
   '<p>Every new deal can be cleared. If you run out of matches, Shuffle mixes the tiles left so they can be cleared again, or Undo goes back.</p>'+
-  '<h3>Scoring</h3><ul><li>Each match scores 10, ×2 on Normal and ×3 on Hard.</li><li>Match again quickly to build a combo up to ×5.</li><li>Hints and shuffles cost points on Normal and Hard.</li><li>Winning adds a time bonus and a bonus for using no help.</li><li>Stars: 1 for a win, 2 with two helps or fewer, 3 with no help and under par time (or no help at all when the timer is off).</li><li>Journey: 40 levels in 5 chapters, each clear opens the next.</li></ul>'+
+  '<h3>Scoring</h3><ul><li>Each match scores 10, ×2 on Normal and ×3 on Hard.</li><li>Match again quickly to build a combo up to ×5.</li><li>Hints and shuffles cost points on Normal and Hard.</li><li>Winning adds a time bonus and a bonus for using no help.</li><li>Stars: 1 for a win, 2 with two helps or fewer, 3 with no help and under par time (or no help at all when the timer is off).</li><li>Journey: 40 levels in 5 chapters, each clear opens the next.</li><li>Zen mode: endless boards with no clock and no penalties. Each cleared board gives XP.</li><li>Seasonal tiles: each season has its own tile set. Win a game with it during its season to keep it.</li></ul>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
+}
+
+/* ---------- shared prefs (site-wide), settings, music ---------- */
+const PFK='cyrustech.prefs.v1';
+let PF={};
+function loadPF(){try{PF=JSON.parse(localStorage.getItem(PFK))||{}}catch(e){PF={}}}
+function savePF(){try{localStorage.setItem(PFK,JSON.stringify(PF))}catch(e){}}
+const lightMQ=matchMedia('(prefers-color-scheme: light)');
+function applyPrefs(){
+  const mode=PF.theme==='light'||PF.theme==='dark'?PF.theme:(lightMQ.matches?'light':'dark'),h=document.documentElement;
+  h.classList.toggle('light',mode==='light');h.classList.toggle('big',!!PF.big);
+  document.querySelector('meta[name=theme-color]').content=mode==='light'?'#e2e9f8':(FELTS[PR.felt]||FELTS.teal).v[1];
+}
+lightMQ.addEventListener?.('change',applyPrefs);
+window.addEventListener('storage',e=>{if(e.key===PFK){loadPF();applyPrefs()}});
+/* seasonal tile sets: open during their season; a win in season keeps the set for good */
+const seasonNow=()=>['frost','frost','blossom','blossom','blossom','lagoon','lagoon','lagoon','ember','ember','ember','frost'][new Date().getMonth()];
+const tileOpen=k=>{const v=TILES[k];if(!v)return false;if(v.season)return v.season===seasonNow()||!!(PR.kept&&PR.kept[k]);return v.lv<=lvOf(PR.xp)};
+/* calm generative music: slow warm pads with an occasional soft bell, off by default */
+let MT=null,MBUS=null,mStep=0;
+const CH=[[0,7,11,16],[-3,4,7,14],[-7,0,4,11],[-5,2,7,14]];
+function pad(f,t,dur,vol){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.003;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.6);g.gain.setValueAtTime(vol,t+dur-1.8);g.gain.linearRampToValueAtTime(0,t+dur);
+  const g2=AC.createGain();g2.gain.value=.35;o.connect(g);o2.connect(g2).connect(g);g.connect(MBUS);o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1)}
+function musicTick(){
+  if(!AC||!PR.music||!PR.sound||document.hidden)return;
+  const t=AC.currentTime+.05,c=CH[mStep++%CH.length],r=196;
+  c.forEach(n=>pad(r*Math.pow(2,n/12),t,5.6,.022));
+  const P=[0,2,4,7,9,12,14,16];for(let k=0;k<2;k++)if(Math.random()<.7){const n=P[Math.floor(Math.random()*P.length)];
+    const o=AC.createOscillator(),g=AC.createGain(),tt=t+.6+k*2+Math.random();o.type='sine';o.frequency.value=392*Math.pow(2,n/12);
+    g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.03,tt+.02);g.gain.exponentialRampToValueAtTime(.0006,tt+2.2);o.connect(g).connect(MBUS);o.start(tt);o.stop(tt+2.3)}
+}
+function music(){
+  if(PR.music&&PR.sound){try{audio()}catch(e){return}
+    if(!MBUS){MBUS=AC.createGain();MBUS.gain.value=.8;MBUS.connect(BUS)}
+    if(!MT){musicTick();MT=setInterval(musicTick,4800)}}
+  else if(MT){clearInterval(MT);MT=null}
+}
+document.addEventListener('pointerdown',()=>{if(PR.music&&PR.sound&&!MT)music()},{passive:true});
+function settings(){
+  const md=PF.theme==='light'?'Light':PF.theme==='dark'?'Dark':'Auto';
+  const o=(id,on,t,s)=>'<button class="opt'+(on?' on':'')+'" id="'+id+'"><b>'+t+'</b><small>'+s+'</small></button>';
+  dialog('<h2>Settings</h2><div class="grid">'+
+    o('s-snd',PR.sound,'Sound '+(PR.sound?'on':'off'),'All sounds, same as the speaker button')+
+    o('s-mus',PR.music,'Music '+(PR.music?'on':'off'),'Calm background music')+
+    o('s-tmr',PR.timer,'Timer '+(PR.timer?'on':'off'),PR.timer?'Time bonus counts':'Relaxed, no clock')+
+    o('s-thm',PF.theme,'Look: '+md,'Auto follows your device. Tap to change')+
+    o('s-big',PF.big,'Text: '+(PF.big?'Large':'Normal'),'Bigger words in menus')+
+    '</div><p class="small">Look and text size are shared with the other CyrusTech games on this device.</p>',[{t:'Done',pri:1}]);
+  $('s-snd').onclick=()=>{toggleSound();music();settings()};
+  $('s-mus').onclick=()=>{PR.music=!PR.music;if(PR.music&&!PR.sound){PR.sound=true;muteUI()}saveP();music();settings()};
+  $('s-tmr').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();settings()};
+  $('s-thm').onclick=()=>{PF.theme=!PF.theme?'dark':PF.theme==='dark'?'light':undefined;if(!PF.theme)delete PF.theme;savePF();applyPrefs();settings()};
+  $('s-big').onclick=()=>{PF.big=!PF.big;savePF();applyPrefs();settings()};
+}
+/* zen mode: endless boards, no clock, no penalties, auto shuffle */
+function zen(board=1,score=0){
+  const lv=lvOf(PR.xp),ls=Object.keys(LAYS).filter(k=>LAYS[k].lv<=lv);
+  newGame(ls[Math.floor(Math.random()*ls.length)],'zen',null,null);
+  Object.assign(S,{zen:true,board,score,zs:score,untimed:true});save();stats();
+  if(board===1)toast('Zen mode · <b>relax</b>, no clock');
+}
+function zenNext(){
+  const xp=15+Math.round((S.score-(S.zs||0))/30);PR.xp+=xp;PR.zenBoards=(PR.zenBoards||0)+1;PR.wins++;
+  if(PR.zenBoards>=5)award('zen');saveP();
+  confetti();snd('win');toast('Board '+S.board+' cleared! <b>+'+xp+' XP</b>');xpUI();
+  setTimeout(()=>{if(S&&S.zen&&S.won)zen(S.board+1,S.score)},1900);
 }
 
 /* ---------- home screen and journey ---------- */
@@ -617,16 +741,16 @@ function home(){
    (cont?'<button class="pri" id="h-c">'+ic('▶︎')+'<span class="tx">Continue<small>'+S.alive.filter(Boolean).length+' tiles left · '+S.score.toLocaleString()+' pts</small></span></button>':'')+
    '<button '+(cont?'':'class="pri" ')+'id="h-j">'+ic('★')+'<span class="tx">Journey<small>Level '+jn+' of '+JN+' · '+CHAP[Math.floor((jn-1)/8)][0]+'</small></span></button>'+
    '<button id="h-d">'+ic(stk,'rgba(245,185,66,.35)')+'<span class="tx">Daily challenge<small>'+(PR.lastDaily===today()?'Done today, streak safe':stk?stk+' day streak, keep it going':'Win today to start a streak')+'</small></span></button>'+
-   '<button id="h-q">'+ic('+')+'<span class="tx">Quick play<small>Pick a layout and difficulty</small></span></button></div>'+
-   '<div class="mini"><button id="h-r">Rewards</button><button id="h-h">How to play</button><button id="h-t">Timer '+(PR.timer?'on':'off')+'</button><button id="h-s">Sound '+(PR.sound?'on':'off')+'</button></div>';
+   '<button id="h-q">'+ic('+')+'<span class="tx">Quick play<small>Pick a layout and difficulty</small></span></button>'+
+   '<button id="h-z">'+ic('∞')+'<span class="tx">Zen mode<small>Endless boards, no clock, no penalties</small></span></button></div>'+
+   '<div class="mini"><button id="h-r">Rewards</button><button id="h-t">Settings</button><button id="h-h">How to play</button></div>';
   h.hidden=false;
   if(cont)$('h-c').onclick=()=>{h.hidden=true;snd('sel')};
   $('h-j').onclick=journey;
   $('h-d').onclick=()=>newGame('turtle','normal',today());
   $('h-q').onclick=askNew;
   $('h-r').onclick=profile;$('h-h').onclick=help;
-  $('h-t').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();home()};
-  $('h-s').onclick=()=>{toggleSound();home()};
+  $('h-t').onclick=settings;$('h-z').onclick=()=>zen();
 }
 function journey(){
   const nx=jNext();let html='<h2>Journey</h2><p class="small">'+JN+' set deals in 5 chapters. Clear a level to open the next. Replay any level for more stars.</p>';
@@ -655,9 +779,9 @@ $('help').onclick=help;
 $('mute').onclick=toggleSound;
 document.addEventListener('keydown',e=>{if(!$('dlg').hidden)return;if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();undo()}else if(e.key==='h')hint();else if(e.key==='m')toggleSound()});
 setInterval(()=>{if(S&&S.started&&!S.won&&!PR.timer)S.untimed=true;
-  if(S&&PR.timer&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+  if(S&&PR.timer&&!S.zen&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
-loadP();applyLook();muteUI();
+loadP();loadPF();applyLook();muteUI();
 new ResizeObserver(layout).observe(board);
 if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP();S.fresh=true}
 home();

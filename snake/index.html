@@ -126,6 +126,44 @@ button.gold:active{box-shadow:0 1px 0 #b88a12}
 .dcard i{font-style:normal;margin-left:auto;font-size:13px;font-weight:800;background:rgba(0,0,0,.12);border-radius:10px;padding:4px 8px;white-space:nowrap}
 .hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hrow button{min-height:48px}
+
+.dcard.maze{background:linear-gradient(#3b6cff,#2a4fd0);border-color:#5b84ff;color:#fff;box-shadow:0 3px 0 #1a2f8a,0 0 18px rgba(59,108,255,.35)}
+.dcard.maze i{background:rgba(255,255,255,.18)}
+.hrow3{grid-template-columns:1fr 1fr 1fr}
+.home .mus{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:44px;min-height:44px;animation:none}
+.mus{width:32px;min-height:32px;padding:0;border-radius:9px;display:grid;place-items:center}
+.mus.on,.mute.on{color:#2a1a00;background:#f5b942;border-color:#ffd27a}
+#fin[hidden]{display:none}
+.tag{display:inline-block;font-size:12px;font-weight:800;background:rgba(59,108,255,.25);border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.set label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
+.set input{width:22px;height:22px}
+.set small{display:block;opacity:.7;font-size:13px}
+body.light{background:radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 45%,#dde5f5);color:#15254d}
+body.light button:not(.pri):not(.gold):not(.maze){color:#15254d;background:#fff;border-color:#c9d3ea;box-shadow:0 3px 0 #c3cde6}
+body.light .seg button.on{background:#f5b942;color:#2a1a00;border-color:#ffd27a;box-shadow:0 3px 0 #a8761a}
+body.light .mus.on,body.light .mute.on{background:#f5b942!important;color:#2a1a00!important}
+body.light .lv{color:#15254d}body.light .xpb{background:rgba(21,37,77,.12)}
+body.light .panel{background:#fff;color:#15254d;box-shadow:0 0 0 1px #d8e0f2,0 20px 60px rgba(20,30,60,.25)}
+body.light .bd,body.light .kv div{background:#f3f6fd;border-color:#d8e0f2}
+body.light .pxb{background:#e3e9f6}body.light .stars svg:not(.on){fill:#d8e0f2}
+body.light #msg div{background:rgba(255,255,255,.96);color:#15254d;border-color:#d8e0f2}
+body.light #msg.cd div{background:none;border:0}
+body.light .toast{background:#fff;color:#15254d;border-color:#d8e0f2}
+body.light .ovl{background:rgba(20,30,60,.35)}
+body.light .home{background:radial-gradient(120% 70% at 50% 0%,#ffffff,#eef2fb 55%,#dde5f5)}
+body.light .logo h1{color:#15254d;text-shadow:0 5px 0 #f5b942,0 14px 30px rgba(20,30,60,.2)}
+body.light .chip{background:#fff;box-shadow:0 0 0 1px #d8e0f2}
+body.light #pad button{background:#fff}
+body.light canvas{border-color:#15254d}
+body.big header h1{font-size:26px}
+body.big button{font-size:17px;min-height:46px}
+body.big .panel p,body.big .panel li,body.big .set label{font-size:18px}
+body.big .small,body.big .set small{font-size:15px}
+body.big .bd{font-size:16px}body.big .bd b{font-size:17px}
+body.big #msg h2{font-size:30px}body.big #msg p{font-size:17px}
+body.big .stats span,body.big .lv{font-size:16px}
+body.big .toast{font-size:17px}body.big .dcard span{font-size:16px}
+body.big .mute,body.big .mus,body.big #help{width:40px;min-height:40px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
@@ -133,13 +171,14 @@ button.gold:active{box-shadow:0 1px 0 #b88a12}
 <body>
 <header>
   <div class="top"><div><div class="brand">CyrusTech</div><h1>Snake</h1></div><div class="stats"><b id="score">0</b> <span id="combo"></span><br><span id="best">Best 0</span></div></div>
-  <div class="row"><button class="lv" id="prof" aria-label="Your level, badges and skins"><i id="lvl">Lv 1</i><div class="xpb"><div id="xpf"></div></div><span class="st" id="streak"></span></button><button class="mute" id="mute"></button><button id="help" aria-label="Help">?</button></div>
+  <div class="row"><button class="lv" id="prof" aria-label="Your level, badges and skins"><i id="lvl">Lv 1</i><div class="xpb"><div id="xpf"></div></div><span class="st" id="streak"></span></button><button class="mus" id="mus"></button><button class="mute" id="mute"></button><button id="help" aria-label="Help">?</button></div>
   <div class="bar">
     <button id="new" class="pri">New</button>
     <button id="pause">Pause</button>
     <button id="diff">Normal</button>
     <button id="walls">Walls</button>
     <button id="daily" class="gold">Daily</button>
+    <button id="fin" class="pri" hidden>Finish</button>
   </div>
 </header>
 <main>
@@ -230,7 +269,7 @@ const SFX={
 };
 const SPK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
 function muteUI(){for(const b of document.querySelectorAll('.mute')){b.innerHTML=SPK+(P.snd?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>';b.setAttribute('aria-label',P.snd?'Mute sounds':'Turn sounds on');b.setAttribute('aria-pressed',String(!P.snd))}}
-function toggleMute(){P.snd=!P.snd;save();muteUI();if(P.snd)tone(783.99,.15,0,0,.08);const c=$('snd');if(c)c.checked=P.snd}
+function toggleMute(){P.snd=!P.snd;save();muteUI();musicSync();if(P.snd)tone(783.99,.15,0,0,.08);const c=$('snd');if(c)c.checked=P.snd}
 
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function confetti(n=60){
@@ -259,15 +298,30 @@ function addXP(n){
 let prev=null,bulges=[],shake=0,snake,dir,queue,food,gold,rocks,score,eaten,combo,lastEat,state='ready',acc=0,last=0,step,px=0,grow=0,mode='free',spec=null,goalHit=false,maxCombo=0;
 const floats=[],parts=[];
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
-const cur=()=>mode==='daily'?spec:{diff:P.diff,wrap:P.wrap};
-const bkey=()=>P.diff+(P.wrap?'w':'b');
+const cur=()=>mode==='free'?{diff:P.diff,wrap:P.wrap}:spec;
+const calmOn=()=>!!P.calm&&mode!=='daily';
+const H_=(y,a,b)=>{const r=[];for(let x=a;x<=b;x++)r.push([x,y]);return r},V_=(x,a,b)=>{const r=[];for(let y=a;y<=b;y++)r.push([x,y]);return r};
+const MAZES=[
+ ['Four bars',()=>[...H_(3,3,6),...H_(3,10,13),...H_(13,3,6),...H_(13,10,13)]],
+ ['Pillars',()=>{const r=[];for(const x of[3,6,10,13])for(const y of[3,6,10,13])r.push([x,y]);return r}],
+ ['Gates',()=>[...V_(4,2,6),...V_(4,10,14),...V_(12,2,6),...V_(12,10,14),...H_(2,5,11),...H_(14,5,11)]],
+ ['Corridors',()=>[...H_(4,0,11),...H_(8,5,16),...H_(12,0,11)]],
+ ['Rooms',()=>[...H_(5,0,6),...H_(5,10,16),...H_(11,0,6),...H_(11,10,16),...V_(5,0,2),...V_(11,0,2),...V_(5,14,16),...V_(11,14,16)]],
+ ['Fortress',()=>[...H_(3,3,13),...H_(13,3,13),...V_(3,3,13),...V_(13,3,13)].filter(([x,y])=>!(x===3&&y===8||x===13&&y===8||y===13&&x===8))],
+ ['Comb',()=>[2,5,11,14].flatMap(x=>[...V_(x,0,6),...V_(x,10,16)])],
+ ['Spiral',()=>[...H_(2,2,14),...V_(14,2,14),...H_(14,2,14),...V_(2,5,14),...H_(5,2,11),...V_(11,5,11),...H_(11,5,11)]]
+];
+function mazeCells(i){const seen=new Set(),r=[];for(const [x,y] of MAZES[i][1]()){if(x<0||y<0||x>=N||y>=N)continue;if(x===8&&y>=2&&y<=13)continue;const k=x+','+y;if(!seen.has(k)){seen.add(k);r.push([x,y])}}return r}
+const MGOAL=12;
+const bkey=()=>(mode==='maze'?'m'+spec.maze+'_'+P.diff:P.diff+(P.wrap?'w':'b'))+(calmOn()?'c':'');
 let rnd=Math.random;
 
 function reset(){
   const c=cur(),m=N>>1;snake=[[m,m+1],[m,m+2],[m,m+3]];dir=0;queue=[];score=0;eaten=0;combo=0;lastEat=-1e9;grow=0;acc=0;gold=null;food=null;goalHit=false;maxCombo=0;roundBadges=[];
   floats.length=0;parts.length=0;rnd=mode==='daily'?rngOf('food-'+today()):Math.random;
   step=DIFF[c.diff].ms;rocks=[];
-  while(rocks.length<DIFF[c.diff].rocks){const x=rnd()*N|0,y=rnd()*N|0;if(Math.abs(x-m)<=1&&y>=m-5)continue;if(!rocks.some(r=>r[0]===x&&r[1]===y))rocks.push([x,y])}
+  if(mode==='maze')rocks=mazeCells(spec.maze);
+  else while(rocks.length<DIFF[c.diff].rocks){const x=rnd()*N|0,y=rnd()*N|0;if(Math.abs(x-m)<=1&&y>=m-5)continue;if(!rocks.some(r=>r[0]===x&&r[1]===y))rocks.push([x,y])}
   food=newFood();prev=snake.map(p=>p.slice());bulges=[];shake=0;ui();
 }
 function newFood(){const f=spot();if(f){f.k=Math.random()*3|0;f.t=performance.now()}return f}
@@ -279,7 +333,8 @@ function spot(){
 function ui(){
   const c=cur(),L=lvOf(P.xp),st=streakNow();
   $('score').textContent=score;$('combo').textContent=combo>1?'x'+combo:'';
-  $('best').textContent=mode==='daily'?'Goal '+Math.min(eaten,spec.goal)+'/'+spec.goal:'Best '+(P.best[bkey()]||0);
+  $('best').textContent=mode==='daily'?'Goal '+Math.min(eaten,spec.goal)+'/'+spec.goal:mode==='maze'?'Maze '+(spec.maze+1)+' · '+Math.min(eaten,MGOAL)+'/'+MGOAL:'Best '+(P.best[bkey()]||0);
+  $('fin').hidden=!(calmOn()&&(state==='run'||state==='paused'));
   $('diff').textContent=DIFF[c.diff].n;$('walls').textContent=c.wrap?'Wrap':'Walls';
   $('pause').textContent=state==='paused'?'Resume':'Pause';
   $('lvl').textContent='Lv '+L.l;$('xpf').style.width=(100*L.cur/L.need)+'%';
@@ -293,7 +348,7 @@ function start(){reset();state='count';ui();draw();const tok=++cdTok,seq=['3','2
   const stepCd=i=>{if(tok!==cdTok||state!=='count')return;if(i>=seq.length){$('msg').hidden=true;$('msg').classList.remove('cd');state='run';last=performance.now();acc=0;ui();return}
     $('msg').classList.add('cd');show(seq[i],'');const h=$('mt');h.style.animation='none';h.offsetWidth;h.style.animation='';tone(i<3?523.25:783.99,.12,0,0,.07);setTimeout(()=>stepCd(i+1),i<3?430:330)};
   stepCd(0)}
-function toFree(){if(mode==='daily'){mode='free';state='ready';reset()}}
+function toFree(){if(mode!=='free'){mode='free';state='ready';reset()}}
 function turn(d){
   if(!$('dlg').hidden||!$('home').hidden)return;
   if(state==='ready'||state==='over')start();
@@ -307,12 +362,13 @@ function tick(){
   const c=cur(),now=performance.now();
   prev=snake.map(p=>p.slice());
   if(queue.length)dir=queue.shift();
-  let [x,y]=snake[0];x+=DX[dir];y+=DY[dir];
-  if(c.wrap){x=(x+N)%N;y=(y+N)%N}
-  else if(x<0||y<0||x>=N||y>=N)return die();
+  const calm=calmOn(),nxt=d=>{let x=snake[0][0]+DX[d],y=snake[0][1]+DY[d];if(c.wrap||calm){x=(x+N)%N;y=(y+N)%N}return[x,y]};
+  let [x,y]=nxt(dir);
+  if(calm&&rocks.some(r=>hit(r,x,y))){const alt=[(dir+1)%4,(dir+3)%4].find(d=>{const q=nxt(d);return!rocks.some(r=>hit(r,q[0],q[1]))});if(alt==null){prev=snake.map(p=>p.slice());return}dir=alt;queue=[];[x,y]=nxt(dir)}
+  if(x<0||y<0||x>=N||y>=N)return die();
   if(rocks.some(r=>hit(r,x,y)))return die();
   const tailMoves=grow===0;
-  for(let i=0;i<snake.length-(tailMoves?1:0);i++)if(hit(snake[i],x,y))return die();
+  if(!calm)for(let i=0;i<snake.length-(tailMoves?1:0);i++)if(hit(snake[i],x,y))return die();
   snake.unshift([x,y]);
   if(hit(food,x,y)||hit(gold,x,y)){
     const g=hit(gold,x,y);
@@ -331,6 +387,7 @@ function tick(){
     STAR.forEach((s,i)=>{if(eaten===s){setTimeout(()=>SFX.star(i),120);toast('<b>'+(i+1)+' star'+(i?'s':'')+'</b> earned this round')}});
     if(navigator.vibrate)try{navigator.vibrate(g?[10,30,10]:8)}catch(e){}
     if(mode==='daily'&&!goalHit&&eaten>=spec.goal){goalHit=true;dailyDone()}
+    if(mode==='maze'&&!goalHit&&eaten>=MGOAL){goalHit=true;mazeDone()}
     save();ui();
   }
   if(gold&&--gold[2]<=0)gold=null;
@@ -346,37 +403,43 @@ function dailyDone(){
     addXP(150);
   }else toast('Goal reached again. Keep going for points!');
 }
+function mazeDone(){
+  const i=spec.maze,first=(P.mzMax||0)<=i;if(first){P.mzMax=i+1;save()}
+  SFX.win();confetti(90);toast('Maze '+(i+1)+' cleared!'+(first?' <b>+100 XP</b>':'')+(i+1<MAZES.length&&first?'<small>Maze '+(i+2)+' unlocked</small>':''));
+  if(first)addXP(100);
+}
 const starsFor=e=>STAR.filter(s=>e>=s).length;
 function die(full){
-  state='over';if(!full)shake=performance.now();SFX[full?'win':'die']();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  const calmEnd=full==='calm';if(calmEnd)full=false;
+  state='over';$('fin').hidden=true;if(!full&&!calmEnd){shake=performance.now();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}SFX[full||calmEnd?'win':'die']();
   P.games++;if(P.games>=25)award('games25');
   const c=cur(),stars=starsFor(eaten);
   if(stars===3){award('three');if(c.diff===2)award('hard3')}
   let nb=false;
   if(mode==='daily'){if(P.daily.bestDay!==today()||score>P.daily.best){P.daily.best=score;P.daily.bestDay=today()}}
   else if(score>(P.best[bkey()]||0)){P.best[bkey()]=score;nb=true}
-  const xp=Math.round(score/8)+stars*25+(nb?30:0)+5;
+  let xp=Math.round(score/8)+stars*25+(nb?30:0)+5;if(calmOn())xp=Math.ceil(xp/2);
   const before=lvOf(P.xp);addXP(xp);save();ui();
-  setTimeout(()=>results(stars,xp,nb,before,full),600);
+  setTimeout(()=>results(stars,xp,nb,before,full,calmEnd),calmEnd?150:600);
 }
 const STARSVG='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
-function results(stars,xp,nb,before,full){
+function results(stars,xp,nb,before,full,calmEnd){
   const after=lvOf(P.xp),c=cur(),next=STAR.find(s=>eaten<s),ni=STAR.indexOf(next);
   $('pan').innerHTML=
-   '<h2 class="ctr">'+(full?'You filled the board!':nb?'New best!':stars===3?'Brilliant!':stars?'Nice round!':'Game over')+'</h2>'+
+   '<h2 class="ctr">'+(full?'You filled the board!':mode==='maze'&&goalHit?'Maze cleared!':nb?'New best!':stars===3?'Brilliant!':stars?'Nice round!':calmEnd?'Well played':'Game over')+'</h2>'+
    '<div class="stars">'+[0,1,2].map(i=>STARSVG.replace('<svg','<svg class="'+(i<stars?'on':'')+'" style="animation-delay:'+(.2+i*.35)+'s"')).join('')+'</div>'+
-   '<div class="big" id="rsc">0</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(c.wrap?' · wrap':'')+'</p>'+
+   '<div class="big" id="rsc">0</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(mode==='maze'?' · '+MAZES[spec.maze][0]+' maze':c.wrap?' · wrap':'')+(calmOn()?' · calm':'')+'</p>'+
    (next?'<p class="ctr">Eat '+next+' fruit for '+(ni+1)+' star'+(ni?'s':'')+'.</p>':'')+
    (mode==='daily'?'<p class="ctr">Daily goal: '+Math.min(eaten,spec.goal)+' of '+spec.goal+' fruit'+(goalHit?', done!':'')+'</p>':'')+
    '<h3>+'+xp+' XP</h3><div class="pxb"><div id="rx" style="width:'+(after.l>before.l?0:100*before.cur/before.need)+'%"></div></div>'+
    '<p class="small">Level '+after.l+' · '+after.cur+' of '+after.need+' XP to level '+(after.l+1)+'</p>'+
    (roundBadges.length?'<h3>New badges</h3><div class="grid">'+roundBadges.map(id=>{const b=BADGES.find(x=>x[0]===id);return'<div class="bd new"><b>'+b[1]+'</b>'+b[2]+'</div>'}).join('')+'</div>':'')+
-   '<div class="bar"><button id="rh">Home</button><button id="rp">Profile</button><button class="pri" id="ra">Play again</button></div>';
+   '<div class="bar"><button id="rh">Home</button><button id="rp">Profile</button>'+(mode==='maze'&&goalHit&&spec.maze+1<MAZES.length?'<button id="rn">Next maze</button>':'')+'<button class="pri" id="ra">'+(mode==='maze'&&!goalHit?'Try again':'Play again')+'</button></div>';
   $('dlg').hidden=false;
   [0,1,2].slice(0,stars).forEach(i=>setTimeout(()=>SFX.star(i),250+i*350));
   if(stars===3||nb||full)setTimeout(()=>confetti(),300);
   setTimeout(()=>{const r=$('rx');if(r)r.style.width=(100*after.cur/after.need)+'%'},60);
-  $('ra').onclick=()=>{$('dlg').hidden=true;start()};$('rp').onclick=profile;$('rh').onclick=()=>{$('dlg').hidden=true;home()};$('ra').focus();
+  $('ra').onclick=()=>{$('dlg').hidden=true;start()};if($('rn'))$('rn').onclick=()=>{$('dlg').hidden=true;spec=mazeSpec(spec.maze+1);start()};$('rp').onclick=profile;$('rh').onclick=()=>{$('dlg').hidden=true;home()};$('ra').focus();
   const t0=performance.now(),cu=()=>{const k=Math.min(1,(performance.now()-t0)/900),e=1-Math.pow(1-k,3);const el=$('rsc');if(!el)return;el.textContent=Math.round(score*e);if(k<1){if(Math.floor(k*14)!==Math.floor((k-.02)*14))tone(PENT[Math.floor(k*6)],.05,0,0,.025);requestAnimationFrame(cu)}};cu();
 }
 function profile(){
@@ -387,14 +450,12 @@ function profile(){
    '<h3>Best scores</h3><div class="kv">'+DIFF.map((d,i)=>'<div><b>'+Math.max(P.best[i+'b']||0,P.best[i+'w']||0)+'</b>'+d.n+'</div>').join('')+'</div>'+
    '<h3>Snake skins</h3><div class="grid">'+SKINS.map(s=>'<button class="sk'+(P.skin===s.id?' sel':'')+'" data-s="'+s.id+'"'+(unlocked(s)?'':' disabled')+'><span style="background:linear-gradient(90deg,'+[0,2,4,6,8].map(i=>s.c(i,8)).join(',')+')"></span>'+s.n+'<small>'+(unlocked(s)?(P.skin===s.id?'Wearing':'Tap to wear'):s.badge?'7 day daily streak':'Level '+s.lv)+'</small></button>').join('')+'</div>'+
    '<h3>Badges '+P.badges.length+' of '+BADGES.length+'</h3><div class="grid">'+BADGES.map(b=>'<div class="bd'+(P.badges.includes(b[0])?'':' off')+'"><b>'+b[1]+'</b>'+b[2]+'</div>').join('')+'</div>'+
-   '<h3>Settings</h3><p><label><input type="checkbox" id="snd"'+(P.snd?' checked':'')+'> Sounds</label></p>'+
-   '<p><label><input type="checkbox" id="padok"'+(P.pad?' checked':'')+'> Arrow pad on touch screens</label></p>'+
+   '<div class="bar" style="justify-content:flex-start"><button id="ps">Settings</button></div>'+
    '<p class="small">Everything stays on this device. No accounts, ads or tracking.</p>'+
    '<div class="bar"><button class="pri" id="close">Done</button></div>';
   $('dlg').hidden=false;
   for(const b of document.querySelectorAll('.sk'))b.onclick=()=>{P.skin=b.dataset.s;save();profile();draw()};
-  $('snd').onchange=e=>{P.snd=e.target.checked;save();muteUI()};
-  $('padok').onchange=e=>{P.pad=e.target.checked;save();ui()};
+  $('ps').onclick=settings;
   $('close').onclick=()=>{$('dlg').hidden=true};$('pan').scrollTop=0;
 }
 function help(){
@@ -407,6 +468,8 @@ function help(){
    '<li>Don\'t hit your tail. With Walls on, the edges are out too. Normal scores double, and Hard adds rocks and scores triple.</li>'+
    '<li>Earn 1, 2 or 3 stars per round at '+STAR.join(', ')+' fruit. Every round earns XP toward your next level, and new levels unlock snake skins.</li>'+
    '<li>The daily challenge is a new board each day. Today: eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?' with wrap edges':' with walls')+'. Finish it on back-to-back days to build a streak.</li>'+
+   '<li>Mazes: eat '+MGOAL+' fruit to clear each maze and unlock the next one.</li>'+
+   '<li>Calm mode (in Settings): the snake can\'t crash, so you can relax. Tap Finish when you\'re done.</li>'+
    '<li>On a phone, swipe anywhere or use the arrow pad.</li>'+
    '<li>On a computer: arrow keys or W A S D to steer, Space or Enter to start and pause, P to pause, M to mute, Esc for the menu. Click the game once first if the keys do nothing.</li></ul>'+
    '<p class="small">Free, no ads, no tracking. Your progress stays on this device.</p>'+
@@ -421,17 +484,29 @@ function home(){
   H.innerHTML='<div class="logo"><div class="brand">CyrusTech</div><h1>Snake</h1></div>'+
    '<canvas id="mas" aria-hidden="true"></canvas>'+
    '<button class="chip" id="hp" style="width:100%;min-height:52px;color:var(--ink)"><span class="lvb">Lv '+L.l+'</span><div class="xpb"><div style="width:'+(100*L.cur/L.need)+'%"></div></div><span class="st">'+P.badges.length+'/'+BADGES.length+' badges</span></button>'+
-   '<button class="pri play" id="hplay">Play</button>'+
+   '<button class="pri play" id="hplay">Play'+(P.calm?'<span class="tag">Calm</span>':'')+'</button>'+
    '<div class="seg">'+DIFF.map((x,i)=>'<button data-i="'+i+'" class="'+(P.diff===i?'on':'')+'">'+x.n+'</button>').join('')+'</div>'+
    '<button class="gold dcard" id="hd"><div><b>Daily challenge</b><span>Eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?', wrap edges':', walls')+'</span></div><i>'+(dd?'Done today':st?st+' day streak':'+150 XP')+'</i></button>'+
-   '<div class="hrow"><button id="hs">Skins and badges</button><button id="hh">How to play</button></div><button class="mute" id="hm"></button>';
+   '<button class="dcard maze" id="hz"><div><b>Mazes</b><span>Clear '+MGOAL+' fruit to open the next maze</span></div><i>'+Math.min(MAZES.length,(P.mzMax||0)+1)+' of '+MAZES.length+'</i></button>'+
+   '<div class="hrow hrow3"><button id="hs">Skins and badges</button><button id="hset">Settings</button><button id="hh">How to play</button></div><button class="mute" id="hm"></button><button class="mus" id="hmu"></button>';
   H.hidden=false;H.classList.remove('out');
   for(const b of H.querySelectorAll('.seg button'))b.onclick=()=>{P.diff=+b.dataset.i;save();for(const o of H.querySelectorAll('.seg button'))o.classList.toggle('on',o===b);tone(659.25,.08,0,0,.06);mode='free';reset();ui()};
   const go=f=>{H.classList.add('out');cancelAnimationFrame(masRaf);setTimeout(()=>{H.hidden=true;f()},300)};
   $('hplay').onclick=()=>go(()=>{mode='free';start()});
   $('hd').onclick=()=>go(()=>{mode='daily';spec=dailySpec();start()});
-  $('hm').onclick=toggleMute;muteUI();$('hs').onclick=profile;$('hp').onclick=profile;$('hh').onclick=help;
+  $('hm').onclick=toggleMute;muteUI();$('hmu').onclick=toggleMusic;musicUI();$('hset').onclick=settings;
+  $('hz').onclick=mazePick;$('hs').onclick=profile;$('hp').onclick=profile;$('hh').onclick=help;
   mascot();
+}
+
+function mazePick(){
+  const top=Math.min(MAZES.length-1,P.mzMax||0);
+  $('pan').innerHTML='<h2>Mazes</h2><p>Eat '+MGOAL+' fruit to clear a maze and unlock the next. Speed follows your difficulty ('+DIFF[P.diff].n+').</p><div class="grid">'+
+   MAZES.map((m,i)=>'<button class="sk" data-m="'+i+'"'+(i>top?' disabled':'')+'><b>'+(i+1)+'. '+m[0]+'</b><small>'+(i>top?'Locked':P.best['m'+i+'_'+P.diff]?'Best '+P.best['m'+i+'_'+P.diff]:i<(P.mzMax||0)?'Cleared':'Ready')+'</small></button>').join('')+
+   '</div><div class="bar"><button id="close">Back</button></div>';
+  $('dlg').hidden=false;$('pan').scrollTop=0;
+  for(const b of $('pan').querySelectorAll('[data-m]'))b.onclick=()=>{$('dlg').hidden=true;const H=$('home');H.classList.add('out');cancelAnimationFrame(masRaf);setTimeout(()=>{H.hidden=true;mode='maze';spec=mazeSpec(+b.dataset.m);start()},300)};
+  $('close').onclick=()=>{$('dlg').hidden=true};
 }
 function mascot(){
   const c=$('mas'),g=c.getContext('2d'),r=devicePixelRatio||1,W=c.clientWidth,Hh=c.clientHeight;c.width=W*r;c.height=Hh*r;g.scale(r,r);
@@ -454,6 +529,55 @@ function mascot(){
     g.restore();masRaf=requestAnimationFrame(fr)};
   cancelAnimationFrame(masRaf);if(calm()){fr();cancelAnimationFrame(masRaf)}else fr();
 }
+
+let PR={};try{PR=JSON.parse(localStorage.getItem('cyrustech.prefs.v1'))||{}}catch(e){}
+const savePR=()=>{try{localStorage.setItem('cyrustech.prefs.v1',JSON.stringify(PR))}catch(e){}};
+const isLight=()=>PR.theme?PR.theme==='light':matchMedia('(prefers-color-scheme: light)').matches;
+function applyPrefs(){document.body.classList.toggle('light',isLight());document.body.classList.toggle('big',!!PR.big);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=isLight()?'#eef2fb':'#15254d';if(px)size()}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(!PR.theme)applyPrefs()});
+addEventListener('storage',e=>{if(e.key==='cyrustech.prefs.v1'){try{PR=JSON.parse(e.newValue)||{}}catch(x){}applyPrefs()}});
+function settings(){
+  if(state==='run')pause();
+  const row=(id,on,t,sub)=>'<label><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span></label>';
+  $('pan').innerHTML='<h2>Settings</h2><div class="set">'+
+   row('s_snd',P.snd,'Sound effects')+
+   row('s_mus',P.music,'Background music','Calm, soft tunes while you play')+
+   row('s_calm',P.calm,'Calm mode','The snake can\'t crash: it slides through walls and its own tail, and turns away from rocks. Tap Finish to end a round. Half XP, and the daily challenge always uses normal rules.')+
+   row('s_light',isLight(),'Light mode','Shared across all CyrusTech games')+
+   row('s_big',!!PR.big,'Larger text','Shared across all CyrusTech games')+
+   row('s_pad',P.pad,'Arrow pad on touch screens')+
+   '</div><div class="bar"><button class="pri" id="close">Done</button></div>';
+  $('dlg').hidden=false;$('pan').scrollTop=0;
+  $('s_snd').onchange=e=>{P.snd=e.target.checked;save();muteUI();musicSync()};
+  $('s_mus').onchange=e=>{P.music=e.target.checked;save();musicUI();musicSync()};
+  $('s_calm').onchange=e=>{P.calm=e.target.checked;save();if(state==='run'||state==='paused'){state='ready';reset();show(P.calm?'Calm mode on':'Calm mode off','Swipe or press Space to start')}ui();if(!$('home').hidden)home()};
+  $('s_light').onchange=e=>{PR.theme=e.target.checked?'light':'dark';savePR();applyPrefs()};
+  $('s_big').onchange=e=>{PR.big=e.target.checked;savePR();applyPrefs()};
+  $('s_pad').onchange=e=>{P.pad=e.target.checked;save();ui()};
+  $('close').onclick=()=>{$('dlg').hidden=true};
+}
+// background music
+let mus=null;
+function musicSync(){if(P.music&&P.snd&&!document.hidden)musicStart();else musicStop()}
+function musicStart(){
+  if(mus)return;try{bus();if(ac.state==='suspended')ac.resume()}catch(e){return}
+  const g=ac.createGain();g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.55,ac.currentTime+2.5);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;g.connect(lp);lp.connect(ac.destination);
+  const CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],SC=[523.25,587.33,659.25,783.99,880,1046.5];
+  let t=ac.currentTime+.1,bar=0,mi=2;
+  const note=(f,t0,dur,vol,att)=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(vol,t0+att);v.gain.exponentialRampToValueAtTime(.0003,t0+dur);o.connect(v).connect(g);o.start(t0);o.stop(t0+dur+.05)};
+  const sched=()=>{while(t<ac.currentTime+1){const ch=CH[bar%4];
+      for(const f of ch){note(f,t,4.2,.035,1.2);note(f/2,t,4.2,.02,1.5)}
+      for(let b=0;b<8;b++)if(Math.random()<.5){mi=Math.max(0,Math.min(SC.length-1,mi+[-2,-1,1,2][Math.random()*4|0]));note(SC[mi],t+b*.5,1.6,.025,.02)}
+      t+=4;bar++}};
+  sched();mus={g,lp,iv:setInterval(sched,400)};musicUI();
+}
+function musicStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.iv);try{m.g.gain.cancelScheduledValues(ac.currentTime);m.g.gain.setValueAtTime(m.g.gain.value,ac.currentTime);m.g.gain.linearRampToValueAtTime(0,ac.currentTime+.6);setTimeout(()=>{m.g.disconnect();m.lp.disconnect()},900)}catch(e){}musicUI()}
+const NOTE='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9 17.5a3 3 0 1 1-2-2.83V5l12-2v11.5a3 3 0 1 1-2-2.83V6.3l-8 1.33z"/>';
+function musicUI(){for(const b of document.querySelectorAll('.mus')){b.innerHTML=NOTE+(P.music?'':'<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>')+'</svg>';b.classList.toggle('on',!!P.music);b.setAttribute('aria-label',P.music?'Turn music off':'Turn music on');b.setAttribute('aria-pressed',String(!!P.music))}}
+function toggleMusic(){P.music=!P.music;save();musicUI();musicSync();const c=$('s_mus');if(c)c.checked=P.music}
+const mazeSpec=i=>({diff:P.diff,wrap:false,maze:i});
 function pause(){
   if(state==='run'){state='paused';show('Paused','Swipe or tap Resume to carry on')}
   else if(state==='paused'){state='run';$('msg').hidden=true;last=performance.now()}
@@ -512,6 +636,13 @@ function fruit(f,F,shine,now){
   cx.strokeStyle='rgba(20,80,40,.6)';cx.lineWidth=Math.max(1,px*.02);cx.beginPath();cx.moveTo(lx-r*.36,ly+r*.18);cx.lineTo(lx+r*.36,ly-r*.18);cx.stroke();
   if(shine){cx.fillStyle='#fffbe0';for(let i=0;i<4;i++){const a=now/600+i*1.571,d=r*(1.5+.2*Math.sin(now/200+i));star4(x+Math.cos(a)*d,y+Math.sin(a)*d,px*(.09+.04*Math.sin(now/150+i)))}}
 }
+function block(x,y){
+  const X=x*px,Y=y*px,i=px*.04;
+  cx.fillStyle='rgba(2,6,22,.45)';cx.fillRect(X+px*.1,Y+px*.16,px,px);
+  const g=cx.createLinearGradient(X,Y,X,Y+px);g.addColorStop(0,'#5b84ff');g.addColorStop(1,'#1f3590');cx.fillStyle=g;rr(X+i,Y+i,px-2*i,px-2*i,px*.18);
+  cx.fillStyle='rgba(255,255,255,.28)';rr(X+px*.14,Y+px*.1,px*.72,px*.16,px*.08);
+  cx.strokeStyle='rgba(245,185,66,.55)';cx.lineWidth=1;cx.strokeRect(X+i+.5,Y+i+.5,px-2*i-1,px-2*i-1);
+}
 function rock(x,y){
   const X=(x+.5)*px,Y=(y+.55)*px,r=px*.42;
   cx.fillStyle='rgba(2,6,22,.4)';cx.beginPath();cx.ellipse(X+px*.05,Y+r*.55,r,r*.35,0,0,7);cx.fill();
@@ -526,7 +657,7 @@ function draw(){
   if(bg)cx.drawImage(bg,0,0,S,S);else{cx.fillStyle='#15254d';cx.fillRect(0,0,S,S)}
   if(!c.wrap){cx.strokeStyle='rgba(245,185,66,.95)';cx.lineWidth=3;cx.shadowColor='#3b6cff';cx.shadowBlur=10;cx.strokeRect(1.5,1.5,S-3,S-3);cx.shadowBlur=0}
   else{cx.setLineDash([px*.3,px*.3]);cx.strokeStyle='rgba(255,253,248,.3)';cx.lineWidth=2;cx.strokeRect(1,1,S-2,S-2);cx.setLineDash([])}
-  for(const [x,y] of rocks)rock(x,y);
+  if(mode==='maze')for(const [x,y] of rocks)block(x,y);else for(const [x,y] of rocks)rock(x,y);
   if(food)fruit(food,FR[food.k||0],false,now);
   if(gold)fruit(gold,GOLD,true,now);
   // smooth snake
@@ -618,9 +749,10 @@ $('diff').onclick=()=>{toFree();P.diff=(P.diff+1)%3;save();state='ready';reset()
 $('walls').onclick=()=>{toFree();P.wrap=!P.wrap;save();state='ready';reset();show(P.wrap?'Wrap edges':'Walls on',P.wrap?'Go off one side to come back on the other':'The edges are out of bounds');draw()};
 $('daily').onclick=()=>{mode='daily';spec=dailySpec();state='ready';reset();
   show('Daily challenge','Eat '+spec.goal+' fruit on '+DIFF[spec.diff].n+(spec.wrap?' with wrap edges':' with walls')+(P.daily.done===today()?'. Done today, play for fun!':'. Swipe to start'));draw()};
-$('help').onclick=help;$('mute').onclick=toggleMute;muteUI();$('prof').onclick=profile;
+$('help').onclick=help;$('mute').onclick=toggleMute;muteUI();$('mus').onclick=toggleMusic;musicUI();$('fin').onclick=()=>{if(calmOn()&&(state==='run'||state==='paused'))die('calm')};applyPrefs();
+const kick=()=>{musicSync();removeEventListener('pointerdown',kick);removeEventListener('keydown',kick)};addEventListener('pointerdown',kick);addEventListener('keydown',kick);$('prof').onclick=profile;
 const tl=document.querySelector('header .top>div');tl.style.cursor='pointer';tl.title='Home';tl.onclick=()=>home();
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause();if(mus||P.music)musicSync()});
 new ResizeObserver(size).observe(area);
 reset();size();requestAnimationFrame(loop);home();
 

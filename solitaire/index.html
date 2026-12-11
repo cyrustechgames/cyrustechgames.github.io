@@ -28,7 +28,10 @@ header{width:100%;max-width:780px;margin:0 auto;padding:8px 10px 4px;display:fle
 h1{font-size:24px;line-height:1.05;margin:0;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .score{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;line-height:1.15}
 .score b{font-size:22px;font-weight:800;display:block}
-.score small{font-size:13px;opacity:.8;white-space:nowrap}
+.score small{font-size:13px;opacity:.8;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.score{min-width:0;flex:1}
+.top>div:nth-child(2){flex:none}
+@media(max-width:430px){h1{font-size:20px}.brand{font-size:12px}.score small{font-size:12px}}
 #lvl{background:linear-gradient(180deg,rgba(255,201,77,.22),rgba(255,201,77,.06));border-color:rgba(255,201,77,.45);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;min-width:64px;padding:0 10px}
 #lvl span{font-size:14px;font-weight:800;color:var(--gold)}
 .xb{height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -151,7 +154,41 @@ svg.mini{border:0;overflow:hidden}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600}
 .set small{display:block;font-weight:400;font-size:13px;opacity:.7}
 .set input{width:24px;height:24px;accent-color:var(--acc);flex:none}
-@media (prefers-reduced-motion:reduce){.hc,#home{animation:none}.card,.card.boom,.in{transition:none}.cf,.pop{display:none}.no .in,.stars svg.on,.toast,.panel,.hl{animation:none}}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{outline:3px solid var(--acc)}
+.spin{width:42px;height:42px;margin:6px auto 10px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--acc);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+body.light{color-scheme:light;--f1:#f4f7fc;--felt:#dfe7f5;--felt2:#b8c6e0;--ink:#15254d;--acc:#c98a12;--gold:#b07a0c}
+body.light button{color:#15254d;background:linear-gradient(180deg,#fff,#eef2f9);border-color:#c5d0e6;box-shadow:0 2px 6px rgba(21,37,77,.15)}
+body.light button.pri{background:linear-gradient(180deg,#ffd77a,#f5b942);border-color:#e0a52e;color:#1a1200}
+body.light h1{text-shadow:none}
+body.light .brand{color:#b07a0c}
+body.light .slot{border-color:rgba(21,37,77,.2);background:rgba(21,37,77,.06);box-shadow:inset 0 2px 6px rgba(21,37,77,.12);color:rgba(21,37,77,.3)}
+body.light .slot svg{fill:rgba(21,37,77,.15)}
+body.light .xb{background:rgba(21,37,77,.15)}
+body.light #lvl span{color:#b07a0c}
+body.light .panel{background:#fbfaf6;color:#15254d;border-color:#e3d6b5;box-shadow:0 20px 60px rgba(21,37,77,.35)}
+body.light .panel button{color:#15254d}
+body.light .stat div,body.light .badge{background:#f0ece2}
+body.light .badge.off i{background:#ddd6c6;color:#998}
+body.light .cal span{background:#efeadf}
+body.light .panel .xb{background:#e6e0d3}
+body.light .set{border-color:#ece4d2}
+body.light .hl{background:#fff1d6}
+body.light .toast{background:#fbfaf6;color:#15254d;border-color:#e3d6b5}
+body.light .ovl{background:rgba(21,37,77,.35)}
+body.light #home{background:radial-gradient(90% 60% at 50% 35%,rgba(245,185,66,.25),transparent 70%),linear-gradient(180deg,#f4f7fc,#dfe7f5 60%,#b8c6e0)}
+body.light .ht{text-shadow:0 3px 12px rgba(21,37,77,.2)}
+body.light .pop{color:#b07a0c;text-shadow:0 1px 2px #fff}
+body.big{font-size:18px}
+body.big button{font-size:17px;min-height:48px}
+body.big .bar button{font-size:15px}
+body.big .score b{font-size:26px}
+body.big .score small{font-size:15px}
+body.big .panel p,body.big .panel li,body.big .rows{font-size:18px}
+body.big .set,body.big .small,body.big .set small,body.big .diff button small{font-size:16px}
+body.big .ix{font-size:38px;letter-spacing:-2px}
+body.big .toast{font-size:17px}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.hc,#home{animation:none}.card,.card.boom,.in{transition:none}.cf,.pop{display:none}.no .in,.stars svg.on,.toast,.panel,.hl{animation:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -186,15 +223,16 @@ svg.mini{border:0;overflow:hidden}
 <div id="board"><div id="sp"></div></div>
 <div id="toasts"></div>
 <div id="home" hidden></div>
+<div class="ovl" id="busy" hidden><div class="panel" style="text-align:center;max-width:300px"><div class="spin"></div><p><b>Shuffling a winnable deal</b></p><p class="small">Deals checked: <span id="busyN">0</span></p></div></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 
 <script>
 {
 const SU=['♠','♥','♦','♣'].map(s=>s+'︎');
 const RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-const DIFF=[{n:'Easy',d:'Draw 1 card, unlimited passes, free hints',draw:1,pass:0,base:200,tgt:300},
-            {n:'Medium',d:'Draw 3 cards, unlimited passes',draw:3,pass:0,base:400,tgt:420},
-            {n:'Hard',d:'Draw 3 cards, only 3 passes through the deck',draw:3,pass:3,base:600,tgt:540}];
+const DIFF=[{n:'Easy',lab:'Draw 1',t:'Draw 1 (easier)',d:'Turn over one card at a time. Unlimited passes, free hints',draw:1,pass:0,base:200,tgt:300},
+            {n:'Medium',lab:'Draw 3',t:'Draw 3 (classic)',d:'Turn over three cards at a time. Unlimited passes',draw:3,pass:0,base:400,tgt:420},
+            {n:'Hard',lab:'Draw 3 Hard',t:'Draw 3, hard',d:'Turn over three at a time, only 3 passes through the deck',draw:3,pass:3,base:600,tgt:540}];
 const BADGES=[['first','First win','1'],['wins10','10 wins','10'],['wins50','50 wins','50'],['medium','Win on Medium','M'],['hard','Win on Hard','H'],
   ['three','Three stars','★'],['fast','Win in under 3 minutes','3m'],['pure','Win with no undo or hint','✓'],['combo5','Combo x5','x5'],
   ['k1','Score 1,000 in a game','1k'],['daily1','First daily challenge','D'],['streak3','3-day daily streak','3d'],['streak7','7-day daily streak','7d'],
@@ -210,7 +248,7 @@ let S=null,hist=[],L={},cur=[],lifted=new Set(),liftT=0,busy=false,D=null,me;
 
 /* ---------- profile ---------- */
 function loadMe(){let o={};try{o=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
-  me=Object.assign({xp:0,played:0,wins:0,winsD:[0,0,0],best:0,bestT:0,maxCombo:0,badges:{},daily:{last:'',streak:0,best:0},back:'coral',table:'teal',sound:true,diff:0,lefty:false,auto:true,timer:true},o);me.daily.days=me.daily.days||{}}
+  me=Object.assign({xp:0,played:0,wins:0,winsD:[0,0,0],best:0,bestT:0,maxCombo:0,badges:{},daily:{last:'',streak:0,best:0},back:'coral',table:'teal',sound:true,diff:0,lefty:false,auto:true,timer:true,music:false,winnable:false},o);me.daily.days=me.daily.days||{}}
 function saveMe(){try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}}
 function lv(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,into:xp,need}}
 const unlocked=req=>typeof req==='number'?lv(me.xp).l>=req:!!me.badges[req];
@@ -364,6 +402,34 @@ function findWinnable(k,seedBase,done){
   setTimeout(step,30);
 }
 
+/* ---------- prefs (shared across CyrusTech games) ---------- */
+const PREF='cyrustech.prefs.v1';
+function getPrefs(){try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return{}}}
+function setPrefs(o){const p=Object.assign(getPrefs(),o);try{localStorage.setItem(PREF,JSON.stringify(p))}catch(e){}applyPrefs()}
+const mqDark=matchMedia('(prefers-color-scheme: dark)');
+function isLight(){const t=getPrefs().theme;return t?t==='light':!mqDark.matches}
+function applyPrefs(){const p=getPrefs();document.body.classList.toggle('light',isLight());document.body.classList.toggle('big',!!p.big);
+  $('tc').content=isLight()?'#dfe7f5':((TABLES.find(x=>x[0]===me.table)||[])[3]||'#15254d');if(L.cw)layout()}
+mqDark.addEventListener&&mqDark.addEventListener('change',applyPrefs);
+
+/* ---------- calm background music (generative) ---------- */
+let MG=null,musT=0,musStep=0;
+const CHORDS=[[261.63,329.63,392,493.88],[220,261.63,329.63,392],[174.61,220,261.63,329.63],[196,246.94,293.66,392]];
+function musicOn(){return me.music&&me.sound}
+function musicTick(){
+  const a=AC;if(!a||!musicOn())return;
+  if(!MG){MG=a.createGain();MG.gain.value=0;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;MG.connect(lp);lp.connect(OUT)}
+  MG.gain.cancelScheduledValues(a.currentTime);MG.gain.linearRampToValueAtTime(.5,a.currentTime+2);
+  const t=a.currentTime+.05,ch=CHORDS[musStep%4];
+  ch.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=f/(i?1:2);o.detune.value=(i%2?4:-4);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+1.6);g.gain.linearRampToValueAtTime(.04,t+4.4);g.gain.linearRampToValueAtTime(0,t+6.2);o.connect(g);g.connect(MG);o.start(t);o.stop(t+6.4)});
+  for(let n=0;n<3;n++)if(Math.random()<.6){const f=PENTA[Math.floor(Math.random()*7)],w=t+.6+n*1.4+Math.random()*.4,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(.035,w+.02);g.gain.exponentialRampToValueAtTime(.0004,w+2.2);o.connect(g);g.connect(MG);o.start(w);o.stop(w+2.3)}
+  musStep++;musT=setTimeout(musicTick,5200);
+}
+function musicSync(){clearTimeout(musT);if(musicOn()){ac();if(AC)musicTick()}else if(MG&&AC){MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.linearRampToValueAtTime(0,AC.currentTime+.8)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(musT);if(MG&&AC)MG.gain.setTargetAtTime(0,AC.currentTime,.2)}else musicSync()});
+
 /* ---------- cards ---------- */
 const COL=['#1b1e25','#c62a3f','#c62a3f','#1b1e25'];
 const ROBE=[['#23356b','#3b6cff'],['#b8233a','#15254d'],['#e0582f','#23356b'],['#145c66','#3b6cff']];
@@ -503,7 +569,7 @@ function render(){
 }
 function stats(){
   $('sc').textContent=S.score;
-  $('stats').textContent=(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.moves+' moves'+(S.untimed?'':' · '+mmss(S.t|0))+(DIFF[S.diff].pass?' · '+Math.max(0,passesLeft())+' passes':'');
+  $('stats').textContent=(S.daily?'Daily':DIFF[S.diff].lab)+' · '+S.moves+' moves'+(S.untimed?'':' · '+mmss(S.t|0))+(DIFF[S.diff].pass?' · '+Math.max(0,passesLeft())+' passes':'');
 }
 
 function locate(id){
@@ -704,9 +770,11 @@ function win(){
 function newDlg(){
   const inProg=S&&S.started&&!S.won;
   dialog('<h2>New game</h2>'+(inProg?'<p class="small">Your current game ends and you keep XP for cards already home.</p>':'')+
-    '<div class="diff">'+DIFF.map((d,i)=>'<button data-d="'+i+'"'+(i===me.diff?' class="on"':'')+'>'+d.n+'<small>'+d.d+'</small></button>').join('')+
-    '<button data-daily="1">Daily challenge<small>Same deal for everyone today, Medium rules, +100 XP</small></button></div>',
+    '<h3>How many cards to turn over?</h3><div class="diff">'+DIFF.map((d,i)=>'<button data-d="'+i+'"'+(i===me.diff?' class="on"':'')+'>'+d.t+'<small>'+d.d+'</small></button>').join('')+'</div>'+
+    '<label class="set"><span>Winnable deals only<small>Every deal is checked by a solver first, so it can be won (on Draw 3 hard, only if you use your passes well)</small></span><input type="checkbox" id="o-win"'+(me.winnable?' checked':'')+'></label>'+
+    '<div class="diff" style="margin-top:12px"><button data-daily="1">Daily challenge<small>Same winnable Draw 3 deal for everyone today, +100 XP</small></button></div>',
     [{t:'Cancel'}],p=>{
+      $('o-win').onchange=e=>{me.winnable=e.target.checked;saveMe()};
       p.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;deal(+b.dataset.d)});
       p.querySelector('[data-daily]').onclick=()=>{$('dlg').hidden=true;deal(1,dayStr(0))};
     });
@@ -720,9 +788,14 @@ function cal(){
 }
 function settings(){
   const row=(id,label,on,sub)=>'<label class="set"><span>'+label+'<small>'+sub+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>';
-  dialog('<h2>Settings</h2>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+row('o-auto','Auto-move to suit piles',me.auto,'Safe cards fly up on their own')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left'),
+  const pr=getPrefs();
+  dialog('<h2>Settings</h2><h3>Look</h3><div class="seg" id="o-theme">'+[['','Auto'],['dark','Dark'],['light','Light']].map(x=>'<button data-t="'+x[0]+'"'+((pr.theme||'')===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'+
+    row('o-big','Larger text',!!pr.big,'Bigger card numbers, buttons and menus')+'<h3>Sound</h3>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-mus','Background music',me.music,'Calm, gentle music while you play')+'<h3>Play</h3>'+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+row('o-auto','Auto-move to suit piles',me.auto,'Safe cards fly up on their own')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left'),
     [{t:'Done',pri:1}],p=>{
-      $('o-snd').onchange=e=>{me.sound=e.target.checked;saveMe();muteIcon();sfx.badge()};
+      $('o-snd').onchange=e=>{me.sound=e.target.checked;saveMe();muteIcon();sfx.badge();musicSync()};
+      $('o-mus').onchange=e=>{me.music=e.target.checked;saveMe();if(me.music&&!me.sound){me.sound=true;saveMe();muteIcon();$('o-snd').checked=true}musicSync()};
+      $('o-big').onchange=e=>setPrefs({big:e.target.checked});
+      p.querySelectorAll('#o-theme button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;const o=getPrefs();if(t)o.theme=t;else delete o.theme;try{localStorage.setItem(PREF,JSON.stringify(o))}catch(e){}applyPrefs();p.querySelectorAll('#o-theme button').forEach(x=>x.classList.toggle('on',x===b))});
       $('o-tim').onchange=e=>{me.timer=e.target.checked;saveMe();if(!me.timer){S.untimed=true;save();stats()}else if(S.untimed&&S.started)toast('The timer starts with your next game');else{S.untimed=false;stats()}};
       $('o-auto').onchange=e=>{me.auto=e.target.checked;saveMe()};
       $('o-left').onchange=e=>{me.lefty=e.target.checked;saveMe();layout()};
@@ -732,8 +805,8 @@ function home(){
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'">'+els[id].querySelector('.face').outerHTML+'</div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+
-    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+
-    '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Easy, Medium or Hard</small></button>'+
+    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DIFF[S.diff].lab)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+
+    '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Draw 1 or Draw 3, winnable deals</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
     '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="style">Card backs</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="set">Settings</button></div></div>'+
     '<p class="small">Free. No ads, no purchases, no tracking.</p></div>';
@@ -784,6 +857,7 @@ function help(){
 }
 
 /* ---------- input ---------- */
+document.addEventListener('pointerdown',()=>{if(musicOn()&&!musT){ac();musicSync()}},{passive:true});
 board.addEventListener('pointerdown',e=>{
   ac();
   if(busy||!S||D)return;
@@ -831,12 +905,12 @@ $('help').onclick=help;
 $('lvl').onclick=progress;
 $('menu').onclick=()=>{ac();home()};
 function muteIcon(){const b=$('mute');b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>'+(me.sound?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';b.setAttribute('aria-label',me.sound?'Mute sounds':'Turn sounds on');b.setAttribute('aria-pressed',String(!me.sound));b.classList.toggle('off',!me.sound)}
-$('mute').onclick=()=>{me.sound=!me.sound;saveMe();muteIcon();if(me.sound){ac();sfx.badge()}toast(me.sound?'Sound on':'Sound off')};
+$('mute').onclick=()=>{me.sound=!me.sound;saveMe();muteIcon();musicSync();if(me.sound){ac();sfx.badge()}toast(me.sound?'Sound on':'Sound off')};
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
 setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){if(S.untimed)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
-loadMe();applyLook();muteIcon();setTimeout(home,0);
+loadMe();applyLook();applyPrefs();muteIcon();setTimeout(home,0);
 const ro=new ResizeObserver(layout);ro.observe(board);
 if(!load())deal(me.diff);
 layout();

@@ -46,11 +46,11 @@ button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-color:
 .p0{background:var(--p0)}.p1{background:radial-gradient(circle at 35% 30%,#fff 0 10%,var(--crm) 35%,var(--crm2) 80%,#c9c0ab)}
 #wrap{flex:1;display:grid;place-items:center;padding:4px 10px 10px;min-height:0}
 #game{position:relative;width:var(--bw,320px);touch-action:none}
-#aim{position:relative;height:calc(var(--bw,320px)/7)}
-#ghost{position:absolute;top:8%;width:calc(var(--bw)/7*.84);height:calc(var(--bw)/7*.84);border-radius:50%;opacity:.85;transition:left .14s cubic-bezier(.3,1.4,.5,1);pointer-events:none;animation:bob 1.2s ease-in-out infinite alternate;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.4),0 8px 14px rgba(0,0,0,.35)}
+#aim{position:relative;height:calc(var(--bw,320px)/var(--W,7))}
+#ghost{position:absolute;top:8%;width:calc(var(--bw)/var(--W,7)*.84);height:calc(var(--bw)/var(--W,7)*.84);border-radius:50%;opacity:.85;transition:left .14s cubic-bezier(.3,1.4,.5,1);pointer-events:none;animation:bob 1.2s ease-in-out infinite alternate;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.4),0 8px 14px rgba(0,0,0,.35)}
 @keyframes bob{to{transform:translateY(-7%)}}
 #ghost[hidden]{display:none}
-#board{position:relative;width:100%;aspect-ratio:7/6}
+#board{position:relative;width:100%;aspect-ratio:var(--W,7)/var(--H,6)}
 #stand{position:relative;height:calc(var(--bw)*.05);margin:0 6%;z-index:0}
 #stand::before,#stand::after{content:"";position:absolute;top:-4px;width:14%;height:100%;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#0f1c3d,#2a4a8f 40%,#0f1c3d);box-shadow:0 8px 14px rgba(0,0,0,.4)}
 #stand::before{left:0}#stand::after{right:0}
@@ -63,7 +63,7 @@ button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-color:
 #hit button:active{transform:none}
 @media (hover:hover){#hit button:not(:disabled):hover{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02))}}
 #hit button:focus-visible{outline:none;background:rgba(255,255,255,.08)}
-.d{position:absolute;width:calc(100%/7*.84);height:calc(100%/6*.84);border-radius:50%;margin:calc(100%/7*.08);box-shadow:inset 0 calc(var(--bw)*-.007) calc(var(--bw)*.012) rgba(0,0,0,.3),inset 0 calc(var(--bw)*.005) calc(var(--bw)*.006) rgba(255,255,255,.45)}
+.d{position:absolute;width:calc(100%/var(--W,7)*.84);height:calc(100%/var(--H,6)*.84);border-radius:50%;margin:calc(100%/var(--W,7)*.08);box-shadow:inset 0 calc(var(--bw)*-.007) calc(var(--bw)*.012) rgba(0,0,0,.3),inset 0 calc(var(--bw)*.005) calc(var(--bw)*.006) rgba(255,255,255,.45)}
 .d::before{content:"";position:absolute;left:16%;top:7%;width:46%;height:26%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));transform:rotate(-24deg);z-index:1}
 .d::after{content:"";position:absolute;inset:17%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,0) 0 9%,rgba(0,0,0,.07) 10% 11%,rgba(255,255,255,.08) 12% 13%);box-shadow:inset 0 calc(var(--bw)*.004) calc(var(--bw)*.006) rgba(0,0,0,.3),0 calc(var(--bw)*.003) 0 rgba(255,255,255,.35)}
 .d.hl:not(.drop){animation:glow .8s ease-in-out infinite alternate}
@@ -194,6 +194,33 @@ header,#wrap{position:relative;z-index:1}
 .endbot{display:flex;justify-content:center;margin:-2px 0 4px}.endbot svg{width:70px;height:70px}
 .big{font-size:44px;font-weight:800;color:#ffe08a;text-shadow:0 0 18px rgba(245,185,66,.45);line-height:1;font-variant-numeric:tabular-nums}
 
+.vsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vsel button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;height:auto;min-height:54px;text-align:left;border-radius:14px}
+.vsel button b{font-size:15px}.vsel button span{font-size:12px;font-weight:400;opacity:.8}
+.vsel button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(245,185,66,.3);background:linear-gradient(rgba(245,185,66,.25),rgba(245,185,66,.06))}
+#set{display:grid;place-items:center}
+@media (max-width:420px){#lvl .xp{display:none}#lvl{padding:0 5px}}
+:root[data-big] header,:root[data-big] #vs,:root[data-big] #sub,:root[data-big] .panel,:root[data-big] .mwrap,:root[data-big] #toast{zoom:1.15}
+:root[data-big] .bar button{padding:0 9px}
+:root[data-mode=light]{color-scheme:light;--ink:#15254d}
+:root[data-mode=light] body{background:radial-gradient(60% 45% at 50% 58%,rgba(245,185,66,.18),transparent 70%),radial-gradient(40% 30% at 12% 8%,rgba(59,108,255,.12),transparent 70%),radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 50%,#d9e1f4)}
+:root[data-mode=light] button{color:#15254d;background:linear-gradient(#ffffff,#e9eefa);border-color:rgba(21,37,77,.18);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(21,37,77,.12)}
+:root[data-mode=light] button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);color:#1a1200;border-color:#e0a62e}
+:root[data-mode=light] .side{background:linear-gradient(#ffffff,#f1f4fc);border-color:rgba(21,37,77,.14)}
+:root[data-mode=light] .side.on{background:linear-gradient(#fff6dc,#ffeebd)}
+:root[data-mode=light] #bokeh i{background:radial-gradient(circle,rgba(59,108,255,.12),transparent 70%)}
+:root[data-mode=light] .panel{background:#ffffff;color:#15254d;border-color:#d5ddf0;box-shadow:0 20px 50px rgba(21,37,77,.25)}
+:root[data-mode=light] .panel button{color:#15254d;background:#eef2fb;border-color:#d5ddf0}
+:root[data-mode=light] .panel button.pri,:root[data-mode=light] .panel button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a1200}
+:root[data-mode=light] .stat,:root[data-mode=light] .ach div,:root[data-mode=light] .skins button,:root[data-mode=light] .xpb{background:#eef2fb;border-color:#d5ddf0}
+:root[data-mode=light] .ach .on{background:#fff3d1}
+:root[data-mode=light] .big,:root[data-mode=light] .pts .t:last-child{color:#a06a0c;text-shadow:none}
+:root[data-mode=light] .ovl{background:rgba(21,37,77,.45)}
+:root[data-mode=light] #toast{background:#fff;color:#15254d}
+:root[data-mode=light] #menu{background:radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 50%,#d9e1f4)}
+:root[data-mode=light] .card.sel,:root[data-mode=light] .vsel button[aria-pressed=true]{background:linear-gradient(#fff6dc,#ffeebd)}
+:root[data-mode=light] .logo h2{text-shadow:none}
+
 @media (prefers-reduced-motion:reduce){#bokeh,.puff{display:none}.thud,.shake,#game.enter,.d.out,.bot *,.think .bot,.ribbon,.bub{animation:none!important}#winsvg .ln{stroke-dashoffset:0}.d.drop,.d.hl,#ghost,#winsvg *,.panel,.stars b,.float{animation:none}#ghost,#toast,.xpb i,#lvl .fill{transition:none}.cf{display:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
@@ -202,6 +229,7 @@ header,#wrap{position:relative;z-index:1}
 <header>
   <div class="top"><div><div class="brand">CyrusTech</div><h1>Four in a Row</h1></div>
     <button id="help" class="ib" aria-label="How to play" title="How to play">?</button>
+    <button id="set" class="ib" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <button id="lvl" aria-label="Progress and rewards"><span class="badge" id="lvn">1</span><span class="xp"><span id="lvt">Level 1</span><span class="track"><span class="fill" id="lvf" style="width:0"></span></span></span></button></div>
   <div class="bar">
     <button id="new">New</button>
@@ -222,16 +250,16 @@ header,#wrap{position:relative;z-index:1}
       <div id="discs"></div>
       <svg id="front" viewBox="0 0 700 600" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <mask id="holes"><rect width="700" height="600" fill="#fff"/><g id="hm"></g></mask>
+          <mask id="holes"><rect class="bw" width="700" height="600" fill="#fff"/><g id="hm"></g></mask>
           <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5fb0"/><stop offset=".45" stop-color="#1f3a78"/><stop offset="1" stop-color="#0c1631"/></linearGradient>
           <linearGradient id="sheen" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset=".41" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020611" stop-opacity=".85"/><stop offset=".55" stop-color="#0a1330" stop-opacity=".4"/><stop offset="1" stop-color="#9db8ff" stop-opacity=".55"/></linearGradient>
           <radialGradient id="hs"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#01040c" stop-opacity=".55"/></radialGradient>
         </defs>
-        <rect width="700" height="600" rx="26" fill="url(#fg)" mask="url(#holes)"/>
-        <rect width="700" height="600" rx="26" fill="url(#sheen)" mask="url(#holes)"/>
-        <rect x="3" y="3" width="694" height="594" rx="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/>
-        <rect x="1" y="1" width="698" height="598" rx="25" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+        <rect class="bw" width="700" height="600" rx="26" fill="url(#fg)" mask="url(#holes)"/>
+        <rect class="bw" width="700" height="600" rx="26" fill="url(#sheen)" mask="url(#holes)"/>
+        <rect id="fr1" x="3" y="3" width="694" height="594" rx="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/>
+        <rect id="fr2" x="1" y="1" width="698" height="598" rx="25" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
         <g id="rims"></g>
       </svg>
       <div id="marks"></div>
@@ -248,7 +276,9 @@ header,#wrap{position:relative;z-index:1}
 
 <script>
 {
-const W=7,H=6,KEY='ct-four-v1',PKEY='ct-four-prog-v1';
+const KEY='ct-four-v1',PKEY='ct-four-prog-v1',PREFS='cyrustech.prefs.v1';
+const VARS={classic:{n:'Classic',W:7,H:6,N:4,d:'7 × 6 · four in a row'},large:{n:'Large',W:8,H:7,N:4,d:'8 × 7 · four in a row'},huge:{n:'Huge',W:10,H:8,N:4,d:'10 × 8 · four in a row'},five:{n:'Five in a Row',W:9,H:8,N:5,d:'9 × 8 · line up five'}};
+let W=7,H=6,N=4,VK='classic';
 const $=id=>document.getElementById(id);
 const SPK=['<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'];
 const NAMES=['Gold','Cream'],LEVELS=['Easy','Medium','Hard'];
@@ -293,6 +323,8 @@ const ACH=[
  {id:'ten',n:'Regular',d:'Finish 10 games'},
  {id:'fifty',n:'Devoted',d:'Finish 50 games'},
  {id:'duo',n:'Pass and play',d:'Finish a two-player game'},
+ {id:'five',n:'High five',d:'Win a game of Five in a Row'},
+ {id:'big',n:'Big thinker',d:'Win on a Large or Huge board'},
  {id:'daily1',n:'Daily player',d:'Complete a daily challenge'},
  {id:'daily3',n:'Habit',d:'3-day daily streak'},
  {id:'daily7',n:'Week strong',d:'7-day daily streak · unlocks Galaxy'}
@@ -315,7 +347,7 @@ const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFul
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const todayChal=()=>CHALS[hash('four'+today())%CHALS.length];
 
-let P=Object.assign({xp:0,ach:{},skin:'coral',played:0,wins:[0,0,0],losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0],daily:{last:null,streak:0,best:0},sound:true},store.get(PKEY)||{});
+let P=Object.assign({xp:0,ach:{},skin:'coral',music:false,played:0,wins:[0,0,0],losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0],daily:{last:null,streak:0,best:0},sound:true},store.get(PKEY)||{});
 const saveP=()=>store.set(PKEY,P);
 
 // ---------- sound ----------
@@ -357,18 +389,21 @@ const SFX={
 // ---------- board ----------
 const empty=()=>Array.from({length:W},()=>Array(H).fill(-1));
 const height=(g,c)=>{let r=0;while(r<H&&g[c][r]!==-1)r++;return r};
-const lines=[],cellLines=Array.from({length:W*H},()=>[]);
-for(let c=0;c<W;c++)for(let r=0;r<H;r++)for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){
-  const ec=c+3*dc,er=r+3*dr;if(ec<0||ec>=W||er<0||er>=H)continue;
-  const L=[0,1,2,3].map(i=>[c+i*dc,r+i*dr]);L.dir=dr===0?'flat':dc===0?'up':'diag';lines.push(L);for(const [x,y] of L)cellLines[x*H+y].push(L);}
-function winAt(g,c,r){const p=g[c][r];for(const L of cellLines[c*H+r]){if(g[L[0][0]][L[0][1]]===p&&g[L[1][0]][L[1][1]]===p&&g[L[2][0]][L[2][1]]===p&&g[L[3][0]][L[3][1]]===p)return L}return null}
+let lines=[],cellLines=[],ORDER=[],MID=3;
+function setVariant(k){VK=VARS[k]?k:'classic';({W,H,N}=VARS[VK]);
+  lines=[];cellLines=Array.from({length:W*H},()=>[]);
+  for(let c=0;c<W;c++)for(let r=0;r<H;r++)for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){
+    const ec=c+(N-1)*dc,er=r+(N-1)*dr;if(ec<0||ec>=W||er<0||er>=H)continue;
+    const L=Array.from({length:N},(_,i)=>[c+i*dc,r+i*dr]);L.dir=dr===0?'flat':dc===0?'up':'diag';lines.push(L);for(const [x,y] of L)cellLines[x*H+y].push(L);}
+  MID=(W-1)/2;ORDER=[...Array(W).keys()].sort((x,y)=>Math.abs(x-MID)-Math.abs(y-MID)||x-y);
+  const st=document.documentElement.style;st.setProperty('--W',W);st.setProperty('--H',H);}
+function winAt(g,c,r){const p=g[c][r];for(const L of cellLines[c*H+r]){let ok=true;for(let i=0;i<L.length;i++){const q=L[i];if(g[q[0]][q[1]]!==p){ok=false;break}}if(ok)return L}return null}
 
 // ---------- computer ----------
-const ORDER=[3,2,4,1,5,0,6];
 function evalBoard(g,me){let s=0;
-  for(let r=0;r<H;r++){const v=g[3][r];if(v===me)s+=3;else if(v!==-1)s-=3}
-  for(const L of lines){let m=0,o=0;for(let i=0;i<4;i++){const v=g[L[i][0]][L[i][1]];if(v===me)m++;else if(v!==-1)o++}
-    if(m&&o)continue;if(m===3)s+=6;else if(m===2)s+=2;if(o===3)s-=8;else if(o===2)s-=2;}
+  for(const cc of [Math.floor(MID),Math.ceil(MID)])for(let r=0;r<H;r++){const v=g[cc][r];if(v===me)s+=3;else if(v!==-1)s-=3}
+  for(const L of lines){let m=0,o=0;for(let i=0;i<N;i++){const v=g[L[i][0]][L[i][1]];if(v===me)m++;else if(v!==-1)o++}
+    if(m&&o)continue;if(m===N-1)s+=6;else if(m===N-2)s+=2;else if(m===N-3&&N>4)s+=1;if(o===N-1)s-=8;else if(o===N-2)s-=2;}
   return s;}
 let nodes=0,deadline=0;
 function negamax(g,depth,a,b,p,lc,lr){
@@ -389,7 +424,7 @@ function bestMove(g,p,level){
   const moves=ORDER.filter(c=>height(g,c)<H);
   const tryWin=q=>moves.find(c=>{const r=height(g,c);g[c][r]=q;const w=winAt(g,c,r);g[c][r]=-1;return w});
   if(level===0){const w=tryWin(p);if(w!==undefined)return w;const bl=tryWin(1-p);if(bl!==undefined&&Math.random()<.5)return bl;
-    const pool=moves.flatMap(c=>Array(4-Math.abs(3-c)).fill(c));return pool[Math.floor(Math.random()*pool.length)];}
+    const pool=moves.flatMap(c=>Array(Math.max(1,Math.round(W/2+1-Math.abs(MID-c)))).fill(c));return pool[Math.floor(Math.random()*pool.length)];}
   if(level===1){
     deadline=Date.now()+3000;const ch=search(g,p,4);
     if(Math.random()<.15&&!tryWin(p)&&tryWin(1-p)===undefined){
@@ -407,18 +442,22 @@ let S,hist=[],thinking=false,aiTimer=0;
 let cfg={mode:'cpu',level:1},score={0:0,1:0,d:0},nextFirst=0;
 function fresh(daily){
   const ch=daily?todayChal():null;
-  S={g:empty(),turn:ch?ch.first:nextFirst,first:ch?ch.first:nextFirst,over:null,moves:0,last:null,scored:false,undos:0,
+  if(daily)setVariant('classic');else setVariant(cfg.v||'classic');
+  S={v:VK,g:empty(),turn:ch?ch.first:nextFirst,first:ch?ch.first:nextFirst,over:null,moves:0,last:null,scored:false,undos:0,
      mode:ch?'cpu':cfg.mode,level:ch?ch.lv:cfg.level,daily:ch?today():null};
 }
 const save=()=>store.set(KEY,{S,hist:hist.slice(-60),cfg,score,nextFirst});
 function load(){const o=store.get(KEY);if(o&&o.S&&o.S.g&&o.S.mode){S=o.S;hist=o.hist||[];cfg=o.cfg||cfg;score=o.score||score;nextFirst=o.nextFirst||0;
+  setVariant(S.v||'classic');if(S.g.length!==W||S.g[0].length!==H){fresh(false);hist=[]}
   if(S.daily&&S.daily!==today()&&!S.over){fresh(false)}return true}return false}
 const cpuSide=()=>S.mode==='cpu'?1:-1;
 const isCpuTurn=()=>!S.over&&S.turn===cpuSide();
 const discsOf=p=>S.g.flat().filter(v=>v===p).length;
 
 // ---------- rendering ----------
-function buildFront(){let hm='',rims='',hit='';
+function buildFront(){let hm='',rims='',hit='';const VW=W*100,VH=H*100;
+  $('front').setAttribute('viewBox',`0 0 ${VW} ${VH}`);document.querySelectorAll('#front .bw').forEach(e=>{e.setAttribute('width',VW);e.setAttribute('height',VH)});
+  $('fr1').setAttribute('width',VW-6);$('fr1').setAttribute('height',VH-6);$('fr2').setAttribute('width',VW-2);$('fr2').setAttribute('height',VH-2);
   for(let c=0;c<W;c++){for(let r=0;r<H;r++){const x=c*100+50,y=r*100+50;
     hm+=`<circle cx="${x}" cy="${y}" r="40" fill="#000"/>`;rims+=`<circle cx="${x}" cy="${y}" r="40" fill="url(#hs)"/><circle cx="${x}" cy="${y}" r="41.5" fill="none" stroke="url(#rim)" stroke-width="5"/>`;}
     hit+=`<button data-c="${c}" aria-label="Column ${c+1}"></button>`;}
@@ -430,9 +469,9 @@ function render(anim){
     const isNew=anim&&S.last&&S.last[0]===c&&S.last[1]===r;
     h+=`<i data-k="${c}-${r}" class="d p${v}${isNew?' drop':''}" style="left:${c/W*100}%;top:${(H-1-r)/H*100}%;--from:-${(H-r)*120}%;--t:${(.3+(H-r)*.08).toFixed(2)}s"></i>`;}
   $('discs').innerHTML=h;
-  let m='';if(S.over&&S.over.cells){const C=S.over.cells,pt=([c,r])=>[c*100+50,(H-1-r)*100+50],[x1,y1]=pt(C[0]),[x2,y2]=pt(C[3]),len=Math.hypot(x2-x1,y2-y1)+2;
+  let m='';if(S.over&&S.over.cells){const C=S.over.cells,pt=([c,r])=>[c*100+50,(H-1-r)*100+50],[x1,y1]=pt(C[0]),[x2,y2]=pt(C[C.length-1]),len=Math.hypot(x2-x1,y2-y1)+2;
     for(const [c,r] of C){const el=$('discs').querySelector(`[data-k="${c}-${r}"]`);if(el)el.classList.add('hl')}
-    m=`<svg id="winsvg" viewBox="0 0 700 600" preserveAspectRatio="none"><defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+    m=`<svg id="winsvg" viewBox="0 0 ${W*100} ${H*100}" preserveAspectRatio="none"><defs><filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
      <line class="ln glow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd36e" stroke-width="34" stroke-linecap="round" filter="url(#bl)" style="--len:${len}"/>
      <line class="ln" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fffbe8" stroke-width="10" stroke-linecap="round" style="--len:${len}"/>
      ${C.map(q=>{const [x,y]=pt(q);return `<circle class="ring" cx="${x}" cy="${y}" r="38" fill="none" stroke="#ffe7a3" stroke-width="5" opacity=".9"/>`}).join('')}</svg>`;}
@@ -461,7 +500,7 @@ function topUI(){
   $('nm1').textContent=cpu?BOTS[S.level].n:NAMES[1];$('lv1').textContent=cpu?LEVELS[S.level]:'Player 2';
   $('sc0').textContent=S.daily?'':score[0];$('sc1').textContent=S.daily?'':score[1];
 }
-function size(){const w=$('wrap').clientWidth-20,h=$('wrap').clientHeight-14;$('game').style.setProperty('--bw',Math.floor(Math.max(200,Math.min(w,560,h/1.06)))+'px')}
+function size(){const w=$('wrap').clientWidth-20,h=$('wrap').clientHeight-14,k=(H+1)/W+.06;$('game').style.setProperty('--bw',Math.floor(Math.max(200,Math.min(w,W>7?640:560,h/k)))+'px')}
 
 // ---------- effects ----------
 function land(c,r){const t=(.3+(H-r)*.08)*620;SFX.drop(r);
@@ -494,7 +533,7 @@ let busy=false;
 function newGame(daily){if(busy)return;clearTimeout(aiTimer);thinking=false;closeDlg();
   if(S&&!S.over&&S.moves>0&&!S.daily)nextFirst=1-S.first;
   const ds=[...$('discs').children];$('marks').innerHTML='';
-  const go=()=>{busy=false;fresh(!!daily);hist=[];render(false);save();if(S.mode==='cpu')say(pick(['Let’s play!','Ready when you are.','Good luck!']));queueCpu();};
+  const go=()=>{busy=false;const pv=VK;fresh(!!daily);hist=[];if(VK!==pv){buildFront();size()}render(false);save();if(S.mode==='cpu')say(pick(['Let’s play!','Ready when you are.','Good luck!']));queueCpu();};
   if(ds.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches){busy=true;[...$('hit').children].forEach(b=>b.disabled=true);
     ds.forEach(d=>{d.classList.remove('drop','hl');d.style.setProperty('--dl',(Math.random()*.25).toFixed(2)+'s');d.style.setProperty('--rot',(Math.random()*60-30)+'deg');d.classList.add('out')});SFX.whoosh();setTimeout(go,750)}
   else go();}
@@ -508,13 +547,13 @@ function finish(){
   P.played++;
   if(cpu){
     if(won){P.wins[lv]++;P.streak++;P.bestStreak=Math.max(P.bestStreak,P.streak);
-      stars=1+(S.undos?0:1)+(!S.undos&&mine<=10?1:0);P.stars+=stars;
-      rows.push([`Win on ${LEVELS[lv]}`,BASE[lv]]);
-      const sp=Math.max(0,22-mine)*5*(lv+1);if(sp)rows.push([`Speed bonus (${mine} discs)`,sp]);
+      const lim=10+(N-4)*5+(W*H-42)/6|0;stars=1+(S.undos?0:1)+(!S.undos&&mine<=lim?1:0);P.stars+=stars;
+      rows.push([`Win on ${LEVELS[lv]}`,BASE[lv]]);if(N===5||W*H>42)rows.push([VARS[VK].n+' board',Math.round(BASE[lv]*(N===5?.5:.25))]);
+      const sp=Math.max(0,Math.round(W*H/2)+1-mine)*5*(lv+1);if(sp)rows.push([`Speed bonus (${mine} discs)`,sp]);
       if(!S.undos)rows.push(['No undo',50*(lv+1)]);
       if(P.streak>1)rows.push([`Win streak ×${P.streak}`,Math.min(P.streak,10)*20]);
       award('first');if(lv>=1)award('medium');if(lv===2)award('hard');if(stars===3)award('three');
-      if(mine<=7)award('quick');if(o.dir==='diag')award('diag');if(P.streak>=3)award('streak3');
+      if(mine<=N+3)award('quick');if(N===5)award('five');if(W*H>42&&N===4)award('big');if(o.dir==='diag')award('diag');if(P.streak>=3)award('streak3');
       if(P.streak>=5&&lv>=1)award('streak5');}
     else if(lost){P.losses++;P.streak=0;rows.push(['Good try',10])}
     else{P.draws++;rows.push([`Draw on ${LEVELS[lv]}`,DRAWPTS[lv]])}
@@ -580,20 +619,22 @@ function logoSVG(){const d=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${
 function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves>0,done=P.daily.last===today();
   m.innerHTML=`<button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><div class="brand">CyrusTech</div><h2>Four in a Row</h2><div class="small" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
    ${inGame?`<button class="pri" id="cont">Continue game</button>`:''}
+   <div class="mlabel">Board</div><div class="opts vsel">${Object.entries(VARS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${(cfg.v||'classic')===k}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
    <div class="mlabel">Play the computer</div>
    <div class="bots">${BOTS.map((b,k)=>`<button class="card${cfg.mode==='cpu'&&cfg.level===k?' sel':''}" data-k="${k}">${botSVG(k,'calm')}<b>${b.n}</b><span>${LEVELS[k]} · ${b.d}</span><span class="pips">${stars0(k)}</span></button>`).join('')}</div>
    <div class="mlabel">More ways to play</div>
    <button class="wide" id="m2"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="16" cy="23" r="13" fill="#f5b942"/><circle cx="30" cy="23" r="13" fill="#fffdf8" stroke="#15254d" stroke-width="2"/></svg></span><div><b>Two players</b><span>Pass the phone. Gold against cream.</span></div><span class="go">›</span></button>
    <button class="wide" id="md"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><rect x="5" y="8" width="36" height="33" rx="7" fill="#fffdf8"/><rect x="5" y="8" width="36" height="10" rx="5" fill="#f5b942"/><text x="23" y="36" font-size="16" font-weight="800" text-anchor="middle" fill="#15254d" font-family="Outfit,sans-serif">${new Date().getDate()}</text></svg></span><div><b>Daily challenge${done?' ✓':''}</b><span>${todayChal().t}${P.daily.streak&&(P.daily.last===today()||P.daily.last===yesterday())?` · ${P.daily.streak}-day streak`:''}</span></div><span class="go">›</span></button>
-   <div class="mfoot"><button id="mp">Rewards</button><button id="mh">How to play</button></div></div>`;
+   <div class="mfoot"><button id="mp">Rewards</button><button id="mset">Settings</button><button id="mh">How to play</button></div></div>`;
   m.hidden=false;m.classList.remove('hide');
   const close=f=>{m.classList.add('hide');setTimeout(()=>{m.hidden=true},350);const g=$('game');g.classList.remove('enter');void g.offsetWidth;g.classList.add('enter');f&&f()};
-  const start=(mode,level)=>{SFX.tick();if(mode!==cfg.mode||level!==cfg.level){cfg={mode,level};score={0:0,1:0,d:0};nextFirst=0;if(S)S.moves=0}close(()=>newGame(false))};
+  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{cfg.v=b.dataset.v;SFX.tick();m.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  const start=(mode,level)=>{SFX.tick();if(mode!==cfg.mode||level!==cfg.level||(cfg.v||'classic')!==(S&&S.v||'classic')){cfg={mode,level,v:cfg.v||'classic'};score={0:0,1:0,d:0};nextFirst=0;if(S)S.moves=0}close(()=>newGame(false))};
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>start('cpu',+b.dataset.k));
   $('m2').onclick=()=>start('two',cfg.level);
   $('md').onclick=()=>{if(done){dailyDialog()}else close(()=>newGame(true))};
   if($('cont'))$('cont').onclick=()=>close();
-  $('mp').onclick=progressDialog;$('mh').onclick=help;$('msnd').onclick=toggleSound;
+  $('mp').onclick=progressDialog;$('mh').onclick=help;$('mset').onclick=settingsDialog;$('msnd').onclick=toggleSound;
 }
 function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
   const st=P.daily.last===today()||P.daily.last===yesterday()?P.daily.streak:0;
@@ -620,32 +661,65 @@ function help(){dialog(`<h2>How to play</h2>
   <li>Earn up to three stars a win: win, no undo, and 10 discs or fewer.</li>
   <li>Points become XP. Level up to unlock new disc colours; badges unlock two more.</li>
   <li>A new daily challenge every day. Keep your streak going.</li></ul>
-  <h3>Controls</h3><ul><li>Tap or click a column. Keyboard: 1 to 7, or arrows and Enter.</li><li>Who goes first swaps each game.</li></ul>
+  <h3>Boards</h3><ul><li>Pick a board on the menu: Classic, Large, Huge, or Five in a Row, where you need five in a line. Bigger boards earn bonus points.</li></ul><h3>Controls</h3><ul><li>Tap or click a column. Keyboard: number keys, or arrows and Enter.</li><li>Who goes first swaps each game.</li></ul>
   <p class="small">Free from CyrusTech. No ads, no payments, no tracking. Everything is kept only on this device.</p>`,[{t:'Got it',pri:true}]);}
 
+// ---------- settings: theme, text size, music ----------
+let PR=Object.assign({},store.get(PREFS)||{});
+const mq=matchMedia('(prefers-color-scheme: light)');
+function applyPrefs(){const t=PR.theme==='light'||PR.theme==='dark'?PR.theme:(mq.matches?'light':'dark');
+  document.documentElement.dataset.mode=t;document.documentElement.toggleAttribute('data-big',!!PR.big);
+  document.querySelector('meta[name=theme-color]').content=t==='light'?'#eef2fb':'#15254d';requestAnimationFrame(size)}
+mq.addEventListener&&mq.addEventListener('change',applyPrefs);
+function savePrefs(){const o=Object.assign({},store.get(PREFS)||{},PR);if(!PR.theme)delete o.theme;store.set(PREFS,o);applyPrefs()}
+let mus=null;
+function musicStart(){const a=ctx();if(!a||mus)return;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.11,a.currentTime+3);g.connect(OUT);
+  const prog=[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,7]];let i=0;
+  const pad=(n,t,d)=>{const o=a.createOscillator(),o2=a.createOscillator(),e=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+    o.type='sine';o2.type='triangle';o.frequency.value=NOTE(n-12);o2.frequency.value=NOTE(n-12)*1.003;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.16,t+1.6);e.gain.linearRampToValueAtTime(0,t+d);
+    o.connect(e);o2.connect(e);e.connect(lp);lp.connect(g);o.start(t);o2.start(t);o.stop(t+d+.1);o2.stop(t+d+.1)};
+  const bar=()=>{if(!AC)return;const t=AC.currentTime+.05,ch=prog[i++%prog.length];ch.forEach(n=>pad(n,t,6.4));
+    for(let k=0;k<3;k++)if(Math.random()<.6){const n=ch[Math.floor(Math.random()*4)]+12+(Math.random()<.3?12:0);const tt=t+k*2+Math.random()*.6;
+      const o=AC.createOscillator(),e=AC.createGain();o.type='sine';o.frequency.value=NOTE(n);e.gain.setValueAtTime(0,tt);e.gain.linearRampToValueAtTime(.05,tt+.01);e.gain.exponentialRampToValueAtTime(.0001,tt+2.2);o.connect(e);e.connect(g);o.start(tt);o.stop(tt+2.3)}};
+  bar();mus={g,timer:setInterval(bar,6000)}}
+function musicStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.timer);try{m.g.gain.linearRampToValueAtTime(0,AC.currentTime+1);setTimeout(()=>m.g.disconnect(),1200)}catch(e){}}
+function syncMusic(){if(P.music&&P.sound)musicStart();else musicStop()}
+function settingsDialog(){const th=PR.theme||'auto';
+  const row=(lab,key,opts,cur)=>`<h3>${lab}</h3><div class="opts">${opts.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
+  dialog(`<h2>Settings</h2>${row('Sound effects','s',[['on','On'],['off','Off']],P.sound?'on':'off')}
+   ${row('Background music','mu',[['on','On'],['off','Off']],P.music?'on':'off')}<p class="small">Calm, quiet music. Off unless you turn it on.</p>
+   ${row('Theme','t',[['auto','Match device'],['dark','Dark'],['light','Light']],th)}
+   ${row('Text size','b',[['n','Normal'],['y','Larger']],PR.big?'y':'n')}<p class="small">Theme and text size apply to every CyrusTech game on this device.</p>`,[{t:'Done',pri:true}]);
+  const pan=$('pan');
+  pan.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if((b.dataset.s==='on')!==P.sound)toggleSound();syncMusic();settingsDialog()});
+  pan.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{P.music=b.dataset.mu==='on';if(P.music&&!P.sound){P.sound=true;topUI()}saveP();syncMusic();settingsDialog()});
+  pan.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{PR.theme=b.dataset.t==='auto'?undefined:b.dataset.t;savePrefs();settingsDialog()});
+  pan.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{PR.big=b.dataset.b==='y';savePrefs();settingsDialog()});}
+document.addEventListener('pointerdown',()=>{if(P.music&&P.sound&&!mus)musicStart()},{once:false,passive:true});
 // ---------- input ----------
 let aimCol=3;
 function showGhost(c){const gh=$('ghost');if(c==null||S.over||thinking||isCpuTurn()||height(S.g,c)>=H){gh.hidden=true;return}
-  aimCol=c;gh.hidden=false;gh.className='p'+S.turn;gh.style.left=`calc(var(--bw)/7*${c} + var(--bw)/7*.08)`;}
+  aimCol=c;gh.hidden=false;gh.className='p'+S.turn;gh.style.left=`calc(var(--bw)/var(--W,7)*${c} + var(--bw)/var(--W,7)*.08)`;}
 $('hit').addEventListener('click',e=>{const b=e.target.closest('button');if(b)human(+b.dataset.c)});
 $('hit').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const b=e.target.closest('button');if(b)showGhost(+b.dataset.c)}});
 $('hit').addEventListener('pointerleave',()=>$('ghost').hidden=true);
 document.addEventListener('keydown',e=>{
   if(!$('dlg').hidden){if(e.key==='Escape')closeDlg();return}
-  if(e.key>='1'&&e.key<='7'){human(+e.key-1);return}
+  if(/^[0-9]$/.test(e.key)){const c=e.key==='0'?9:+e.key-1;if(c<W)human(c);return}
   if(e.key==='ArrowLeft'){showGhost(Math.max(0,aimCol-1));e.preventDefault()}
   else if(e.key==='ArrowRight'){showGhost(Math.min(W-1,aimCol+1));e.preventDefault()}
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowDown')&&document.activeElement.tagName!=='BUTTON'){human(aimCol);e.preventDefault()}
 });
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 $('new').onclick=()=>newGame(false);$('undo').onclick=undo;$('mode').onclick=openMenu;$('daily').onclick=dailyDialog;
-$('lvl').onclick=progressDialog;$('help').onclick=help;
-function toggleSound(){P.sound=!P.sound;saveP();if(!P.sound&&AC)AC.suspend();topUI();const ms=$('msnd');if(ms)ms.innerHTML=SPK[+P.sound];SFX.tick()}
+$('lvl').onclick=progressDialog;$('help').onclick=help;$('set').onclick=settingsDialog;
+function toggleSound(){P.sound=!P.sound;saveP();if(!P.sound){musicStop();if(AC)AC.suspend()}else setTimeout(syncMusic,50);topUI();const ms=$('msnd');if(ms)ms.innerHTML=SPK[+P.sound];SFX.tick()}
 $('snd').onclick=toggleSound;
 new ResizeObserver(size).observe($('wrap'));
 
-buildFront();applySkin();
+applyPrefs();
 if(!load())fresh(false);
+buildFront();applySkin();
 size();render(false);bokeh();openMenu();
 if(!(S&&!S.over&&S.moves>0))queueCpu();else queueCpu();
 }
