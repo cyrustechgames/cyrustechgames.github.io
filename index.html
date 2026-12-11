@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CyrusTech">
-<meta name="theme-color" content="#123f48">
+<meta name="theme-color" content="#15254d">
 <meta name="description" content="Free classic games from CyrusTech. No ads, no payments, no sign-up. Play on iPhone, iPad, Android or computer, even offline.">
 <title>CyrusTech Games</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg0:#08232a;--bg1:#0d3640;--bg2:#123f48;--orb2:#1fb5a8;--orb2a:rgba(46,196,182,.18);--deep1:#1d5562;--deep2:#0b2b33;--dlg:#0f3a43;--ink:#f6f2ea;--mute:#b9cdd0;--acc:#ff7a59;--acc2:#ffb347;--gold:#f5c542;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+:root{color-scheme:dark;--bg0:#060b1a;--bg1:#0c1631;--bg2:#15254d;--orb2:#3b6cff;--orb2a:rgba(59,108,255,.2);--deep1:#22386e;--deep2:#0a1330;--dlg:#111d3d;--ink:#f6f2ea;--mute:#b8c3dc;--acc:#f5b942;--acc2:#ffe08a;--gold:#f5c542;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg0)}
 body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -38,7 +38,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 button,.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:9px 16px;cursor:pointer;background:var(--glass);color:var(--ink);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,transform .15s}
 button:hover,.btn:hover{background:rgba(255,255,255,.14)}
 button:active,.btn:active{transform:scale(.96)}
-.btn.acc,button.acc{background:linear-gradient(135deg,var(--acc),#ff9a6b);border-color:transparent;color:#2a120a;box-shadow:0 8px 24px rgba(255,122,89,.35)}
+.btn.acc,button.acc{background:linear-gradient(135deg,var(--acc),#ffd36b);border-color:transparent;color:#1a1405;box-shadow:0 8px 24px rgba(245,185,66,.35)}
 .hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:center;margin:28px 0 26px}
 .hero h1{font-size:clamp(34px,6vw,56px);line-height:1.02;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -48,7 +48,7 @@ button:active,.btn:active{transform:scale(.96)}
 .why:hover{border-color:var(--acc2)}
 .chips span{font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 .player{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
-.lvl{grid-row:span 3;width:84px;height:84px;border-radius:50%;background:conic-gradient(from -90deg,var(--acc),var(--acc2) var(--p,0%),rgba(255,255,255,.1) 0);display:grid;place-items:center;box-shadow:0 0 30px rgba(255,122,89,.3)}
+.lvl{grid-row:span 3;width:84px;height:84px;border-radius:50%;background:conic-gradient(from -90deg,var(--acc),var(--acc2) var(--p,0%),rgba(255,255,255,.1) 0);display:grid;place-items:center;box-shadow:0 0 30px rgba(245,185,66,.3)}
 .lvl b{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--deep1),var(--deep2));display:grid;place-items:center;font-size:28px;font-weight:800;line-height:1}
 .lvl small{display:block;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--mute);text-transform:uppercase;text-align:center}
 .rank{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2)}
@@ -74,9 +74,9 @@ button:active,.btn:active{transform:scale(.96)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px}
 .meta{font-size:12px;font-weight:700;color:var(--acc2);font-variant-numeric:tabular-nums}
 .play{font-size:13px;font-weight:800;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .2s}
-.game:hover .play{background:var(--acc);color:#2a120a}
+.game:hover .play{background:var(--acc);color:#1a1405}
 .game.soon{pointer-events:none;filter:saturate(.4);opacity:.6}
-.ribbon{position:absolute;top:12px;right:12px;z-index:2;background:var(--acc);color:#2a120a;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
+.ribbon{position:absolute;top:12px;right:12px;z-index:2;background:var(--acc);color:#1a1405;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px}
 .note{margin-top:34px;font-size:13px;color:var(--mute);text-align:center}
 dialog{border:1px solid var(--line);border-radius:22px;background:var(--dlg);color:var(--ink);max-width:min(440px,92vw);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(3,15,18,.7);backdrop-filter:blur(4px)}
