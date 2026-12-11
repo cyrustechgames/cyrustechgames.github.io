@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Four in a Row">
+<meta name="theme-color" content="#123f48">
+<title>CyrusTech Four in a Row</title>
+<meta name="claude:search" content="A free, ad-free four-in-a-row game: drop discs into a seven-column grid and be first to line up four across, down or diagonally. Play the computer at easy, medium or hard, or pass the phone between two players, earning points, stars, levels, badges, a daily challenge streak and new disc colours. Deep teal board with original disc art. Also known as a vertical drop-disc connect game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#123f48;--felt2:#0b2b33;--ink:#f4f1ea;--acc:#ff7a59;--crm:#fffdf8;--crm2:#e3dccb;
+  --p0:radial-gradient(circle at 35% 30%,#ffb39d 0 8%,#ff7a59 30%,#e6603e 75%,#c84a2c)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;height:100dvh;background:radial-gradient(130% 90% at 50% 0%,#1b5662,var(--felt) 45%,var(--felt2));color:var(--ink);font:16px/1.4 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{width:100%;max-width:640px;margin:0 auto;padding:8px 10px 4px;display:flex;flex-direction:column;gap:6px}
+.top{display:flex;align-items:center;gap:10px}
+.brand{font-size:13px;font-weight:600;color:var(--acc)}
+h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
+#lvl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 6px;border-radius:22px}
+#lvl .badge{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#2b0e05;display:grid;place-items:center;font-weight:800;font-size:15px}
+#lvl .xp{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:12px;font-weight:600;line-height:1}
+#lvl .track{width:74px;height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#lvl .fill{height:100%;background:var(--acc);border-radius:4px;transition:width .8s ease}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35}
+button.pri{background:var(--acc);border-color:var(--acc);color:#2b0e05}
+#daily.todo{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ib{width:44px;padding:0}
+#help{margin-left:auto}
+#status{width:100%;max-width:640px;margin:2px auto 0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;min-height:28px;text-align:center}
+#status .dot{width:18px;height:18px}
+#tally{display:flex;justify-content:center;gap:14px;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}
+#tally span{display:flex;align-items:center;gap:5px}
+.dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
+.p0{background:var(--p0)}.p1{background:radial-gradient(circle at 35% 30%,#fff 0 10%,var(--crm) 35%,var(--crm2) 80%,#c9c0ab)}
+#wrap{flex:1;display:grid;place-items:center;padding:4px 10px 10px;min-height:0}
+#game{position:relative;width:var(--bw,320px);touch-action:none}
+#aim{position:relative;height:calc(var(--bw,320px)/7)}
+#ghost{position:absolute;top:8%;width:calc(var(--bw)/7*.84);height:calc(var(--bw)/7*.84);border-radius:50%;opacity:.55;transition:left .12s ease;pointer-events:none}
+#ghost[hidden]{display:none}
+#board{position:relative;width:100%;aspect-ratio:7/6}
+#discs{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--bw)/28);z-index:1}
+#front{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:2;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+#marks{position:absolute;inset:0;z-index:3;pointer-events:none}
+#hit{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:repeat(7,1fr)}
+#hit button{min-height:0;border:0;background:transparent;border-radius:0;padding:0}
+#hit button:focus-visible{outline:none;background:rgba(255,255,255,.08)}
+.d{position:absolute;width:calc(100%/7*.84);height:calc(100%/6*.84);border-radius:50%;margin:calc(100%/7*.08)}
+.d::after{content:"";position:absolute;inset:22%;border-radius:50%;border:2px solid rgba(0,0,0,.1)}
+.d.drop{animation:drop var(--t,.4s) cubic-bezier(.45,0,.9,.6)}
+@keyframes drop{from{transform:translateY(var(--from))}}
+.win{position:absolute;width:calc(100%/7*.5);height:calc(100%/6*.5);margin:calc(100%/7*.25);border-radius:50%;border:3px solid #123f48;background:rgba(255,255,255,.5);animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.3)}}
+.ovl{position:fixed;inset:0;background:rgba(5,20,25,.72);display:grid;place-items:center;padding:16px;z-index:5000}
+.ovl[hidden]{display:none}
+.panel{background:#fffdf8;color:#1b1e25;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:88dvh;overflow:auto;-webkit-user-select:text;user-select:text;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.panel h2{margin:0 0 6px;font-size:28px;line-height:1.05}
+.panel h3{margin:16px 0 6px;font-size:16px}
+.panel p,.panel li{font-size:16px;margin:6px 0}
+.panel ul{padding-left:20px;margin:6px 0}
+.panel .bar{margin-top:14px;justify-content:flex-end}
+.panel button{color:#1b1e25;background:#eee9df;border-color:#d9d4c7}
+.panel button.pri,.panel button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#2b0e05}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.small{font-size:13px;opacity:.7}
+.stars{font-size:40px;letter-spacing:4px;color:#d9d4c7;line-height:1;margin:4px 0 8px}
+.stars b{color:#f5b301;display:inline-block;animation:star .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.stars b:nth-child(2){animation-delay:.25s}.stars b:nth-child(3){animation-delay:.5s}
+@keyframes star{from{transform:scale(0) rotate(-90deg)}}
+.pts{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:15px;margin:8px 0;font-variant-numeric:tabular-nums}
+.pts .t{font-weight:800;border-top:1px solid #e3dccb;padding-top:4px;font-size:18px}
+.pts .t:last-child{color:#c84a2c}
+.xpb{height:12px;border-radius:6px;background:#eee9df;overflow:hidden;margin:4px 0}
+.xpb i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width 1s ease}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stat{background:#f3efe6;border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12px;opacity:.75}
+.ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ach div{border-radius:10px;padding:8px 10px;background:#f3efe6;font-size:13px;line-height:1.25}
+.ach div b{display:block;font-size:14px}
+.ach .on{background:#ffe3d9;box-shadow:inset 0 0 0 2px var(--acc)}
+.ach .off{opacity:.5}
+.skins{display:flex;gap:8px;flex-wrap:wrap}
+.skins button{width:56px;height:68px;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.1;background:#f3efe6;border-color:#e3dccb}
+.skins button .dot{width:32px;height:32px}
+.skins button[aria-pressed=true]{background:#ffe3d9;border-color:var(--acc);color:#1b1e25}
+.skins button:disabled{opacity:.45}
+.chal{background:#123f48;color:#f4f1ea;border-radius:12px;padding:12px 14px;margin:8px 0}
+.chal b{color:var(--acc)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-150%);background:#fffdf8;color:#1b1e25;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:6000;transition:transform .35s cubic-bezier(.3,1.4,.5,1);max-width:92vw;display:flex;align-items:center;gap:10px}
+#toast.show{transform:translate(-50%,0)}
+#toast i{font-style:normal;white-space:nowrap;background:var(--acc);color:#2b0e05;border-radius:8px;padding:2px 8px;font-size:13px}
+.cf{position:fixed;top:-30px;width:16px;height:16px;border-radius:50%;z-index:4999;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) translateX(var(--dx))}}
+.float{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:28px;font-weight:800;color:var(--acc);text-shadow:0 2px 8px rgba(0,0,0,.5);z-index:6;pointer-events:none;animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{transform:translate(-50%,-80px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.d.drop,.win,.panel,.stars b,.float{animation:none}#ghost,#toast,.xpb i,#lvl .fill{transition:none}.cf{display:none}}
+</style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="top"><div><div class="brand">CyrusTech</div><h1>Four in a Row</h1></div>
+    <button id="help" class="ib" aria-label="Help">?</button>
+    <button id="lvl" aria-label="Progress and rewards"><span class="badge" id="lvn">1</span><span class="xp"><span id="lvt">Level 1</span><span class="track"><span class="fill" id="lvf" style="width:0"></span></span></span></button></div>
+  <div class="bar">
+    <button id="new">New</button>
+    <button id="undo">Undo</button>
+    <button id="mode">Medium</button>
+    <button id="daily">Daily</button>
+    <button id="snd" class="ib" aria-label="Sound on" title="Sound">♪</button>
+  </div>
+</header>
+<div id="status" aria-live="polite"></div>
+<div id="tally"></div>
+<div id="wrap">
+  <div id="game">
+    <div id="aim"><div id="ghost" hidden></div></div>
+    <div id="board">
+      <div id="discs"></div>
+      <svg id="front" viewBox="0 0 700 600" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <mask id="holes"><rect width="700" height="600" fill="#fff"/><g id="hm"></g></mask>
+          <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a6b7c"/><stop offset="1" stop-color="#0e4b58"/></linearGradient>
+        </defs>
+        <rect width="700" height="600" rx="25" fill="url(#fg)" mask="url(#holes)"/>
+        <g id="rims"></g>
+      </svg>
+      <div id="marks"></div>
+      <div id="hit" role="group" aria-label="Columns"></div>
+    </div>
+  </div>
+</div>
+<div class="ovl" id="dlg" hidden><div class="panel" id="pan" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const W=7,H=6,KEY='ct-four-v1',PKEY='ct-four-prog-v1';
+const $=id=>document.getElementById(id);
+const NAMES=['Coral','Cream'],LEVELS=['Easy','Medium','Hard'];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- rewards data ----------
+const SKINS=[
+ {id:'coral',n:'Coral',lv:1,bg:'radial-gradient(circle at 35% 30%,#ffb39d 0 8%,#ff7a59 30%,#e6603e 75%,#c84a2c)'},
+ {id:'sun',n:'Sun',lv:2,bg:'radial-gradient(circle at 35% 30%,#fff1b8 0 8%,#ffc93c 32%,#f0a500 78%,#c98400)'},
+ {id:'lagoon',n:'Lagoon',lv:4,bg:'radial-gradient(circle at 35% 30%,#c8f6fb 0 8%,#3cc6d8 32%,#1597ab 78%,#0b7383)'},
+ {id:'berry',n:'Berry',lv:6,bg:'radial-gradient(circle at 35% 30%,#ffc2d6 0 8%,#e0457b 32%,#b4235a 78%,#8a1442)'},
+ {id:'violet',n:'Violet',lv:8,bg:'radial-gradient(circle at 35% 30%,#ddd3ff 0 8%,#8b6cff 32%,#6745e0 78%,#4b2db5)'},
+ {id:'mint',n:'Mint',lv:10,bg:'radial-gradient(circle at 35% 30%,#d4ffe8 0 8%,#59d99a 32%,#2fb175 78%,#1d8a58)'},
+ {id:'gold',n:'Gold',ach:'hard',bg:'conic-gradient(from 30deg,#fff3b0,#e0a82e,#fff3b0,#b9811a,#fff3b0,#e0a82e,#fff3b0)'},
+ {id:'galaxy',n:'Galaxy',ach:'daily7',bg:'radial-gradient(circle at 30% 30%,#fff 0 3%,transparent 4%),radial-gradient(circle at 65% 60%,#fff 0 2%,transparent 3%),radial-gradient(circle at 45% 75%,#ffd6f0 0 2%,transparent 3%),radial-gradient(circle at 40% 35%,#7b4bd6,#2a1166 70%,#14063d)'}
+];
+const ACH=[
+ {id:'first',n:'First win',d:'Beat the computer'},
+ {id:'medium',n:'Sharp',d:'Beat Medium'},
+ {id:'hard',n:'Grandmaster',d:'Beat Hard · unlocks Gold'},
+ {id:'three',n:'Flawless',d:'Earn three stars'},
+ {id:'quick',n:'Lightning',d:'Win using 7 discs or fewer'},
+ {id:'diag',n:'On the slant',d:'Win with a diagonal line'},
+ {id:'streak3',n:'Hot streak',d:'Win 3 in a row'},
+ {id:'streak5',n:'Unstoppable',d:'Win 5 in a row on Medium or Hard'},
+ {id:'ten',n:'Regular',d:'Finish 10 games'},
+ {id:'fifty',n:'Devoted',d:'Finish 50 games'},
+ {id:'duo',n:'Pass and play',d:'Finish a two-player game'},
+ {id:'daily1',n:'Daily player',d:'Complete a daily challenge'},
+ {id:'daily3',n:'Habit',d:'3-day daily streak'},
+ {id:'daily7',n:'Week strong',d:'7-day daily streak · unlocks Galaxy'}
+];
+const CHALS=[
+ {lv:1,first:0,goal:'win',t:'Beat Medium'},
+ {lv:1,first:1,goal:'win',t:'Beat Medium when the computer goes first'},
+ {lv:1,first:0,goal:'fast',n:11,t:'Beat Medium using 11 discs or fewer'},
+ {lv:1,first:0,goal:'diag',t:'Beat Medium with a diagonal line'},
+ {lv:1,first:0,goal:'flat',t:'Beat Medium with a line straight across'},
+ {lv:0,first:1,goal:'fast',n:7,t:'Beat Easy using 7 discs or fewer, computer first'},
+ {lv:2,first:0,goal:'win',t:'Beat Hard'},
+ {lv:1,first:0,goal:'up',t:'Beat Medium with a line straight up'}
+];
+const BASE=[100,250,500],DRAWPTS=[20,60,150];
+const needFor=n=>250+150*(n-1);           // XP to go from level n to n+1
+function lvlInfo(xp){let n=1,x=xp;while(x>=needFor(n)){x-=needFor(n);n++}return {n,into:x,need:needFor(n)}}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const todayChal=()=>CHALS[hash('four'+today())%CHALS.length];
+
+let P=Object.assign({xp:0,ach:{},skin:'coral',played:0,wins:[0,0,0],losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0],daily:{last:null,streak:0,best:0},sound:true},store.get(PKEY)||{});
+const saveP=()=>store.set(PKEY,P);
+
+// ---------- sound ----------
+let AC=null;
+function tone(f,t0,dur,type='triangle',vol=.18,slide){if(!P.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const SFX={
+ drop:(r)=>{tone(320-r*25,0,.09,'square',.06,120);tone(90,.0,.12,'sine',.2,50)},
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.35,'triangle',.18)),
+ big:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.4,'triangle',.16));tone(1568,.5,.6,'sine',.12)},
+ lose:()=>[392,330,262].forEach((f,i)=>tone(f,i*.16,.35,'sine',.15)),
+ draw:()=>[440,440].forEach((f,i)=>tone(f,i*.18,.2,'sine',.12)),
+ star:(i)=>tone(880+i*220,0,.25,'triangle',.14),
+ level:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.3,'square',.07)),
+ badge:()=>{tone(988,0,.15,'triangle',.15);tone(1319,.12,.35,'triangle',.15)},
+ tick:()=>tone(660,0,.04,'sine',.05)
+};
+
+// ---------- board ----------
+const empty=()=>Array.from({length:W},()=>Array(H).fill(-1));
+const height=(g,c)=>{let r=0;while(r<H&&g[c][r]!==-1)r++;return r};
+const lines=[],cellLines=Array.from({length:W*H},()=>[]);
+for(let c=0;c<W;c++)for(let r=0;r<H;r++)for(const [dc,dr] of [[1,0],[0,1],[1,1],[1,-1]]){
+  const ec=c+3*dc,er=r+3*dr;if(ec<0||ec>=W||er<0||er>=H)continue;
+  const L=[0,1,2,3].map(i=>[c+i*dc,r+i*dr]);L.dir=dr===0?'flat':dc===0?'up':'diag';lines.push(L);for(const [x,y] of L)cellLines[x*H+y].push(L);}
+function winAt(g,c,r){const p=g[c][r];for(const L of cellLines[c*H+r]){if(g[L[0][0]][L[0][1]]===p&&g[L[1][0]][L[1][1]]===p&&g[L[2][0]][L[2][1]]===p&&g[L[3][0]][L[3][1]]===p)return L}return null}
+
+// ---------- computer ----------
+const ORDER=[3,2,4,1,5,0,6];
+function evalBoard(g,me){let s=0;
+  for(let r=0;r<H;r++){const v=g[3][r];if(v===me)s+=3;else if(v!==-1)s-=3}
+  for(const L of lines){let m=0,o=0;for(let i=0;i<4;i++){const v=g[L[i][0]][L[i][1]];if(v===me)m++;else if(v!==-1)o++}
+    if(m&&o)continue;if(m===3)s+=6;else if(m===2)s+=2;if(o===3)s-=8;else if(o===2)s-=2;}
+  return s;}
+let nodes=0,deadline=0;
+function negamax(g,depth,a,b,p,lc,lr){
+  if((++nodes&1023)===0&&Date.now()>deadline)throw 0;
+  if(winAt(g,lc,lr))return -100000-depth;
+  if(depth===0)return evalBoard(g,p);
+  let best=-Infinity,any=false;
+  for(const c of ORDER){const r=height(g,c);if(r>=H)continue;any=true;
+    g[c][r]=p;const v=-negamax(g,depth-1,-b,-a,1-p,c,r);g[c][r]=-1;
+    if(v>best)best=v;if(v>a)a=v;if(a>=b)break;}
+  return any?best:0;}
+function search(g,p,depth){let best=-Infinity,choice=[];
+  for(const c of ORDER){const r=height(g,c);if(r>=H)continue;g[c][r]=p;
+    let v;try{v=-negamax(g,depth-1,-Infinity,Infinity,1-p,c,r)}finally{g[c][r]=-1}
+    if(v>best){best=v;choice=[c]}else if(v===best)choice.push(c);}
+  return choice;}
+function bestMove(g,p,level){
+  const moves=ORDER.filter(c=>height(g,c)<H);
+  const tryWin=q=>moves.find(c=>{const r=height(g,c);g[c][r]=q;const w=winAt(g,c,r);g[c][r]=-1;return w});
+  if(level===0){const w=tryWin(p);if(w!==undefined)return w;const bl=tryWin(1-p);if(bl!==undefined&&Math.random()<.5)return bl;
+    const pool=moves.flatMap(c=>Array(4-Math.abs(3-c)).fill(c));return pool[Math.floor(Math.random()*pool.length)];}
+  if(level===1){
+    deadline=Date.now()+3000;const ch=search(g,p,4);
+    if(Math.random()<.15&&!tryWin(p)&&tryWin(1-p)===undefined){
+      const safe=moves.filter(c=>{const r=height(g,c);if(r+1>=H)return true;g[c][r]=p;g[c][r+1]=1-p;const bad=winAt(g,c,r+1);g[c][r+1]=-1;g[c][r]=-1;return !bad});
+      if(safe.length)return safe[Math.floor(Math.random()*safe.length)];}
+    return ch[Math.floor(Math.random()*ch.length)];}
+  // hard: iterative deepening within a time budget
+  deadline=Date.now()+900;let ch=search(g,p,2);
+  for(let d=4;d<=10;d++){try{ch=search(g,p,d)}catch(e){break}}
+  return ch[Math.floor(Math.random()*ch.length)];
+}
+
+// ---------- game state ----------
+let S,hist=[],thinking=false,aiTimer=0;
+let cfg={mode:'cpu',level:1},score={0:0,1:0,d:0},nextFirst=0;
+function fresh(daily){
+  const ch=daily?todayChal():null;
+  S={g:empty(),turn:ch?ch.first:nextFirst,first:ch?ch.first:nextFirst,over:null,moves:0,last:null,scored:false,undos:0,
+     mode:ch?'cpu':cfg.mode,level:ch?ch.lv:cfg.level,daily:ch?today():null};
+}
+const save=()=>store.set(KEY,{S,hist:hist.slice(-60),cfg,score,nextFirst});
+function load(){const o=store.get(KEY);if(o&&o.S&&o.S.g&&o.S.mode){S=o.S;hist=o.hist||[];cfg=o.cfg||cfg;score=o.score||score;nextFirst=o.nextFirst||0;
+  if(S.daily&&S.daily!==today()&&!S.over){fresh(false)}return true}return false}
+const cpuSide=()=>S.mode==='cpu'?1:-1;
+const isCpuTurn=()=>!S.over&&S.turn===cpuSide();
+const discsOf=p=>S.g.flat().filter(v=>v===p).length;
+
+// ---------- rendering ----------
+function buildFront(){let hm='',rims='',hit='';
+  for(let c=0;c<W;c++){for(let r=0;r<H;r++){const x=c*100+50,y=r*100+50;
+    hm+=`<circle cx="${x}" cy="${y}" r="40" fill="#000"/>`;rims+=`<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3"/>`;}
+    hit+=`<button data-c="${c}" aria-label="Column ${c+1}"></button>`;}
+  $('hm').innerHTML=hm;$('rims').innerHTML=rims;$('hit').innerHTML=hit;}
+function applySkin(){const s=SKINS.find(k=>k.id===P.skin)||SKINS[0];document.documentElement.style.setProperty('--p0',s.bg)}
+function render(anim){
+  const g=S.g;let h='';
+  for(let c=0;c<W;c++)for(let r=0;r<H;r++){const v=g[c][r];if(v===-1)continue;
+    const isNew=anim&&S.last&&S.last[0]===c&&S.last[1]===r;
+    h+=`<i class="d p${v}${isNew?' drop':''}" style="left:${c/W*100}%;top:${(H-1-r)/H*100}%;--from:-${(H-r)*120}%;--t:${.18+(H-r)*.06}s"></i>`;}
+  $('discs').innerHTML=h;
+  let m='';if(S.over&&S.over.cells)for(const [c,r] of S.over.cells)m+=`<i class="win" style="left:${c/W*100}%;top:${(H-1-r)/H*100}%"></i>`;
+  $('marks').innerHTML=m;
+  status();topUI();
+  $('undo').disabled=!hist.length||thinking||!!S.over||!!S.daily;
+  [...$('hit').children].forEach((b,c)=>b.disabled=!!S.over||height(S.g,c)>=H||isCpuTurn());
+}
+function status(){let dot='',txt;
+  if(S.over){if(S.over.p===-1)txt='Draw. The board is full.';else{dot=S.over.p;txt=S.mode==='cpu'?(S.over.p===0?'You win!':'Computer wins.'):`${NAMES[S.over.p]} wins!`}}
+  else{dot=S.turn;txt=S.mode==='cpu'?(S.turn===0?'Your turn':'Computer is thinking…'):`${NAMES[S.turn]}’s turn`;
+    if(S.moves===0&&S.mode==='cpu')txt+=S.turn===0?' · you start':' · computer starts';}
+  if(S.daily)txt='Daily: '+todayChal().t+(S.over?'':' · '+txt);
+  $('status').innerHTML=(dot!==''?`<i class="dot p${dot}"></i>`:'')+`<span>${txt}</span>`;}
+function topUI(){
+  const L=lvlInfo(P.xp);$('lvn').textContent=L.n;$('lvt').textContent=`Level ${L.n}`;$('lvf').style.width=(L.into/L.need*100)+'%';
+  $('mode').textContent=cfg.mode==='cpu'?LEVELS[cfg.level]:'2 players';
+  const done=P.daily.last===today();$('daily').textContent=done?'Daily ✓':(P.daily.streak&&P.daily.last===yesterday()?`Daily · ${P.daily.streak}`:'Daily');
+  $('daily').classList.toggle('todo',!done);
+  $('snd').textContent=P.sound?'♪':'–';$('snd').setAttribute('aria-label',P.sound?'Sound on':'Sound off');
+  const a=S.mode==='cpu'?['You','Computer']:NAMES;
+  $('tally').innerHTML=S.daily?`<span>Undo is off in the daily challenge</span>`:`<span><i class="dot p0"></i>${a[0]} ${score[0]}</span><span><i class="dot p1"></i>${a[1]} ${score[1]}</span><span>Draws ${score.d}</span>`;
+}
+function size(){const w=$('wrap').clientWidth-20,h=$('wrap').clientHeight-14;$('game').style.setProperty('--bw',Math.floor(Math.max(200,Math.min(w,560,h)))+'px')}
+
+// ---------- play ----------
+function play(c){
+  if(S.over)return;const r=height(S.g,c);if(r>=H)return;
+  hist.push(JSON.stringify(S));
+  S.g[c][r]=S.turn;S.moves++;S.last=[c,r];SFX.drop(r);
+  const L=winAt(S.g,c,r);
+  if(L)S.over={p:S.turn,cells:L,dir:L.dir};else if(S.moves>=W*H)S.over={p:-1};else S.turn=1-S.turn;
+  render(true);
+  if(S.over&&!S.scored){S.scored=true;if(!S.daily){if(S.over.p===-1)score.d++;else score[S.over.p]++;nextFirst=1-S.first;}
+    save();setTimeout(finish,700);}
+  else{save();queueCpu();}
+}
+function queueCpu(){clearTimeout(aiTimer);if(!isCpuTurn()){thinking=false;return}
+  thinking=true;render(false);
+  aiTimer=setTimeout(()=>{const c=bestMove(S.g.map(a=>a.slice()),S.turn,S.level);thinking=false;play(c)},420);}
+function human(c){if(thinking||isCpuTurn()||!$('dlg').hidden)return;play(c)}
+function undo(){if(!hist.length||S.over||S.daily)return;clearTimeout(aiTimer);thinking=false;
+  S=JSON.parse(hist.pop());if(S.mode==='cpu')while(S.turn===cpuSide()&&hist.length)S=JSON.parse(hist.pop());
+  S.undos=(S.undos||0)+1;render(false);save();queueCpu();}
+function newGame(daily){clearTimeout(aiTimer);thinking=false;closeDlg();
+  if(S&&!S.over&&S.moves>0&&!S.daily)nextFirst=1-S.first;
+  fresh(!!daily);hist=[];render(false);save();queueCpu();}
+
+// ---------- rewards ----------
+let queue=[];
+function award(id){if(P.ach[id])return;P.ach[id]=today();P.xp+=100;queue.push(id)}
+function finish(){
+  const o=S.over,cpu=S.mode==='cpu',lv=S.level,mine=discsOf(0),before=lvlInfo(P.xp).n,xp0=P.xp;
+  let rows=[],stars=0,won=cpu&&o.p===0,lost=cpu&&o.p===1;
+  P.played++;
+  if(cpu){
+    if(won){P.wins[lv]++;P.streak++;P.bestStreak=Math.max(P.bestStreak,P.streak);
+      stars=1+(S.undos?0:1)+(!S.undos&&mine<=10?1:0);P.stars+=stars;
+      rows.push([`Win on ${LEVELS[lv]}`,BASE[lv]]);
+      const sp=Math.max(0,22-mine)*5*(lv+1);if(sp)rows.push([`Speed bonus (${mine} discs)`,sp]);
+      if(!S.undos)rows.push(['No undo',50*(lv+1)]);
+      if(P.streak>1)rows.push([`Win streak ×${P.streak}`,Math.min(P.streak,10)*20]);
+      award('first');if(lv>=1)award('medium');if(lv===2)award('hard');if(stars===3)award('three');
+      if(mine<=7)award('quick');if(o.dir==='diag')award('diag');if(P.streak>=3)award('streak3');
+      if(P.streak>=5&&lv>=1)award('streak5');}
+    else if(lost){P.losses++;P.streak=0;rows.push(['Good try',10])}
+    else{P.draws++;rows.push([`Draw on ${LEVELS[lv]}`,DRAWPTS[lv]])}
+  }else{rows.push(['Two-player game',30]);award('duo');if(o.p===-1)P.draws++;}
+  if(P.played>=10)award('ten');if(P.played>=50)award('fifty');
+  // daily challenge
+  let dailyDone=false;
+  if(S.daily===today()&&won&&P.daily.last!==today()){const ch=todayChal();
+    const ok=ch.goal==='win'||(ch.goal==='fast'&&mine<=ch.n)||(ch.goal===o.dir);
+    if(ok){dailyDone=true;P.daily.streak=P.daily.last===yesterday()?P.daily.streak+1:1;P.daily.last=today();P.daily.best=Math.max(P.daily.best,P.daily.streak);
+      rows.push(['Daily challenge',300]);if(P.daily.streak>1)rows.push([`Daily streak ×${P.daily.streak}`,Math.min(P.daily.streak,7)*50]);
+      award('daily1');if(P.daily.streak>=3)award('daily3');if(P.daily.streak>=7)award('daily7');}}
+  const pts=rows.reduce((a,r)=>a+r[1],0);
+  if(cpu&&won)P.best[lv]=Math.max(P.best[lv],pts);
+  P.xp+=pts;saveP();
+  const after=lvlInfo(P.xp);
+  // celebrate
+  if(won||(!cpu&&o.p!==-1)){(stars===3||dailyDone?SFX.big:SFX.win)();confetti(stars===3||dailyDone?70:40)}else if(lost)SFX.lose();else SFX.draw();
+  floatText('+'+pts+' XP');
+  let title;if(o.p===-1)title='It’s a draw';else if(cpu)title=won?'You win!':'The computer wins';else title=`${NAMES[o.p]} wins!`;
+  if(S.daily&&won&&!dailyDone&&P.daily.last!==today())title='You won, but not the challenge';
+  const L0=lvlInfo(xp0);
+  const body=`<h2>${title}</h2>
+   ${cpu&&won?`<div class="stars" aria-label="${stars} of 3 stars">${[0,1,2].map(i=>i<stars?'<b>★</b>':'<span>★</span>').join('')}</div>`:''}
+   ${S.daily&&!dailyDone&&P.daily.last!==today()?`<div class="chal">Today: <b>${todayChal().t}</b>. Try again as often as you like.</div>`:''}
+   ${dailyDone?`<div class="chal">Daily challenge complete! Streak: <b>${P.daily.streak} day${P.daily.streak>1?'s':''}</b></div>`:''}
+   <div class="pts">${rows.map(r=>`<span>${r[0]}</span><span>+${r[1]}</span>`).join('')}<span class="t">Points</span><span class="t">${pts}</span></div>
+   <div class="small">Level ${after.n} · ${after.into} / ${after.need} XP</div><div class="xpb"><i id="xpi" style="width:${after.n>before?0:L0.into/L0.need*100}%"></i></div>
+   ${cpu&&!won?`<p class="small">${lost?'Win streak reset. ':''}Stars come from wins: one for winning, one for no undo, one for winning with 10 discs or fewer.</p>`:''}`;
+  const btns=S.daily?[{t:'Look at board'},{t:'Retry daily',pri:!dailyDone&&P.daily.last!==today(),f:()=>newGame(true)},{t:dailyDone?'Free play':'Free play',pri:dailyDone,f:()=>newGame(false)}]
+                    :[{t:'Look at board'},{t:'Play again',pri:true,f:()=>newGame(false)}];
+  dialog(body,btns);
+  if(cpu&&won)for(let i=0;i<stars;i++)setTimeout(()=>SFX.star(i),250*i+100);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const x=$('xpi');if(x)x.style.width=(after.into/after.need*100)+'%'}));
+  topUI();
+  let delay=1400;
+  if(after.n>before){for(let n=before+1;n<=after.n;n++){const sk=SKINS.find(s=>s.lv===n);setTimeout(()=>{SFX.level();toast('Level up',`Level ${n}`+(sk?` · ${sk.n} discs unlocked`:''));confetti(30)},delay);delay+=2200}}
+  for(const id of queue){const a=ACH.find(x=>x.id===id);setTimeout(()=>{SFX.badge();toast('Badge',a.n+' · +100 XP')},delay);delay+=2200}
+  queue=[];
+}
+let toastT=0;
+function toast(tag,msg){const t=$('toast');t.innerHTML=`<i>${tag}</i><span>${msg}</span>`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900)}
+function confetti(n){const cols=[getComputedStyle(document.documentElement).getPropertyValue('--p0'),'radial-gradient(circle,#fffdf8,#e3dccb)','radial-gradient(circle,#ffc93c,#f0a500)','radial-gradient(circle,#3cc6d8,#1597ab)'];
+  for(let i=0;i<n;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cols[i%4];const z=8+Math.random()*14;s.style.width=s.style.height=z+'px';
+    s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDuration=(1.6+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4200)}}
+function floatText(t){const f=document.createElement('div');f.className='float';f.textContent=t;$('game').appendChild(f);setTimeout(()=>f.remove(),1500)}
+
+// ---------- dialogs ----------
+function closeDlg(){$('dlg').hidden=true}
+function dialog(html,btns){const p=$('pan');
+  p.innerHTML=html+'<div class="bar">'+btns.map((b,i)=>`<button data-i="${i}" class="${b.pri?'pri':''}">${b.t}</button>`).join('')+'</div>';
+  $('dlg').hidden=false;p.scrollTop=0;
+  p.querySelectorAll('.bar>button').forEach(b=>b.onclick=()=>{closeDlg();const f=btns[+b.dataset.i].f;f&&f()});
+  (p.querySelector('.bar>button.pri')||p.querySelector('.bar>button')).focus({preventScroll:true});}
+function modeDialog(){let pick={...cfg};
+  const draw=()=>{dialog(`<h2>Game mode</h2><h3>Opponent</h3><div class="opts">
+    <button data-m="cpu" aria-pressed="${pick.mode==='cpu'}">Computer</button><button data-m="two" aria-pressed="${pick.mode==='two'}">Two players</button></div>
+    ${pick.mode==='cpu'?`<h3>Difficulty</h3><div class="opts">${LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${pick.level===i}">${l}</button>`).join('')}</div>
+    <p class="small">Easy makes mistakes. Medium looks a few moves ahead. Hard thinks deeply and is tough to beat. Harder levels earn far more points: a win is worth ${BASE.join(', ')}.</p>`:'<p class="small">Pass the device between turns. Each finished game earns 30 XP.</p>'}
+    <p class="small">Changing mode starts a new game and resets the scoreline.</p>`,
+    [{t:'Cancel'},{t:'Start',pri:true,f:()=>{if(pick.mode!==cfg.mode||pick.level!==cfg.level){cfg=pick;score={0:0,1:0,d:0};nextFirst=0;S.moves=0}newGame(false)}}]);
+    $('pan').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pick.mode=b.dataset.m;draw()});
+    $('pan').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pick.level=+b.dataset.l;draw()});};
+  draw();}
+function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
+  const st=P.daily.last===today()||P.daily.last===yesterday()?P.daily.streak:0;
+  dialog(`<h2>Daily challenge</h2><div class="chal">Today: <b>${ch.t}</b></div>
+   <p>${done?'Done for today. Come back tomorrow for a new one.':'Complete it for <b>+300 XP</b>, plus a streak bonus for each day in a row. Undo is off, retries are unlimited.'}</p>
+   <div class="grid"><div class="stat"><b>${st}</b><span>Day streak</span></div><div class="stat"><b>${P.daily.best}</b><span>Best streak</span></div><div class="stat"><b>${done?'✓':'–'}</b><span>Today</span></div></div>
+   <p class="small">A new challenge appears at midnight. Reach a 7-day streak to unlock Galaxy discs.</p>`,
+   done?[{t:'Close',pri:true}]:[{t:'Not now'},{t:'Play challenge',pri:true,f:()=>newGame(true)}]);}
+function progressDialog(){const L=lvlInfo(P.xp),got=ACH.filter(a=>P.ach[a.id]).length,wins=P.wins.reduce((a,b)=>a+b,0);
+  const unlocked=s=>s.ach?!!P.ach[s.ach]:L.n>=s.lv;
+  const draw=()=>{dialog(`<h2>Level ${L.n}</h2><div class="small">${L.into} / ${L.need} XP to level ${L.n+1} · ${P.xp} XP total</div><div class="xpb"><i style="width:${L.into/L.need*100}%"></i></div>
+   <div class="grid" style="margin-top:10px">
+    <div class="stat"><b>${wins}</b><span>Wins</span></div><div class="stat"><b>${P.stars}</b><span>Stars</span></div><div class="stat"><b>${P.bestStreak}</b><span>Best win streak</span></div>
+    <div class="stat"><b>${P.played}</b><span>Games</span></div><div class="stat"><b>${P.best[2]||P.best[1]||P.best[0]||0}</b><span>Best score${P.best[2]?' (Hard)':P.best[1]?' (Medium)':''}</span></div><div class="stat"><b>${P.daily.best}</b><span>Best daily streak</span></div></div>
+   <h3>Your disc colour</h3><div class="skins">${SKINS.map(s=>{const u=unlocked(s);return `<button data-s="${s.id}" ${u?'':'disabled'} aria-pressed="${P.skin===s.id}"><i class="dot" style="background:${s.bg}"></i>${u?s.n:(s.ach?'Badge':'Lv '+s.lv)}</button>`}).join('')}</div>
+   <h3>Badges · ${got} of ${ACH.length}</h3><div class="ach">${ACH.map(a=>`<div class="${P.ach[a.id]?'on':'off'}"><b>${a.n}</b>${a.d}</div>`).join('')}</div>
+   <p class="small">Wins on Medium and Hard: ${P.wins[1]} and ${P.wins[2]}. Your progress is saved only on this device.</p>`,[{t:'Close',pri:true}]);
+   $('pan').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{P.skin=b.dataset.s;saveP();applySkin();SFX.tick();const y=$('pan').scrollTop;draw();$('pan').scrollTop=y});};
+  draw();}
+function help(){dialog(`<h2>How to play</h2>
+  <p>Take turns dropping a disc into one of the seven columns. It falls to the lowest empty space. Line up <b>four of your discs</b> across, up and down, or on a diagonal to win.</p>
+  <h3>Points and rewards</h3><ul>
+  <li>Wins score more on harder levels, and more again for winning fast, with no undo, and on a win streak.</li>
+  <li>Earn up to three stars a win: win, no undo, and 10 discs or fewer.</li>
+  <li>Points become XP. Level up to unlock new disc colours; badges unlock two more.</li>
+  <li>A new daily challenge every day. Keep your streak going.</li></ul>
+  <h3>Controls</h3><ul><li>Tap or click a column. Keyboard: 1 to 7, or arrows and Enter.</li><li>Who goes first swaps each game.</li></ul>
+  <p class="small">Free from CyrusTech. No ads, no payments, no tracking. Everything is kept only on this device.</p>`,[{t:'Got it',pri:true}]);}
+
+// ---------- input ----------
+let aimCol=3;
+function showGhost(c){const gh=$('ghost');if(c==null||S.over||thinking||isCpuTurn()||height(S.g,c)>=H){gh.hidden=true;return}
+  aimCol=c;gh.hidden=false;gh.className='p'+S.turn;gh.style.left=`calc(var(--bw)/7*${c} + var(--bw)/7*.08)`;}
+$('hit').addEventListener('click',e=>{const b=e.target.closest('button');if(b)human(+b.dataset.c)});
+$('hit').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const b=e.target.closest('button');if(b)showGhost(+b.dataset.c)}});
+$('hit').addEventListener('pointerleave',()=>$('ghost').hidden=true);
+document.addEventListener('keydown',e=>{
+  if(!$('dlg').hidden){if(e.key==='Escape')closeDlg();return}
+  if(e.key>='1'&&e.key<='7'){human(+e.key-1);return}
+  if(e.key==='ArrowLeft'){showGhost(Math.max(0,aimCol-1));e.preventDefault()}
+  else if(e.key==='ArrowRight'){showGhost(Math.min(W-1,aimCol+1));e.preventDefault()}
+  else if((e.key==='Enter'||e.key===' '||e.key==='ArrowDown')&&document.activeElement.tagName!=='BUTTON'){human(aimCol);e.preventDefault()}
+});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
+$('new').onclick=()=>newGame(false);$('undo').onclick=undo;$('mode').onclick=modeDialog;$('daily').onclick=dailyDialog;
+$('lvl').onclick=progressDialog;$('help').onclick=help;
+$('snd').onclick=()=>{P.sound=!P.sound;saveP();topUI();SFX.tick()};
+new ResizeObserver(size).observe($('wrap'));
+
+buildFront();applySkin();
+if(!load())fresh(false);
+size();render(false);queueCpu();
+if(!store.get(KEY+'-seen')){store.set(KEY+'-seen',1);help()}
+}
+</script>
+</body>
+</html>

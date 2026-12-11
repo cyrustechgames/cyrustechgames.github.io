@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mines">
+<meta name="theme-color" content="#123f48">
+<title>CyrusTech Mines</title>
+<meta name="claude:search" content="A free, ad-free mine-finding puzzle in the classic style. Tap tiles to dig, long-press or switch to flag mode to mark mines, and clear easy, medium, hard or daily boards for a score, stars, XP levels, badges and unlockable tile colours. Deep teal board with white tiles and coral flags, sized for phones. Also known as minesweeper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#123f48;--felt2:#0b2b33;--ink:#f4f1ea;--acc:#ff7a59;--card:#fffdf8;--gold:#ffc94d;--tA:#3d8592;--tB:#2c6c78;--op:#fffdf8}
+body[data-th=coral]{--tA:#ff9a7d;--tB:#ec6b49;--op:#fff6f0}
+body[data-th=midnight]{--tA:#465a82;--tB:#2e3c5c;--op:#e9edf5}
+body[data-th=mint]{--tA:#72c7a5;--tB:#479e7e;--op:#f4fff9}
+body[data-th=gold]{--tA:#f4c862;--tB:#d69c2d;--op:#fffbea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;height:100dvh;background:radial-gradient(130% 90% at 50% 0%,#1b5662,var(--felt) 45%,var(--felt2));color:var(--ink);font:16px/1.4 Outfit,system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{width:100%;max-width:900px;margin:0 auto;padding:8px 10px 4px;display:flex;flex-direction:column;gap:6px}
+.top{display:flex;align-items:center;gap:10px}
+.brand{font-size:13px;font-weight:600;color:var(--acc)}
+h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
+.stats{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;gap:12px;align-items:center}
+.stats b{font-weight:800}
+#lvl{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px 0 6px;border-radius:999px}
+#lvl .badge{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#2b0e05;display:grid;place-items:center;font-weight:800;font-size:14px}
+#lvl .xb{width:54px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#lvl .xb i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#2b0e05}
+button.on{background:var(--ink);color:var(--felt);border-color:var(--ink)}
+#flagbtn.on{background:var(--acc);border-color:var(--acc);color:#2b0e05}
+#daily .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+#snd,#help{width:40px;padding:0;display:grid;place-items:center}
+#snd{margin-left:auto}
+#snd svg{width:20px;height:20px}
+#wrap{flex:1;width:100%;display:grid;place-items:center;padding:6px 8px 10px;overflow:auto}
+#grid{display:grid;gap:2px;padding:6px;border-radius:12px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);touch-action:none}
+.c{width:var(--cs);height:var(--cs);border-radius:calc(var(--cs)*.16);display:grid;place-items:center;font-weight:800;font-size:calc(var(--cs)*.58);line-height:1;cursor:pointer;background:linear-gradient(180deg,var(--tA),var(--tB));box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18);position:relative}
+.c.press{filter:brightness(1.25)}
+.c.o{background:var(--op);box-shadow:none;cursor:default}
+.c svg{width:72%;height:72%}
+.n1{color:#2563c9}.n2{color:#1d8a4a}.n3{color:#d0283f}.n4{color:#5b2bb3}.n5{color:#a33a10}.n6{color:#0f7c86}.n7{color:#1b1e25}.n8{color:#6b6b6b}
+.c.boom{background:var(--acc)}
+.c.wrong::after{content:"";position:absolute;inset:18%;background:linear-gradient(45deg,transparent 44%,#d0283f 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#d0283f 44% 56%,transparent 56%)}
+#hint{text-align:center;font-size:13px;opacity:.7;padding:0 10px 8px}
+.ovl{position:fixed;inset:0;background:rgba(5,20,25,.7);display:grid;place-items:center;padding:20px;z-index:5000}
+.ovl[hidden]{display:none}
+.panel{background:#fffdf8;color:#1b1e25;border-radius:18px;padding:22px;max-width:440px;width:100%;max-height:88dvh;overflow:auto;-webkit-user-select:text;user-select:text;animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(20px) scale(.96);opacity:0}}
+.panel h2{margin:0 0 6px;font-size:30px;line-height:1.05}
+.panel h3{margin:16px 0 6px;font-size:17px}
+.panel p,.panel li{font-size:16px;margin:6px 0}
+.panel ul{padding-left:20px;margin:6px 0}
+.panel .bar{margin-top:16px;justify-content:flex-end}
+.panel button{color:#1b1e25;background:#eee9df;border-color:#d9d4c7}
+.panel button.pri{background:var(--acc);border-color:var(--acc);color:#2b0e05}
+.small{font-size:13px;opacity:.7}
+.stars{display:flex;gap:6px;justify-content:center;margin:8px 0 4px}
+.stars svg{width:54px;height:54px;transform:scale(0);animation:star .4s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes star{to{transform:scale(1)}}
+.score{text-align:center;font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#123f48}
+.sub{text-align:center;font-size:14px;color:#5b6168;margin-top:2px}
+.xpbox{margin-top:14px;background:#f1ece1;border-radius:12px;padding:10px 12px}
+.xprow{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.xpbar{height:10px;border-radius:5px;background:#ddd6c8;overflow:hidden;margin-top:6px}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ffb04d);transition:width .9s ease-out}
+.got{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.got div{display:flex;gap:10px;align-items:center;background:#123f48;color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;animation:rise .35s ease-out backwards}
+.got div small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.medal{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#5a3a00;display:grid;place-items:center;font-weight:800;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.bd{border-radius:12px;padding:10px;background:#f1ece1;font-size:14px;line-height:1.25}
+.bd b{display:block;font-size:15px;margin:4px 0 2px}
+.bd.lock{opacity:.45}
+.bd .medal{width:28px;height:28px;font-size:13px}
+.lock .medal{background:#c9c2b4;color:#fff}
+.ths{display:flex;flex-wrap:wrap;gap:8px}
+.th{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;padding:8px;min-width:72px;height:auto;border-radius:12px}
+.th .sw{width:36px;height:36px;border-radius:8px}
+.th.sel{outline:3px solid var(--acc)}
+.th:disabled{opacity:.5}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}
+.kv span:nth-child(even){font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-150%);background:#fffdf8;color:#1b1e25;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:6000;transition:transform .3s}
+#toast.show{transform:translate(-50%,0)}
+.cf{position:fixed;top:-40px;width:12px;height:16px;border-radius:3px;z-index:4999;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes pop{from{transform:scale(.6)}}
+.c.o.anim{animation:pop .15s ease-out}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.c.o.anim,.panel,.got div{animation:none}.stars svg{animation:none;transform:none}.xpbar i,#lvl .xb i{transition:none}}
+</style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="top"><div><div class="brand">CyrusTech</div><h1>Mines</h1></div>
+    <div class="stats"><span id="left" aria-label="Mines left"></span><span id="time">0:00</span>
+    <button id="lvl" aria-label="Your profile"><span class="badge" id="lvn">1</span><span class="xb"><i id="lvx"></i></span></button></div></div>
+  <div class="bar">
+    <button id="new" class="pri">New</button>
+    <button id="diff">Easy</button>
+    <button id="daily">Daily</button>
+    <button id="flagbtn" aria-pressed="false">Flag</button>
+    <button id="snd" aria-label="Sound"></button>
+    <button id="help" aria-label="Help">?</button>
+  </div>
+</header>
+<div id="wrap"><div id="grid" role="grid" aria-label="Minefield"></div></div>
+<div id="hint">Tap to dig · long-press to flag · tap a number to clear around it</div>
+<div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LV=[{n:'Easy',w:9,h:9,m:10,base:100,par:45,k:2},{n:'Medium',w:16,h:16,m:40,base:400,par:180,k:3},{n:'Hard',w:30,h:16,m:99,base:1200,par:480,k:5}];
+const THEMES=[{id:'lagoon',n:'Lagoon',at:1,c:'#3d8592'},{id:'coral',n:'Coral',at:3,c:'#ff9a7d'},{id:'midnight',n:'Midnight',at:5,c:'#465a82'},{id:'mint',n:'Mint',at:8,c:'#72c7a5'},{id:'gold',n:'Gold',at:12,c:'#f4c862'}];
+const BADGES=[
+ {id:'first',n:'First clear',d:'Win any board'},
+ {id:'med',n:'Getting serious',d:'Win a Medium board'},
+ {id:'hard',n:'Mine master',d:'Win a Hard board'},
+ {id:'quick',n:'Quick hands',d:'Win Easy in under 20 seconds'},
+ {id:'three',n:'Three stars',d:'Get 3 stars on any board'},
+ {id:'allthree',n:'Star collector',d:'Get 3 stars on all three sizes'},
+ {id:'noflag',n:'No flags needed',d:'Win without placing a flag'},
+ {id:'cascade',n:'Big reveal',d:'Open 40 tiles with one tap'},
+ {id:'streak5',n:'Hot streak',d:'Win 5 games in a row'},
+ {id:'daily1',n:'Daily player',d:'Clear a daily board'},
+ {id:'daily7',n:'Week streak',d:'Clear 7 daily boards in a row'},
+ {id:'lv5',n:'Level 5',d:'Reach player level 5'},
+ {id:'lv10',n:'Level 10',d:'Reach player level 10'},
+ {id:'games50',n:'Regular',d:'Play 50 games'}];
+const FLAG='<svg viewBox="0 0 24 24"><path d="M7 3v18" stroke="#1b1e25" stroke-width="2.4" stroke-linecap="round"/><path d="M8 4l11 4.5L8 13z" fill="#ff7a59"/><path d="M4 21h8" stroke="#1b1e25" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const MINE='<svg viewBox="0 0 24 24"><g stroke="#1b1e25" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></g><circle cx="12" cy="12" r="6.5" fill="#1b1e25"/><circle cx="9.8" cy="9.8" r="1.8" fill="#fff"/></svg>';
+const STAR=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#ffc94d':'#e3ddd0'}" stroke="${on?'#e0a020':'#d0c9ba'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const SON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+const SOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+
+// ---------- saved data ----------
+function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const PROF=rd('ct-profile',{xp:0}); // shared CyrusTech player XP
+const D=Object.assign({lv:0,th:'lagoon',snd:true,best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0},rd('ct-mines',{}));
+// carry over best times from the first version
+const old=rd('ct-mines-best',null);if(old)for(const k in old)if(!D.best[k]||old[k]<D.best[k])D.best[k]=old[k];
+try{const s=+localStorage.getItem('ct-mines-lv');if(s>=0&&s<3&&!localStorage.getItem('ct-mines'))D.lv=s}catch(e){}
+function save(){wr('ct-mines',D);wr('ct-profile',PROF)}
+function lvlOf(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,cur:xp,need}}
+function today(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d)}
+
+// ---------- sound ----------
+let AC=null;
+function ac(){if(!D.snd)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,dur=.08,type='sine',vol=.15,delay=0,f2){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const S={
+ dig:()=>tone(520,.06,'triangle',.12),
+ cascade:n=>{for(let k=0;k<Math.min(6,2+n/10);k++)tone(520+k*90,.07,'triangle',.09,k*.035)},
+ flag:()=>tone(880,.09,'square',.05,0,1100),
+ unflag:()=>tone(700,.07,'square',.04,0,500),
+ boom:()=>{const a=ac();if(!a)return;const len=a.sampleRate*.5,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.5;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start();tone(110,.4,'sine',.3,0,40)},
+ win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,.22,'triangle',.14,k*.11)),
+ star:k=>tone(880+k*220,.18,'sine',.14),
+ level:()=>[784,988,1175,1568].forEach((f,k)=>tone(f,.25,'square',.06,k*.09)),
+ badge:()=>{tone(1319,.12,'sine',.12);tone(1760,.25,'sine',.12,.1)}
+};
+
+// ---------- game ----------
+let W,H,M,cells,state,flags,opened,t0,timer,flagMode=false,wide=true,daily=false,flagsUsed=0,maxCascade=0,rng=Math.random;
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h}
+function idx(x,y){return y*W+x}
+function nb(i){const x=i%W,y=(i/W)|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H)r.push(idx(a,b))}return r}
+function cur(){return daily?LV[1]:LV[D.lv]}
+
+function newGame(isDaily=false){
+  daily=isDaily;
+  const L=cur();M=L.m;
+  const r=$('wrap').getBoundingClientRect();
+  wide=daily||!(L.w!==L.h&&r.height>r.width);
+  W=wide?L.w:L.h;H=wide?L.h:L.w;
+  cells=Array.from({length:W*H},()=>({m:false,n:0,o:false,f:false}));
+  state='ready';flags=0;opened=0;flagsUsed=0;maxCascade=0;clearInterval(timer);t0=0;
+  rng=daily?mulberry(hash('ct-mines-'+today())):Math.random;
+  $('diff').textContent=LV[D.lv].n;
+  $('diff').classList.toggle('on',false);
+  $('daily').classList.toggle('on',daily);
+  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':(flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it');
+  build();stats();dailyDot();
+}
+function plant(safe){
+  const ban=new Set([safe,...nb(safe)]);
+  const pool=[];for(let i=0;i<W*H;i++)if(!ban.has(i))pool.push(i);
+  for(let k=0;k<M;k++){const j=k+Math.floor(rng()*(pool.length-k));[pool[k],pool[j]]=[pool[j],pool[k]];cells[pool[k]].m=true}
+  cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length);
+  state='play';t0=Date.now();timer=setInterval(stats,500);
+}
+function build(){
+  const g=$('grid');
+  g.style.gridTemplateColumns=`repeat(${W},var(--cs))`;
+  g.innerHTML=cells.map((c,i)=>`<div class="c" data-i="${i}" role="gridcell" aria-label="hidden"></div>`).join('');
+  size();
+}
+function size(){
+  const r=$('wrap').getBoundingClientRect();
+  const cs=Math.max(18,Math.min(48,Math.floor(Math.min((r.width-28)/W,(r.height-28)/H)-2)));
+  $('grid').style.setProperty('--cs',cs+'px');
+}
+function paint(i,anim){
+  const c=cells[i],el=$('grid').children[i];
+  el.className='c'+(c.o?' o':'')+(c.o&&c.n&&!c.m?' n'+c.n:'')+(anim?' anim':'');
+  if(c.o){el.innerHTML=c.m?MINE:(c.n||'');el.setAttribute('aria-label',c.m?'mine':(c.n?c.n+' nearby':'empty'))}
+  else{el.innerHTML=c.f?FLAG:'';el.setAttribute('aria-label',c.f?'flagged':'hidden')}
+}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function secs(){return t0?Math.floor((Date.now()-t0)/1000):0}
+function stats(){
+  $('left').innerHTML=`<span style="color:var(--acc)">⚑</span> <b>${M-flags}</b>`;
+  if(state!=='over')$('time').textContent=fmt(secs());
+}
+function header(){
+  const L=lvlOf(PROF.xp);$('lvn').textContent=L.l;$('lvx').style.width=(100*L.cur/L.need)+'%';
+  $('snd').innerHTML=D.snd?SON:SOFF;$('snd').setAttribute('aria-pressed',D.snd);
+  document.body.dataset.th=D.th;dailyDot();
+}
+function dailyDot(){$('daily').innerHTML='Daily'+(D.dDate!==today()?'<span class="dot"></span>':'')}
+function open(i){
+  const st=[i];let n=0;
+  while(st.length){
+    const k=st.pop(),c=cells[k];
+    if(c.o||c.f)continue;
+    c.o=true;opened++;n++;paint(k,true);
+    if(c.m)return lose(k);
+    if(c.n===0)nb(k).forEach(j=>{if(!cells[j].o&&!cells[j].f)st.push(j)});
+  }
+  maxCascade=Math.max(maxCascade,n);
+  n>8?S.cascade(n):S.dig();
+  if(opened===W*H-M)win();
+}
+function dig(i){
+  if(state==='over')return;
+  const c=cells[i];
+  if(state==='ready')plant(i);
+  if(c.f)return;
+  if(c.o){
+    if(!c.n)return;
+    const ns=nb(i);
+    if(ns.filter(j=>cells[j].f).length===c.n){for(const j of ns){if(!cells[j].o&&!cells[j].f){open(j);if(state==='over')return}}}
+    else ns.forEach(j=>{if(!cells[j].o&&!cells[j].f){const e=$('grid').children[j];e.classList.add('press');setTimeout(()=>e.classList.remove('press'),180)}});
+    return;
+  }
+  open(i);
+}
+function flag(i){
+  if(state==='over')return;
+  const c=cells[i];if(c.o)return;
+  c.f=!c.f;flags+=c.f?1:-1;if(c.f)flagsUsed++;paint(i);stats();
+  c.f?S.flag():S.unflag();
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+}
+
+// ---------- rewards ----------
+function award(xp){
+  const before=lvlOf(PROF.xp);PROF.xp+=xp;const after=lvlOf(PROF.xp);
+  const themes=THEMES.filter(t=>t.at>before.l&&t.at<=after.l);
+  return{before,after,up:after.l>before.l,themes};
+}
+function checkBadges(ctx){
+  const has=id=>D.badges[id],got=[];
+  const give=id=>{if(!has(id)){D.badges[id]=today();got.push(BADGES.find(b=>b.id===id))}};
+  if(ctx.won){
+    give('first');
+    if(ctx.L.n==='Medium')give('med');
+    if(ctx.L.n==='Hard')give('hard');
+    if(ctx.L.n==='Easy'&&ctx.s<20)give('quick');
+    if(ctx.stars===3)give('three');
+    if(LV.every(l=>D.stars[l.n]===3))give('allthree');
+    if(!flagsUsed)give('noflag');
+    if(D.run>=5)give('streak5');
+    if(ctx.daily)give('daily1');
+    if(D.dStreak>=7)give('daily7');
+  }
+  if(maxCascade>=40)give('cascade');
+  const lv=lvlOf(PROF.xp).l;
+  if(lv>=5)give('lv5');if(lv>=10)give('lv10');
+  if(D.played>=50)give('games50');
+  return got;
+}
+function lose(k){
+  state='over';clearInterval(timer);S.boom();
+  try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}
+  cells.forEach((c,i)=>{if(c.m&&!c.f&&!c.o){c.o=true;paint(i)}else if(c.f&&!c.m)$('grid').children[i].classList.add('wrong')});
+  $('grid').children[k].classList.add('boom');
+  const L=cur(),pct=opened/(W*H-M);
+  D.played++;D.run=0;
+  const xp=Math.max(2,Math.round(L.base/10*pct*.4));
+  const A=award(xp),got=checkBadges({won:false,L});save();
+  setTimeout(()=>{
+    show(`<h2>Boom</h2><p>That one was a mine. You cleared ${Math.round(100*pct)}% of the safe tiles in ${fmt(secs())}.</p>${xpBox(A,xp)}${gotList(got,A)}<div class="bar"><button id="cl">Look at board</button><button class="pri" id="again">Play again</button></div>`);
+    finishFx(A,got);
+  },700);
+}
+function win(){
+  state='over';clearInterval(timer);
+  const L=cur(),s=secs(),k=daily?'Daily':L.n;
+  const stars=s<=L.par?3:s<=L.par*2?2:1;
+  let score=L.base+Math.max(0,L.par*2-s)*L.k+(flagsUsed?0:L.base/4);
+  if(daily)score=Math.round(score*1.5);
+  score=Math.round(score);
+  D.played++;D.won++;D.run++;D.bestRun=Math.max(D.bestRun,D.run);
+  const recT=!daily&&(D.best[L.n]==null||s<D.best[L.n]);if(recT)D.best[L.n]=s;
+  const recS=!D.hi[k]||score>D.hi[k];if(recS)D.hi[k]=score;
+  if(!daily)D.stars[L.n]=Math.max(D.stars[L.n]||0,stars);
+  let dailyNote='';
+  if(daily&&D.dDate!==today()){
+    D.dStreak=D.dDate===yesterday()?D.dStreak+1:1;D.dDate=today();
+    dailyNote=`<p class="sub">Daily streak: <b>${D.dStreak} day${D.dStreak>1?'s':''}</b></p>`;
+  }else if(daily)dailyNote='<p class="sub">You already cleared today\'s board. This run counts for score only.</p>';
+  const xp=Math.round(score/8)+(dailyNote&&D.dDate===today()&&dailyNote.includes('streak')?25*Math.min(D.dStreak,7):0);
+  const A=award(xp),got=checkBadges({won:true,L,s,stars,daily});save();
+  cells.forEach((c,i)=>{if(c.m&&!c.f){c.f=true;flags++;paint(i)}});stats();
+  S.win();confetti();
+  show(`<h2 style="text-align:center">Cleared!</h2><div class="stars">${[0,1,2].map(i=>STAR(i<stars).replace('<svg',`<svg style="animation-delay:${.25+i*.22}s"`)).join('')}</div>
+   <div class="score" id="sc">0</div><div class="sub">${k} board · ${fmt(s)}${recS?' · <b style="color:#d0583a">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
+   ${xpBox(A,xp)}${gotList(got,A)}
+   <div class="bar"><button id="cl">Close</button><button class="pri" id="again">Play again</button></div>`);
+  [0,1,2].forEach(i=>i<stars&&setTimeout(()=>S.star(i),(250+i*220)));
+  countUp($('sc'),score);
+  finishFx(A,got);
+}
+function xpBox(A,xp){
+  const b=A.before,a=A.after;
+  return `<div class="xpbox"><div class="xprow"><span>Level ${a.l}</span><span style="color:#d0583a">+${xp} XP</span></div><div class="xpbar"><i id="xpf" data-from="${A.up?0:100*b.cur/b.need}" data-to="${100*a.cur/a.need}"></i></div><div class="small" style="margin-top:4px">${a.need-a.cur} XP to level ${a.l+1}</div></div>`;
+}
+function gotList(got,A){
+  let h='';
+  if(A.up)h+=`<div><span class="medal">${A.after.l}</span><span>Level up!<small>You reached level ${A.after.l}</small></span></div>`;
+  A.themes.forEach(t=>h+=`<div><span class="medal" style="background:${t.c}"></span><span>New tile colour: ${t.n}<small>Pick it in your profile</small></span></div>`);
+  got.forEach((b,i)=>h+=`<div style="animation-delay:${.5+i*.15}s"><span class="medal">★</span><span>${b.n}<small>${b.d}</small></span></div>`);
+  return h?`<div class="got">${h}</div>`:'';
+}
+function finishFx(A,got){
+  const f=$('xpf');if(f){f.style.transition='none';f.style.width=f.dataset.from+'%';f.offsetWidth;f.style.transition='';setTimeout(()=>f.style.width=f.dataset.to+'%',300)}
+  if(A.up)setTimeout(S.level,1000);else if(got.length)setTimeout(S.badge,1000);
+  header();
+}
+function countUp(el,to){
+  const t=performance.now(),d=900;
+  const step=n=>{const p=Math.min(1,(n-t)/d);el.textContent=Math.round(to*(1-(1-p)**3)).toLocaleString();if(p<1)requestAnimationFrame(step)};
+  matchMedia('(prefers-reduced-motion:reduce)').matches?el.textContent=to.toLocaleString():requestAnimationFrame(step);
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#ff7a59','#fffdf8','#5fc4cf','#ffc94d'];
+  for(let k=0;k<60;k++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[k%4];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+
+// ---------- dialogs ----------
+function show(html){
+  $('pan').innerHTML=html;$('dlg').hidden=false;
+  const a=$('again'),c=$('cl');
+  if(a)a.onclick=()=>{hide();newGame(daily)};
+  if(c)c.onclick=hide;
+  (a||c)&&(a||c).focus({preventScroll:true});$('pan').scrollTop=0;
+}
+function hide(){$('dlg').hidden=true}
+function profile(){
+  const L=lvlOf(PROF.xp),nbd=Object.keys(D.badges).length;
+  const st=LV.map(l=>`<span>${l.n}</span><span>${D.hi[l.n]?'★'.repeat(D.stars[l.n]||0)+' · '+fmt(D.best[l.n])+' · '+D.hi[l.n].toLocaleString():'Not won yet'}</span>`).join('');
+  show(`<h2>Level ${L.l}</h2><div class="xpbox" style="margin-top:6px"><div class="xprow"><span>${PROF.xp.toLocaleString()} XP</span><span>${L.need-L.cur} to level ${L.l+1}</span></div><div class="xpbar"><i style="width:${100*L.cur/L.need}%"></i></div></div>
+  <h3>Tile colour</h3><div class="ths">${THEMES.map(t=>`<button class="th${D.th===t.id?' sel':''}" data-th="${t.id}" ${L.l<t.at?'disabled':''}><span class="sw" style="background:${t.c}"></span>${L.l<t.at?'Level '+t.at:t.n}</button>`).join('')}</div>
+  <h3>Your records</h3><div class="kv"><span>Played / won</span><span>${D.played} / ${D.won}</span><span>Win streak (best)</span><span>${D.run} (${D.bestRun})</span><span>Daily streak</span><span>${D.dDate===today()||D.dDate===yesterday()?D.dStreak:0} day(s)</span><span>Daily high score</span><span>${(D.hi.Daily||0).toLocaleString()}</span>${st}</div>
+  <p class="small">Sizes show stars, best time and high score.</p>
+  <h3>Badges ${nbd}/${BADGES.length}</h3><div class="grid2">${BADGES.map(b=>`<div class="bd${D.badges[b.id]?'':' lock'}"><span class="medal">★</span><b>${b.n}</b>${b.d}</div>`).join('')}</div>
+  <p class="small">Everything stays on this device. No account, no ads, no payments.</p><div class="bar"><button class="pri" id="cl">Done</button></div>`);
+  $('pan').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{D.th=b.dataset.th;save();header();profile()});
+}
+function help(){
+  show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
+  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
+  <p class="small">Free from CyrusTech. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
+}
+
+// ---------- input ----------
+let press=null;
+const g=$('grid');
+g.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.c');if(!el||e.button===2)return;
+  ac();
+  const i=+el.dataset.i;
+  press={i,x:e.clientX,y:e.clientY,long:false,el};
+  el.classList.add('press');
+  press.t=setTimeout(()=>{if(press&&press.i===i){press.long=true;el.classList.remove('press');flagMode?dig(i):flag(i)}},380);
+});
+function cancel(){if(press){clearTimeout(press.t);press.el.classList.remove('press');press=null}}
+g.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12)cancel()});
+g.addEventListener('pointerup',()=>{
+  if(!press)return;const p=press;cancel();
+  if(p.long)return;
+  if(flagMode&&!cells[p.i].o)flag(p.i);else dig(p.i);
+});
+g.addEventListener('pointercancel',cancel);
+g.addEventListener('contextmenu',e=>{e.preventDefault();const el=e.target.closest('.c');if(el&&e.pointerType!=='touch')flag(+el.dataset.i)});
+
+$('new').onclick=()=>newGame(false);
+$('diff').onclick=()=>{D.lv=(D.lv+1)%3;save();newGame(false);toast(LV[D.lv].n+' · '+LV[D.lv].w+'×'+LV[D.lv].h+' · '+LV[D.lv].m+' mines')};
+$('daily').onclick=()=>{newGame(true);toast(D.dDate===today()?'Daily cleared already · play for score':'Daily board · '+today())};
+$('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);if(!daily)$('hint').textContent=flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it'};
+$('snd').onclick=()=>{D.snd=!D.snd;save();header();if(D.snd)S.flag()};
+$('lvl').onclick=profile;
+$('help').onclick=help;
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();if((e.key==='f'||e.key==='F')&&$('dlg').hidden)$('flagbtn').click()});
+const ro=new ResizeObserver(()=>{
+  if(!cells)return;
+  const r=$('wrap').getBoundingClientRect(),L=cur();
+  const want=daily||!(L.w!==L.h&&r.height>r.width);
+  if(want!==wide&&state==='ready')newGame(daily);else size();
+});
+ro.observe($('wrap'));
+header();newGame(false);
+}
+</script>
+</body>
+</html>
