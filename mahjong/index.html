@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Mahjong">
 <meta name="theme-color" content="#15254d">
 <title>CyrusTech Mahjong</title>
-<meta name="claude:search" content="A free, ad-free mahjong tile matching solitaire game with original tile art. Match pairs of free tiles to clear the board. Every deal can be cleared. Illustrated ivory tiles on a moonlit teal table with lanterns. A 40 level journey, eight layouts, three difficulty levels, an optional timer, scores, combos, stars, XP levels, badges, a daily challenge with a streak, and unlockable tile and table styles. Sized for phones.">
+<meta name="claude:search" content="A free, ad-free mahjong tile matching solitaire game with original tile art. Match pairs of free tiles to clear the board. Every deal can be cleared. Illustrated ivory tiles on a moonlit midnight navy table with gold accents and lanterns, soft chime sounds with a mute button. A 40 level journey, eight layouts, three difficulty levels, an optional timer, scores, combos, stars, XP levels, badges, a daily challenge with a streak, and unlockable tile and table styles. Sized for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -45,7 +45,8 @@ button.pri{background:linear-gradient(180deg,#ffd36b,var(--acc) 55%,#d99a1e);bor
 #lvl svg{fill:#3a2100;stroke:none}
 #help,#mute{width:40px;padding:0;justify-content:center}
 #mute.off{color:#ffe08a;border-color:rgba(245,185,66,.5)}
-@media(max-width:400px){.bar button .lb{display:none}.bar button{padding:0 12px}#lvl .lb{display:inline}}
+@media(max-width:400px){.bar{gap:4px}.bar button .lb{display:none}.bar button{padding:0 10px}#lvl .lb{display:inline}#help,#mute{width:36px;padding:0}}
+@media(max-width:375px){#lvl svg{display:none}.bar button{padding:0 9px}}
 #board{position:relative;flex:1;width:100%;max-width:1100px;margin:0 auto;overflow:hidden}
 .t{position:absolute;left:0;top:0;width:calc(var(--tw) - 1px);height:calc(var(--th) - 1px);border-radius:var(--tr);cursor:pointer;
  background:radial-gradient(130% 90% at 22% 10%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 52%),linear-gradient(158deg,var(--f1) 0%,var(--f2) 100%);
