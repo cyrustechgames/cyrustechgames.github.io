@@ -594,8 +594,8 @@ const ACCV={great:100,best:100,good:88,inacc:65,mistake:40,blunder:10};
 function tagOf(r){const d=r.best-r.mine;return r.isBest?(r.best-r.second>=150&&r.best<5e4?'great':'best'):d<=40?'good':d<=110?'inacc':d<=280?'mistake':'blunder'}
 function showTag(sq,k){const i=SQ.findIndex(e=>+e.dataset.sq===sq);if(i<0)return;const e=document.createElement('div');e.className='tag';e.textContent=TAGS[k][0];e.style.background=TAGS[k][1];
   const sz=board.clientWidth/8;e.style.left=((i&7)+.5)*sz+'px';e.style.top=((i>>3)+.15)*sz+'px';board.appendChild(e);setTimeout(()=>e.remove(),1600)}
-function arrow(f,t){const a=$('arrow');if(f<0){a.hidden=true;return}const c=x=>{const v=G.flip?63-x:x;return[(v&7)+.5,(v>>3)+.5]},A=c(f),B=c(t),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),k=(L-.38)/L;
-  const l=$('arl');l.setAttribute('x1',A[0]);l.setAttribute('y1',A[1]);l.setAttribute('x2',A[0]+dx*k);l.setAttribute('y2',A[1]+dy*k);a.hidden=false}
+function arrow(f,t){const a=$('arrow');if(f<0){a.setAttribute('hidden','');return}const c=x=>{const v=G.flip?63-x:x;return[(v&7)+.5,(v>>3)+.5]},A=c(f),B=c(t),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),k=(L-.38)/L;
+  const l=$('arl');l.setAttribute('x1',A[0]);l.setAttribute('y1',A[1]);l.setAttribute('x2',A[0]+dx*k);l.setAttribute('y2',A[1]+dy*k);a.removeAttribute('hidden')}
 const LESSONS=[
  {t:'The rook',txt:'The rook moves in straight lines: up, down, left or right, as far as it likes. Capture both black pawns.',fen:'k7/8/8/p6p/8/8/8/R3K3 w - - 0 1',g:'cap'},
  {t:'The bishop',txt:'The bishop moves diagonally, any distance. It always stays on squares of one colour. Capture both pawns.',fen:'k7/2p5/8/8/5p2/8/3B4/4K3 w - - 0 1',g:'cap'},

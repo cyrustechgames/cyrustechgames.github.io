@@ -208,6 +208,8 @@ function dig(o, d, acc){
   for(const [k,v] of Object.entries(o)){
     const kl=k.toLowerCase();
     if(kl==='xp'&&typeof v==='number')acc.xp=Math.max(acc.xp,v);
+    else if(d===0&&(kl==='played'||kl==='games')&&typeof v==='number')acc.played_n=Math.max(acc.played_n,v);
+    else if(d===0&&(kl==='wins'||kl==='won'||kl==='total')&&typeof v==='number')acc.wins=Math.max(acc.wins,v);
     else if((kl==='badges'||kl==='achievements')&&v&&typeof v==='object'){
       const names=Array.isArray(v)?v.filter(x=>typeof x==='string'):Object.keys(v).filter(x=>v[x]);
       names.forEach(n=>acc.badges.add(n));
@@ -217,7 +219,7 @@ function dig(o, d, acc){
   }
 }
 function gameStats(g){
-  const acc={xp:0,badges:new Set(),streak:0,played:false};
+  const acc={xp:0,badges:new Set(),streak:0,played:false,played_n:0,wins:0};
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
     if(!g.keys.some(t=>k===t||(t.endsWith('*')&&k.startsWith(t.slice(0,-1)))))continue;
@@ -229,20 +231,20 @@ function gameStats(g){
 function hub(){try{return JSON.parse(localStorage.getItem('cyrustech.hub.v1'))||{}}catch(e){return{}}}
 const pretty = s => s.replace(/[_-]/g,' ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
 function render(){
-  let total=0,badges=0,played=0,best=0;const per={};
-  for(const g of GAMES){if(!g.ready)continue;const s=gameStats(g);per[g.id]=s;total+=s.xp;badges+=s.badges.size;best=Math.max(best,s.streak);if(s.played||s.xp)played++}
+  let total=0,badges=0,played=0,best=0,games=0,wins=0;const per={};
+  for(const g of GAMES){if(!g.ready)continue;const s=gameStats(g);per[g.id]=s;total+=s.xp;badges+=s.badges.size;best=Math.max(best,s.streak);games+=s.played_n;wins+=s.wins;if(s.played||s.xp)played++}
   const L=lvInfo(total);
   document.getElementById('lv').textContent=L.l;
   document.getElementById('ring').style.setProperty('--p',(L.into/L.next*100).toFixed(1)+'%');
   document.getElementById('ptitle').textContent='Player level '+L.l;
   const RANKS=['Rookie','Rookie','Apprentice','Apprentice','Challenger','Challenger','Expert','Expert','Master','Master','Grandmaster'];document.getElementById('rank').textContent=RANKS[Math.min(L.l,10)]+(L.l>10?' '+(L.l-10):'');
-  document.getElementById('pstats').textContent=total?`${total.toLocaleString()} XP · ${played} game${played==1?'':'s'} played · ${badges} badge${badges==1?'':'s'}${best?' · best daily streak '+best:''} · ${L.next-L.into} XP to level ${L.l+1}`:'Play any game to start earning XP.';
+  document.getElementById('pstats').textContent=total?`${total.toLocaleString()} XP${games?` · ${games} rounds played`:''}${wins?` · ${wins} won`:''} · ${badges} badge${badges==1?'':'s'}${best?' · best daily streak '+best:''} · ${L.next-L.into} XP to level ${L.l+1}`:'Play any game to start earning XP.';
   const grid=document.getElementById('grid');grid.innerHTML='';
   GAMES.forEach((g,i)=>{
     const a=document.createElement('a');a.className='game'+(g.ready?'':' soon');
     if(g.ready)a.href=g.slug+'/';
     const s=per[g.id];
-    const meta=!g.ready?'':s&&s.xp?`${s.xp.toLocaleString()} XP · ${s.badges.size} badge${s.badges.size==1?'':'s'}`:s&&s.played?'In progress':'New';
+    const meta=!g.ready?'':s&&(s.xp||s.played_n)?[s.played_n?`${s.played_n} played`:'',s.wins?`${s.wins} won`:'',s.xp?`${s.xp.toLocaleString()} XP`:''].filter(Boolean).join(' · '):s&&s.played?'In progress':'New';
     const t=TINT[g.id]||[];if(t[0]){a.style.setProperty('--c1',t[0]);a.style.setProperty('--c2',t[1])}a.style.animationDelay=(i*60)+'ms';
     a.innerHTML=`<div class="art">${ART[g.id]||''}</div><div class="info"><h3>${g.name}</h3><p>${g.blurb}</p><div class="row"><span class="meta">${meta}</span><span class="play">Play</span></div></div>${g.ready?'':'<span class="ribbon">Soon</span>'}`;
     grid.appendChild(a);
