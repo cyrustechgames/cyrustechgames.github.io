@@ -478,12 +478,12 @@ function build(){
 }
 function layout(){
   if(!G)return;
-  const W=board.clientWidth,H=board.clientHeight,pad=10,k=.13,R=1.3;
+  const W=board.clientWidth,top=PR.timer&&S&&!S.zen?50:0,H=board.clientHeight-top,pad=10,k=.13,R=1.3;
   let tw=Math.min((W-2*pad)/(G.cols+(G.mz+1)*k),(H-2*pad)/(G.rows*R+(G.mz+1)*k),96);
   tw=Math.max(14,Math.floor(tw));
   const th=Math.round(tw*R),d=Math.max(2,Math.round(tw*k));
   const totW=G.cols*tw+(G.mz+1)*d,totH=G.rows*th+(G.mz+1)*d;
-  L={tw,th,d,ox:Math.round((W-totW)/2+G.mz*d),oy:Math.round((H-totH)/2+G.mz*d)};
+  L={tw,th,d,ox:Math.round((W-totW)/2+G.mz*d),oy:Math.round(top+(H-totH)/2+G.mz*d)};
   const st=board.style;st.setProperty('--tw',tw+'px');st.setProperty('--th',th+'px');st.setProperty('--e',d+'px');st.setProperty('--tr',Math.max(3,Math.round(tw*.12))+'px');
   G.P.forEach(([x,y,z],i)=>{const e=els[i];e.style.left=(L.ox+x/2*tw-z*d)+'px';e.style.top=(L.oy+y/2*th-z*d)+'px'});
   render();
@@ -695,7 +695,7 @@ function loadPF(){try{PF=JSON.parse(localStorage.getItem(PFK))||{}}catch(e){PF={
 function setPF(patch,del=[]){let cur={};try{cur=JSON.parse(localStorage.getItem(PFK))||{}}catch(e){}
   Object.assign(cur,patch);del.forEach(k=>delete cur[k]);PF=cur;try{localStorage.setItem(PFK,JSON.stringify(cur))}catch(e){}syncPF();applyPrefs()}
 function savePF(){setPF(PF)}
-function syncPF(){PR.sound=PF.mute!==undefined?!PF.mute:PR.sound;PR.music=!!PF.music;PR.timer=!!PF.timer}
+function syncPF(){const t0=PR.timer;PR.sound=PF.mute!==undefined?!PF.mute:PR.sound;PR.music=!!PF.music;PR.timer=!!PF.timer;if(t0!==PR.timer&&typeof G!=='undefined'&&G)setTimeout(layout,0)}
 const RW=()=>PF.rewards!==false;
 const motionMQ=matchMedia('(prefers-reduced-motion: reduce)');
 const RM=()=>PF.reduceMotion!==undefined?!!PF.reduceMotion:motionMQ.matches;

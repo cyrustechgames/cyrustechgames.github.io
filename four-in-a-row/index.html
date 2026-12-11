@@ -164,7 +164,7 @@ button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-color:
 #bokeh i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(110,150,255,.2),transparent 70%);animation:drift linear infinite}
 @keyframes drift{from{transform:translateY(20vh)}to{transform:translateY(-120vh)}}
 header,#wrap{position:relative;z-index:1}
-#menu{position:fixed;inset:0;z-index:4500;overflow:auto;background:inherit;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .35s}
+#menu{position:fixed;inset:0;z-index:4500;overflow:auto;background:inherit;padding:calc(env(safe-area-inset-top) + 62px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .35s}
 #menu.hide{opacity:0;transform:scale(1.04);pointer-events:none}
 #menu[hidden]{display:none}
 .mwrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
@@ -196,6 +196,7 @@ header,#wrap{position:relative;z-index:1}
 
 :root[data-norw] #lvl,:root[data-norw] #mp,:root[data-norw] .rwline,:root[data-norw] .card .pips{display:none}
 :root[data-rm] .d.drop{animation:fade .25s ease-out!important}@keyframes fade{from{opacity:0}}
+.mbrand{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);margin:0;z-index:2}
 .vsel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .vsel button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;height:auto;min-height:54px;text-align:left;border-radius:14px}
 .vsel button b{font-size:15px}.vsel button span{font-size:12px;font-weight:400;opacity:.8}
@@ -635,7 +636,7 @@ function logoSVG(){const d=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${
   ${[0,1,2].map(i=>`<circle cx="${22+i*28}" cy="46" r="10" fill="#030712"/><circle cx="${22+i*28}" cy="72" r="10" fill="#030712"/>`).join('')}
   ${d(22,72,'#f5b942')}${d(50,72,'#fffdf8')}${d(78,72,'#f5b942')}${d(50,46,'#f5b942')}${d(30,14,'#fffdf8')}${d(70,10,'#3b6cff')}</svg>`}
 function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves>0,done=P.daily.last===today();
-  m.innerHTML=`<button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><div class="brand">CyrusTech</div><h2>Four in a Row</h2><div class="small rwline" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
+  m.innerHTML=`<div class="brand mbrand">CyrusTech</div><button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><h2>Four in a Row</h2><div class="small rwline" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
    ${inGame?`<button class="pri" id="cont">Continue game</button>`:''}
    <div class="mlabel">Board</div><div class="opts vsel">${Object.entries(VARS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${(cfg.v||'classic')===k}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
    <div class="mlabel">Play the computer</div>

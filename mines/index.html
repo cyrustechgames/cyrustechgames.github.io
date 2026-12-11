@@ -252,6 +252,8 @@ body.light{--ink:#15254d;background:radial-gradient(900px 500px at 15% -10%,rgba
 .rm .c,.rm button{transition:none}
 .norw #lvl,.norw .lvcard{display:none}
 .hl{color:#ffe08a}.light .hl{color:#b07812}
+#home .brand.hb{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);z-index:4600;margin:0}
+.brand2{font-size:15px;font-weight:600;color:var(--acc);letter-spacing:.02em}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -690,7 +692,7 @@ function home(){
   const h=$('home'),L=lvlOf(PROF.xp),ds=D.dDate===today()||D.dDate===yesterday()?D.dStreak:0;
   const card=(l,i)=>`<button class="mode" data-m="${i}"><b>${l.n}</b><span>${l.w}×${l.h} · ${l.m} mines</span><span>${D.hi[l.n]?'Best '+D.hi[l.n].toLocaleString():'Not won yet'}</span><span class="st">${'★'.repeat(D.stars[l.n]||0)}${'☆'.repeat(3-(D.stars[l.n]||0))}</span></button>`;
   h.innerHTML=`<div class="hm">${document.querySelector('.logo').outerHTML.replace('class="logo"','class="heroMine"')}
-  <div style="text-align:center"><div class="brand">CyrusTech</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
+  <div class="brand hb">CyrusTech</div><div style="text-align:center"><div class="brand2">CyrusTech</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
   <div class="lvcard"><span class="badge">${L.l}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Level ${L.l}</span><span style="opacity:.75;font-weight:400">${L.need-L.cur} XP to next</span></div><div class="xb"><i style="width:${100*L.cur/L.need}%"></i></div></div></div>
   <div class="modes">${LV.map(card).join('')}<button class="mode dly" data-m="d"><b>Daily</b><span>${today()}</span><span>${D.dDate===today()?'Cleared today':'New board waiting'}</span><span class="st">${ds?ds+' day streak':'Start a streak'}</span></button></div>
   <div class="hrow"><button id="hs">Settings</button><button id="hp">Profile</button><button id="hh">How to play</button></div>
