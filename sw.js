@@ -3,7 +3,7 @@ const VERSION = '9098822037';
 const CACHE = 'cyrustech-' + VERSION;
 const FILES = ["./", "index.html", "hub.js", "manifest.webmanifest", "solitaire/", "solitaire/index.html", "sudoku/", "sudoku/index.html", "mines/", "mines/index.html", "mahjong/", "mahjong/index.html", "snake/", "snake/index.html", "chess/", "chess/index.html", "draughts/", "draughts/index.html", "four-in-a-row/", "four-in-a-row/index.html", "why-free.html", "prefs.js", "settings.html", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cyrustech-') && k !== CACHE && k !== 'cyrustech-fonts').map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -23,7 +23,9 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // Pages and files: network first so updates arrive, saved copy when offline.
-  e.respondWith(fetch(req).then(r => {
+  // Always revalidate with the server so new game versions arrive straight away (GitHub Pages caches for 10 minutes).
+  const fresh = req.mode === 'navigate' || /\.(html|js|webmanifest|json)$|\/$/.test(url.pathname);
+  e.respondWith(fetch(fresh ? new Request(req, { cache: 'no-cache' }) : req).then(r => {
     if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match(new URL('./', self.registration.scope).href))));
