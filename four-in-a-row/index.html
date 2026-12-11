@@ -645,7 +645,7 @@ function undo(){if(!hist.length||S.over||S.daily||S.mode==='puzzle')return;clear
 // ---------- hint ----------
 function hint(){if(S.over||isCpuTurn()||thinking||S.daily)return;
   let m;const g=S.g.map(a=>a.slice());
-  if(S.mode==='puzzle'){for(const c of ORDER){const r=height(g,c);if(r>=H)continue;g[c][r]=0;const w=winAt(g,c,r)||defended(g,0,S.pz.left-1);g[c][r]=-1;if(w){m={c,t:0};break}}}
+  if(S.mode==='puzzle'){for(const c of ORDER){const r=height(g,c);if(r>=H)continue;g[c][r]=0;const w=winAt(g,c,r)||(S.pz.left>1&&defended(g,0,S.pz.left-1));g[c][r]=-1;if(w){m={c,t:0};break}}}
   else m=pickMove(deep(g,S.turn,S.rule,S.anv.slice(),700,12).choice);
   if(!m)return;S.hints=(S.hints||0)+1;save();
   const b=$('hit').children[m.c];b.classList.add('hinted');showGhost(m.c);
@@ -715,7 +715,7 @@ function replayStart(){if(!S.over||!S.ml||!S.ml.length)return;closeDlg();replayi
     let prev=val(0);
     for(let k=0;k<ml.length&&Date.now()-t0<2500;k++){const mover=(first+k)%2;const nx=val(k+1);
       if(mover!==winner){const j=Math.min(nx,100000)-Math.max(prev,-100000);if(j>bestJ){bestJ=j;rp.key=k}}prev=nx}}
-  $('rbar').hidden=false;document.body.classList.add('replaying');showReplay();}
+  $('rbar').hidden=false;$('ghost').hidden=true;document.body.classList.add('replaying');showReplay();}
 function showReplay(){const {g}=rp.pos(rp.k),k=rp.k;const mv=k?rp.ml[k-1]:null;
   let last=null;if(mv&&mv[1]!==1){const gg=g;last=[mv[0],mv[1]===2?0:height(gg,mv[0])-1]}
   paint(g,last,true,k===rp.n&&S.over&&S.over.cells?S.over.cells:null,mv&&mv[1]===1?mv[0]:null,last);

@@ -210,6 +210,7 @@ function dig(o, d, acc){
     if(kl==='xp'&&typeof v==='number')acc.xp=Math.max(acc.xp,v);
     else if(d===0&&(kl==='played'||kl==='games')&&typeof v==='number')acc.played_n=Math.max(acc.played_n,v);
     else if(d===0&&(kl==='wins'||kl==='won'||kl==='total')&&typeof v==='number')acc.wins=Math.max(acc.wins,v);
+    else if(d===0&&(kl==='wins'||kl==='won')&&Array.isArray(v)&&v.every(x=>typeof x==='number'))acc.wins=Math.max(acc.wins,v.reduce((a,b)=>a+b,0));
     else if((kl==='badges'||kl==='achievements'||kl==='ach')&&v&&typeof v==='object'){
       const names=Array.isArray(v)?v.filter(x=>typeof x==='string'):Object.keys(v).filter(x=>v[x]);
       names.forEach(n=>acc.badges.add(n));
