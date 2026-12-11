@@ -119,7 +119,80 @@ button.pri{background:linear-gradient(#ff9a7e,#ff7a59 50%,#e8603f);border-color:
 @keyframes fall{to{transform:translateY(112vh) translateX(var(--dx))}}
 .float{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-size:28px;font-weight:800;color:var(--acc);text-shadow:0 2px 8px rgba(0,0,0,.5);z-index:6;pointer-events:none;animation:rise 1.4s ease-out forwards}
 @keyframes rise{to{transform:translate(-50%,-80px);opacity:0}}
-@media (prefers-reduced-motion:reduce){#winsvg .ln{stroke-dashoffset:0}.d.drop,.d.hl,#ghost,#winsvg *,.panel,.stars b,.float{animation:none}#ghost,#toast,.xpb i,#lvl .fill{transition:none}.cf{display:none}}
+</style><style>
+#vs{position:relative;z-index:1;width:100%;max-width:640px;margin:4px auto 0;padding:0 10px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.side{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:16px;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);transition:box-shadow .3s,background .3s;position:relative}
+.side.r{flex-direction:row-reverse;text-align:right}
+.side.on{background:linear-gradient(rgba(255,122,89,.28),rgba(255,122,89,.08));box-shadow:0 0 0 2px rgba(255,122,89,.7),0 0 18px rgba(255,122,89,.35)}
+.av{width:40px;height:40px;flex:none;display:grid;place-items:center}
+.av svg{width:100%;height:100%;overflow:visible}
+.av .dot{width:34px;height:34px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.4),0 3px 6px rgba(0,0,0,.3)}
+.who{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.who b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{font-size:12px;opacity:.75;white-space:nowrap}
+.who em{font-style:normal;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.side .sc{margin-left:auto;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.side.r .sc{margin-left:0;margin-right:auto}
+#status{font-size:13px;font-weight:600;text-align:center;opacity:.9;max-width:110px;line-height:1.2}
+#sub{position:relative;z-index:1;text-align:center;font-size:13px;opacity:.75;min-height:18px;margin-top:2px}
+.bub{position:absolute;top:calc(100% + 6px);right:6px;background:#fffdf8;color:#1b1e25;font-size:13px;font-weight:600;padding:5px 10px;border-radius:12px;white-space:nowrap;z-index:20;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:bub .3s cubic-bezier(.3,1.6,.5,1)}
+.bub::before{content:"";position:absolute;top:-6px;right:18px;border:6px solid transparent;border-top:0;border-bottom-color:#fffdf8}
+@keyframes bub{from{transform:scale(.4);opacity:0}}
+.bot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bot .ant{transform-box:fill-box;transform-origin:bottom;animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.think .bot{animation:hop .5s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-3px)}}
+#fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+.puff{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);animation:puff .5s ease-out forwards}
+@keyframes puff{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.thud{animation:thud .18s ease-out}
+@keyframes thud{40%{transform:translateY(calc(var(--bw)*.006))}}
+.shake{animation:shake .5s ease-in-out}
+@keyframes shake{20%{transform:translate(-5px,2px) rotate(-.6deg)}40%{transform:translate(5px,-2px) rotate(.6deg)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.d.out{animation:out .55s cubic-bezier(.5,0,1,.6) var(--dl,0s) forwards}
+@keyframes out{to{transform:translateY(calc(var(--bw)*1.1)) rotate(var(--rot,20deg))}}
+#game.enter{animation:enter .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes enter{from{transform:translateY(40px) scale(.94);opacity:0}}
+#flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,240,200,.55),transparent 70%);pointer-events:none;opacity:0;z-index:4000}
+#flash.go{animation:flash .6s ease-out}
+@keyframes flash{15%{opacity:1}}
+#bokeh{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#bokeh i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(160,235,240,.22),transparent 70%);animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(20vh)}to{transform:translateY(-120vh)}}
+header,#wrap{position:relative;z-index:1}
+#menu{position:fixed;inset:0;z-index:4500;overflow:auto;background:inherit;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;align-items:center;transition:opacity .35s,transform .35s}
+#menu.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+#menu[hidden]{display:none}
+.mwrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.logo{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+.logo svg{width:92px;height:84px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+.logo h2{margin:0;font-size:38px;line-height:1;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mlabel{font-size:14px;font-weight:600;opacity:.75;margin:6px 2px -4px}
+.bots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;min-height:0;height:auto;border-radius:18px;text-align:center;position:relative}
+.card svg{width:64px;height:64px;overflow:visible}
+.card b{font-size:17px}.card span{font-size:12px;opacity:.8;font-weight:400;line-height:1.2}
+.card .pips{color:#f5b301;font-size:13px;letter-spacing:1px}
+.card.sel{box-shadow:0 0 0 2px var(--acc),0 0 20px rgba(255,122,89,.35);background:linear-gradient(rgba(255,122,89,.25),rgba(255,122,89,.06))}
+.wide{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;text-align:left;min-height:64px;height:auto}
+.wide .ic{width:46px;height:46px;flex:none;display:grid;place-items:center}
+.wide div{display:flex;flex-direction:column;gap:2px}.wide b{font-size:17px}.wide span{font-size:13px;opacity:.8;font-weight:400}
+.wide .go{margin-left:auto;font-size:22px;opacity:.7}
+#cont{min-height:54px;font-size:18px;border-radius:16px}
+.mfoot{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.ribbon{position:relative;margin:-38px auto 10px;width:max-content;max-width:100%;padding:10px 34px;color:#fff;font-size:26px;font-weight:800;line-height:1.1;text-align:center;background:linear-gradient(#ff9a7e,#ff7a59 50%,#e05a39);border-radius:8px;box-shadow:0 6px 0 #b8432a,0 12px 22px rgba(0,0,0,.3);text-shadow:0 2px 0 rgba(0,0,0,.2);animation:rib .5s cubic-bezier(.3,1.5,.5,1)}
+.ribbon.lose{background:linear-gradient(#6f8d94,#557178 50%,#435c62);box-shadow:0 6px 0 #2f4449,0 12px 22px rgba(0,0,0,.3)}
+.ribbon.draw{background:linear-gradient(#3cc6d8,#1fa5b8 50%,#15899a);box-shadow:0 6px 0 #0c6370,0 12px 22px rgba(0,0,0,.3)}
+@keyframes rib{from{transform:scale(.3) rotate(-6deg);opacity:0}}
+.panel.end{margin-top:30px;text-align:center;overflow:visible}
+.panel.end .stars{text-align:center;font-size:52px}
+.panel.end .pts{text-align:left}
+.endbot{display:flex;justify-content:center;margin:-2px 0 4px}.endbot svg{width:70px;height:70px}
+.big{font-size:44px;font-weight:800;color:#c84a2c;line-height:1;font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:reduce){#bokeh,.puff{display:none}.thud,.shake,#game.enter,.d.out,.bot *,.think .bot,.ribbon,.bub{animation:none!important}#winsvg .ln{stroke-dashoffset:0}.d.drop,.d.hl,#ghost,#winsvg *,.panel,.stars b,.float{animation:none}#ghost,#toast,.xpb i,#lvl .fill{transition:none}.cf{display:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -131,13 +204,15 @@ button.pri{background:linear-gradient(#ff9a7e,#ff7a59 50%,#e8603f);border-color:
   <div class="bar">
     <button id="new">New</button>
     <button id="undo">Undo</button>
-    <button id="mode">Medium</button>
+    <button id="mode">Menu</button>
     <button id="daily">Daily</button>
     <button id="snd" class="ib" aria-label="Sound on" title="Sound">♪</button>
   </div>
 </header>
+<div id="vs"><div class="side" id="s0"><div class="av" id="av0"></div><div class="who"><b id="nm0">You</b><span id="lv0"></span></div><div class="sc" id="sc0">0</div></div>
 <div id="status" aria-live="polite"></div>
-<div id="tally"></div>
+<div class="side r" id="s1"><div class="av" id="av1"></div><div class="who"><b id="nm1">Nova</b><span id="lv1"></span></div><div class="sc" id="sc1">0</div></div></div>
+<div id="sub"></div>
 <div id="wrap">
   <div id="game">
     <div id="aim"><div id="ghost" hidden></div></div>
@@ -158,11 +233,14 @@ button.pri{background:linear-gradient(#ff9a7e,#ff7a59 50%,#e8603f);border-color:
         <g id="rims"></g>
       </svg>
       <div id="marks"></div>
+      <div id="fx"></div>
       <div id="hit" role="group" aria-label="Columns"></div>
     </div>
     <div id="stand"></div>
   </div>
 </div>
+<div id="bokeh"></div><div id="flash"></div>
+<div id="menu" hidden></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 
@@ -171,6 +249,22 @@ button.pri{background:linear-gradient(#ff9a7e,#ff7a59 50%,#e8603f);border-color:
 const W=7,H=6,KEY='ct-four-v1',PKEY='ct-four-prog-v1';
 const $=id=>document.getElementById(id);
 const NAMES=['Coral','Cream'],LEVELS=['Easy','Medium','Hard'];
+const BOTS=[{n:'Pip',d:'Still learning',c1:'#8ff0bd',c2:'#2fb175'},{n:'Nova',d:'Plays smart',c1:'#ffb39d',c2:'#e0583a'},{n:'Titan',d:'Thinks far ahead',c1:'#b9a6ff',c2:'#5a3cc9'}];
+let gid=0;
+function botSVG(k,mood){const b=BOTS[k],id='bg'+(gid++);
+  const mouth=mood==='happy'?'M25 44 Q32 51 39 44':mood==='sad'?'M25 48 Q32 42 39 48':'M26 46 L38 46';
+  const head=k===0?`<circle cx="32" cy="36" r="22" fill="url(#${id})"/>`:k===1?`<rect x="10" y="16" width="44" height="40" rx="14" fill="url(#${id})"/>`:`<path d="M14 18 L50 18 L58 34 L50 58 L14 58 L6 34 Z" fill="url(#${id})" stroke-linejoin="round"/>`;
+  const ant=k===2?`<g class="ant"><path d="M20 18 L14 4" stroke="${b.c2}" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="4" r="4" fill="#ffd36e"/></g><g class="ant"><path d="M44 18 L50 4" stroke="${b.c2}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="4" r="4" fill="#ffd36e"/></g>`
+     :`<g class="ant"><path d="M32 ${k?16:14} L32 3" stroke="${b.c2}" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="4" r="5" fill="${k?'#ffd36e':'#fff'}"/></g>`;
+  const eyeC=k===2?'#ffd36e':'#9ff6ff';
+  return `<svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${b.c1}"/><stop offset="1" stop-color="${b.c2}"/></radialGradient></defs>
+   ${ant}${head}<rect x="17" y="27" width="30" height="24" rx="9" fill="#10262c"/><rect x="17" y="27" width="30" height="6" rx="3" fill="#fff" opacity=".08"/>
+   <ellipse class="eye" cx="26" cy="36" rx="3.6" ry="4.2" fill="${eyeC}"/><ellipse class="eye" cx="38" cy="36" rx="3.6" ry="4.2" fill="${eyeC}"/>
+   <path d="${mouth}" stroke="${eyeC}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+   <circle cx="9" cy="38" r="4" fill="${b.c2}"/><circle cx="55" cy="38" r="4" fill="${b.c2}"/></svg>`;}
+function say(t){const s1=$('s1');s1.querySelectorAll('.bub').forEach(e=>e.remove());if(S.mode!=='cpu')return;const e=document.createElement('div');e.className='bub';e.textContent=t;s1.appendChild(e);setTimeout(()=>e.remove(),2400)}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 // ---------- rewards data ----------
@@ -235,7 +329,9 @@ const SFX={
  star:(i)=>tone(880+i*220,0,.25,'triangle',.14),
  level:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.3,'square',.07)),
  badge:()=>{tone(988,0,.15,'triangle',.15);tone(1319,.12,.35,'triangle',.15)},
- tick:()=>tone(660,0,.04,'sine',.05)
+ tick:()=>tone(660,0,.04,'sine',.05),
+ whoosh:()=>{for(let i=0;i<6;i++)tone(200+Math.random()*120,i*.05,.12,'square',.03,90)},
+ count:()=>tone(1200,0,.03,'sine',.04)
 };
 
 // ---------- board ----------
@@ -325,33 +421,46 @@ function render(anim){
   $('undo').disabled=!hist.length||thinking||!!S.over||!!S.daily;
   [...$('hit').children].forEach((b,c)=>b.disabled=!!S.over||height(S.g,c)>=H||isCpuTurn());
 }
-function status(){let dot='',txt;
-  if(S.over){if(S.over.p===-1)txt='Draw. The board is full.';else{dot=S.over.p;txt=S.mode==='cpu'?(S.over.p===0?'You win!':'Computer wins.'):`${NAMES[S.over.p]} wins!`}}
-  else{dot=S.turn;txt=S.mode==='cpu'?(S.turn===0?'Your turn':'Computer is thinking…'):`${NAMES[S.turn]}’s turn`;
-    if(S.moves===0&&S.mode==='cpu')txt+=S.turn===0?' · you start':' · computer starts';}
-  if(S.daily)txt='Daily: '+todayChal().t+(S.over?'':' · '+txt);
-  $('status').innerHTML=(dot!==''?`<i class="dot p${dot}"></i>`:'')+`<span>${txt}</span>`;}
+function status(){let txt;
+  if(S.over){txt=S.over.p===-1?'Draw':S.mode==='cpu'?(S.over.p===0?'You win!':BOTS[S.level].n+' wins'):`${NAMES[S.over.p]} wins!`}
+  else txt=S.mode==='cpu'?(S.turn===0?'Your turn':'Thinking…'):`${NAMES[S.turn]}’s turn`;
+  $('status').textContent=txt;
+  $('sub').textContent=S.daily?'Daily: '+todayChal().t+' · no undo':(S.mode==='cpu'?`${LEVELS[S.level]} · draws ${score.d}`:`Pass and play · draws ${score.d}`);
+  const act=S.over?(S.over.p>=0?S.over.p:-1):S.turn;
+  $('s0').classList.toggle('on',act===0);$('s1').classList.toggle('on',act===1);
+  $('s1').classList.toggle('think',thinking);}
 function topUI(){
   const L=lvlInfo(P.xp);$('lvn').textContent=L.n;$('lvt').textContent=`Level ${L.n}`;$('lvf').style.width=(L.into/L.need*100)+'%';
-  $('mode').textContent=cfg.mode==='cpu'?LEVELS[cfg.level]:'2 players';
   const done=P.daily.last===today();$('daily').textContent=done?'Daily ✓':(P.daily.streak&&P.daily.last===yesterday()?`Daily · ${P.daily.streak}`:'Daily');
   $('daily').classList.toggle('todo',!done);
   $('snd').textContent=P.sound?'♪':'–';$('snd').setAttribute('aria-label',P.sound?'Sound on':'Sound off');
-  const a=S.mode==='cpu'?['You','Computer']:NAMES;
-  $('tally').innerHTML=S.daily?`<span>Undo is off in the daily challenge</span>`:`<span><i class="dot p0"></i>${a[0]} ${score[0]}</span><span><i class="dot p1"></i>${a[1]} ${score[1]}</span><span>Draws ${score.d}</span>`;
+  const cpu=S.mode==='cpu',mood=S.over?(S.over.p===1?'happy':S.over.p===0?'sad':'calm'):'calm';
+  $('av0').innerHTML='<i class="dot p0"></i>';
+  $('av1').innerHTML=cpu?botSVG(S.level,mood):'<i class="dot p1"></i>';
+  $('nm0').textContent=cpu?'You':NAMES[0];$('lv0').textContent=cpu?`Level ${L.n}`:'Player 1';
+  $('nm1').textContent=cpu?BOTS[S.level].n:NAMES[1];$('lv1').textContent=cpu?LEVELS[S.level]:'Player 2';
+  $('sc0').textContent=S.daily?'':score[0];$('sc1').textContent=S.daily?'':score[1];
 }
 function size(){const w=$('wrap').clientWidth-20,h=$('wrap').clientHeight-14;$('game').style.setProperty('--bw',Math.floor(Math.max(200,Math.min(w,560,h/1.06)))+'px')}
 
+// ---------- effects ----------
+function land(c,r){const t=(.3+(H-r)*.08)*620;SFX.drop(r);
+  setTimeout(()=>{const fx=$('fx'),x=(c+.5)/W*100,y=((H-1-r)+.95)/H*100;
+    for(let i=0;i<8;i++){const p=document.createElement('i');p.className='puff';p.style.left=x+'%';p.style.top=y+'%';const a=Math.PI*(1+i/7);p.style.setProperty('--x',Math.cos(a)*28+'px');p.style.setProperty('--y',Math.sin(a)*12+'px');fx.appendChild(p);setTimeout(()=>p.remove(),550)}
+    const g=$('board');g.classList.remove('thud');void g.offsetWidth;g.classList.add('thud');},t);}
+function winFx(){const g=$('game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function bokeh(){let h='';for(let i=0;i<12;i++){const z=40+Math.random()*120;h+=`<i style="left:${Math.random()*100}%;top:${100+Math.random()*20}%;width:${z}px;height:${z}px;animation-duration:${18+Math.random()*22}s;animation-delay:-${Math.random()*30}s"></i>`}$('bokeh').innerHTML=h}
 // ---------- play ----------
 function play(c){
   if(S.over)return;const r=height(S.g,c);if(r>=H)return;
   hist.push(JSON.stringify(S));
-  S.g[c][r]=S.turn;S.moves++;S.last=[c,r];SFX.drop(r);
+  S.g[c][r]=S.turn;S.moves++;S.last=[c,r];land(c,r);
   const L=winAt(S.g,c,r);
   if(L)S.over={p:S.turn,cells:L,dir:L.dir};else if(S.moves>=W*H)S.over={p:-1};else S.turn=1-S.turn;
   render(true);
   if(S.over&&!S.scored){S.scored=true;if(!S.daily){if(S.over.p===-1)score.d++;else score[S.over.p]++;nextFirst=1-S.first;}
-    save();setTimeout(finish,700);}
+    save();setTimeout(winFx,(.3+(H-r)*.08)*620);setTimeout(finish,1300);
+    if(S.mode==='cpu')setTimeout(()=>say(S.over.p===1?pick(['Gotcha!','Good game!','Beep boop, I win!']):S.over.p===0?pick(['You got me!','Well played!','Rematch?']):'A draw? Nice.'),900);}
   else{save();queueCpu();}
 }
 function queueCpu(){clearTimeout(aiTimer);if(!isCpuTurn()){thinking=false;return}
@@ -361,9 +470,14 @@ function human(c){if(thinking||isCpuTurn()||!$('dlg').hidden)return;play(c)}
 function undo(){if(!hist.length||S.over||S.daily)return;clearTimeout(aiTimer);thinking=false;
   S=JSON.parse(hist.pop());if(S.mode==='cpu')while(S.turn===cpuSide()&&hist.length)S=JSON.parse(hist.pop());
   S.undos=(S.undos||0)+1;render(false);save();queueCpu();}
-function newGame(daily){clearTimeout(aiTimer);thinking=false;closeDlg();
+let busy=false;
+function newGame(daily){if(busy)return;clearTimeout(aiTimer);thinking=false;closeDlg();
   if(S&&!S.over&&S.moves>0&&!S.daily)nextFirst=1-S.first;
-  fresh(!!daily);hist=[];render(false);save();queueCpu();}
+  const ds=[...$('discs').children];$('marks').innerHTML='';
+  const go=()=>{busy=false;fresh(!!daily);hist=[];render(false);save();if(S.mode==='cpu')say(pick(['Let’s play!','Ready when you are.','Good luck!']));queueCpu();};
+  if(ds.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches){busy=true;[...$('hit').children].forEach(b=>b.disabled=true);
+    ds.forEach(d=>{d.classList.remove('drop','hl');d.style.setProperty('--dl',(Math.random()*.25).toFixed(2)+'s');d.style.setProperty('--rot',(Math.random()*60-30)+'deg');d.classList.add('out')});SFX.whoosh();setTimeout(go,750)}
+  else go();}
 
 // ---------- rewards ----------
 let queue=[];
@@ -400,19 +514,21 @@ function finish(){
   // celebrate
   if(won||(!cpu&&o.p!==-1)){(stars===3||dailyDone?SFX.big:SFX.win)();confetti(stars===3||dailyDone?70:40)}else if(lost)SFX.lose();else SFX.draw();
   floatText('+'+pts+' XP');
-  let title;if(o.p===-1)title='It’s a draw';else if(cpu)title=won?'You win!':'The computer wins';else title=`${NAMES[o.p]} wins!`;
+  let title;if(o.p===-1)title='It’s a draw';else if(cpu)title=won?'Victory!':`${BOTS[lv].n} wins`;else title=`${NAMES[o.p]} wins!`;
   if(S.daily&&won&&!dailyDone&&P.daily.last!==today())title='You won, but not the challenge';
   const L0=lvlInfo(xp0);
-  const body=`<h2>${title}</h2>
+  const rc=o.p===-1?'draw':(cpu&&!won)?'lose':'';
+  const body=`<div class="ribbon ${rc}">${title}</div>${cpu?`<div class="endbot">${botSVG(lv,won?'sad':lost?'happy':'calm')}</div>`:''}
    ${cpu&&won?`<div class="stars" aria-label="${stars} of 3 stars">${[0,1,2].map(i=>i<stars?'<b>★</b>':'<span>★</span>').join('')}</div>`:''}
    ${S.daily&&!dailyDone&&P.daily.last!==today()?`<div class="chal">Today: <b>${todayChal().t}</b>. Try again as often as you like.</div>`:''}
    ${dailyDone?`<div class="chal">Daily challenge complete! Streak: <b>${P.daily.streak} day${P.daily.streak>1?'s':''}</b></div>`:''}
-   <div class="pts">${rows.map(r=>`<span>${r[0]}</span><span>+${r[1]}</span>`).join('')}<span class="t">Points</span><span class="t">${pts}</span></div>
+   <div class="pts">${rows.map(r=>`<span>${r[0]}</span><span>+${r[1]}</span>`).join('')}</div><div class="big" id="cnt">+0</div><div class="small">points</div>
    <div class="small">Level ${after.n} · ${after.into} / ${after.need} XP</div><div class="xpb"><i id="xpi" style="width:${after.n>before?0:L0.into/L0.need*100}%"></i></div>
    ${cpu&&!won?`<p class="small">${lost?'Win streak reset. ':''}Stars come from wins: one for winning, one for no undo, one for winning with 10 discs or fewer.</p>`:''}`;
   const btns=S.daily?[{t:'Look at board'},{t:'Retry daily',pri:!dailyDone&&P.daily.last!==today(),f:()=>newGame(true)},{t:dailyDone?'Free play':'Free play',pri:dailyDone,f:()=>newGame(false)}]
                     :[{t:'Look at board'},{t:'Play again',pri:true,f:()=>newGame(false)}];
-  dialog(body,btns);
+  dialog(body,btns);$('pan').classList.add('end');
+  {const el=$('cnt'),t0=performance.now(),D=Math.min(1400,300+pts);let lastT=0;const step=t=>{const k=Math.min(1,(t-t0)/D),v=Math.round(pts*(1-Math.pow(1-k,3)));if(el)el.textContent='+'+v;if(t-lastT>70&&k<1){SFX.count();lastT=t}if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
   if(cpu&&won)for(let i=0;i<stars;i++)setTimeout(()=>SFX.star(i),250*i+100);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const x=$('xpi');if(x)x.style.width=(after.into/after.need*100)+'%'}));
   topUI();
@@ -430,21 +546,35 @@ function floatText(t){const f=document.createElement('div');f.className='float';
 
 // ---------- dialogs ----------
 function closeDlg(){$('dlg').hidden=true}
-function dialog(html,btns){const p=$('pan');
+function dialog(html,btns){const p=$('pan');p.classList.remove('end');
   p.innerHTML=html+'<div class="bar">'+btns.map((b,i)=>`<button data-i="${i}" class="${b.pri?'pri':''}">${b.t}</button>`).join('')+'</div>';
   $('dlg').hidden=false;p.scrollTop=0;
   p.querySelectorAll('.bar>button').forEach(b=>b.onclick=()=>{closeDlg();const f=btns[+b.dataset.i].f;f&&f()});
   (p.querySelector('.bar>button.pri')||p.querySelector('.bar>button')).focus({preventScroll:true});}
-function modeDialog(){let pick={...cfg};
-  const draw=()=>{dialog(`<h2>Game mode</h2><h3>Opponent</h3><div class="opts">
-    <button data-m="cpu" aria-pressed="${pick.mode==='cpu'}">Computer</button><button data-m="two" aria-pressed="${pick.mode==='two'}">Two players</button></div>
-    ${pick.mode==='cpu'?`<h3>Difficulty</h3><div class="opts">${LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${pick.level===i}">${l}</button>`).join('')}</div>
-    <p class="small">Easy makes mistakes. Medium looks a few moves ahead. Hard thinks deeply and is tough to beat. Harder levels earn far more points: a win is worth ${BASE.join(', ')}.</p>`:'<p class="small">Pass the device between turns. Each finished game earns 30 XP.</p>'}
-    <p class="small">Changing mode starts a new game and resets the scoreline.</p>`,
-    [{t:'Cancel'},{t:'Start',pri:true,f:()=>{if(pick.mode!==cfg.mode||pick.level!==cfg.level){cfg=pick;score={0:0,1:0,d:0};nextFirst=0;S.moves=0}newGame(false)}}]);
-    $('pan').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pick.mode=b.dataset.m;draw()});
-    $('pan').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pick.level=+b.dataset.l;draw()});};
-  draw();}
+function stars0(k){return P.wins[k]?'★'.repeat(Math.min(3,1+(P.wins[k]>=3)+(P.wins[k]>=10))):'New'}
+function logoSVG(){const d=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${c}"/><circle cx="${x-4}" cy="${y-5}" r="4" fill="#fff" opacity=".55"/>`;
+  return `<svg viewBox="0 0 100 92" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a93a6"/><stop offset="1" stop-color="#0c4d5a"/></linearGradient></defs>
+  <rect x="6" y="30" width="88" height="58" rx="10" fill="url(#lg)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+  ${[0,1,2].map(i=>`<circle cx="${22+i*28}" cy="46" r="10" fill="#05191e"/><circle cx="${22+i*28}" cy="72" r="10" fill="#05191e"/>`).join('')}
+  ${d(22,72,'#ff7a59')}${d(50,72,'#fffdf8')}${d(78,72,'#ff7a59')}${d(50,46,'#ff7a59')}${d(30,14,'#fffdf8')}${d(70,10,'#ffc93c')}</svg>`}
+function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&S.moves>0,done=P.daily.last===today();
+  m.innerHTML=`<div class="mwrap"><div class="logo">${logoSVG()}<div><div class="brand">CyrusTech</div><h2>Four in a Row</h2><div class="small" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
+   ${inGame?`<button class="pri" id="cont">Continue game</button>`:''}
+   <div class="mlabel">Play the computer</div>
+   <div class="bots">${BOTS.map((b,k)=>`<button class="card${cfg.mode==='cpu'&&cfg.level===k?' sel':''}" data-k="${k}">${botSVG(k,'calm')}<b>${b.n}</b><span>${LEVELS[k]} · ${b.d}</span><span class="pips">${stars0(k)}</span></button>`).join('')}</div>
+   <div class="mlabel">More ways to play</div>
+   <button class="wide" id="m2"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="16" cy="23" r="13" fill="#ff7a59"/><circle cx="30" cy="23" r="13" fill="#fffdf8" stroke="#123f48" stroke-width="2"/></svg></span><div><b>Two players</b><span>Pass the phone. Coral against cream.</span></div><span class="go">›</span></button>
+   <button class="wide" id="md"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><rect x="5" y="8" width="36" height="33" rx="7" fill="#fffdf8"/><rect x="5" y="8" width="36" height="10" rx="5" fill="#ff7a59"/><text x="23" y="36" font-size="16" font-weight="800" text-anchor="middle" fill="#123f48" font-family="Outfit,sans-serif">${new Date().getDate()}</text></svg></span><div><b>Daily challenge${done?' ✓':''}</b><span>${todayChal().t}${P.daily.streak&&(P.daily.last===today()||P.daily.last===yesterday())?` · ${P.daily.streak}-day streak`:''}</span></div><span class="go">›</span></button>
+   <div class="mfoot"><button id="mp">Rewards</button><button id="mh">How to play</button></div></div>`;
+  m.hidden=false;m.classList.remove('hide');
+  const close=f=>{m.classList.add('hide');setTimeout(()=>{m.hidden=true},350);const g=$('game');g.classList.remove('enter');void g.offsetWidth;g.classList.add('enter');f&&f()};
+  const start=(mode,level)=>{SFX.tick();if(mode!==cfg.mode||level!==cfg.level){cfg={mode,level};score={0:0,1:0,d:0};nextFirst=0;if(S)S.moves=0}close(()=>newGame(false))};
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>start('cpu',+b.dataset.k));
+  $('m2').onclick=()=>start('two',cfg.level);
+  $('md').onclick=()=>{if(done){dailyDialog()}else close(()=>newGame(true))};
+  if($('cont'))$('cont').onclick=()=>close();
+  $('mp').onclick=progressDialog;$('mh').onclick=help;
+}
 function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
   const st=P.daily.last===today()||P.daily.last===yesterday()?P.daily.streak:0;
   dialog(`<h2>Daily challenge</h2><div class="chal">Today: <b>${ch.t}</b></div>
@@ -488,14 +618,15 @@ document.addEventListener('keydown',e=>{
   else if((e.key==='Enter'||e.key===' '||e.key==='ArrowDown')&&document.activeElement.tagName!=='BUTTON'){human(aimCol);e.preventDefault()}
 });
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
-$('new').onclick=()=>newGame(false);$('undo').onclick=undo;$('mode').onclick=modeDialog;$('daily').onclick=dailyDialog;
+$('new').onclick=()=>newGame(false);$('undo').onclick=undo;$('mode').onclick=openMenu;$('daily').onclick=dailyDialog;
 $('lvl').onclick=progressDialog;$('help').onclick=help;
 $('snd').onclick=()=>{P.sound=!P.sound;saveP();topUI();SFX.tick()};
 new ResizeObserver(size).observe($('wrap'));
 
 buildFront();applySkin();
 if(!load())fresh(false);
-size();render(false);queueCpu();
+size();render(false);bokeh();openMenu();
+if(!(S&&!S.over&&S.moves>0))queueCpu();else queueCpu();
 }
 </script>
 </body>

@@ -131,7 +131,7 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
 .hw .brand{font-size:15px;letter-spacing:.02em}
 .ht{font-size:52px;line-height:1;margin:2px 0 8px;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.4)}
 .fan{position:relative;height:190px;margin:4px auto 18px;width:100%}
-.hc{position:absolute;left:50%;top:18px;width:100px;height:142px;margin-left:-50px;transform-origin:50% 120%;transform:rotate(calc(var(--k)*13deg)) translateY(calc(var(--k)*var(--k)*4px));animation:fanin .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc((var(--k) + 2)*70ms)}
+.hc{position:absolute;left:50%;top:18px;width:100px;height:142px;margin-left:-50px;transform-origin:50% 120%;transform:rotate(calc(var(--k)*13deg)) translateY(calc(var(--k)*var(--k)*4px));animation:fanin .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc((var(--k) + 2)*80ms)}
 .hc .face{transform:none;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 @keyframes fanin{from{transform:rotate(0) translateY(40px);opacity:0}}
 .hm{display:grid;gap:10px}
@@ -592,7 +592,7 @@ function settings(){
 }
 function home(){
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
-  const fan=[12,24,37,50,0].map((id,k)=>'<div class="hc" style="--k:'+(k-2)+'">'+els[id].querySelector('.face').outerHTML+'</div>').join('');
+  const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'">'+els[id].querySelector('.face').outerHTML+'</div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+
     '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+
     '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Easy, Medium or Hard</small></button>'+
