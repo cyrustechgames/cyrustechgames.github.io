@@ -8,17 +8,21 @@
     h.last = slug; h.plays = h.plays || {}; h.plays[slug] = (h.plays[slug] || 0) + 1;
     localStorage.setItem(k, JSON.stringify(h));
   } catch (e) {}
+  var LINK = '<a href="../" aria-label="All CyrusTech games" style="color:inherit;text-decoration:none;white-space:nowrap">&#8249; CyrusTech</a>';
+  function linkAll() {
+    var bs = document.querySelectorAll('.brand');
+    for (var i = 0; i < bs.length; i++) if (!bs[i].querySelector('a')) bs[i].innerHTML = LINK;
+    return bs.length;
+  }
   function addHome() {
-    var b = document.querySelector('.brand');
-    if (b) {
-      if (b.querySelector('a')) return;
-      b.innerHTML = '<a href="../" aria-label="All CyrusTech games" style="color:inherit;text-decoration:none;white-space:nowrap">&#8249; CyrusTech</a>';
-    } else {
+    if (!linkAll()) {
       var a = document.createElement('a');
-      a.href = '../'; a.textContent = '‹ Games'; a.setAttribute('aria-label', 'All CyrusTech games');
+      a.href = '../'; a.textContent = '\u2039 Games'; a.setAttribute('aria-label', 'All CyrusTech games');
       a.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:8px;z-index:9999;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font:600 13px Outfit,system-ui,sans-serif;text-decoration:none';
       document.body.appendChild(a);
     }
+    // Games may add title screens later; link their CyrusTech labels too.
+    new MutationObserver(function () { linkAll(); }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addHome); else addHome();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
