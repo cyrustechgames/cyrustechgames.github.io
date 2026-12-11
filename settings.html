@@ -7,6 +7,7 @@
 <meta name="description" content="Settings for all CyrusTech Games: sound, music, rewards, timers, motion, theme, text size and progress.">
 <title>Settings · CyrusTech Games</title>
 <script src="prefs.js"></script>
+<script src="music.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -68,6 +69,16 @@ html.light .sw{background:rgba(18,26,51,.18)}
 html.light .sw[aria-checked=true]{background:var(--acc)}
 html.light .btn2{background:#fff}
 html.light .btn2.danger{color:#c62828;border-color:rgba(198,40,40,.4)}
+.row.col{flex-direction:column;align-items:stretch}
+.tracks{display:grid;gap:8px;margin-top:4px}
+.trk{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;border:1.5px solid var(--line);cursor:pointer;background:rgba(255,255,255,.03)}
+.trk[aria-checked=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.trk .nm{flex:1;font-weight:700;color:var(--ink)}
+.trk .ds{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.trk .pv{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-size:15px;cursor:pointer}
+.trk .pv.on{background:var(--acc);color:#1a1405;border-color:transparent}
+input[type=range]{flex:none;width:min(200px,45vw);accent-color:var(--acc);height:28px}
+html.light .trk .pv{background:#fff}
 dialog{border:1px solid var(--line);border-radius:20px;background:#111d3d;color:var(--ink);max-width:min(420px,92vw);padding:22px}
 html.light dialog{background:#fff}
 dialog::backdrop{background:rgba(3,8,20,.7)}
@@ -87,7 +98,10 @@ html.big .row b{font-size:19px}html.big .row span{font-size:17px}
 <div class="group">Sound</div>
 <div class="card">
   <div class="row"><div><b>Mute all games</b><span>Turns off every sound effect and music.</span></div><button class="sw" role="switch" data-k="mute" data-d="false" aria-label="Mute all games"></button></div>
-  <div class="row"><div><b>Background music</b><span>Calm music in games that have it.</span></div><button class="sw" role="switch" data-k="music" data-d="false" aria-label="Background music"></button></div>
+  <div class="row"><div><b>Background music</b><span>Plays the same calm music in every game.</span></div><button class="sw" role="switch" data-k="music" data-d="false" aria-label="Background music"></button></div>
+  <div class="row col"><div><b>Music choice</b><span>Tap a style to choose it. Use the play button to hear it first.</span></div>
+    <div class="tracks" id="tracks"></div></div>
+  <div class="row"><div><b>Music volume</b></div><input type="range" id="vol" min="0" max="100" step="5" aria-label="Music volume"></div>
 </div>
 
 <div class="group">Play</div>
@@ -126,9 +140,23 @@ function paint(){
   $$('#theme button').forEach(b=>b.setAttribute('aria-pressed',(p.theme||'')===b.dataset.v));
 }
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
-$$('.sw').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';CTPrefs.set({[b.dataset.k]:on});paint();toast('Saved')});
+$$('.sw').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';CTPrefs.set({[b.dataset.k]:on});paint();toast('Saved');CTMusic.sync()});
 $$('#theme button').forEach(b=>b.onclick=()=>{CTPrefs.set({theme:b.dataset.v||null});paint();toast('Saved')});
 addEventListener('storage',paint);paint();
+
+const DESC={piano:'Slow, gentle piano chords',lofi:'Mellow keys, soft beat, vinyl crackle',nature:'Light rain and birdsong',chimes:'Soft bells and a warm hum',classical:'Light harp-style melody'};
+function paintTracks(){const p=CTPrefs.get(),cur=p.musicTrack||'piano',playing=CTMusic.current();
+  $('#tracks').innerHTML=CTMusic.tracks.map(t=>`<div class="trk" role="radio" tabindex="0" data-id="${t.id}" aria-checked="${t.id===cur}"><span class="nm">${t.name}<span class="ds">${DESC[t.id]}</span></span><button class="pv${prevId===t.id?' on':''}" data-pv="${t.id}" aria-label="${prevId===t.id?'Stop preview':'Preview '+t.name}">${prevId===t.id?'&#9632;':'&#9654;'}</button></div>`).join('');
+  $('#vol').value=Math.round((typeof p.musicVolume==='number'?p.musicVolume:.4)*100);}
+let prevId=null,prevT;
+$('#tracks').onclick=e=>{const pv=e.target.closest('[data-pv]');
+  if(pv){const id=pv.dataset.pv;clearTimeout(prevT);if(prevId===id){prevId=null;CTMusic.stopPreview()}else{prevId=id;CTMusic.preview(id,12);prevT=setTimeout(()=>{prevId=null;paintTracks()},12000)}paintTracks();return}
+  const r=e.target.closest('.trk');if(r){CTPrefs.set({musicTrack:r.dataset.id});paintTracks();toast('Saved');if(!prevId)CTMusic.sync()}};
+$('#tracks').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('trk')){e.preventDefault();e.target.click()}};
+$('#vol').oninput=e=>{const v=e.target.value/100;CTPrefs.set({musicVolume:v});CTMusic.setVolumeLive(v)};
+$('#vol').onchange=()=>toast('Saved');
+paintTracks();
+
 
 const dlg=$('#dlg');
 function ask(html,buttons){$('#dlgBody').innerHTML=html;const box=$('#dlgBtns');box.innerHTML='';buttons.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className='btn2 '+(cls||'');b.textContent=t;b.onclick=()=>{dlg.close();fn&&fn()};box.appendChild(b)});dlg.showModal()}

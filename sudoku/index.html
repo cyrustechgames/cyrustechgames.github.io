@@ -344,68 +344,77 @@ const LV=[
   {k:'hard',name:'Hard',d:'Fewer clues, notes help'},
   {k:'expert',name:'Expert',d:'Very few clues, deep logic'}
 ];
-const ROW=i=>Math.floor(i/9),COL=i=>i%9,BOX=i=>Math.floor(ROW(i)/3)*3+Math.floor(COL(i)/3);
-const PEERS=[];
-for(let i=0;i<81;i++){const s=new Set();for(let j=0;j<81;j++)if(j!==i&&(ROW(j)===ROW(i)||COL(j)===COL(i)||BOX(j)===BOX(i)))s.add(j);PEERS.push([...s])}
-const UNITS=[];
-for(let u=0;u<9;u++){const r=[],c=[],b=[];for(let i=0;i<81;i++){if(ROW(i)===u)r.push(i);if(COL(i)===u)c.push(i);if(BOX(i)===u)b.push(i)}UNITS.push(r,c,b)}
+/* ---------- grid shapes: classic 9×9, diagonal 9×9, mini 6×6 ---------- */
+let N=9,NN=81,FULL=511,BW=3,BH=3,DIAG=false,VAR='classic',ROW,COL,BOX,PEERS,UNITS,RU,CL,BU,DU,CU;
+function setGeo(v){
+  VAR=v||'classic';N=VAR==='mini'?6:9;NN=N*N;FULL=(1<<N)-1;BW=3;BH=N===6?2:3;DIAG=VAR==='diagonal';
+  ROW=i=>Math.floor(i/N);COL=i=>i%N;BOX=i=>Math.floor(ROW(i)/BH)*(N/BW)+Math.floor(COL(i)/BW);
+  RU=[];CL=[];BU=[];DU=[];
+  for(let u=0;u<N;u++){RU.push([]);CL.push([]);BU.push([])}
+  for(let i=0;i<NN;i++){RU[ROW(i)].push(i);CL[COL(i)].push(i);BU[BOX(i)].push(i)}
+  if(DIAG){const a=[],b=[];for(let k=0;k<N;k++){a.push(k*N+k);b.push(k*N+(N-1-k))}DU.push(a,b)}
+  UNITS=[...RU,...CL,...BU,...DU];
+  CU=[];for(let i=0;i<NN;i++)CU.push([]);UNITS.forEach((u,ui)=>u.forEach(i=>CU[i].push(ui)));
+  PEERS=[];for(let i=0;i<NN;i++){const s=new Set();for(const ui of CU[i])for(const j of UNITS[ui])if(j!==i)s.add(j);PEERS.push([...s])}
+}
+setGeo('classic');
+function withGeo(v,fn){const old=VAR;setGeo(v);try{return fn()}finally{setGeo(old)}}
+const isDiag=i=>DIAG&&(ROW(i)===COL(i)||ROW(i)+COL(i)===N-1);
 const bit=n=>1<<(n-1),cnt=m=>{let c=0;while(m){m&=m-1;c++}return c};
-let seed=null; // when set, puzzles are repeatable (daily challenge)
+let seed=null; // when set, puzzles are repeatable (daily challenge, events)
 function rnd(n){if(seed!==null){seed=(seed+0x6D2B79F5)|0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)%n}const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ---------- solver: counts solutions up to limit ---------- */
+/* ---------- solver: counts solutions up to limit (works for any shape) ---------- */
 function solveCount(g,limit,out){
-  g=g.slice();let found=0;
-  const r=new Int32Array(9),c=new Int32Array(9),b=new Int32Array(9);
-  for(let i=0;i<81;i++)if(g[i]){const m=bit(g[i]);if((r[ROW(i)]|c[COL(i)]|b[BOX(i)])&m)return 0;r[ROW(i)]|=m;c[COL(i)]|=m;b[BOX(i)]|=m}
+  g=g.slice();let found=0;const um=new Int32Array(UNITS.length);
+  const mk=i=>{let m=0;for(const u of CU[i])m|=um[u];return m};
+  for(let i=0;i<NN;i++)if(g[i]){const m=bit(g[i]);if(mk(i)&m)return 0;for(const u of CU[i])um[u]|=m}
   function go(){
-    let best=-1,bm=0,bc=10;
-    for(let i=0;i<81;i++)if(!g[i]){const m=~(r[ROW(i)]|c[COL(i)]|b[BOX(i)])&511,k=cnt(m);if(k<bc){bc=k;best=i;bm=m;if(k<=1)break}}
+    let best=-1,bm=0,bc=99;
+    for(let i=0;i<NN;i++)if(!g[i]){const m=~mk(i)&FULL,k=cnt(m);if(k<bc){bc=k;best=i;bm=m;if(k<=1)break}}
     if(best<0){found++;if(out&&!out.length)out.push(...g);return found>=limit}
     if(!bm)return false;
-    const nums=[];for(let n=1;n<=9;n++)if(bm&bit(n))nums.push(n);
+    const nums=[];for(let n=1;n<=N;n++)if(bm&bit(n))nums.push(n);
     if(out&&!out.length)shuffle(nums);
-    for(const n of nums){const m=bit(n),R=ROW(best),C=COL(best),B=BOX(best);
-      g[best]=n;r[R]|=m;c[C]|=m;b[B]|=m;
+    for(const n of nums){const m=bit(n);g[best]=n;for(const u of CU[best])um[u]|=m;
       if(go())return true;
-      g[best]=0;r[R]&=~m;c[C]&=~m;b[B]&=~m}
+      g[best]=0;for(const u of CU[best])um[u]&=~m}
     return false;
   }
   go();return found;
 }
 /* ---------- logic grader: which human techniques solve it ---------- */
 function grade(g){
-  g=g.slice();const cand=new Array(81).fill(0);
-  const calc=()=>{for(let i=0;i<81;i++)if(!g[i]){let m=511;for(const p of PEERS[i])if(g[p])m&=~bit(g[p]);cand[i]&=m}};
-  for(let i=0;i<81;i++)cand[i]=g[i]?0:511;
+  g=g.slice();const cand=new Array(NN).fill(0);
+  const calc=()=>{for(let i=0;i<NN;i++)if(!g[i]){let m=FULL;for(const p of PEERS[i])if(g[p])m&=~bit(g[p]);cand[i]&=m}};
+  for(let i=0;i<NN;i++)cand[i]=g[i]?0:FULL;
   calc();let level=0;
   for(;;){
     if(g.every(v=>v))return level;
     let moved=false;
-    for(let i=0;i<81;i++)if(!g[i]&&cnt(cand[i])===1){g[i]=Math.log2(cand[i])+1;cand[i]=0;moved=true}
+    for(let i=0;i<NN;i++)if(!g[i]&&cnt(cand[i])===1){g[i]=Math.log2(cand[i])+1;cand[i]=0;moved=true}
     if(moved){calc();continue}
-    for(const u of UNITS){for(let n=1;n<=9&&!moved;n++){const m=bit(n);if(u.some(i=>g[i]===n))continue;const spots=u.filter(i=>!g[i]&&cand[i]&m);if(spots.length===1){g[spots[0]]=n;cand[spots[0]]=0;moved=true}}if(moved)break}
+    for(const u of UNITS){for(let n=1;n<=N&&!moved;n++){const m=bit(n);if(u.some(i=>g[i]===n))continue;const spots=u.filter(i=>!g[i]&&cand[i]&m);if(spots.length===1){g[spots[0]]=n;cand[spots[0]]=0;moved=true}}if(moved)break}
     if(moved){level=Math.max(level,1);calc();continue}
-    // pointing pairs / box-line + naked pairs
     let elim=false;
-    for(let bx=0;bx<9;bx++){const box=UNITS[bx*3+2];for(let n=1;n<=9;n++){const m=bit(n),sp=box.filter(i=>!g[i]&&cand[i]&m);if(sp.length<2)continue;
-      if(sp.every(i=>ROW(i)===ROW(sp[0])))for(const i of UNITS[ROW(sp[0])*3])if(BOX(i)!==bx&&cand[i]&m){cand[i]&=~m;elim=true}
-      if(sp.every(i=>COL(i)===COL(sp[0])))for(const i of UNITS[COL(sp[0])*3+1])if(BOX(i)!==bx&&cand[i]&m){cand[i]&=~m;elim=true}}}
+    for(let bx=0;bx<N;bx++){const box=BU[bx];for(let n=1;n<=N;n++){const m=bit(n),sp=box.filter(i=>!g[i]&&cand[i]&m);if(sp.length<2)continue;
+      if(sp.every(i=>ROW(i)===ROW(sp[0])))for(const i of RU[ROW(sp[0])])if(BOX(i)!==bx&&cand[i]&m){cand[i]&=~m;elim=true}
+      if(sp.every(i=>COL(i)===COL(sp[0])))for(const i of CL[COL(sp[0])])if(BOX(i)!==bx&&cand[i]&m){cand[i]&=~m;elim=true}}}
     for(const u of UNITS){const pr=u.filter(i=>!g[i]&&cnt(cand[i])===2);for(let a=0;a<pr.length;a++)for(let b=a+1;b<pr.length;b++)if(cand[pr[a]]===cand[pr[b]]){const m=cand[pr[a]];for(const i of u)if(i!==pr[a]&&i!==pr[b]&&!g[i]&&cand[i]&m){cand[i]&=~m;elim=true}}}
     if(elim){level=Math.max(level,2);continue}
     return 3;
   }
 }
 /* ---------- generator ---------- */
-function makeSolution(){const out=[];solveCount(new Array(81).fill(0),1,out);return out}
+function makeSolution(){const out=[];solveCount(new Array(NN).fill(0),1,out);return out}
 function carve(sol,minClues,maxLevel){
   const g=sol.slice();
-  const order=shuffle([...Array(41).keys()]); // symmetric pairs i and 80-i
-  let clues=81;
+  const order=shuffle([...Array(Math.ceil(NN/2)).keys()]); // symmetric pairs i and NN-1-i
+  let clues=NN;
   for(const i of order){
     if(clues<=minClues)break;
-    const j=80-i,a=g[i],b=g[j];
+    const j=NN-1-i,a=g[i],b=g[j];
     g[i]=0;g[j]=0;
     const drop=i===j?1:2;
     if(solveCount(g,2)!==1||(maxLevel<3&&grade(g)>maxLevel)){g[i]=a;g[j]=b;continue}
@@ -414,7 +423,7 @@ function carve(sol,minClues,maxLevel){
   return g;
 }
 function generate(k){
-  const spec={easy:[38,0,0],medium:[31,1,1],hard:[26,2,2],expert:[22,3,3]}[k];
+  const spec=(N===6?{easy:[18,0,0],medium:[14,1,1],hard:[11,2,2],expert:[9,3,3]}:DIAG?{easy:[34,0,0],medium:[28,1,1],hard:[24,2,2],expert:[20,3,3]}:{easy:[38,0,0],medium:[31,1,1],hard:[26,2,2],expert:[22,3,3]})[k];
   let best=null,bestScore=-1e9;
   for(let t=0;t<(k==='hard'?30:12);t++){
     const sol=makeSolution(),g=carve(sol,spec[0],spec[1]),lv=grade(g),clues=g.filter(v=>v).length;
