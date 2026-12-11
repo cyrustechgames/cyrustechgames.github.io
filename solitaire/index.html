@@ -33,16 +33,17 @@ h1{font-size:24px;line-height:1.05;margin:0;font-weight:800;text-shadow:0 2px 8p
 #lvl span{font-size:14px;font-weight:800;color:var(--gold)}
 .xb{height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
 .xb i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .8s ease}
-.bar{display:flex;gap:6px;flex-wrap:wrap}
-.bar button{flex:1 1 auto}
+.bar{display:flex;gap:5px}
+.bar button{flex:1 1 0;padding:0 6px;font-size:14px}
+.panel .bar{flex-wrap:wrap}.panel .bar button{flex:0 1 auto;padding:0 14px;font-size:15px}
 button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);border-radius:12px;min-height:42px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.25);transition:transform .1s,background .2s}
 button:active{transform:translateY(1px) scale(.98)}
 button svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-@media(max-width:380px){.bar button .lb{display:none}}
+@media(max-width:350px){.bar button .lb{display:none}}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.35}
 button.pri{background:linear-gradient(180deg,#ff9a7d,var(--acc));border-color:var(--acc);color:#2b0e05}
-#help{flex:0 0 42px;padding:0}
+#help{flex:0 0 40px;padding:0}
 #fin[hidden]{display:none}
 #board{position:relative;flex:1;width:100%;max-width:780px;margin:0 auto;overflow-y:auto;overflow-x:hidden}
 #sp{position:absolute;left:0;top:0;width:1px}
@@ -119,13 +120,42 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
 .stat span{font-size:12px;opacity:.7}
 .cf{position:fixed;top:-40px;font-size:28px;z-index:4999;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-@media (prefers-reduced-motion:reduce){.card,.card.boom,.in{transition:none}.cf,.pop{display:none}.no .in,.stars svg.on,.toast,.panel,.hl{animation:none}}
+#menu{flex:0 0 42px;padding:0}
+.spk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:4500;pointer-events:none;animation:spk .65s ease-out forwards;box-shadow:0 0 6px #ffd36b}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.flash{position:absolute;width:var(--cw);height:var(--ch);border-radius:var(--r);z-index:4400;pointer-events:none;box-shadow:0 0 0 2px #ffd36b,0 0 24px 6px rgba(255,211,107,.8);animation:fl .5s ease-out forwards}
+@keyframes fl{to{opacity:0;transform:scale(1.15)}}
+#home{position:fixed;inset:0;z-index:4800;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);overflow:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(90% 60% at 50% 35%,rgba(255,201,77,.18),transparent 70%),radial-gradient(130% 90% at 50% 0%,var(--f1),var(--felt) 50%,var(--felt2));animation:pin .3s ease-out}
+#home[hidden]{display:none}
+.hw{width:100%;max-width:400px;text-align:center}
+.hw .brand{font-size:15px;letter-spacing:.02em}
+.ht{font-size:52px;line-height:1;margin:2px 0 8px;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.4)}
+.fan{position:relative;height:190px;margin:4px auto 18px;width:100%}
+.hc{position:absolute;left:50%;top:18px;width:100px;height:142px;margin-left:-50px;transform-origin:50% 120%;transform:rotate(calc(var(--k)*13deg)) translateY(calc(var(--k)*var(--k)*4px));animation:fanin .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc((var(--k) + 2)*70ms)}
+.hc .face{transform:none;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+@keyframes fanin{from{transform:rotate(0) translateY(40px);opacity:0}}
+.hm{display:grid;gap:10px}
+.hm>button{min-height:58px;flex-direction:column;font-size:18px;gap:0}
+.hm button small{font-size:13px;font-weight:400;opacity:.8}
+.hr{display:flex;gap:8px}.hr button{flex:1;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal b{opacity:.5;font-weight:600}
+.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#f3efe6}
+.cal span:empty{background:none}
+.cal .fut{opacity:.4}.cal .td{outline:2px solid var(--acc)}
+.cal .won{background:linear-gradient(135deg,#ffd36b,#e0a93b)}
+.cal svg{width:62%;fill:#fffdf8}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee6d6;font-weight:600}
+.set small{display:block;font-weight:400;font-size:13px;opacity:.7}
+.set input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+@media (prefers-reduced-motion:reduce){.hc,#home{animation:none}.card,.card.boom,.in{transition:none}.cf,.pop{display:none}.no .in,.stars svg.on,.toast,.panel,.hl{animation:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
 <body data-back="coral" data-table="teal">
 <header>
   <div class="top">
+    <button id="menu" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div><div class="brand">CyrusTech</div><h1>Solitaire</h1></div>
     <div class="score"><b id="sc">0</b><small id="stats">0 moves · 0:00</small></div>
     <button id="lvl" aria-label="Your progress"><span id="lvt">Lv 1</span><div class="xb"><i id="lvb" style="width:0"></i></div></button>
@@ -151,6 +181,7 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
 </defs></svg>
 <div id="board"><div id="sp"></div></div>
 <div id="toasts"></div>
+<div id="home" hidden></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 
 <script>
@@ -175,7 +206,7 @@ let S=null,hist=[],L={},cur=[],lifted=new Set(),liftT=0,busy=false,D=null,me;
 
 /* ---------- profile ---------- */
 function loadMe(){let o={};try{o=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
-  me=Object.assign({xp:0,played:0,wins:0,winsD:[0,0,0],best:0,bestT:0,maxCombo:0,badges:{},daily:{last:'',streak:0,best:0},back:'coral',table:'teal',sound:true,diff:0},o)}
+  me=Object.assign({xp:0,played:0,wins:0,winsD:[0,0,0],best:0,bestT:0,maxCombo:0,badges:{},daily:{last:'',streak:0,best:0},back:'coral',table:'teal',sound:true,diff:0,lefty:false,auto:true,timer:true},o);me.daily.days=me.daily.days||{}}
 function saveMe(){try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}}
 function lv(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,into:xp,need}}
 const unlocked=req=>typeof req==='number'?lv(me.xp).l>=req:!!me.badges[req];
@@ -275,7 +306,7 @@ function deal(diff,daily){
   let seed=null;if(daily){seed=0;for(const ch of 'cyrus'+daily)seed=Math.imul(seed^ch.charCodeAt(0),16777619);diff=1}
   const d=shuffle([...Array(52).keys()],seed),tab=[];
   for(let c=0;c<7;c++){tab.push([]);for(let k=0;k<=c;k++)tab[c].push({id:d.pop(),up:k===c})}
-  S={stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,t:0,started:false,won:false,score:0,diff,daily:daily||null,hints:0,undos:0,passes:0,combo:0,lastF:0};
+  S={stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,t:0,started:false,won:false,score:0,diff,daily:daily||null,hints:0,undos:0,passes:0,combo:0,lastF:0,untimed:me.timer===false};
   hist=[];els.forEach(e=>e.classList.remove('boom'));
   if(L.cw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     els.forEach(e=>{e.style.transition='none';e.classList.remove('up');e.style.transform='translate('+X(0)+'px,'+L.y0+'px)'});void board.offsetWidth;
@@ -288,14 +319,14 @@ function deal(diff,daily){
   after();sfx.draw();
 }
 
-const X=c=>L.g+c*(L.cw+L.g);
+const X=c=>L.g+c*(L.cw+L.g),TS=()=>me.lefty?6:0,TW=()=>me.lefty?5:1,TF=i=>me.lefty?i:3+i;
 function layout(){
   const W=board.clientWidth,H=board.clientHeight;
   const g=Math.max(4,Math.round(W*.014)),cw=Math.floor((W-g*8)/7),ch=Math.round(cw*1.42);
   L={W,H,g,cw,ch,y0:g,ty:g*3+ch};
   const st=board.style;st.setProperty('--cw',cw+'px');st.setProperty('--ch',ch+'px');st.setProperty('--r',Math.max(4,Math.round(cw*.09))+'px');
-  slots[0].style.transform='translate('+X(0)+'px,'+L.y0+'px)';
-  for(let f=0;f<4;f++)slots[1+f].style.transform='translate('+X(3+f)+'px,'+L.y0+'px)';
+  slots[0].style.transform='translate('+X(TS())+'px,'+L.y0+'px)';
+  for(let f=0;f<4;f++)slots[1+f].style.transform='translate('+X(TF(f))+'px,'+L.y0+'px)';
   for(let c=0;c<7;c++)slots[5+c].style.transform='translate('+X(c)+'px,'+L.ty+'px)';
   render();
 }
@@ -304,10 +335,10 @@ const passesLeft=()=>DIFF[S.diff].pass?DIFF[S.diff].pass-1-S.passes:Infinity;
 function render(){
   if(!S||!L.cw)return;
   const pos=[];let z=1,maxB=0;
-  S.stock.forEach(id=>pos[id]=[X(0),L.y0,z++,0]);
+  S.stock.forEach(id=>pos[id]=[X(TS()),L.y0,z++,0]);
   const wn=S.waste.length,fan=DIFF[S.diff].draw===3?Math.min(3,wn):1;
-  z=200;S.waste.forEach((id,i)=>{const k=i-(wn-fan);pos[id]=[X(1)+(k>0?k*L.cw*.32:0),L.y0,z++,1]});
-  z=300;S.found.forEach((f,fi)=>f.forEach(id=>pos[id]=[X(3+fi),L.y0,z++,1]));
+  z=200;S.waste.forEach((id,i)=>{const k=i-(wn-fan);pos[id]=[X(TW())+(k>0?k*L.cw*.32*(me.lefty?-1:1):0),L.y0,z++,1]});
+  z=300;S.found.forEach((f,fi)=>f.forEach(id=>pos[id]=[X(TF(fi)),L.y0,z++,1]));
   const avail=L.H-L.ty-L.g;
   S.tab.forEach((col,ci)=>{
     const nd=col.filter(c=>!c.up).length,nu=col.length-nd;
@@ -334,7 +365,7 @@ function render(){
 }
 function stats(){
   $('sc').textContent=S.score;
-  $('stats').textContent=(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.moves+' moves · '+mmss(S.t|0)+(DIFF[S.diff].pass?' · '+Math.max(0,passesLeft())+' passes':'');
+  $('stats').textContent=(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.moves+' moves'+(S.untimed?'':' · '+mmss(S.t|0))+(DIFF[S.diff].pass?' · '+Math.max(0,passesLeft())+' passes':'');
 }
 
 function locate(id){
@@ -376,8 +407,8 @@ function doMove(s,d){
     const now=Date.now();S.combo=now-S.lastF<5000?S.combo+1:1;S.lastF=now;
     if(S.combo>me.maxCombo){me.maxCombo=S.combo;saveMe()}
     if(S.combo>=5)award('combo5');
-    addScore(10+(S.combo-1)*5,X(3+d.i),L.y0,S.combo>1?'Combo x'+S.combo:'');
-    sfx.found(S.combo);
+    addScore(10+(S.combo-1)*5,X(TF(d.i)),L.y0,S.combo>1?'Combo x'+S.combo:'');
+    sfx.found(S.combo);sparkle(X(TF(d.i))+L.cw/2,L.y0+L.ch/2,S.combo);
   }else{
     ids.forEach(id=>S.tab[d.i].push({id,up:true}));
     const y=L.ty+(cur[S.tab[d.i].at(-2)?.id]?.[1]-L.ty||0);
@@ -394,7 +425,7 @@ function drawStock(){
   else if(S.waste.length){
     if(passesLeft()<=0){sfx.no();toast('No passes left on Hard');return}
     snap();S.stock=S.waste.reverse();S.waste=[];S.passes++;
-    if(S.diff>0){addScore(-20,X(0),L.y0)}sfx.flip();
+    if(S.diff>0){addScore(-20,X(TS()),L.y0)}sfx.flip();
   }
   else return;
   S.moves++;start();after();
@@ -447,7 +478,25 @@ function finish(){
     busy=false;
   };step();
 }
-function after(){save();render();if(!S.won&&S.found.every(f=>f.length===13)){S.won=true;save();busy=true;setTimeout(win,400)}}
+function after(){save();render();if(!S.won&&S.found.every(f=>f.length===13)){S.won=true;save();busy=true;setTimeout(win,400);return}
+  if(me.auto&&!busy){clearTimeout(autoT);autoT=setTimeout(autoMove,170)}}
+let autoT=0;
+function safe(id){const r=rank(id);if(r<=2)return true;const opp=red(id)?[0,3]:[1,2];
+  return opp.every(su=>S.found.some(f=>f.length&&suit(f[0])===su&&f.length>=r-1))}
+function autoMove(){
+  if(!me.auto||busy||D||S.won||!$('dlg').hidden)return;
+  const srcs=[];if(S.waste.length)srcs.push({from:'waste'});
+  for(let c=0;c<7;c++)if(S.tab[c].length)srcs.push({from:'tab',i:c,idx:S.tab[c].length-1});
+  for(const s of srcs){const id=cardsOf(s)[0];if(!safe(id))continue;for(let f=0;f<4;f++)if(legal(s,{to:'found',i:f})){S.lastF=Date.now();return doMove(s,{to:'found',i:f})}}
+}
+function sparkle(x,y,n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const k=8+Math.min(n,5)*3;
+  for(let i=0;i<k;i++){const p=document.createElement('i');p.className='spk';const a=Math.random()*Math.PI*2,r=L.cw*(.5+Math.random()*.7);
+    p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');
+    p.style.background=i%3?'#ffd36b':i%2?'#fff':'#ff7a59';board.appendChild(p);setTimeout(()=>p.remove(),700)}
+  const f=document.createElement('i');f.className='flash';f.style.left=(x-L.cw/2)+'px';f.style.top=(y-L.ch/2)+'px';board.appendChild(f);setTimeout(()=>f.remove(),500);
+}
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-150)}))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tab){
@@ -472,21 +521,21 @@ function award(id,list){
 
 function win(){
   const t=S.t|0,dd=DIFF[S.diff];
-  const tb=Math.max(0,dd.tgt-t)*2,base=dd.base,raw=S.score;
+  const tb=S.untimed?0:Math.max(0,dd.tgt-t)*2,base=dd.base,raw=S.score;
   const final=raw+base+tb;S.score=final;
-  const stars=1+(t<=dd.tgt?1:0)+(S.hints===0&&S.undos<=3?1:0);
+  const stars=1+((S.untimed?S.moves<=[130,150,170][S.diff]:t<=dd.tgt)?1:0)+(S.hints===0&&S.undos<=3?1:0);
   let dailyX=0,dailyMsg='';
   if(S.daily&&me.daily.last!==S.daily&&S.daily>=dayStr(-1)){
     me.daily.streak=me.daily.last===dayStr(-1,S.daily)?me.daily.streak+1:1;me.daily.last=S.daily;me.daily.best=Math.max(me.daily.best,me.daily.streak);
-    dailyX=100;dailyMsg='Daily challenge done. Streak: '+me.daily.streak+' day'+(me.daily.streak>1?'s':'');
+    me.daily.days[S.daily]=1;dailyX=100;dailyMsg='Daily challenge done. Streak: '+me.daily.streak+' day'+(me.daily.streak>1?'s':'');
   }
   const xp=30+stars*20+S.diff*25+dailyX;
   const before=lv(me.xp);me.xp+=xp;const aft=lv(me.xp);
-  me.wins++;me.winsD[S.diff]++;me.best=Math.max(me.best,final);if(!me.bestT||t<me.bestT)me.bestT=t;
+  me.wins++;me.winsD[S.diff]++;me.best=Math.max(me.best,final);if(!S.untimed&&(!me.bestT||t<me.bestT))me.bestT=t;
   const news=[];
   award('first',news);if(me.wins>=10)award('wins10',news);if(me.wins>=50)award('wins50',news);
   if(S.diff>=1&&!S.daily)award('medium',news);if(S.diff===1&&S.daily)award('medium',news);if(S.diff===2)award('hard',news);
-  if(stars===3)award('three',news);if(t<180)award('fast',news);if(S.hints===0&&S.undos===0)award('pure',news);
+  if(stars===3)award('three',news);if(!S.untimed&&t<180)award('fast',news);if(S.hints===0&&S.undos===0)award('pure',news);
   if(final>=1000)award('k1',news);if(dailyX){award('daily1',news);if(me.daily.streak>=3)award('streak3',news);if(me.daily.streak>=7)award('streak7',news)}
   if(aft.l>=5)award('lvl5',news);if(aft.l>=10)award('lvl10',news);
   const ups=[];for(let l=before.l+1;l<=aft.l;l++){ups.push('Level up! You reached level '+l);[...BACKS,...TABLES].filter(x=>x[2]===l).forEach(x=>ups.push('Unlocked '+x[1]))}
@@ -501,7 +550,7 @@ function win(){
   setTimeout(()=>{
     busy=false;
     dialog('<h2 style="text-align:center">You won!</h2><div class="stars">'+star+star+star+'</div><div class="big-score" id="bs">0</div><p class="small" style="text-align:center;margin:2px 0 0">points</p>'+
-      '<div class="rows"><span>Play score</span><span>'+raw+'</span><span>'+dd.n+' win bonus</span><span>+'+base+'</span><span>Speed bonus ('+mmss(t)+')</span><span>+'+tb+'</span><span>XP earned</span><span>+'+xp+'</span></div>'+
+      '<div class="rows"><span>Play score</span><span>'+raw+'</span><span>'+dd.n+' win bonus</span><span>+'+base+'</span>'+(S.untimed?'':'<span>Speed bonus ('+mmss(t)+')</span><span>+'+tb+'</span>')+'<span>XP earned</span><span>+'+xp+'</span></div>'+
       '<div style="display:flex;justify-content:space-between;font-weight:800"><span>Level '+aft.l+'</span><span class="small">'+aft.into+' / '+aft.need+' XP</span></div><div class="xb"><i id="rb" style="width:'+(before.l<aft.l?0:before.into/before.need*100)+'%"></i></div>'+
       (dailyMsg?'<div class="hl">'+dailyMsg+'</div>':'')+[...ups,...news.map(n=>n.startsWith('Unlocked')?n:'New badge: '+n)].map((m,i)=>'<div class="hl" style="animation-delay:'+(1.4+i*.3)+'s">'+m+'</div>').join(''),
       [{t:'Progress',f:progress},{t:'Play again',pri:1,f:()=>deal(S.daily?me.diff:S.diff)}],p=>{
@@ -524,12 +573,43 @@ function newDlg(){
       p.querySelector('[data-daily]').onclick=()=>{$('dlg').hidden=true;deal(1,dayStr(0))};
     });
 }
+function cal(){
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=d.getDate();
+  let h='<h3>'+d.toLocaleString(undefined,{month:'long',year:'numeric'})+'</h3><div class="cal">'+['M','T','W','T','F','S','S'].map(x=>'<b>'+x+'</b>').join('');
+  for(let i=0;i<first;i++)h+='<span></span>';
+  for(let i=1;i<=n;i++){const k=y+'-'+pad(m+1)+'-'+pad(i),won=me.daily.days[k];h+='<span class="'+(won?'won':'')+(i===today?' td':'')+(i>today?' fut':'')+'">'+(won?'<svg viewBox="0 0 24 24"><path d="M3 18L4.5 7l5 4.5L12 4l2.5 7.5 5-4.5L21 18z"/></svg>':i)+'</span>'}
+  return h+'</div><p class="small">Gold crowns mark the days you won.</p>';
+}
+function settings(){
+  const row=(id,label,on,sub)=>'<label class="set"><span>'+label+'<small>'+sub+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>';
+  dialog('<h2>Settings</h2>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+row('o-auto','Auto-move to suit piles',me.auto,'Safe cards fly up on their own')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left'),
+    [{t:'Done',pri:1}],p=>{
+      $('o-snd').onchange=e=>{me.sound=e.target.checked;saveMe();sfx.badge()};
+      $('o-tim').onchange=e=>{me.timer=e.target.checked;saveMe();if(!me.timer){S.untimed=true;save();stats()}else if(S.untimed&&S.started)toast('The timer starts with your next game');else{S.untimed=false;stats()}};
+      $('o-auto').onchange=e=>{me.auto=e.target.checked;saveMe()};
+      $('o-left').onchange=e=>{me.lefty=e.target.checked;saveMe();layout()};
+    });
+}
+function home(){
+  const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
+  const fan=[12,24,37,50,0].map((id,k)=>'<div class="hc" style="--k:'+(k-2)+'">'+els[id].querySelector('.face').outerHTML+'</div>').join('');
+  $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+
+    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DIFF[S.diff].n)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+
+    '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Easy, Medium or Hard</small></button>'+
+    '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
+    '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="help">How to play</button><button data-h="set">Settings</button></div></div>'+
+    '<p class="small">Free. No ads, no purchases, no tracking.</p></div>';
+  $('home').hidden=false;
+  $('home').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ac();const h=b.dataset.h;
+    if(h==='cont'||h==='new'||h==='daily')$('home').hidden=true;
+    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings})[h]()});
+}
 function daily(){
   if(S.daily===dayStr(0)&&!S.won){toast('You are playing today’s daily challenge');return}
   const sk=streakNow(),done=me.daily.last===dayStr(0);
   dialog('<h2>Daily challenge</h2><p>One deal a day, the same for everyone, on Medium rules. Win it for +100 XP and keep your streak going.</p>'+
     '<div class="stat"><div><b>'+sk+'</b><span>Day streak</span></div><div><b>'+me.daily.best+'</b><span>Best streak</span></div><div><b>'+(done?'✓':'–')+'</b><span>Today</span></div></div>'+
-    (done?'<p class="small">You already won today. You can replay it, but the bonus is once a day.</p>':''),
+    cal()+(done?'<p class="small">You already won today. You can replay it, but the bonus is once a day.</p>':''),
     [{t:'Not now'},{t:done?'Replay':'Play today’s deal',pri:1,f:()=>deal(1,dayStr(0))}]);
 }
 function progress(){
@@ -541,18 +621,18 @@ function progress(){
     '<div><b>'+(me.bestT?mmss(me.bestT):'–')+'</b><span>Fastest win</span></div><div><b>'+streakNow()+'</b><span>Daily streak</span></div><div><b>x'+me.maxCombo+'</b><span>Best combo</span></div></div>'+
     '<h3>Badges ('+Object.keys(me.badges).length+' of '+BADGES.length+')</h3><div class="grid">'+BADGES.map(b=>'<div class="badge'+(me.badges[b[0]]?'':' off')+'"><i>'+b[2]+'</i>'+b[1]+'</div>').join('')+'</div>'+
     '<h3>Card backs</h3><div class="pick">'+pick(BACKS,'bk')+'</div><h3>Tables</h3><div class="pick">'+pick(TABLES,'tb')+'</div>'+
-    '<h3>Sound</h3><button id="snd">'+(me.sound?'Sound on':'Sound off')+'</button>',
+    '<h3>Settings</h3><button id="snd">Sound, layout and auto-move</button>',
     [{t:'Close',pri:1}],p=>{
       p.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{me.back=b.dataset.bk;saveMe();applyLook();progress()});
       p.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{me.table=b.dataset.tb;saveMe();applyLook();progress()});
-      $('snd').onclick=()=>{me.sound=!me.sound;saveMe();progress();sfx.badge()};
+      $('snd').onclick=settings;
     });
 }
 function help(){
   dialog('<h2>How to play</h2><p>Build four piles from Ace to King, one per suit. In the seven columns, stack cards down in alternating colours. Only a King can go in an empty column.</p>'+
   '<p>Tap a card to send it to the best place, or drag it. Tap the deck to turn cards over.</p>'+
   '<h3>Scoring</h3><div class="rows"><span>Card to a suit pile</span><span>+10</span><span>Quick follow-ups (combo)</span><span>+5 each</span><span>Turn over a card</span><span>+5</span><span>Deck card to a column</span><span>+5</span><span>Card back off a suit pile</span><span>−15</span><span>Recycle the deck (Medium, Hard)</span><span>−20</span><span>Hint (Medium, Hard)</span><span>−10</span></div>'+
-  '<p>Winning adds a bonus for the difficulty and for speed. You earn up to 3 stars: one for winning, one for beating the target time, one for no hints and 3 undos or fewer.</p>'+
+  '<p>Winning adds a bonus for the difficulty, plus a speed bonus when the timer is on. You can turn the timer off in Settings. You earn up to 3 stars: one for winning, one for beating the target time (or for winning in few moves with the timer off), one for no hints and 3 undos or fewer.</p>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
   '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }
@@ -588,7 +668,8 @@ function end(e,cancel){
   const col=Math.max(0,Math.min(6,Math.floor((cx-L.g/2)/(L.cw+L.g))));
   let d=null;
   if(cy<L.ty-L.g/2){
-    if(col>=3){d={to:'found',i:col-3};if(!legal(p.s,d)){d=null;for(let f=0;f<4;f++)if(legal(p.s,{to:'found',i:f})){d={to:'found',i:f};break}}}
+    const fi=me.lefty?(col<=3?col:-1):(col>=3?col-3:-1);
+    if(fi>=0){d={to:'found',i:fi};if(!legal(p.s,d)){d=null;for(let f=0;f<4;f++)if(legal(p.s,{to:'found',i:f})){d={to:'found',i:f};break}}}
   }else{d={to:'tab',i:col};if(!legal(p.s,d))d=null}
   if(d)doMove(p.s,d);else{render();sfx.no()}
 }
@@ -602,11 +683,12 @@ $('daily').onclick=()=>{ac();daily()};
 $('fin').onclick=finish;
 $('help').onclick=help;
 $('lvl').onclick=progress;
+$('menu').onclick=()=>{ac();home()};
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
-setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){if(S.untimed)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
-loadMe();applyLook();
+loadMe();applyLook();setTimeout(home,0);
 const ro=new ResizeObserver(layout);ro.observe(board);
 if(!load())deal(me.diff);
 layout();

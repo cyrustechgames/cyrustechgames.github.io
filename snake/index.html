@@ -90,6 +90,42 @@ body.nopad #pad{display:none}
 @keyframes tout{to{transform:translate(-50%,30px);opacity:0}}
 .cf{position:fixed;top:-20px;width:9px;height:14px;border-radius:2px;z-index:70;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+button{box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button.pri{background:linear-gradient(#ff9575,#ff6c47);border-color:#ff8a66;box-shadow:0 3px 0 #b8432a,0 6px 14px rgba(255,106,70,.3);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+button.pri:active{box-shadow:0 1px 0 #b8432a}
+button.gold{background:linear-gradient(#ffe08a,#ffc93f);border-color:#ffd666;box-shadow:0 3px 0 #b88a12}
+button.gold:active{box-shadow:0 1px 0 #b88a12}
+#pad button{background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#msg div{animation:pop .3s cubic-bezier(.2,1.5,.5,1)}
+#msg.cd div{background:none;box-shadow:none;color:#fffdf8;padding:0}
+#msg.cd h2{font-size:96px;font-weight:800;color:#fffdf8;text-shadow:0 4px 0 #b8432a,0 10px 30px rgba(0,0,0,.5);animation:cd .5s cubic-bezier(.2,1.6,.5,1)}
+#msg.cd p{display:none}
+@keyframes cd{from{transform:scale(2.2);opacity:0}}
+.home{position:fixed;inset:0;z-index:40;overflow:auto;background:radial-gradient(120% 70% at 50% 0%,#2a7a72,#123f48 55%,#0a262d);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);gap:14px;transition:opacity .35s,transform .35s}
+.home.out{opacity:0;transform:scale(1.06);pointer-events:none}
+.home[hidden]{display:none}
+.home>*{width:100%;max-width:420px;animation:up .5s cubic-bezier(.2,1.2,.5,1) both}
+.home>*:nth-child(2){animation-delay:.06s}.home>*:nth-child(3){animation-delay:.12s}.home>*:nth-child(4){animation-delay:.18s}.home>*:nth-child(5){animation-delay:.24s}.home>*:nth-child(6){animation-delay:.3s}.home>*:nth-child(7){animation-delay:.36s}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.logo{text-align:center;line-height:1}
+.logo .brand{font-size:15px;letter-spacing:.02em}
+.logo h1{font-size:72px;margin:2px 0 0;color:#fffdf8;text-shadow:0 5px 0 #b8432a,0 14px 30px rgba(0,0,0,.45);transform:rotate(-3deg)}
+#mas{display:block;width:100%;height:150px;border-radius:22px;background:radial-gradient(80% 90% at 50% 40%,#2c8273,#1b5f59);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
+.chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:16px;padding:10px 12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.chip .lvb{font-weight:800;background:var(--acc);color:#2b0e05;border-radius:10px;padding:3px 9px}
+.chip .xpb{height:10px}
+.play{font-size:26px;font-weight:800;min-height:64px;border-radius:18px;width:100%}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:46px}
+.seg button.on{background:#fffdf8;color:#1b1e25;border-color:#fffdf8;box-shadow:0 3px 0 #b8b2a5}
+.dcard{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:72px;border-radius:18px;padding:10px 14px}
+.dcard b{display:block;font-size:18px}
+.dcard span{font-weight:400;font-size:14px}
+.dcard i{font-style:normal;margin-left:auto;font-size:13px;font-weight:800;background:rgba(0,0,0,.12);border-radius:10px;padding:4px 8px;white-space:nowrap}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hrow button{min-height:48px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
@@ -116,6 +152,7 @@ body.nopad #pad{display:none}
   </div>
 </main>
 
+<div class="home" id="home" hidden></div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 
 <script>
@@ -241,11 +278,15 @@ function ui(){
   const dd=P.daily.done===today();$('daily').textContent=mode==='daily'?'Daily on':dd?'Daily done':'Daily';$('daily').classList.toggle('done',dd&&mode!=='daily');
   document.body.classList.toggle('nopad',!P.pad);
 }
-function show(t,p){$('mt').textContent=t;$('mp').textContent=p;$('msg').hidden=false}
-function start(){reset();state='run';$('msg').hidden=true;last=performance.now();ui();tone(440,.06,'triangle')}
+function show(t,p){if(state!=='count')$('msg').classList.remove('cd');$('mt').textContent=t;$('mp').textContent=p;$('msg').hidden=false}
+let cdTok=0;
+function start(){reset();state='count';ui();draw();const tok=++cdTok,seq=['3','2','1','Go!'];
+  const stepCd=i=>{if(tok!==cdTok||state!=='count')return;if(i>=seq.length){$('msg').hidden=true;$('msg').classList.remove('cd');state='run';last=performance.now();acc=0;ui();return}
+    $('msg').classList.add('cd');show(seq[i],'');const h=$('mt');h.style.animation='none';h.offsetWidth;h.style.animation='';tone(i<3?520:880,.12,'triangle');setTimeout(()=>stepCd(i+1),i<3?430:330)};
+  stepCd(0)}
 function toFree(){if(mode==='daily'){mode='free';state='ready';reset()}}
 function turn(d){
-  if(!$('dlg').hidden)return;
+  if(!$('dlg').hidden||!$('home').hidden)return;
   if(state==='ready'||state==='over')start();
   if(state==='paused'){state='run';$('msg').hidden=true;last=performance.now();ui()}
   const ld=queue.length?queue[queue.length-1]:dir;
@@ -315,18 +356,19 @@ function results(stars,xp,nb,before,full){
   $('pan').innerHTML=
    '<h2 class="ctr">'+(full?'You filled the board!':nb?'New best!':stars===3?'Brilliant!':stars?'Nice round!':'Game over')+'</h2>'+
    '<div class="stars">'+[0,1,2].map(i=>STARSVG.replace('<svg','<svg class="'+(i<stars?'on':'')+'" style="animation-delay:'+(.2+i*.35)+'s"')).join('')+'</div>'+
-   '<div class="big">'+score+'</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(c.wrap?' · wrap':'')+'</p>'+
+   '<div class="big" id="rsc">0</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(c.wrap?' · wrap':'')+'</p>'+
    (next?'<p class="ctr">Eat '+next+' fruit for '+(ni+1)+' star'+(ni?'s':'')+'.</p>':'')+
    (mode==='daily'?'<p class="ctr">Daily goal: '+Math.min(eaten,spec.goal)+' of '+spec.goal+' fruit'+(goalHit?', done!':'')+'</p>':'')+
    '<h3>+'+xp+' XP</h3><div class="pxb"><div id="rx" style="width:'+(after.l>before.l?0:100*before.cur/before.need)+'%"></div></div>'+
    '<p class="small">Level '+after.l+' · '+after.cur+' of '+after.need+' XP to level '+(after.l+1)+'</p>'+
    (roundBadges.length?'<h3>New badges</h3><div class="grid">'+roundBadges.map(id=>{const b=BADGES.find(x=>x[0]===id);return'<div class="bd new"><b>'+b[1]+'</b>'+b[2]+'</div>'}).join('')+'</div>':'')+
-   '<div class="bar"><button id="rp">Profile</button><button class="pri" id="ra">Play again</button></div>';
+   '<div class="bar"><button id="rh">Home</button><button id="rp">Profile</button><button class="pri" id="ra">Play again</button></div>';
   $('dlg').hidden=false;
   [0,1,2].slice(0,stars).forEach(i=>setTimeout(()=>SFX.star(i),250+i*350));
   if(stars===3||nb||full)setTimeout(()=>confetti(),300);
   setTimeout(()=>{const r=$('rx');if(r)r.style.width=(100*after.cur/after.need)+'%'},60);
-  $('ra').onclick=()=>{$('dlg').hidden=true;start()};$('rp').onclick=profile;$('ra').focus();
+  $('ra').onclick=()=>{$('dlg').hidden=true;start()};$('rp').onclick=profile;$('rh').onclick=()=>{$('dlg').hidden=true;home()};$('ra').focus();
+  const t0=performance.now(),cu=()=>{const k=Math.min(1,(performance.now()-t0)/900),e=1-Math.pow(1-k,3);const el=$('rsc');if(!el)return;el.textContent=Math.round(score*e);if(k<1){if(Math.floor(k*14)!==Math.floor((k-.02)*14))tone(600+k*500,.03,'square',0,.03);requestAnimationFrame(cu)}};cu();
 }
 function profile(){
   if(state==='run')pause();
@@ -360,6 +402,47 @@ function help(){
    '<p class="small">Free, no ads, no tracking. Your progress stays on this device.</p>'+
    '<div class="bar"><button class="pri" id="close">Play</button></div>';
   $('dlg').hidden=false;$('close').onclick=()=>{$('dlg').hidden=true};$('close').focus();
+}
+
+let masRaf=0;
+function home(){
+  if(state==='run')pause();
+  const L=lvOf(P.xp),st=streakNow(),d=dailySpec(),dd=P.daily.done===today(),H=$('home');
+  H.innerHTML='<div class="logo"><div class="brand">CyrusTech</div><h1>Snake</h1></div>'+
+   '<canvas id="mas" aria-hidden="true"></canvas>'+
+   '<button class="chip" id="hp" style="width:100%;min-height:52px;color:var(--ink)"><span class="lvb">Lv '+L.l+'</span><div class="xpb"><div style="width:'+(100*L.cur/L.need)+'%"></div></div><span class="st">'+P.badges.length+'/'+BADGES.length+' badges</span></button>'+
+   '<button class="pri play" id="hplay">Play</button>'+
+   '<div class="seg">'+DIFF.map((x,i)=>'<button data-i="'+i+'" class="'+(P.diff===i?'on':'')+'">'+x.n+'</button>').join('')+'</div>'+
+   '<button class="gold dcard" id="hd"><div><b>Daily challenge</b><span>Eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?', wrap edges':', walls')+'</span></div><i>'+(dd?'Done today':st?st+' day streak':'+150 XP')+'</i></button>'+
+   '<div class="hrow"><button id="hs">Skins and badges</button><button id="hh">How to play</button></div>';
+  H.hidden=false;H.classList.remove('out');
+  for(const b of H.querySelectorAll('.seg button'))b.onclick=()=>{P.diff=+b.dataset.i;save();for(const o of H.querySelectorAll('.seg button'))o.classList.toggle('on',o===b);tone(660,.05,'triangle');mode='free';reset();ui()};
+  const go=f=>{H.classList.add('out');cancelAnimationFrame(masRaf);setTimeout(()=>{H.hidden=true;f()},300)};
+  $('hplay').onclick=()=>go(()=>{mode='free';start()});
+  $('hd').onclick=()=>go(()=>{mode='daily';spec=dailySpec();start()});
+  $('hs').onclick=profile;$('hp').onclick=profile;$('hh').onclick=help;
+  mascot();
+}
+function mascot(){
+  const c=$('mas'),g=c.getContext('2d'),r=devicePixelRatio||1,W=c.clientWidth,Hh=c.clientHeight;c.width=W*r;c.height=Hh*r;g.scale(r,r);
+  const sk=SKINS.find(s=>s.id===P.skin)||SKINS[0],n=26;
+  const path=t=>[W/2+Math.sin(t)*W*.32,Hh/2+Math.sin(t*2)*Hh*.26];
+  const fr=()=>{const now=performance.now()/1000;g.clearRect(0,0,W,Hh);
+    const R2=rngOf('mas');for(let i=0;i<70;i++){g.strokeStyle='rgba(140,220,180,.18)';g.lineWidth=1.5;const x=R2()*W,y=R2()*Hh;g.beginPath();g.moveTo(x,y);g.lineTo(x+2,y-7);g.stroke()}
+    const fx=W/2,fy=Hh/2;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(fx,fy+16,13,4,0,0,7);g.fill();
+    const fg=g.createRadialGradient(fx-5,fy-6,1,fx,fy,15);fg.addColorStop(0,'#ffb0a0');fg.addColorStop(.5,'#ff5148');fg.addColorStop(1,'#a91f2a');g.fillStyle=fg;g.beginPath();g.arc(fx,fy+Math.sin(now*3)*2,14,0,7);g.fill();
+    g.fillStyle='#4fc27a';g.beginPath();g.ellipse(fx+7,fy-15,7,3,-.5,0,7);g.fill();
+    const pts=[];for(let i=0;i<n;i++)pts.push(path(now*1.3-i*.09));
+    g.lineCap='round';g.lineJoin='round';
+    for(let i=n-1;i>0;i--){const w=22-10*i/n;g.strokeStyle='rgba(30,10,5,.45)';g.lineWidth=w+3;g.beginPath();g.moveTo(...pts[i]);g.lineTo(...pts[i-1]);g.stroke()}
+    for(let i=n-1;i>0;i--){const w=22-10*i/n;g.strokeStyle=sk.c(i,n);g.lineWidth=w;g.beginPath();g.moveTo(...pts[i]);g.lineTo(...pts[i-1]);g.stroke()}
+    g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=5;g.beginPath();g.moveTo(pts[0][0]-3,pts[0][1]-4);for(const p of pts)g.lineTo(p[0]-3,p[1]-4);g.stroke();
+    const [hx,hy]=pts[0],a=Math.atan2(hy-pts[1][1],hx-pts[1][0]);g.save();g.translate(hx,hy);g.rotate(a);
+    g.fillStyle=sk.c(0,n);g.beginPath();g.ellipse(0,0,16,13,0,0,7);g.fill();
+    for(const s of[1,-1]){g.fillStyle='#fffdf8';g.beginPath();g.arc(5,s*6,4.5,0,7);g.fill();g.fillStyle='#1b1e25';g.beginPath();g.arc(6.5,s*6,2.5,0,7);g.fill()}
+    if(Math.floor(now*2)%3===0){g.strokeStyle='#e8344f';g.lineWidth=1.6;g.beginPath();g.moveTo(15,0);g.lineTo(23,0);g.lineTo(27,-3);g.moveTo(23,0);g.lineTo(27,3);g.stroke()}
+    g.restore();masRaf=requestAnimationFrame(fr)};
+  cancelAnimationFrame(masRaf);if(calm()){fr();cancelAnimationFrame(masRaf)}else fr();
 }
 function pause(){
   if(state==='run'){state='paused';show('Paused','Swipe or tap Resume to carry on')}
@@ -498,6 +581,7 @@ function loop(t){
 
 const KM={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3,W:0,D:1,S:2,A:3};
 addEventListener('keydown',e=>{
+  if(!$('home').hidden&&$('dlg').hidden){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('hplay').click()}return}
   if(!$('dlg').hidden){if(e.key==='Escape'){$('dlg').hidden=true;e.preventDefault()}return}
   if(e.key in KM){e.preventDefault();turn(KM[e.key])}
   else if(e.key===' '){e.preventDefault();state==='run'||state==='paused'?pause():start()}
@@ -521,9 +605,10 @@ $('walls').onclick=()=>{toFree();P.wrap=!P.wrap;save();state='ready';reset();sho
 $('daily').onclick=()=>{mode='daily';spec=dailySpec();state='ready';reset();
   show('Daily challenge','Eat '+spec.goal+' fruit on '+DIFF[spec.diff].n+(spec.wrap?' with wrap edges':' with walls')+(P.daily.done===today()?'. Done today, play for fun!':'. Swipe to start'));draw()};
 $('help').onclick=help;$('prof').onclick=profile;
+const tl=document.querySelector('header .top>div');tl.style.cursor='pointer';tl.title='Home';tl.onclick=()=>home();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
 new ResizeObserver(size).observe(area);
-reset();size();requestAnimationFrame(loop);
+reset();size();requestAnimationFrame(loop);home();
 
 }
 </script>

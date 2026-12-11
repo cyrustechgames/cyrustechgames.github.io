@@ -34,6 +34,7 @@ header{width:100%;max-width:900px;margin:8px auto 0;padding:0 10px}
 .brand{font-size:12px;font-weight:600;color:var(--acc);letter-spacing:.02em}
 h1{font-size:24px;line-height:1;margin:0;font-weight:800;background:linear-gradient(180deg,#fff,#d9ece9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stats{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.chip[hidden]{display:none}
 .chip{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 6px;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.08)}
 .chip svg{width:20px;height:20px}
 .chip b{font-weight:800}
@@ -130,6 +131,43 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 .cf.r{border-radius:50%;width:11px;height:11px}
 @keyframes fall{30%{margin-left:30px}60%{margin-left:-20px}to{transform:translateY(110vh) rotate(720deg);margin-left:15px}}
 @media (prefers-reduced-motion:reduce){.cf,.wave{display:none}.c.anim,.panel,.got div,#grid.won .c,#grid.shake,.burst,#daily .dot,.c.drop svg{animation:none}.stars svg{animation:none;transform:none}.xpbar i,#lvl .xb i{transition:none}}
+
+.orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;z-index:-1;animation:float 18s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#ff7a59;left:-120px;top:20%}
+.orb.b{width:420px;height:420px;background:#3fb6c4;right:-160px;bottom:-80px;animation-duration:24s}
+@keyframes float{to{transform:translate(60px,-80px) scale(1.15)}}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+.pop{position:fixed;z-index:41;pointer-events:none;font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 0 #b9411f,0 0 14px rgba(255,122,89,.9);animation:popup 1s ease-out forwards;transform:translate(-50%,-50%)}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+.c.hinted{box-shadow:0 0 0 3px #ffc94d,0 0 18px 4px rgba(255,201,77,.8)!important;z-index:2}
+#hintbtn b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#5a3500;font-size:12px;margin-left:6px;padding:0 5px}
+#hintbtn:disabled{opacity:.4}
+#home{position:fixed;inset:0;z-index:4500;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(700px 420px at 50% 12%,rgba(255,170,120,.28),transparent 65%),linear-gradient(180deg,#17535e,#0d323b 55%,#081f25);transition:opacity .35s,transform .35s}
+#home.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#home[hidden]{display:none}
+.hm{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.heroMine{width:150px;height:150px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)) drop-shadow(0 0 30px rgba(255,122,89,.35));animation:bobm 3.5s ease-in-out infinite}
+@keyframes bobm{50%{transform:translateY(-10px) rotate(6deg)}}
+.hm .brand{font-size:15px}
+.hm h1{font-size:52px}
+.hm .tag{opacity:.75;margin-top:-6px;text-align:center}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px;min-height:118px;border-radius:18px;position:relative;overflow:hidden}
+.mode::after{content:"";position:absolute;right:-24px;bottom:-24px;width:90px;height:90px;border-radius:22px;transform:rotate(20deg);background:linear-gradient(180deg,var(--tA),var(--tB));opacity:.55;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.mode b{font-size:21px;font-weight:800}
+.mode span{font-size:13px;opacity:.8;font-weight:400}
+.mode .st{margin-top:auto;color:var(--gold);letter-spacing:2px;font-size:16px;opacity:1}
+.mode.dly{background:linear-gradient(160deg,#ff9c74,#e8552f);border-color:#ffab88;color:#3a1206;box-shadow:0 4px 0 #a93a1a,0 10px 24px rgba(255,106,69,.35)}
+.mode.dly::after{background:linear-gradient(180deg,#ffe08a,#f2a922)}
+.mode.dly .st{color:#3a1206}
+.hrow{display:flex;gap:8px;width:100%}
+.hrow button{flex:1;min-height:48px}
+.lvcard{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.lvcard .badge{width:44px;height:44px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#5a3500;background:linear-gradient(180deg,#ffe08a,#f2a922);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+.lvcard .xb{height:9px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:5px}
+.lvcard .xb i{display:block;height:100%;background:linear-gradient(90deg,#ffb04d,var(--gold))}
+.foot{font-size:13px;opacity:.6;text-align:center}
+@media (prefers-reduced-motion:reduce){.orb,.heroMine,.pop{animation:none}#home{transition:none}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -145,12 +183,12 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 <header><div class="hud">
   <div class="top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)"><g fill="url(#mS)"><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(45)"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(90)"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(135)"/></g><circle r="10" fill="url(#mB)"/><circle r="3.4" fill="url(#mC)"/><ellipse cx="-3.6" cy="-4.4" rx="3.2" ry="1.9" fill="#fff" opacity=".6" transform="rotate(-35 -3.6 -4.4)"/></g></svg>
     <div><div class="brand">CyrusTech</div><h1>Mines</h1></div>
-    <div class="stats"><span class="chip" aria-label="Mines left"><svg viewBox="0 0 32 32"><use href="#flagI"/></svg><b id="left"></b></span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="time">0:00</b></span>
+    <div class="stats"><span class="chip" aria-label="Mines left"><svg viewBox="0 0 32 32"><use href="#flagI"/></svg><b id="left"></b></span><span class="chip" id="tchip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="time">0:00</b></span>
     <button id="lvl" aria-label="Your profile"><span class="badge" id="lvn">1</span><span class="xb"><i id="lvx"></i></span></button></div></div>
   <div class="bar">
+    <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button id="new" class="pri">New</button>
-    <button id="diff">Easy</button>
-    <button id="daily">Daily</button>
+    <button id="hintbtn">Hint<b id="hn">3</b></button>
     <button id="flagbtn" aria-pressed="false">Flag</button>
     <button id="snd" aria-label="Sound"></button>
     <button id="help" aria-label="Help">?</button>
@@ -160,6 +198,9 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 <div id="hint">Tap to dig · long-press to flag · tap a number to clear around it</div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 <div id="toast" role="status"></div>
+<div class="orb a"></div><div class="orb b"></div>
+<canvas id="fx"></canvas>
+<div id="home" hidden></div>
 
 <script>
 {
@@ -191,7 +232,7 @@ const SOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const PROF=rd('ct-profile',{xp:0}); // shared CyrusTech player XP
-const D=Object.assign({lv:0,th:'lagoon',snd:true,best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0},rd('ct-mines',{}));
+const D=Object.assign({timer:true,lv:0,th:'lagoon',snd:true,best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0},rd('ct-mines',{}));
 // carry over best times from the first version
 const old=rd('ct-mines-best',null);if(old)for(const k in old)if(!D.best[k]||old[k]<D.best[k])D.best[k]=old[k];
 try{const s=+localStorage.getItem('ct-mines-lv');if(s>=0&&s<3&&!localStorage.getItem('ct-mines'))D.lv=s}catch(e){}
@@ -217,7 +258,7 @@ const S={
 };
 
 // ---------- game ----------
-let W,H,M,cells,state,flags,opened,t0,timer,flagMode=false,wide=true,daily=false,flagsUsed=0,maxCascade=0,rng=Math.random;
+let timed=true,hints=3,hintsUsed=0,W,H,M,cells,state,flags,opened,t0,timer,flagMode=false,wide=true,daily=false,flagsUsed=0,maxCascade=0,rng=Math.random;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h}
 function idx(x,y){return y*W+x}
@@ -233,9 +274,7 @@ function newGame(isDaily=false){
   cells=Array.from({length:W*H},()=>({m:false,n:0,o:false,f:false}));
   state='ready';flags=0;opened=0;flagsUsed=0;maxCascade=0;clearInterval(timer);t0=0;
   rng=daily?mulberry(hash('ct-mines-'+today())):Math.random;
-  $('diff').textContent=LV[D.lv].n;
-  $('diff').classList.toggle('on',false);
-  $('daily').classList.toggle('on',daily);
+  timed=D.timer!==false;hints=3;hintsUsed=0;$('hn').textContent=hints;$('hintbtn').disabled=false;
   $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':(flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it');
   build();stats();dailyDot();
 }
@@ -271,11 +310,12 @@ function stats(){
   if(state!=='over')$('time').textContent=fmt(secs());
 }
 function header(){
+  $('tchip').hidden=D.timer===false;
   const L=lvlOf(PROF.xp);$('lvn').textContent=L.l;$('lvx').style.width=(100*L.cur/L.need)+'%';
   $('snd').innerHTML=D.snd?SON:SOFF;$('snd').setAttribute('aria-pressed',D.snd);
   document.body.dataset.th=D.th;dailyDot();
 }
-function dailyDot(){$('daily').innerHTML='Daily'+(D.dDate!==today()?'<span class="dot"></span>':'')}
+function dailyDot(){}
 function open(i){
   const q=[[i,0]];let n=0;
   while(q.length){
@@ -286,6 +326,7 @@ function open(i){
     if(c.n===0)nb(k).forEach(j=>{if(!cells[j].o&&!cells[j].f)q.push([j,dp+1])});
   }
   maxCascade=Math.max(maxCascade,n);
+  burst(i,n);
   n>8?S.cascade(n):S.dig();
   if(opened===W*H-M)win();
 }
@@ -358,12 +399,12 @@ function lose(k){
 function win(){
   state='over';clearInterval(timer);
   const L=cur(),s=secs(),k=daily?'Daily':L.n;
-  const stars=s<=L.par?3:s<=L.par*2?2:1;
-  let score=L.base+Math.max(0,L.par*2-s)*L.k+(flagsUsed?0:L.base/4);
+  const stars=timed?(s<=L.par?3:s<=L.par*2?2:1):Math.max(1,3-hintsUsed);
+  let score=(L.base+(timed?Math.max(0,L.par*2-s)*L.k:0)+(flagsUsed?0:L.base/4))*(1-.15*hintsUsed);
   if(daily)score=Math.round(score*1.5);
   score=Math.round(score);
   D.played++;D.won++;D.run++;D.bestRun=Math.max(D.bestRun,D.run);
-  const recT=!daily&&(D.best[L.n]==null||s<D.best[L.n]);if(recT)D.best[L.n]=s;
+  const recT=timed&&!daily&&(D.best[L.n]==null||s<D.best[L.n]);if(recT)D.best[L.n]=s;
   const recS=!D.hi[k]||score>D.hi[k];if(recS)D.hi[k]=score;
   if(!daily)D.stars[L.n]=Math.max(D.stars[L.n]||0,stars);
   let dailyNote='';
@@ -377,7 +418,7 @@ function win(){
   S.win();confetti();
   const G=$('grid');[...G.children].forEach((e,i)=>e.style.setProperty('--w',((i%W)+((i/W)|0))*.025+'s'));G.classList.remove('won');G.offsetWidth;G.classList.add('won');
   show(`<div class="hero"><div class="burst"></div><h2 style="text-align:center">Cleared!</h2><div class="stars">${[0,1,2].map(i=>STAR(i<stars).replace('<svg',`<svg style="animation-delay:${.25+i*.22}s"`)).join('')}</div>
-   <div class="score" id="sc">0</div><div class="sub">${k} board · ${fmt(s)}${recS?' · <b style="color:#d0583a">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
+   <div class="score" id="sc">0</div><div class="sub">${k} board${timed?' · '+fmt(s):' · untimed'}${recS?' · <b style="color:#d0583a">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
    ${xpBox(A,xp)}${gotList(got,A)}
    <div class="bar"><button id="cl">Close</button><button class="pri" id="again">Play again</button></div>`);
   [0,1,2].forEach(i=>i<stars&&setTimeout(()=>S.star(i),(250+i*220)));
@@ -421,6 +462,57 @@ function show(html){
   (a||c)&&(a||c).focus({preventScroll:true});$('pan').scrollTop=0;
 }
 function hide(){$('dlg').hidden=true}
+// ---------- home screen ----------
+function home(){
+  const h=$('home'),L=lvlOf(PROF.xp),ds=D.dDate===today()||D.dDate===yesterday()?D.dStreak:0;
+  const card=(l,i)=>`<button class="mode" data-m="${i}"><b>${l.n}</b><span>${l.w}×${l.h} · ${l.m} mines</span><span>${D.hi[l.n]?'Best '+D.hi[l.n].toLocaleString():'Not won yet'}</span><span class="st">${'★'.repeat(D.stars[l.n]||0)}${'☆'.repeat(3-(D.stars[l.n]||0))}</span></button>`;
+  h.innerHTML=`<div class="hm">${document.querySelector('.logo').outerHTML.replace('class="logo"','class="heroMine"')}
+  <div style="text-align:center"><div class="brand">CyrusTech</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
+  <div class="lvcard"><span class="badge">${L.l}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Level ${L.l}</span><span style="opacity:.75;font-weight:400">${L.need-L.cur} XP to next</span></div><div class="xb"><i style="width:${100*L.cur/L.need}%"></i></div></div></div>
+  <div class="modes">${LV.map(card).join('')}<button class="mode dly" data-m="d"><b>Daily</b><span>${today()}</span><span>${D.dDate===today()?'Cleared today':'New board waiting'}</span><span class="st">${ds?ds+' day streak':'Start a streak'}</span></button></div>
+  <div class="hrow"><button id="ht">Timer: ${D.timer===false?'off':'on'}</button><button id="hp">Profile</button><button id="hh">How to play</button></div>
+  <div class="foot">Free from CyrusTech. No ads, no payments, no tracking.</div></div>`;
+  h.hidden=false;h.classList.remove('out');
+  h.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(m==='d')newGame(true);else{D.lv=+m;save();newGame(false)}closeHome();S.flag()});
+  $('hp').onclick=()=>{closeHome();profile()};
+  $('hh').onclick=()=>{closeHome();help()};
+  $('ht').onclick=()=>{D.timer=D.timer===false;save();header();if(state==='ready')newGame(daily);$('ht').textContent='Timer: '+(D.timer?'on':'off')};
+}
+function closeHome(){const h=$('home');h.classList.add('out');setTimeout(()=>h.hidden=true,350)}
+// ---------- hints ----------
+function hint(){
+  if(state==='over'||!hints)return;
+  if(state==='ready'){toast('Tap any tile to start. Your first tap is always safe.');return}
+  const hid=cells.map((c,i)=>!c.o&&!c.m&&!c.f?i:-1).filter(i=>i>=0);
+  if(!hid.length)return;
+  const fr=hid.filter(i=>nb(i).some(j=>cells[j].o));
+  const pick=(fr.length?fr:hid)[Math.floor(Math.random()*(fr.length?fr:hid).length)];
+  hints--;hintsUsed++;$('hn').textContent=hints;$('hintbtn').disabled=!hints;
+  const el=$('grid').children[pick];el.classList.add('hinted');tone(1200,.15,'sine',.1);tone(1600,.2,'sine',.1,.08);
+  setTimeout(()=>{el.classList.remove('hinted');dig(pick)},650);
+}
+// ---------- particles ----------
+const fx=$('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+function fxSize(){const r=devicePixelRatio||1;fx.width=innerWidth*r;fx.height=innerHeight*r;fc.setTransform(r,0,0,r,0,0)}
+fxSize();addEventListener('resize',fxSize);
+function burst(i,n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const G=$('grid').children,r=G[i].getBoundingClientRect(),cs=getComputedStyle(document.body);
+  const cols=[cs.getPropertyValue('--tA').trim(),cs.getPropertyValue('--tB').trim(),'#ffffff'];
+  const spawn=(rr,k)=>{for(let j=0;j<k;j++)parts.push({x:rr.left+rr.width/2,y:rr.top+rr.height/2,vx:(Math.random()-.5)*7,vy:-Math.random()*7-2,s:2+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[j%3],l:1})};
+  spawn(r,14);
+  if(n>=10){
+    let k=0;for(const el of G){if(k>40)break;if(el.classList.contains('anim')&&el!==G[i]&&Math.random()<.35){spawn(el.getBoundingClientRect(),3);k++}}
+    const p=document.createElement('div');p.className='pop';p.textContent=(n>=40?'Huge! ':n>=20?'Great! ':'')+'+'+n;p.style.left=r.left+r.width/2+'px';p.style.top=r.top+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1000);
+  }
+  if(!fxOn){fxOn=true;requestAnimationFrame(tick)}
+}
+function tick(){
+  fc.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=p.vr;p.l-=.022;fc.save();fc.globalAlpha=Math.max(0,p.l);fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s/2,-p.s/2,p.s,p.s*.7);fc.restore()}
+  if(parts.length)requestAnimationFrame(tick);else{fxOn=false;fc.clearRect(0,0,innerWidth,innerHeight)}
+}
 function profile(){
   const L=lvlOf(PROF.xp),nbd=Object.keys(D.badges).length;
   const st=LV.map(l=>`<span>${l.n}</span><span>${D.hi[l.n]?'★'.repeat(D.stars[l.n]||0)+' · '+fmt(D.best[l.n])+' · '+D.hi[l.n].toLocaleString():'Not won yet'}</span>`).join('');
@@ -434,7 +526,7 @@ function profile(){
 }
 function help(){
   show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
-  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
+  <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li>Prefer to relax? Turn the <b>timer off</b> on the home screen. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
   <p class="small">Free from CyrusTech. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
 }
 
@@ -459,9 +551,9 @@ g.addEventListener('pointerup',()=>{
 g.addEventListener('pointercancel',cancel);
 g.addEventListener('contextmenu',e=>{e.preventDefault();const el=e.target.closest('.c');if(el&&e.pointerType!=='touch')flag(+el.dataset.i)});
 
-$('new').onclick=()=>newGame(false);
-$('diff').onclick=()=>{D.lv=(D.lv+1)%3;save();newGame(false);toast(LV[D.lv].n+' · '+LV[D.lv].w+'×'+LV[D.lv].h+' · '+LV[D.lv].m+' mines')};
-$('daily').onclick=()=>{newGame(true);toast(D.dDate===today()?'Daily cleared already · play for score':'Daily board · '+today())};
+$('new').onclick=()=>newGame(daily);
+$('menu').onclick=home;
+$('hintbtn').onclick=hint;
 $('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);if(!daily)$('hint').textContent=flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it'};
 $('snd').onclick=()=>{D.snd=!D.snd;save();header();if(D.snd)S.flag()};
 $('lvl').onclick=profile;
@@ -475,7 +567,7 @@ const ro=new ResizeObserver(()=>{
   if(want!==wide&&state==='ready')newGame(daily);else size();
 });
 ro.observe($('wrap'));
-header();newGame(false);
+header();newGame(false);home();
 }
 </script>
 </body>
