@@ -88,7 +88,7 @@ dialog ol{padding-left:20px;margin:8px 0}
 .tools{display:flex;gap:8px;align-items:center}
 #installBtn{white-space:nowrap}
 .word{white-space:nowrap}
-@media (max-width:440px){.word{font-size:16px}.logo{gap:8px}.logo img{width:36px;height:36px}.tools{gap:6px}button.icon{width:36px;height:36px}#installBtn{padding:8px 12px}}
+@media (max-width:440px){.tools .btn.icon{width:36px!important;height:36px!important}.word{font-size:16px}.logo{gap:8px}.logo img{width:36px;height:36px}.tools{gap:6px}button.icon{width:36px;height:36px}#installBtn{padding:8px 12px}}
 @media (max-width:360px){.word span+span,.word{font-size:15px}}
 button.icon{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:18px;line-height:1}
 #prefBig{display:flex;align-items:center;justify-content:center;gap:1px;font-weight:800;line-height:1}
@@ -126,7 +126,7 @@ html.big button,html.big .btn{font-size:16px}
 <main>
 <header>
   <div class="logo"><img src="icons/icon-192.png" alt=""><div class="word">Cyrus<span>Tech</span> Games</div></div>
-  <div class="tools"><button id="prefBig" class="icon" type="button" aria-label="Larger text"><span style="font-size:13px">A</span><span style="font-size:18px">A</span></button><button id="prefTheme" class="icon" type="button" aria-label="Switch to light mode">&#9728;</button><button id="installBtn" type="button">Install</button></div>
+  <div class="tools"><button id="prefBig" class="icon" type="button" aria-label="Larger text"><span style="font-size:13px">A</span><span style="font-size:18px">A</span></button><button id="prefTheme" class="icon" type="button" aria-label="Switch to light mode">&#9728;</button><a class="btn icon" href="settings.html" aria-label="Settings" title="Settings" style="display:grid;place-items:center;padding:0;width:40px;height:40px;font-size:19px">&#9881;&#xFE0E;</a><button id="installBtn" type="button">Install</button></div>
 </header>
 
 <section class="hero">

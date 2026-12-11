@@ -199,8 +199,17 @@ html.big .t svg text[font-size="10.5"]{font-size:13px}
 #board[data-ts=blossom] .t::before{content:"✿";color:#d9488f}
 #board[data-ts=lagoon] .t::before{content:"☀︎";color:#2aa198}
 #board[data-ts=ember] .t::before{content:"❦";color:#c8601e}
-@media (prefers-reduced-motion:reduce){.lan,.hero .t,.panel .nd.cur{animation:none}}
-@media (prefers-reduced-motion:reduce){.t{transition:none}.cf,.pop,.spk,.ring,.flash{display:none}.t.no,.t.hint::after,.panel,.ovl{animation:none}.t.hint::after{background:rgba(255,214,80,.55)}}
+html.rm .lan,html.rm .hero .t,html.rm .panel .nd.cur,html.rm .t.no,html.rm .t.hint::after,html.rm .stars span.on,html.rm .bdg.new,html.rm .stats b.bump{animation:none}
+html.rm .cf,html.rm .spk,html.rm .ring,html.rm .flash{display:none}
+html.rm .panel{animation:fade .2s}
+html.rm .pop{animation:fadeout 1s forwards}
+@keyframes fadeout{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+html.rm .t{transition:opacity .25s}
+html.rm .t.out{transform:none;filter:none}
+html.rm .t.sel{transform:none}
+html.rm .t.hint::after{background:rgba(255,214,80,.45);box-shadow:inset 0 0 0 2px #ffc531}
+html.rm .toast{animation:fadeout 2.6s forwards}
+html.norew .xp,html.norew #lvl .lb,html.norew .hlv{display:none}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -439,7 +448,7 @@ function snd(kind,k=1){
 }
 function muteUI(){const b=$('mute');if(!b)return;b.setAttribute('aria-pressed',String(!PR.sound));b.setAttribute('aria-label',PR.sound?'Mute sounds':'Turn sounds on');
   b.innerHTML=PR.sound?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';b.classList.toggle('off',!PR.sound)}
-function toggleSound(){PR.sound=!PR.sound;saveP();muteUI();snd('sel');if(typeof music==='function')music()}
+function toggleSound(){setPF({mute:PR.sound});snd('sel')}
 
 /* ---------- game state ---------- */
 let S=null,G=null,hist=[],els=[],sel=-1,L={},lastMatch=0,busy=false,stuckShown=false;
@@ -499,7 +508,7 @@ function findPair(){
   return null;
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>300)hist.shift()}
-function burst(x,y,c){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=document.createElement('div');r.className='ring';r.style.left=x+'px';r.style.top=y+'px';board.appendChild(r);setTimeout(()=>r.remove(),600);
+function burst(x,y,c){if(RM())return;const r=document.createElement('div');r.className='ring';r.style.left=x+'px';r.style.top=y+'px';board.appendChild(r);setTimeout(()=>r.remove(),600);
   const n=8+c*3;for(let k=0;k<n;k++){const s=document.createElement('div'),a=k/n*Math.PI*2+Math.random()*.4,d=34+Math.random()*30+c*6;s.className='spk';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');board.appendChild(s);setTimeout(()=>s.remove(),700)}}
 function pop(x,y,html){const s=document.createElement('div');s.className='pop';s.innerHTML=html;s.style.left=x+'px';s.style.top=y+'px';board.appendChild(s);setTimeout(()=>s.remove(),1050)}
 function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;const q=$('toasts');while(q.children.length>2)q.firstChild.remove();q.appendChild(t);setTimeout(()=>t.remove(),2700)}
@@ -573,7 +582,7 @@ function undo(){if(busy||!hist.length)return;S=JSON.parse(hist.pop());sel=-1;stu
 /* ---------- winning, stars, XP, badges ---------- */
 let pendingBadges=[];
 function award(id){if(PR.badges[id])return false;PR.badges[id]=today();PR.xp+=50;pendingBadges.push(id);
-  const b=BADGES.find(x=>x[0]===id);toast('Badge: <b>'+b[1]+'</b> +50 XP');snd('badge');saveP();xpUI();return true}
+  const b=BADGES.find(x=>x[0]===id);if(RW()){toast('Badge: <b>'+b[1]+'</b> +50 XP');snd('badge')}saveP();xpUI();return true}
 function win(){
   const D=DIFF[S.diff],n=G.n,t=S.t|0,par=Math.round(n*D.par),help=S.hints+S.shufs;
   const timed=!S.untimed,timeB=timed?Math.max(0,par-t)*D.mult:0,cleanB=help?0:100*D.mult,final=S.score+timeB+cleanB;
@@ -599,6 +608,7 @@ function win(){
   const lv1=lvOf(PR.xp),unl=[];
   for(let l=lv0+1;l<=lv1;l++){for(const[set,kind]of[[TILES,'tiles'],[FELTS,'table'],[LAYS,'layout']])for(const k in set)if(set[k].lv===l)unl.push(set[k].name+' '+kind)}
   confetti();snd('win');
+  if(!RW()){dialog('<h2 class="won">Board cleared!</h2><div class="rows"><span class="tot">Score</span><span class="tot">'+final.toLocaleString()+'</span></div>'+(S.journey?'<p>Level '+S.journey+' complete.</p>':''),S.journey?[{t:'Map',f:journey},{t:S.journey<JN?'Next level':'Map',pri:1,f:()=>S.journey<JN?playJ(S.journey+1):journey()}]:[{t:'Home',f:home},{t:'Play again',pri:1,f:askNew}]);return}
   const a=lvStart(lv1),b=lvStart(lv1+1),from=lv1>lv0?0:(xp0-a)/(b-a)*100,to=(PR.xp-a)/(b-a)*100;
   dialog('<h2 class="won">Board cleared!</h2><div class="stars" id="st">'+[1,2,3].map(k=>'<span'+(k<=stars?' class="on" style="animation-delay:'+(0.25+k*.3)+'s"':'')+'>★</span>').join('')+'</div>'+
     '<div class="rows"><span>Matches</span><span>'+S.score.toLocaleString()+'</span>'+(timed?'<span>Time bonus ('+fmt(t)+' vs par '+fmt(par)+')</span><span>+'+timeB.toLocaleString()+'</span>':'<span>Untimed game</span><span>–</span>')+''+
@@ -610,11 +620,11 @@ function win(){
     S.journey?[{t:'Map',f:journey},{t:S.journey<JN?'Next level':'Map',pri:1,f:()=>S.journey<JN?playJ(S.journey+1):journey()}]:[{t:'Home',f:home},{t:'Play again',pri:1,f:askNew}]);
   for(let k=1;k<=stars;k++)setTimeout(()=>snd('star',k),(0.25+k*.3)*1000);
   setTimeout(()=>{const w=$('wl');if(w)w.style.width=to+'%'},300);
-  if(lv1>lv0)setTimeout(()=>{snd('lvl');toast('Level up! <b>Level '+lv1+'</b>')},1500);
+  if(lv1>lv0&&RW())setTimeout(()=>{snd('lvl');toast('Level up! <b>Level '+lv1+'</b>')},1500);
   xpUI();
 }
 function confetti(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(RM())return;
   const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1100);
   const sy=[['中','#c8302f'],['發','#2f8a4e'],['東','#22365c'],['萬','#c8302f'],['●','#e8573a'],['●','#2d4c9c']],cs=['#f5b942','#ffe08a','#3b6cff','#fffdf8'];
   for(let i=0;i<54;i++){const s=document.createElement('span');
@@ -649,9 +659,9 @@ function profile(){
   const sw=(set,cur,attr)=>'<div class="grid">'+Object.entries(set).map(([k,v])=>{const open=attr==='tile'?tileOpen(k):v.lv<=lv;
     const note=v.season?(PR.kept[k]?'Yours to keep':v.season===seasonNow()?'In season now. Win with it to keep it':'Seasonal, back '+v.when):open?'Unlocked':'Level '+v.lv;
     return'<button class="opt'+(k===cur?' on':'')+'" data-'+attr+'="'+k+'"'+(open?'':' disabled')+'><b><span class="sw" style="background:linear-gradient(135deg,'+v.v[1]+' 50%,'+(v.v[4]||v.v[1])+' 50%)"></span>'+v.name+'</b><small>'+note+'</small></button>'}).join('')+'</div>';
-  const p=dialog('<h2>Level '+lv+'</h2><div class="lvbar"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div><p class="small">'+PR.xp.toLocaleString()+' XP · '+(b-PR.xp)+' to level '+(lv+1)+'</p>'+
+  const p=dialog((RW()?'':'<h2>Styles</h2>')+(RW()?'<h2>Level '+lv+'</h2>':'')+(RW()?'<div class="lvbar"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div><p class="small">'+PR.xp.toLocaleString()+' XP · '+(b-PR.xp)+' to level '+(lv+1)+'</p>'+
     '<div class="rows"><span>Games won</span><span>'+PR.wins+'</span><span>Daily streak</span><span>'+liveStreak()+' (best '+PR.bestStreak+')</span>'+best+'</div>'+
-    '<h3>Badges · '+got+' of '+BADGES.length+'</h3><div class="badges">'+BADGES.map(([id,n,d])=>'<div class="bdg'+(PR.badges[id]?' on':'')+'"><b>'+n+'</b>'+d+'</div>').join('')+'</div>'+
+    '<h3>Badges · '+got+' of '+BADGES.length+'</h3><div class="badges">'+BADGES.map(([id,n,d])=>'<div class="bdg'+(PR.badges[id]?' on':'')+'"><b>'+n+'</b>'+d+'</div>').join('')+'</div>':'')+
     '<h3>Tile style</h3>'+sw(TILES,PR.tiles,'tile')+'<h3>Table</h3>'+sw(FELTS,PR.felt,'felt')+
     '<h3>Settings</h3><div class="grid"><button class="opt" id="snd"><b>Open settings</b><small>Sound, music, timer, look, text size</small></button></div>'+
     '<p class="small">Level up by winning games. Stars, combos, daily challenges and badges give extra XP. Rewards are looks only.</p>',[{t:'Done',pri:1}]);
@@ -672,16 +682,25 @@ function help(){
 /* ---------- shared prefs (site-wide), settings, music ---------- */
 const PFK='cyrustech.prefs.v1';
 let PF={};
-function loadPF(){try{PF=JSON.parse(localStorage.getItem(PFK))||{}}catch(e){PF={}}}
-function savePF(){try{localStorage.setItem(PFK,JSON.stringify(PF))}catch(e){}}
+function loadPF(){try{PF=JSON.parse(localStorage.getItem(PFK))||{}}catch(e){PF={}}if(typeof PF!=='object'||!PF)PF={};syncPF()}
+/* merge changes into the shared key without touching other fields; del removes only the named fields */
+function setPF(patch,del=[]){let cur={};try{cur=JSON.parse(localStorage.getItem(PFK))||{}}catch(e){}
+  Object.assign(cur,patch);del.forEach(k=>delete cur[k]);PF=cur;try{localStorage.setItem(PFK,JSON.stringify(cur))}catch(e){}syncPF();applyPrefs()}
+function savePF(){setPF(PF)}
+function syncPF(){PR.sound=PF.mute!==undefined?!PF.mute:PR.sound;PR.music=!!PF.music;PR.timer=!!PF.timer}
+const RW=()=>PF.rewards!==false;
+const motionMQ=matchMedia('(prefers-reduced-motion: reduce)');
+const RM=()=>PF.reduceMotion!==undefined?!!PF.reduceMotion:motionMQ.matches;
 const lightMQ=matchMedia('(prefers-color-scheme: light)');
 function applyPrefs(){
   const mode=PF.theme==='light'||PF.theme==='dark'?PF.theme:(lightMQ.matches?'light':'dark'),h=document.documentElement;
-  h.classList.toggle('light',mode==='light');h.classList.toggle('big',!!PF.big);
+  h.classList.toggle('light',mode==='light');h.classList.toggle('big',!!PF.big);h.classList.toggle('rm',RM());h.classList.toggle('norew',!RW());
   document.querySelector('meta[name=theme-color]').content=mode==='light'?'#e2e9f8':(FELTS[PR.felt]||FELTS.teal).v[1];
+  if(typeof muteUI==='function')muteUI();if(typeof MT!=='undefined'&&typeof music==='function')music();if(S&&$('stats'))stats();
 }
-lightMQ.addEventListener?.('change',applyPrefs);
-window.addEventListener('storage',e=>{if(e.key===PFK){loadPF();applyPrefs()}});
+lightMQ.addEventListener?.('change',applyPrefs);motionMQ.addEventListener?.('change',applyPrefs);
+window.addEventListener('storage',e=>{if(e.key===PFK){loadPF();applyPrefs();if(!$('home').hidden)home()}});
+
 /* seasonal tile sets: open during their season; a win in season keeps the set for good */
 const seasonNow=()=>['frost','frost','blossom','blossom','blossom','lagoon','lagoon','lagoon','ember','ember','ember','frost'][new Date().getMonth()];
 const tileOpen=k=>{const v=TILES[k];if(!v)return false;if(v.season)return v.season===seasonNow()||!!(PR.kept&&PR.kept[k]);return v.lv<=lvOf(PR.xp)};
@@ -715,12 +734,16 @@ function settings(){
     o('s-tmr',PR.timer,'Timer '+(PR.timer?'on':'off'),PR.timer?'Time bonus counts':'Relaxed, no clock')+
     o('s-thm',PF.theme,'Look: '+md,'Auto follows your device. Tap to change')+
     o('s-big',PF.big,'Text: '+(PF.big?'Large':'Normal'),'Bigger words in menus')+
-    '</div><p class="small">Look and text size are shared with the other CyrusTech games on this device.</p>',[{t:'Done',pri:1}]);
-  $('s-snd').onclick=()=>{toggleSound();music();settings()};
-  $('s-mus').onclick=()=>{PR.music=!PR.music;if(PR.music&&!PR.sound){PR.sound=true;muteUI()}saveP();music();settings()};
-  $('s-tmr').onclick=()=>{PR.timer=!PR.timer;saveP();if(S)stats();settings()};
-  $('s-thm').onclick=()=>{PF.theme=!PF.theme?'dark':PF.theme==='dark'?'light':undefined;if(!PF.theme)delete PF.theme;savePF();applyPrefs();settings()};
-  $('s-big').onclick=()=>{PF.big=!PF.big;savePF();applyPrefs();settings()};
+    o('s-rw',RW(),'Rewards '+(RW()?'on':'off'),RW()?'XP, levels and badges shown':'Progress kept quietly')+
+    o('s-rm',RM(),'Motion: '+(PF.reduceMotion===undefined?'Auto':PF.reduceMotion?'Reduced':'Full'),'Reduced means simple fades only')+
+    '</div><p class="small">These settings are shared with the other CyrusTech games on this device.</p>',[{t:'Done',pri:1}]);
+  $('s-snd').onclick=()=>{toggleSound();settings()};
+  $('s-mus').onclick=()=>{const on=!PR.music;setPF(on?{music:true,mute:false}:{music:false});settings()};
+  $('s-tmr').onclick=()=>{setPF({timer:!PR.timer});settings()};
+  $('s-thm').onclick=()=>{const n=!PF.theme?'dark':PF.theme==='dark'?'light':null;n?setPF({theme:n}):setPF({},['theme']);settings()};
+  $('s-big').onclick=()=>{setPF({big:!PF.big});settings()};
+  $('s-rw').onclick=()=>{setPF({rewards:!RW()});settings()};
+  $('s-rm').onclick=()=>{const n=PF.reduceMotion===undefined?true:PF.reduceMotion===true?false:null;n===null?setPF({},['reduceMotion']):setPF({reduceMotion:n});settings()};
 }
 /* zen mode: endless boards, no clock, no penalties, auto shuffle */
 function zen(board=1,score=0){
@@ -732,7 +755,7 @@ function zen(board=1,score=0){
 function zenNext(){
   const xp=15+Math.round((S.score-(S.zs||0))/30);PR.xp+=xp;PR.zenBoards=(PR.zenBoards||0)+1;PR.wins++;
   if(PR.zenBoards>=5)award('zen');saveP();
-  confetti();snd('win');toast('Board '+S.board+' cleared! <b>+'+xp+' XP</b>');xpUI();
+  confetti();snd('win');toast('Board '+S.board+' cleared!'+(RW()?' <b>+'+xp+' XP</b>':''));xpUI();
   setTimeout(()=>{if(S&&S.zen&&S.won)zen(S.board+1,S.score)},1900);
 }
 
@@ -750,7 +773,7 @@ function home(){
    '<button id="h-d">'+ic(stk,'rgba(245,185,66,.35)')+'<span class="tx">Daily challenge<small>'+(PR.lastDaily===today()?'Done today, streak safe':stk?stk+' day streak, keep it going':'Win today to start a streak')+'</small></span></button>'+
    '<button id="h-q">'+ic('+')+'<span class="tx">Quick play<small>Pick a layout and difficulty</small></span></button>'+
    '<button id="h-z">'+ic('∞')+'<span class="tx">Zen mode<small>Endless boards, no clock, no penalties</small></span></button></div>'+
-   '<div class="mini"><button id="h-r">Rewards</button><button id="h-t">Settings</button><button id="h-h">How to play</button></div>';
+   '<div class="mini"><button id="h-r">'+(RW()?'Rewards':'Styles')+'</button><button id="h-t">Settings</button><button id="h-h">How to play</button></div>';
   h.hidden=false;
   if(cont)$('h-c').onclick=()=>{h.hidden=true;snd('sel')};
   $('h-j').onclick=journey;

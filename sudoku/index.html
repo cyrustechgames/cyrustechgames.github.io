@@ -259,6 +259,14 @@ body.light .stars span{color:rgba(16,24,58,.14)}
 body.light .lvup{color:#fff}
 body.light .toast{background:#fff;color:var(--ink)}
 body.light .pad button{box-shadow:0 4px 0 #c6cbd8,0 8px 16px rgba(16,24,58,.15),inset 0 1px 0 #fff}
+
+body.norew .xp,body.norew #prog,body.norew #hrew{display:none!important}
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important}
+body.rm .cf{display:none}
+body.rm .c,body.rm .stars span,body.rm .toast,body.rm .pad button,body.rm button{transition:opacity .2s!important}
+body.rm .c.sel{transform:none}
+body.rm header,body.rm main,body.rm #home{transform:none!important}
+body.rm .panel,body.rm .ovl{animation:fade .2s!important}
 @media (max-height:700px){.pad button{min-height:50px}.tools button{min-height:48px}.tools button span.lb{display:none}}
 @media (prefers-reduced-motion:reduce){.c.pop,.c.flash,#grid.won .c,.panel,.ovl,.badge.new{animation:none}.cf{display:none}.stars span,.toast,.c{transition:none}}
 </style>
@@ -476,10 +484,18 @@ let P={xp:0,solves:{},total:0,best:{},badges:{},streak:0,bestStreak:0,lastDaily:
 try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 P.st=P.st||{};if(P.music==null)P.music=false;
 const PREF='cyrustech.prefs.v1';let PR={};try{PR=JSON.parse(localStorage.getItem(PREF))||{}}catch(e){}
-const savePR=()=>{try{localStorage.setItem(PREF,JSON.stringify(PR))}catch(e){}};
+const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
+function setPR(o){const cur=readPR();for(const k in o){if(o[k]===undefined)delete cur[k];else cur[k]=o[k]}PR=cur;try{localStorage.setItem(PREF,JSON.stringify(cur))}catch(e){}}
+const savePR=()=>setPR(PR);
+const mqm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
+const RM=()=>PR.reduceMotion!=null?!!PR.reduceMotion:!!(mqm&&mqm.matches);
+const REW=()=>PR.rewards!==false;
+function syncPR(){ // site-wide settings win over this game's own copies
+  P.sound=!PR.mute;P.music=!!PR.music;P.timer=!!PR.timer;}
 const mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
-function applyPrefs(){const light=PR.theme?PR.theme==='light':!!(mq&&mq.matches);document.body.classList.toggle('light',light);document.body.classList.toggle('big',!!PR.big);document.querySelector('meta[name=theme-color]').content=light?'#e9eef9':'#15254d';setTimeout(()=>{try{size()}catch(e){}},30)}
-if(mq&&mq.addEventListener)mq.addEventListener('change',applyPrefs);if(P.timer==null)P.timer=true;
+function applyPrefs(){syncPR();document.body.classList.toggle('rm',RM());document.body.classList.toggle('norew',!REW());try{muteUI();musicUI();if(P.music&&!PR.mute)startMusic();else stopMusic();if(S)stats()}catch(e){}const light=PR.theme?PR.theme==='light':!!(mq&&mq.matches);document.body.classList.toggle('light',light);document.body.classList.toggle('big',!!PR.big);document.querySelector('meta[name=theme-color]').content=light?'#e9eef9':'#15254d';setTimeout(()=>{try{size()}catch(e){}},30)}
+if(mq&&mq.addEventListener)mq.addEventListener('change',applyPrefs);if(mqm&&mqm.addEventListener)mqm.addEventListener('change',applyPrefs);
+window.addEventListener('storage',e=>{if(e.key===PREF){PR=readPR();applyPrefs()}});syncPR();
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const need=l=>150*l; // xp to go from level l to l+1
 function lvInfo(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,into:xp,need:need(l)}}
@@ -537,27 +553,28 @@ function pluck(f,t,v){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=
 function musicBar(){if(!AC||!MB)return;const t=AC.currentTime+.1,ch=CHORDS[musBar++%CHORDS.length],D=6;
   ch.forEach(f=>padNote(f,t,D+1.5,.022));
   const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)pluck(PENTA[Math.floor(Math.random()*PENTA.length)],t+.6+Math.random()*4.6,.03)}
-function startMusic(){if(!P.music||musT||document.hidden)return;try{const a=ac();mbus();MB.gain.cancelScheduledValues(a.currentTime);MB.gain.setTargetAtTime(1,a.currentTime,1.2);musicBar();musT=setInterval(musicBar,6000)}catch(e){}}
+function startMusic(){if(!P.music||PR.mute||musT||document.hidden)return;try{const a=ac();mbus();MB.gain.cancelScheduledValues(a.currentTime);MB.gain.setTargetAtTime(1,a.currentTime,1.2);musicBar();musT=setInterval(musicBar,6000)}catch(e){}}
 function stopMusic(){clearInterval(musT);musT=0;if(MB&&AC)MB.gain.setTargetAtTime(0,AC.currentTime,.5)}
-function toggleMusic(){P.music=!P.music;saveP();musicUI();if(P.music)startMusic();else stopMusic();toast(P.music?'Music on':'Music off')}
+function toggleMusic(){P.music=!P.music;setPR({music:P.music});if(P.music&&PR.mute){P.sound=true;setPR({mute:false});muteUI()}musicUI();if(P.music)startMusic();else stopMusic();toast(P.music?'Music on':'Music off')}
 const NOTE_ON='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',NOTE_OFF='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>';
 function musicUI(){['music','hmusic'].forEach(id=>{const b=$(id);if(!b)return;b.innerHTML=P.music?NOTE_ON:NOTE_OFF;b.setAttribute('aria-label',P.music?'Music on, tap to stop':'Music off, tap to play');b.setAttribute('aria-pressed',String(P.music));b.classList.toggle('muted',!P.music)})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else startMusic()});
-document.addEventListener('pointerdown',()=>{if(P.music&&!musT)startMusic()},{passive:true});
+document.addEventListener('pointerdown',()=>{if(P.music&&!PR.mute&&!musT)startMusic()},{passive:true});
 function settings(){
   const light=document.body.classList.contains('light');
   const opt=(id,on,label)=>'<button id="'+id+'"'+(on?' class="pri"':'')+'>'+label+'</button>';
   dialog('<h2>Settings</h2><h3>Look</h3><div class="opts">'+opt('lt-d',!light,'🌙 Dark')+opt('lt-l',light,'☀️ Light')+opt('lt-a',!PR.theme,'Match device')+'</div>'+
     '<h3>Text size</h3><div class="opts">'+opt('tx-n',!PR.big,'Normal')+opt('tx-b',!!PR.big,'Larger')+'</div>'+
     '<h3>Sound</h3><div class="opts">'+opt('st-s',P.sound,P.sound?'🔊 Effects on':'🔇 Effects off')+opt('st-m',P.music,P.music?'🎵 Music on':'🎵 Music off')+'</div>'+
-    '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. Look and text size apply to every CyrusTech game on this device.</p>',[{t:'Done',pri:true}]);
+    '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><h3>Comfort</h3><div class="opts">'+opt('rm-t',RM(),RM()?'Reduced motion: on':'Reduced motion: off')+opt('rw-t',REW(),REW()?'Rewards pop-ups: on':'Rewards pop-ups: off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. These settings apply to every CyrusTech game on this device.</p>',[{t:'Done',pri:true}]);
   const re=()=>{applyPrefs();settings()};
   $('lt-d').onclick=()=>{PR.theme='dark';savePR();re()};$('lt-l').onclick=()=>{PR.theme='light';savePR();re()};$('lt-a').onclick=()=>{delete PR.theme;savePR();re()};
   $('tx-n').onclick=()=>{PR.big=false;savePR();re()};$('tx-b').onclick=()=>{PR.big=true;savePR();re()};
   $('st-s').onclick=()=>{toggleSound();settings()};$('st-m').onclick=()=>{toggleMusic();settings()};
-  $('st-t').onclick=()=>{P.timer=!P.timer;saveP();if(S)stats();settings()};
+  $('st-t').onclick=()=>{P.timer=!P.timer;setPR({timer:P.timer});if(S)stats();settings()};
+  $('rm-t').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settings()};$('rw-t').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settings()};
 }
-function toggleSound(){P.sound=!P.sound;saveP();muteUI();if(P.sound)SND.place();toast(P.sound?'Sound on':'Sound off')}
+function toggleSound(){P.sound=!P.sound;setPR({mute:!P.sound});muteUI();if(!P.sound)stopMusic();else startMusic();if(P.sound)SND.place();toast(P.sound?'Sound on':'Sound off')}
 const grid=$('grid'),pad=$('pad'),cells=[];
 const boxes=[];for(let k=0;k<9;k++){const bx=document.createElement('div');bx.className='box';grid.appendChild(bx);boxes.push(bx)}
 for(let i=0;i<81;i++){const d=document.createElement('div');d.className='c';d.setAttribute('role','gridcell');d.style.setProperty('--d',ROW(i)+COL(i));d.onpointerdown=e=>{e.preventDefault();SND.tap();select(i)};boxes[BOX(i)].appendChild(d);cells.push(d)}
@@ -735,6 +752,7 @@ function win(){
   saveP();
   saveP();const unlocked=THEMES.filter(th=>th.lv>before&&th.lv<=after);
   const L=lvInfo(P.xp);
+  if(!REW()){header();dialog('<h2>Solved!</h2><p>'+(S.zen?'Zen ':'')+(S.killer?'Killer ':'')+LV.find(l=>l.k===k).name+(timed?' in '+fmt(t):'')+'.</p>',[{t:'Close'},{t:'New puzzle',pri:true,f:()=>chooser(true)}]);SND.win();return}
   dialog('<h2>Solved!</h2><div class="burst"><div class="stars" id="stars"><span>★</span><span>★</span><span>★</span></div></div><div class="score" id="score">0</div>'+
     '<div class="rows"><span>'+(S.daily?'Daily ':'')+(S.zen?'Zen ':'')+(S.killer?'Killer ':'')+LV.find(l=>l.k===k).name+'</span><b>'+base+'</b>'+(timed?'<span>Time '+fmt(t)+(isBest?' · new best!':'')+'</span><b>+'+timeBonus+'</b>':'<span>Untimed game</span><b>+0</b>')+
     (hints?'<span>Hints ×'+hints+'</span><b>−'+hints*250+'</b>':'')+(mist?'<span>Mistakes ×'+mist+'</span><b>−'+mist*100+'</b>':'')+
@@ -749,7 +767,7 @@ function win(){
   const sc=$('score'),t0=performance.now();(function f(n){const q=Math.min(1,(n-t0)/1000);sc.textContent=Math.round(score*(1-Math.pow(1-q,3))).toLocaleString();if(q<1)requestAnimationFrame(f)})(t0);
   setTimeout(()=>{const w=$('wbar');if(w)w.style.width=Math.round(L.into/L.need*100)+'%'},300);
   if(after>before)setTimeout(SND.level,1700);
-  const CC=[getComputedStyle(document.body).getPropertyValue('--acc'),'#ffd36b','#fffdf8','#4fc3b5','#ff9fb0'];for(let i=0;i<90;i++){const s=document.createElement('span');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=CC[i%CC.length];s.style.setProperty('--x',(Math.random()*160-80)+'px');s.style.setProperty('--r',(Math.random()*1080-540)+'deg');if(i%3===0){s.style.width='8px';s.style.height='8px';s.style.borderRadius='50%'}s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.9+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5200)}
+  if(!RM()){const CC=[getComputedStyle(document.body).getPropertyValue('--acc'),'#ffd36b','#fffdf8','#4fc3b5','#ff9fb0'];for(let i=0;i<90;i++){const s=document.createElement('span');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=CC[i%CC.length];s.style.setProperty('--x',(Math.random()*160-80)+'px');s.style.setProperty('--r',(Math.random()*1080-540)+'deg');if(i%3===0){s.style.width='8px';s.style.height='8px';s.style.borderRadius='50%'}s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.9+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5200)}}
 }
 function progress(){
   const L=lvInfo(P.xp),st=liveStreak();

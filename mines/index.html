@@ -131,7 +131,10 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 .cf{position:fixed;top:-40px;width:10px;height:16px;border-radius:3px;z-index:4999;pointer-events:none;animation:fall linear forwards}
 .cf.r{border-radius:50%;width:11px;height:11px}
 @keyframes fall{30%{margin-left:30px}60%{margin-left:-20px}to{transform:translateY(110vh) rotate(720deg);margin-left:15px}}
-@media (prefers-reduced-motion:reduce){.cf,.wave{display:none}.c.anim,.panel,.got div,#grid.won .c,#grid.shake,.burst,#daily .dot,.c.drop svg{animation:none}.stars svg{animation:none;transform:none}.xpbar i,#lvl .xb i{transition:none}}
+.rm .cf,.rm .wave{display:none}
+.rm .c.anim,.rm .panel,.rm .got div,.rm #grid.won .c,.rm #grid.shake,.rm .burst,.rm #daily .dot,.rm .c.drop svg{animation:none}
+.rm .stars svg{animation:none;transform:none}
+.rm .xpbar i,.rm #lvl .xb i{transition:none}
 
 .orb{position:fixed;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;z-index:-1;animation:float 18s ease-in-out infinite alternate}
 .orb.a{width:340px;height:340px;background:#f5b942;left:-120px;top:20%}
@@ -169,7 +172,8 @@ button.on{background:linear-gradient(180deg,#fff,#e6efed);color:var(--felt);bord
 .lvcard .xb{height:9px;border-radius:5px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:5px}
 .lvcard .xb i{display:block;height:100%;background:linear-gradient(90deg,#ffb04d,var(--gold))}
 .foot{font-size:13px;opacity:.6;text-align:center}
-@media (prefers-reduced-motion:reduce){.orb,.heroMine,.pop{animation:none}#home{transition:none}}
+.rm .orb,.rm .heroMine,.rm .pop{animation:none}
+.rm #home{transition:none}
 
 /* Midnight Navy dialogs */
 .panel{background:linear-gradient(180deg,#1a2a55,#111d3d);color:#eef2ff;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(143,176,255,.18),0 0 40px rgba(59,108,255,.25)}
@@ -229,6 +233,11 @@ body.light{--ink:#15254d;background:radial-gradient(900px 500px at 15% -10%,rgba
 .big .panel p,.big .panel li,.big .kv{font-size:19px}.big .small,.big .srow small,.big .got div small,.big .sub{font-size:16px}
 .big .bd{font-size:16px}.big .bd b{font-size:17px}.big .mode span{font-size:15px}.big .hm .tag,.big .foot{font-size:17px}
 .big .panel h3{font-size:20px}.big .xprow{font-size:17px}
+.rm #fx,.rm .pop,.rm .wave{display:none}
+.rm .c.anim{animation:fadein .2s backwards;animation-delay:0s}
+@keyframes fadein{from{opacity:0}}
+.rm .c,.rm button{transition:none}
+.norw #lvl,.norw .lvcard{display:none}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -297,8 +306,19 @@ const D=Object.assign({ng:true,look:'auto',big:false,music:false,timer:true,lv:0
 // carry over best times from the first version
 const old=rd('ct-mines-best',null);if(old)for(const k in old)if(!D.best[k]||old[k]<D.best[k])D.best[k]=old[k];
 try{const s=+localStorage.getItem('ct-mines-lv');if(s>=0&&s<3&&!localStorage.getItem('ct-mines'))D.lv=s}catch(e){}
-const PR=rd('cyrustech.prefs.v1',{});D.look=PR.theme==='light'||PR.theme==='dark'?PR.theme:'auto';D.big=!!PR.big;
-function save(){wr('ct-mines',D);wr('ct-profile',PROF);const q=Object.assign({},rd('cyrustech.prefs.v1',{}),{big:!!D.big});if(D.look==='auto')delete q.theme;else q.theme=D.look;wr('cyrustech.prefs.v1',q)}
+let PR={};
+// site-wide prefs (cyrustech.prefs.v1): theme, big, mute, music, rewards, timer, reduceMotion
+function loadPrefs(){PR=rd('cyrustech.prefs.v1',{});if(typeof PR!=='object'||!PR)PR={};
+  D.look=PR.theme==='light'||PR.theme==='dark'?PR.theme:'auto';D.big=!!PR.big;
+  if(typeof PR.mute==='boolean')D.snd=!PR.mute;
+  D.music=PR.music===true;
+  D.timer=typeof PR.timer==='boolean'?PR.timer:(typeof D.timerSet==='boolean'?D.timerSet:false);
+  D.rw=PR.rewards!==false;
+  D.rmPref=typeof PR.reduceMotion==='boolean'?PR.reduceMotion:'auto';}
+function setPref(k,v){const q=rd('cyrustech.prefs.v1',{})||{};if(v===undefined)delete q[k];else q[k]=v;wr('cyrustech.prefs.v1',q);PR=q}
+function RM(){return D.rmPref==='auto'?matchMedia('(prefers-reduced-motion: reduce)').matches:!!D.rmPref}
+loadPrefs();
+function save(){wr('ct-mines',D);wr('ct-profile',PROF)}
 function lvlOf(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,cur:xp,need}}
 function today(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d)}
@@ -431,7 +451,7 @@ function stats(){
 }
 function applyLook(){
   const dark=D.look==='dark'||(D.look==='auto'&&!matchMedia('(prefers-color-scheme: light)').matches);
-  document.body.classList.toggle('light',!dark);document.body.classList.toggle('big',!!D.big);
+  document.body.classList.toggle('light',!dark);document.body.classList.toggle('big',!!D.big);document.body.classList.toggle('rm',RM());document.body.classList.toggle('norw',!D.rw);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#15254d':'#eef2fb';
 }
 function settings(){
@@ -444,10 +464,20 @@ function settings(){
   <div class="srow"><div>Music<small>Calm background music</small></div>${onoff('music')}</div>
   <div class="srow"><div>Look</div>${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div>
   <div class="srow"><div>Larger text</div>${onoff('big')}</div>
+  <div class="srow"><div>Rewards<small>XP, levels, badges and stars on screen</small></div>${onoff('rw')}</div>
+  <div class="srow"><div>Reduce motion<small>No confetti, shaking or particles</small></div>${seg('rmPref',[['auto','Auto'],[true,'On'],[false,'Off']])}</div>
   </div><p class="small">Saved on this device. A new setting for no-guess or the timer starts with your next board.</p><div class="bar"><button class="pri" id="cl">Done</button></div>`);
   $('pan').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.k,v=b.dataset.v;D[k]=v==='true'?true:v==='false'?false:v;save();
-    if(k==='music')music(D.music);if(k==='snd'&&D.snd)S.flag();
+    const k=b.dataset.k,v=b.dataset.v;D[k]=v==='true'?true:v==='false'?false:v;
+    if(k==='look')setPref('theme',D.look==='auto'?undefined:D.look);
+    if(k==='big')setPref('big',D.big);
+    if(k==='snd')setPref('mute',!D.snd);
+    if(k==='music')setPref('music',D.music);
+    if(k==='timer'){setPref('timer',D.timer);D.timerSet=D.timer}
+    if(k==='rw')setPref('rewards',D.rw);
+    if(k==='rmPref')setPref('reduceMotion',D.rmPref==='auto'?undefined:D.rmPref);
+    save();
+    if(k==='music'||k==='snd')music(D.music&&D.snd);if(k==='snd'&&D.snd)S.flag();
     applyLook();header();if(state==='ready'&&(k==='ng'||k==='timer'))newGame(daily);
     const y=$('pan').scrollTop;settings();$('pan').scrollTop=y});
 }
@@ -466,8 +496,9 @@ function music(on){
   if(on){if(!ctx())return;MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setTargetAtTime(.9,AC.currentTime,.8);if(!musT){musBar();musT=setInterval(musBar,6000)}}
   else{if(AC&&MUS)MUS.gain.setTargetAtTime(.0001,AC.currentTime,.4);clearInterval(musT);musT=null}
 }
-document.addEventListener('visibilitychange',()=>{if(D.music)music(!document.hidden)});
-addEventListener('pointerdown',()=>{if(D.music&&!musT)music(true)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(D.music&&D.snd)music(!document.hidden)});
+addEventListener('pointerdown',()=>{if(D.music&&D.snd&&!musT)music(true)},{passive:true});
+addEventListener('storage',e=>{if(e.key!=='cyrustech.prefs.v1')return;loadPrefs();applyLook();header();music(D.music&&D.snd);if(state==='ready')newGame(daily)});
 function header(){
   $('tchip').hidden=D.timer===false;
   const L=lvlOf(PROF.xp);$('lvn').textContent=L.l;$('lvx').style.width=(100*L.cur/L.need)+'%';
@@ -551,7 +582,7 @@ function lose(k){
   const xp=Math.max(2,Math.round(L.base/10*pct*.4));
   const A=award(xp),got=checkBadges({won:false,L});save();
   setTimeout(()=>{
-    show(`<div class="hero"><div class="burst red"></div><h2>Boom!</h2></div><p>That one was a mine. You cleared ${Math.round(100*pct)}% of the safe tiles in ${fmt(secs())}.</p>${xpBox(A,xp)}${gotList(got,A)}<div class="bar"><button id="cl">Look at board</button><button class="pri" id="again">Play again</button></div>`);
+    show(`<div class="hero"><div class="burst red"></div><h2>Boom!</h2></div><p>That one was a mine. You cleared ${Math.round(100*pct)}% of the safe tiles in ${fmt(secs())}.</p>${D.rw?xpBox(A,xp)+gotList(got,A):''}<div class="bar"><button id="cl">Look at board</button><button class="pri" id="again">Play again</button></div>`);
     finishFx(A,got);
   },1100);
 }
@@ -576,12 +607,11 @@ function win(){
   cells.forEach((c,i)=>{if(c.m&&!c.f){c.f=true;flags++;paint(i)}});stats();
   S.win();confetti();
   const G=$('grid');[...G.children].forEach((e,i)=>e.style.setProperty('--w',((i%W)+((i/W)|0))*.025+'s'));G.classList.remove('won');G.offsetWidth;G.classList.add('won');
-  show(`<div class="hero"><div class="burst"></div><h2 style="text-align:center">Cleared!</h2><div class="stars">${[0,1,2].map(i=>STAR(i<stars).replace('<svg',`<svg style="animation-delay:${.25+i*.22}s"`)).join('')}</div>
-   <div class="score" id="sc">0</div><div class="sub">${k} board${timed?' · '+fmt(s):' · untimed'}${recS?' · <b style="color:#ffe08a">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
-   ${xpBox(A,xp)}${gotList(got,A)}
+  show(`<div class="hero"><div class="burst"></div><h2 style="text-align:center">Cleared!</h2>${D.rw?`<div class="stars">${[0,1,2].map(i=>STAR(i<stars).replace('<svg',`<svg style="animation-delay:${.25+i*.22}s"`)).join('')}</div>
+   <div class="score" id="sc">0</div>`:''}<div class="sub">${k} board${timed?' · '+fmt(s):' · untimed'}${recS?' · <b style="color:#ffe08a">new high score</b>':''}${recT?' · best time':''}</div>${dailyNote}
+   ${D.rw?xpBox(A,xp)+gotList(got,A):''}
    <div class="bar"><button id="cl">Close</button><button class="pri" id="again">Play again</button></div>`);
-  [0,1,2].forEach(i=>i<stars&&setTimeout(()=>S.star(i),(250+i*220)));
-  countUp($('sc'),score);
+  if(D.rw){[0,1,2].forEach(i=>i<stars&&setTimeout(()=>S.star(i),(250+i*220)));countUp($('sc'),score)}
   finishFx(A,got);
 }
 function xpBox(A,xp){
@@ -596,6 +626,7 @@ function gotList(got,A){
   return h?`<div class="got">${h}</div>`:'';
 }
 function finishFx(A,got){
+  if(!D.rw){header();return}
   const f=$('xpf');if(f){f.style.transition='none';f.style.width=f.dataset.from+'%';f.offsetWidth;f.style.transition='';setTimeout(()=>f.style.width=f.dataset.to+'%',300)}
   if(A.up)setTimeout(S.level,1000);else if(got.length)setTimeout(S.badge,1000);
   header();
@@ -603,10 +634,10 @@ function finishFx(A,got){
 function countUp(el,to){
   const t=performance.now(),d=900;
   const step=n=>{const p=Math.min(1,(n-t)/d);el.textContent=Math.round(to*(1-(1-p)**3)).toLocaleString();if(p<1)requestAnimationFrame(step)};
-  matchMedia('(prefers-reduced-motion:reduce)').matches?el.textContent=to.toLocaleString():requestAnimationFrame(step);
+  RM()?el.textContent=to.toLocaleString():requestAnimationFrame(step);
 }
 function confetti(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(RM())return;
   const cols=['#f5b942','#fffdf8','#3b6cff','#ffe08a','#8fb0ff'];
   for(let k=0;k<90;k++){const d=document.createElement('div');d.className='cf'+(k%3?'':' r');d.style.left=Math.random()*100+'vw';d.style.background=cols[k%5];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
@@ -655,7 +686,7 @@ const fx=$('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
 function fxSize(){const r=devicePixelRatio||1;fx.width=innerWidth*r;fx.height=innerHeight*r;fc.setTransform(r,0,0,r,0,0)}
 fxSize();addEventListener('resize',fxSize);
 function burst(i,n){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(RM())return;
   const G=$('grid').children,r=G[i].getBoundingClientRect(),cs=getComputedStyle(document.body);
   const cols=[cs.getPropertyValue('--tA').trim(),cs.getPropertyValue('--tB').trim(),'#ffffff'];
   const spawn=(rr,k)=>{for(let j=0;j<k;j++)parts.push({x:rr.left+rr.width/2,y:rr.top+rr.height/2,vx:(Math.random()-.5)*7,vy:-Math.random()*7-2,s:2+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[j%3],l:1})};
@@ -714,7 +745,7 @@ $('new').onclick=()=>newGame(daily);
 $('menu').onclick=home;
 $('hintbtn').onclick=hint;
 $('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);if(!daily)$('hint').textContent=flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it'};
-$('snd').onclick=()=>{D.snd=!D.snd;save();header();if(D.snd)S.flag();toast(D.snd?'Sound on':'Sound off')};
+$('snd').onclick=()=>{D.snd=!D.snd;setPref('mute',!D.snd);if(!D.snd)music(false);else if(D.music)music(true);save();header();if(D.snd)S.flag();toast(D.snd?'Sound on':'Sound off')};
 $('lvl').onclick=profile;
 $('help').onclick=help;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')hide()});

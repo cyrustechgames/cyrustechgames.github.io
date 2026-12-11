@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15254d">
+<meta name="description" content="Settings for all CyrusTech Games: sound, music, rewards, timers, motion, theme, text size and progress.">
+<title>Settings · CyrusTech Games</title>
+<script src="prefs.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f2ea;--mute:#b8c3dc;--acc:#f5b942;--acc2:#ffe08a;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{background:#060b1a}
+body{margin:0;min-height:100dvh;color:var(--ink);font:17px/1.6 Outfit,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(60% 40% at 85% 0%,rgba(245,185,66,.18),transparent 70%),radial-gradient(50% 35% at 0% 25%,rgba(59,108,255,.18),transparent 70%),radial-gradient(120% 80% at 50% 0%,#15254d,#0c1631 45%,#060b1a);background-attachment:fixed}
+main{max-width:680px;margin:0 auto;padding:20px 20px 56px}
+a.back{display:inline-block;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:28px 0 14px;font-weight:800;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:20px;color:var(--ink);margin:0 0 26px}
+h2{font-size:21px;margin:30px 0 8px;font-weight:800}
+p{margin:0 0 14px;color:var(--mute)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0 6px}
+.list div{padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line)}
+.list b{display:block;color:var(--ink);font-size:16px}
+.list span{font-size:14px;color:var(--mute)}
+.cta{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:99px;background:linear-gradient(135deg,var(--acc),#ffd36b);color:#1a1405;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(245,185,66,.35)}
+.note{margin-top:34px;font-size:14px}
+.note a{color:var(--acc2)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tools{display:flex;gap:8px}
+button.icon{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;gap:1px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:800 18px/1 Outfit,system-ui,sans-serif;cursor:pointer}
+#prefBig[aria-pressed=true]{background:var(--acc);color:#1a1405;border-color:transparent}
+html.light{color-scheme:light}
+html.light body{--ink:#121a33;--mute:#4a5578;--line:rgba(18,26,51,.14);--glass:rgba(18,26,51,.05);--acc:#c98a12;--acc2:#9a6a00}
+html.light{background:#eef1f8}
+html.light body{background:radial-gradient(60% 40% at 85% 0%,rgba(245,185,66,.22),transparent 70%),linear-gradient(180deg,#f8f9fd,#eef1f8);background-attachment:fixed}
+html.light .list div{background:#fff;box-shadow:0 8px 20px rgba(18,26,51,.08)}
+html.light a.back,html.light button.icon{background:#fff}
+html.big body{font-size:20px}
+html.big .lead{font-size:23px}
+html.big .list span{font-size:17px}
+html.big .list b{font-size:19px}
+html.big .note{font-size:17px}
+
+.group{margin:22px 0 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2)}
+.card{border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row b{display:block;color:var(--ink);font-size:16px;font-weight:700}
+.row span{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.sw{position:relative;flex:none;width:52px;height:30px;border-radius:99px;border:0;background:rgba(255,255,255,.18);cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--acc)}
+.sw[aria-checked=true]::after{transform:translateX(22px)}
+.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 14px Outfit,system-ui,sans-serif;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1a1405}
+.btn2{flex:none;font:700 14px Outfit,system-ui,sans-serif;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer}
+.btn2.danger{border-color:rgba(255,99,99,.5);color:#ff8a8a}
+html.light .card{background:#fff;box-shadow:0 8px 20px rgba(18,26,51,.08)}
+html.light .sw{background:rgba(18,26,51,.18)}
+html.light .sw[aria-checked=true]{background:var(--acc)}
+html.light .btn2{background:#fff}
+html.light .btn2.danger{color:#c62828;border-color:rgba(198,40,40,.4)}
+dialog{border:1px solid var(--line);border-radius:20px;background:#111d3d;color:var(--ink);max-width:min(420px,92vw);padding:22px}
+html.light dialog{background:#fff}
+dialog::backdrop{background:rgba(3,8,20,.7)}
+dialog h3{margin:0 0 8px;font-size:21px}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(80px);background:var(--acc);color:#1a1405;font-weight:700;padding:10px 18px;border-radius:99px;transition:transform .25s;z-index:9}
+#toast.on{transform:translateX(-50%) translateY(0)}
+html.big .row b{font-size:19px}html.big .row span{font-size:17px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="back" href="./">&#8249; All games</a></div>
+<h1>Settings</h1>
+<p class="lead" style="font-size:18px">These apply to every CyrusTech game on this device.</p>
+
+<div class="group">Sound</div>
+<div class="card">
+  <div class="row"><div><b>Mute all games</b><span>Turns off every sound effect and music.</span></div><button class="sw" role="switch" data-k="mute" data-d="false" aria-label="Mute all games"></button></div>
+  <div class="row"><div><b>Background music</b><span>Calm music in games that have it.</span></div><button class="sw" role="switch" data-k="music" data-d="false" aria-label="Background music"></button></div>
+</div>
+
+<div class="group">Play</div>
+<div class="card">
+  <div class="row"><div><b>Rewards and pop-ups</b><span>XP, level-ups and badge messages. When off, progress is still saved quietly.</span></div><button class="sw" role="switch" data-k="rewards" data-d="true" aria-label="Rewards and pop-ups"></button></div>
+  <div class="row"><div><b>Timers on by default</b><span>Start games with the clock running. You can still change it in each game.</span></div><button class="sw" role="switch" data-k="timer" data-d="false" aria-label="Timers on by default"></button></div>
+</div>
+
+<div class="group">Look</div>
+<div class="card">
+  <div class="row"><div><b>Theme</b><span>Auto follows your device.</span></div><div class="seg" id="theme"><button data-v="">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+  <div class="row"><div><b>Larger text</b><span>Bigger, easier-to-read words.</span></div><button class="sw" role="switch" data-k="big" data-d="false" aria-label="Larger text"></button></div>
+  <div class="row"><div><b>Reduce motion</b><span>Less confetti, shaking and bouncing.</span></div><button class="sw" role="switch" data-k="reduceMotion" data-d="device" aria-label="Reduce motion"></button></div>
+</div>
+
+<div class="group">Your progress</div>
+<div class="card">
+  <div class="row"><div><b>Back up</b><span>Save your progress to a file, to keep or move to another device.</span></div><button class="btn2" id="saveBtn">Back up</button></div>
+  <div class="row"><div><b>Restore</b><span>Load progress from a backup file.</span></div><button class="btn2" id="loadBtn">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div class="row"><div><b>Reset all progress</b><span>Deletes XP, badges, streaks and saved games in every game. Your settings stay.</span></div><button class="btn2 danger" id="resetBtn">Reset</button></div>
+</div>
+
+<p class="note">Everything is stored on this device only. Nothing is sent anywhere. &copy; CyrusTech</p>
+</main>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="dbtns" id="dlgBtns"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rmDevice=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function val(p,k,d){return p[k]==null?(d==='device'?rmDevice:d==='true'):!!p[k]}
+function paint(){
+  const p=CTPrefs.get();
+  $$('.sw').forEach(b=>b.setAttribute('aria-checked',val(p,b.dataset.k,b.dataset.d)));
+  $$('#theme button').forEach(b=>b.setAttribute('aria-pressed',(p.theme||'')===b.dataset.v));
+}
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
+$$('.sw').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-checked')!=='true';CTPrefs.set({[b.dataset.k]:on});paint();toast('Saved')});
+$$('#theme button').forEach(b=>b.onclick=()=>{CTPrefs.set({theme:b.dataset.v||null});paint();toast('Saved')});
+addEventListener('storage',paint);paint();
+
+const dlg=$('#dlg');
+function ask(html,buttons){$('#dlgBody').innerHTML=html;const box=$('#dlgBtns');box.innerHTML='';buttons.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className='btn2 '+(cls||'');b.textContent=t;b.onclick=()=>{dlg.close();fn&&fn()};box.appendChild(b)});dlg.showModal()}
+const ours=k=>(k.startsWith('cyrustech')||k.startsWith('ct-'));
+$('#saveBtn').onclick=()=>{
+  const data={app:'cyrustech-games',saved:new Date().toISOString(),items:{}};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k))data.items[k]=localStorage.getItem(k)}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='cyrustech-progress-'+data.saved.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
+const file=$('#file');$('#loadBtn').onclick=()=>file.click();
+file.onchange=async()=>{const f=file.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='cyrustech-games'||!d.items)throw 0;let n=0;
+    for(const [k,v] of Object.entries(d.items))if(ours(k)&&typeof v==='string'){localStorage.setItem(k,v);n++}
+    paint();ask(`<h3>Progress restored</h3><p>Loaded ${n} saved item${n==1?'':'s'} from ${String(d.saved).slice(0,10)}.</p>`,[['OK']]);
+  }catch(e){ask('<h3>That file did not work</h3><p>Choose a CyrusTech progress file made with Back up.</p>',[['OK']])}
+  file.value='';};
+$('#resetBtn').onclick=()=>ask('<h3>Reset all progress?</h3><p>This deletes XP, levels, badges, streaks and saved games in every CyrusTech game on this device. It can\'t be undone unless you have a backup. Your settings stay.</p>',
+  [['Cancel'],['Back up first','',()=>$('#saveBtn').click()],['Reset everything','danger',()=>{
+    const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k)&&k!=='cyrustech.prefs.v1')ks.push(k)}
+    ks.forEach(k=>localStorage.removeItem(k));toast('All progress reset');}]]);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
