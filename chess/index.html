@@ -997,7 +997,7 @@ function review(k){
   if(r){o={tag:tagOf(r)};if(r.bm&&!r.isBest){o.bm={f:r.bm.f,t:r.bm.t};o.bs=C.san(st,r.bm,lm)}}
   G.rv[k]=o;return o;
 }
-function seekRP(k){RP=Math.max(0,Math.min(G.sans.length,k));cur=G.states[RP];lmv=[];sel=-1;arrow(-1);
+function seekRP(k){RP=Math.max(0,Math.min(G.sans.length,k));board.querySelectorAll('.tag').forEach(e=>e.remove());cur=G.states[RP];lmv=[];sel=-1;arrow(-1);
   let r=null;if(RP>0){const mv=G.moves[RP-1];anim={f:mv.f,t:mv.t,cap:0};r=review(RP-1)}render();
   if(r&&r.tag){if(r.tag!=='good')setTimeout(()=>showTag(G.moves[RP-1].t,r.tag),180);if(r.bm&&/inacc|mistake|blunder/.test(r.tag))arrow(r.bm.f,r.bm.t)}
   if(RP>0)snd(/x/.test(G.sans[RP-1])?'cap':'move')}
