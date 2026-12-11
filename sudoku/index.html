@@ -27,7 +27,7 @@ body{margin:0;height:100dvh;background:radial-gradient(90% 60% at 15% -5%,color-
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
 header,main{position:relative;z-index:1}
-header{width:100%;max-width:560px;margin:0 auto;padding:10px 12px 4px;display:flex;flex-direction:column;gap:10px}
+header{width:100%;max-width:min(1000px,var(--hw,560px));margin:0 auto;padding:10px 12px 4px;display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;gap:10px}
 .logo{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(145deg,var(--acc),var(--acc2));box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.5);display:grid;place-items:center}
 .logo svg{width:24px;height:24px}
@@ -50,7 +50,7 @@ button.pri,button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));b
 body.paused #grid{filter:blur(16px) saturate(.6)}
 body.paused .pad,body.paused .tools{opacity:.35;pointer-events:none}
 #prog{width:40px;padding:0}
-main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:6px 12px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
+main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:6px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0}
 #wrap{flex:none;width:100%;display:grid;place-items:center}
 #grid{--gp:calc(var(--s,320px)*.016);width:var(--s,320px);height:var(--s,320px);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:var(--gp);padding:var(--gp);border-radius:calc(var(--s,320px)*.055);background:linear-gradient(160deg,color-mix(in srgb,var(--felt2) 80%,#000),color-mix(in srgb,var(--felt) 70%,#000));box-shadow:0 22px 50px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.08) inset,0 0 0 1px rgba(255,255,255,.08)}
 .box{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--s,320px)*.006)}
@@ -273,6 +273,20 @@ body.rm .c,body.rm .stars span,body.rm .toast,body.rm .pad button,body.rm button
 body.rm .c.sel{transform:none}
 body.rm header,body.rm main,body.rm #home{transform:none!important}
 body.rm .panel,body.rm .ovl{animation:fade .2s!important}
+
+.side{display:flex;flex-direction:column;gap:12px;align-items:center}
+body.bl main{padding:4px 4px 8px;gap:8px}
+body.bl #grid{--gp:calc(var(--s,320px)*.01)}
+body.bl header{padding:6px 8px 2px}
+body.bl .side{gap:8px}
+body.wide main{flex-direction:row;gap:28px}
+body.wide #wrap{width:auto}
+body.wide .side{width:var(--sw,340px)}
+body.wide .tools,body.wide .pad{width:100%}
+body.wide .pad{grid-template-columns:repeat(3,1fr);gap:10px}
+body.wide .pad button{min-height:calc(var(--sw,340px)/3*.62);font-size:34px;border-radius:18px}
+body.wide .pad button small{top:-4px;right:-2px}
+body.wide .tools button{min-height:64px}
 @media (max-height:700px){.pad button{min-height:50px}.tools button{min-height:48px}.tools button span.lb{display:none}}
 @media (prefers-reduced-motion:reduce){.c.pop,.c.flash,#grid.won .c,.panel,.ovl,.badge.new{animation:none}.cf{display:none}.stars span,.toast,.c{transition:none}}
 </style>
@@ -306,6 +320,7 @@ body.rm .panel,body.rm .ovl{animation:fade .2s!important}
 </header>
 <main>
   <div id="wrap"><div id="grid" role="grid" aria-label="Sudoku grid"></div></div>
+  <div class="side" id="side">
   <div class="tools">
     <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lb">Undo</span></button>
     <button id="erase"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span class="lb">Erase</span></button>
@@ -314,6 +329,7 @@ body.rm .panel,body.rm .ovl{animation:fade .2s!important}
     <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 7.5 11.5c.7.8 1.2 1.5 1.4 2.5"/></svg><span class="lb">Hint</span></button>
   </div>
   <div class="pad" id="pad"></div>
+  </div>
 </main>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -572,12 +588,14 @@ function settings(){
   dialog('<h2>Settings</h2><h3>Look</h3><div class="opts">'+opt('lt-d',!light,'🌙 Dark')+opt('lt-l',light,'☀️ Light')+opt('lt-a',!PR.theme,'Match device')+'</div>'+
     '<h3>Text size</h3><div class="opts">'+opt('tx-n',!PR.big,'Normal')+opt('tx-b',!!PR.big,'Larger')+'</div>'+
     '<h3>Sound</h3><div class="opts">'+opt('st-s',P.sound,P.sound?'🔊 Effects on':'🔇 Effects off')+opt('st-m',P.music,P.music?'🎵 Music on':'🎵 Music off')+'</div>'+
+    '<h3>Board size</h3><div class="opts">'+opt('bs-s',P.bsize==='small','Small')+opt('bs-m',!P.bsize||P.bsize==='medium','Medium')+opt('bs-l',P.bsize==='large','Large')+'</div>'+
     '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><h3>Comfort</h3><div class="opts">'+opt('rm-t',RM(),RM()?'Reduced motion: on':'Reduced motion: off')+opt('rw-t',REW(),REW()?'Rewards pop-ups: on':'Rewards pop-ups: off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. These settings apply to every CyrusTech game on this device.</p><h3>Sudoku data</h3><button id="rst">Reset Sudoku stats and progress…</button>',[{t:'Done',pri:true}]);
   const re=()=>{applyPrefs();settings()};
   $('lt-d').onclick=()=>{PR.theme='dark';savePR();re()};$('lt-l').onclick=()=>{PR.theme='light';savePR();re()};$('lt-a').onclick=()=>{delete PR.theme;savePR();re()};
   $('tx-n').onclick=()=>{PR.big=false;savePR();re()};$('tx-b').onclick=()=>{PR.big=true;savePR();re()};
   $('st-s').onclick=()=>{toggleSound();settings()};$('st-m').onclick=()=>{toggleMusic();settings()};
   $('rst').onclick=resetAsk;
+  [['bs-s','small'],['bs-m','medium'],['bs-l','large']].forEach(([id,v])=>$(id).onclick=()=>{P.bsize=v;saveP();size();setTimeout(size,60);settings()});
   $('st-t').onclick=()=>{P.timer=!P.timer;setPR({timer:P.timer});if(S)stats();settings()};
   $('rm-t').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settings()};$('rw-t').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settings()};
 }
@@ -805,10 +823,17 @@ function progress(){
 function help(){
   dialog('<h2>How to play</h2><ul><li>Fill every row, column and 3×3 box with the numbers 1 to 9, each once.</li><li><b>Killer</b>: the dotted cages must add up to the small number in their corner, and a number can not repeat inside a cage.</li><li><b>Zen mode</b> hides the clock and the mistake counter, so you can play calmly.</li><li>Tap a square, then tap a number below.</li><li><b>Notes</b> switches to pencil marks, so you can jot down the numbers a square might be.</li><li><b>Fill notes</b> pencils in every possible number for you.</li><li>Numbers that clash turn red. The small figure under each number shows how many are left to place.</li><li>A wrong number turns red and counts as a mistake. Clashing numbers turn red too.</li><li><b>Hint</b> fills in the square you picked, or an easy one if none is picked.</li></ul><h3>Scoring and rewards</h3><ul><li>Each solve scores points for the level, plus a bonus for speed if the timer is on (you can switch it off under ★). Hints cost 250 and mistakes 100.</li><li>Earn up to 3 stars: no hints, few mistakes and a quick time.</li><li>Points become XP. Five colour themes are free from the start, and levelling up unlocks more.</li><li>Play the <b>Daily</b> challenge for double XP and keep your 🔥 streak going.</li><li>Collect badges under ★.</li></ul><p class="small">On a keyboard: 1 to 9 to enter, arrows to move, N for notes, P to pause, M to mute, Backspace to erase, Ctrl+Z to undo.</p><p class="small">Free from CyrusTech. No ads, no payments, no tracking. Your game is saved on this device only.</p>',[{t:'Close',pri:true}]);
 }
+const BS={small:.8,medium:1,large:1};
 function size(){
-  const m=document.querySelector('main');
-  const avail=Math.min(m.clientWidth-20,m.clientHeight-$('pad').offsetHeight-document.querySelector('.tools').offsetHeight-34);
-  document.documentElement.style.setProperty('--s',Math.max(240,Math.floor(Math.min(avail,520)))+'px');
+  const m=document.querySelector('main'),bs=P.bsize||'medium',f=BS[bs]||1,W=innerWidth,H=innerHeight;
+  const wide=W>=760&&W>H*1.15;document.body.classList.toggle('wide',wide);document.body.classList.toggle('bl',bs==='large');
+  let s;
+  if(wide){const sw=Math.round(Math.min(380,Math.max(260,W*.3)));document.documentElement.style.setProperty('--sw',sw+'px');
+    s=Math.min(m.clientHeight-20,m.clientWidth-sw-60)*f;}
+  else{const side=$('side').offsetHeight;s=Math.min(m.clientWidth-(bs==='large'?8:20),m.clientHeight-side-(bs==='large'?20:34))*f}
+  s=Math.max(240,Math.floor(Math.min(s,900)));
+  document.documentElement.style.setProperty('--s',s+'px');
+  document.documentElement.style.setProperty('--hw',(wide?s+(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||340)+48:Math.max(560,s+24))+'px');
 }
 
 $('iso').innerHTML=[5,0,3,0,'k',8,9,0,1].map((v,i)=>'<span style="--i:'+i+'" class="'+(v==='k'?'k':v?'':'e')+'">'+(v==='k'?'7':v||'·')+'</span>').join('');
