@@ -200,7 +200,7 @@ header,#wrap{position:relative;z-index:1}
 .vsel button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(245,185,66,.3);background:linear-gradient(rgba(245,185,66,.25),rgba(245,185,66,.06))}
 #set{display:grid;place-items:center}
 @media (max-width:420px){#lvl .xp{display:none}#lvl{padding:0 5px}}
-:root[data-big] header,:root[data-big] #vs,:root[data-big] #sub,:root[data-big] .panel,:root[data-big] .mwrap,:root[data-big] #toast{zoom:1.15}
+:root[data-big] header,:root[data-big] #sub,:root[data-big] .panel,:root[data-big] .mwrap,:root[data-big] #toast{zoom:1.15}
 :root[data-big] .bar button{padding:0 9px}
 :root[data-mode=light]{color-scheme:light;--ink:#15254d}
 :root[data-mode=light] body{background:radial-gradient(60% 45% at 50% 58%,rgba(245,185,66,.18),transparent 70%),radial-gradient(40% 30% at 12% 8%,rgba(59,108,255,.12),transparent 70%),radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 50%,#d9e1f4)}
@@ -484,7 +484,7 @@ function status(){let txt;
   if(S.over){txt=S.over.p===-1?'Draw':S.mode==='cpu'?(S.over.p===0?'You win!':BOTS[S.level].n+' wins'):`${NAMES[S.over.p]} wins!`}
   else txt=S.mode==='cpu'?(S.turn===0?'Your turn':'Thinking…'):`${NAMES[S.turn]}’s turn`;
   $('status').textContent=txt;
-  $('sub').textContent=S.daily?'Daily: '+todayChal().t+' · no undo':(S.mode==='cpu'?`${LEVELS[S.level]} · draws ${score.d}`:`Pass and play · draws ${score.d}`);
+  $('sub').textContent=S.daily?'Daily: '+todayChal().t+' · no undo':`${VARS[VK].n}${N===5?'':W*H>42?' board':''} · `+(S.mode==='cpu'?`${LEVELS[S.level]} · draws ${score.d}`:`pass and play · draws ${score.d}`);
   const act=S.over?(S.over.p>=0?S.over.p:-1):S.turn;
   $('s0').classList.toggle('on',act===0);$('s1').classList.toggle('on',act===1);
   $('s1').classList.toggle('think',thinking);}
