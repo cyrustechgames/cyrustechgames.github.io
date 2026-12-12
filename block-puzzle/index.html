@@ -47,7 +47,7 @@ body.norew .xp,body.norew .rew{display:none!important}
 #hud{position:relative;z-index:2;width:100%;max-width:640px;margin:0 auto;padding:4px 14px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .best{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--acc);font-size:18px;font-variant-numeric:tabular-nums}
 .best svg{width:28px;height:22px}
-#score{font-size:46px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 24px color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .15s}
+#score{font-size:40px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 24px color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .15s}
 #score.bump{transform:scale(1.12)}
 .hright{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #combo{font-weight:900;font-size:15px;padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ff9a6a,#e8573a);color:#fff;box-shadow:0 3px 10px rgba(232,87,58,.45);opacity:0;transform:scale(.6);transition:all .2s}
@@ -60,7 +60,7 @@ body.norew .xp,body.norew .rew{display:none!important}
 #goal .gbar b{position:absolute;top:-2px;width:2px;height:12px;background:#fff;opacity:.6}
 #stage{flex:1;position:relative;z-index:1;width:100%;max-width:640px;margin:0 auto;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#tools{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;padding:4px 12px calc(env(safe-area-inset-bottom) + 10px)}
+#tools{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;padding:2px 12px calc(env(safe-area-inset-bottom) + 10px)}
 #tools button{display:flex;align-items:center;gap:7px}
 #tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .cnt{background:rgba(0,0,0,.3);border-radius:99px;padding:0 7px;font-size:12px}
@@ -188,7 +188,7 @@ body.light .res .sc{color:#b37400}
   <div class="card">
     <h3>Classic <span class="pill" id="hbest">Best 0</span></h3>
     <p>Play for as long as the shapes fit. Clear lines back to back for big combos.</p>
-    <div class="row"><div class="seg" id="diffSeg"><button data-d="relaxed">Relaxed</button><button data-d="classic">Classic</button><button data-d="hard">Hard</button></div></div>
+    <div class="row"><div class="seg" id="diffSeg"><button data-d="relaxed">Relaxed</button><button data-d="classic">Default</button><button data-d="hard">Hard</button></div></div>
     <button class="acc big-play" id="playC">Play</button>
   </div>
   <div class="card">
@@ -458,7 +458,8 @@ function place(i,r,c){
     shake(Math.min(3+n*2,10));
   }else{S.since++;if(S.since>=3)S.combo=0;floatText('+'+pts,'#ffffff',.55,now,c+sh.w/2,r+sh.h/2)}
   S.score+=pts;bumpScore();
-  if(S.pieces.every(p=>!p)){S.pieces=genSet();pieceAnim=[0,1,2].map(j=>({t0:now+120+j*70,from:1}))}
+  if(n&&S.mode==='classic'&&P.refresh!==false&&!S.over){S.pieces=genSet();pieceAnim=[0,1,2].map(j=>({t0:now+180+j*70,from:1}))}
+  else if(S.pieces.every(p=>!p)){S.pieces=genSet();pieceAnim=[0,1,2].map(j=>({t0:now+120+j*70,from:1}))}
   hudUI();toolsUI();
   checkEnd();saveGame();dirty=true;return true;
 }
@@ -498,7 +499,7 @@ function finish(win){
   if(S.over)return;S.over=true;const lvBefore=lvInfo(P.xp).l,xpBefore=P.xp;pendingBadges=[];
   P.played++;P.lines+=S.lines;P.perfects+=S.perfects;P.maxCombo=Math.max(P.maxCombo,S.maxCombo);P.maxLines=Math.max(P.maxLines,S.best3);
   let stars=0,xp=0,isBest=false,title='Game over',sub='';
-  if(S.mode==='classic'){stars=STARS_C.filter(t=>S.score>=t).length;xp=Math.round(S.score/25)+stars*15;isBest=S.score>(P.best[S.diff]||0);if(isBest)P.best[S.diff]=S.score;title=isBest&&S.score>0?'New best!':'Out of space';sub={relaxed:'Relaxed',classic:'Classic',hard:'Hard'}[S.diff]}
+  if(S.mode==='classic'){stars=STARS_C.filter(t=>S.score>=t).length;xp=Math.round(S.score/25)+stars*15;isBest=S.score>(P.best[S.diff]||0);if(isBest)P.best[S.diff]=S.score;title=isBest&&S.score>0?'New best!':'Out of space';sub={relaxed:'Relaxed',classic:'Default',hard:'Hard'}[S.diff]}
   else if(S.mode==='daily'){stars=S.tgts.filter(t=>S.score>=t).length;xp=Math.round(S.score/30)+stars*10;title=stars?'Daily beaten!':'So close!';sub='Daily challenge · '+S.date;const prev=P.daily['s'+S.date]||0;if(S.score>prev)P.daily['s'+S.date]=S.score}
   else{sub='Journey level '+S.level;if(win){stars=S.moves<=S.par?3:S.moves<=Math.ceil(S.par*1.6)?2:1;if(S.helps&&stars===3)stars=2;const prev=P.jr[S.level]||0;xp=40+Math.max(0,stars-prev)*30;if(stars>prev)P.jr[S.level]=stars;if(S.level>=P.jmax)P.jmax=S.level+1;title='Level complete!'}else{xp=10;title='Out of moves'}}
   P.xp+=xp;award('firstGame');checkBadges();
@@ -555,7 +556,7 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!$('dlg').dataset.
 const cv=$('cv'),ctx=cv.getContext('2d');let DPR=1,CW=0,CH=0,BX=0,BY=0,CELL=40,BS=320,TRAY=null,bgC=null;
 const anims=[],parts=[];let pieceAnim=[{t0:0,from:0},{t0:0,from:0},{t0:0,from:0}],drag=null,shakeT=0,shakeA=0,kb=null;
 function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2.5);CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
-  const pad=14;BS=Math.floor(Math.min(CW-pad*2,CH*.7,600));CELL=(BS-12)/N;BX=Math.round((CW-BS)/2);BY=Math.max(6,Math.round(Math.min(CH*.04,20)));
+  const pad=5;BS=Math.floor(Math.min(CW-pad*2,CH*.76,720));CELL=(BS-12)/N;BX=Math.round((CW-BS)/2);BY=Math.max(4,Math.round(Math.min(CH*.025,14)));
   const ty=BY+BS+8,th=CH-ty-4;const slotW=Math.min(CW/3,BS/3+20);const tc=Math.min(CELL*.6,th/5.4,slotW/6.3);
   TRAY={y:ty,h:th,cell:tc,slots:[0,1,2].map(i=>({cx:CW/2+(i-1)*slotW,cy:ty+th/2,w:slotW}))};bgDirty=true;dirty=true}
 addEventListener('resize',()=>{resize()});
@@ -685,7 +686,7 @@ function stylesDlg(){const L=lvInfo(P.xp).l;let h='<h2>Styles</h2><p>Pick your b
   document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const s=BOARDS.find(x=>x.id===b.dataset.b);if(!unlocked(s)){toast('🔒 Unlocks at Level '+s.lv);return}P.board=s.id;saveP();SFX.click();bgDirty=true;dirty=true;stylesDlg()})}
 function statsDlg(){const h=P.hist.slice(-30);const mx=Math.max(1,...h.map(x=>x.s));const cl=P.hist.filter(x=>x.m==='classic');const avg=cl.length?Math.round(cl.reduce((a,b)=>a+b.s,0)/cl.length):0;
   openDlg(`<h2>Statistics</h2><div class="stgrid"><div><b>${P.played}</b>games</div><div><b>${(P.lines||0).toLocaleString()}</b>lines</div><div><b>x${P.maxCombo||0}</b>best combo</div>
-  <div><b>${(P.best.relaxed||0).toLocaleString()}</b>best relaxed</div><div><b>${(P.best.classic||0).toLocaleString()}</b>best classic</div><div><b>${(P.best.hard||0).toLocaleString()}</b>best hard</div>
+  <div><b>${(P.best.relaxed||0).toLocaleString()}</b>best relaxed</div><div><b>${(P.best.classic||0).toLocaleString()}</b>best default</div><div><b>${(P.best.hard||0).toLocaleString()}</b>best hard</div>
   <div><b>${avg.toLocaleString()}</b>avg classic</div><div><b>${P.perfects||0}</b>perfect clears</div><div><b>${P.maxLines||0}</b>most lines at once</div>
   <div><b>${Math.min(P.jmax,61)-1}/60</b>journey</div><div><b>★${jStars()}</b>journey stars</div><div><b>${P.bestStreak||0}</b>best streak</div></div>
   <b>Last ${h.length} games</b><div class="chart">${h.map(x=>`<i style="height:${Math.max(2,x.s/mx*100)}%" title="${x.s}"></i>`).join('')||'<span style="color:var(--mut);font-size:13px;margin:auto">Play a game to see your scores here.</span>'}</div>
@@ -698,10 +699,10 @@ function progressDlg(){const L=lvInfo(P.xp);const nextU=[...SKINS,...BOARDS].fil
 function helpDlg(){openDlg(`<div class="help"><h2>How to play</h2>
  <p>Drag one of the three shapes onto the 8×8 board. When a whole <b>row or column</b> fills up, it clears and you score points. Shapes can’t be turned, so plan where each one goes.</p>
  <h3>Scoring</h3><ul><li>Every block you place scores 1 point.</li><li>Clearing several lines at once scores much more: 1 line 20, 2 lines 50, 3 lines 90, 4 lines 140…</li>
- <li><b>Combos:</b> clear lines again within your next 3 moves and the combo grows. Each step adds +50% to clear points.</li><li><b>Perfect clear:</b> empty the whole board for a big bonus.</li><li>Classic mode gives ×1.25 points, Hard ×1.5.</li></ul>
+ <li><b>Combos:</b> clear lines again within your next 3 moves and the combo grows. Each step adds +50% to clear points.</li><li><b>Perfect clear:</b> empty the whole board for a big bonus.</li><li>Default gives ×1.25 points, Hard ×1.5.</li><li>In Classic mode you get three new shapes after every line clear (you can turn this off in Settings).</li></ul>
  <h3>Game over</h3><p>When none of your shapes fit, the game ends. Faded shapes in the tray don’t fit anywhere right now.</p>
- <h3>Helpers</h3><ul><li><b>Undo</b> takes back your last move (Relaxed 3, Classic 1, Hard none).</li><li><b>Swap</b> gives you three new shapes once per game (not on Hard).</li></ul>
- <h3>Modes</h3><ul><li><b>Classic:</b> play for a high score. Relaxed deals friendlier shapes, Hard deals bigger ones.</li><li><b>Journey:</b> 60 levels. Clear the lines holding all the 💎 gems, or reach the target score. Use par moves or fewer for 3 stars.</li><li><b>Daily:</b> the same board and shapes for everyone today. Reach the target to grow your streak.</li></ul>
+ <h3>Helpers</h3><ul><li><b>Undo</b> takes back your last move (Relaxed 3, Default 1, Hard none).</li><li><b>Swap</b> gives you three new shapes once per game (not on Hard).</li></ul>
+ <h3>Modes</h3><ul><li><b>Classic:</b> play for a high score. Relaxed deals friendlier shapes, Default is the standard game, Hard deals bigger ones.</li><li><b>Journey:</b> 60 levels. Clear the lines holding all the 💎 gems, or reach the target score. Use par moves or fewer for 3 stars.</li><li><b>Daily:</b> the same board and shapes for everyone today. Reach the target to grow your streak.</li></ul>
  <h3>Rewards</h3><p>Stars, XP, levels and badges are just for fun. Levels unlock new block and board styles. Nothing to buy, ever.</p>
  <p class="kbd">Keyboard: 1, 2, 3 pick a shape, arrows move it, Enter places, Tab switches, M mutes, Ctrl+Z undoes.</p></div><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
@@ -712,6 +713,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
   <div class="setrow"><span>Look</span><select id="sTheme"><option value="">Match device</option><option value="dark" ${PR.theme==='dark'?'selected':''}>Dark</option><option value="light" ${PR.theme==='light'?'selected':''}>Light</option></select></div>
   <div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div>
   <div class="setrow"><span>Show timer<small>Just for you, no time pressure</small></span>${t('sTim',!!PR.timer)}</div>
+  <div class="setrow"><span>New shapes after every clear<small>Classic mode. Off: new shapes only when all 3 are used</small></span>${t('sRef',P.refresh!==false)}</div>
   <div class="setrow"><span>Line hints<small>Glow the lines a shape will clear</small></span>${t('sHint',P.hints)}</div>
   <div class="setrow"><span>Lift shape above finger<small>So your finger doesn’t hide it</small></span>${t('sLift',P.lift)}</div>
   <div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div>
@@ -725,6 +727,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
   $('sTheme').onchange=e=>{setPR({theme:e.target.value||undefined});applyPrefs()};
   $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg()};
   $('sTim').onclick=()=>{setPR({timer:!PR.timer});applyPrefs();settingsDlg()};
+  $('sRef').onclick=()=>{P.refresh=P.refresh===false;saveP();settingsDlg()};
   $('sHint').onclick=()=>{P.hints=!P.hints;saveP();settingsDlg()};
   $('sLift').onclick=()=>{P.lift=!P.lift;saveP();settingsDlg()};
   $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();buzz(20);settingsDlg()};
