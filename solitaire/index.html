@@ -1281,6 +1281,7 @@ $('fin').onclick=finish;
 $('help').onclick=help;
 $('lvl').onclick=progress;
 $('menu').onclick=()=>{ac();home()};
+window.CTGame={menu:()=>{$('dlg').hidden=true;if(paused)setPause(false);save();home()},inMenu:()=>!$('home').hidden};
 let paused=false;
 function setPause(v){paused=v;if(CTM())v?CTM().pause():CTM().resume();$('paused').hidden=!v;document.body.classList.toggle('isp',v);if(v)sfx.draw();}
 $('pause').onclick=()=>setPause(true);$('resume').onclick=()=>{setPause(false);ac()};
@@ -1288,7 +1289,7 @@ function muteIcon(){const b=$('mute');b.innerHTML='<svg class="ic" viewBox="0 0 
 $('mute').onclick=()=>{setPrefs({mute:me.sound});muteIcon();musicSync();if(me.sound){ac();sfx.badge()}toast(me.sound?'Sound on':'Sound off')};
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
-setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden){if(S.untimed)return;if(paused)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){if(S.untimed)return;if(paused)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
 loadMe();{const p=getPrefs(),o={};if(p.mute==null&&me.sound===false)o.mute=true;if(p.music==null&&me.music)o.music=true;if(Object.keys(o).length)setPrefs(o)}applyLook();applyPrefs();muteIcon();repaintFaces();setTimeout(home,0);
 const ro=new ResizeObserver(layout);ro.observe(board);

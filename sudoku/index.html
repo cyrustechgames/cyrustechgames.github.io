@@ -1223,6 +1223,7 @@ setInterval(()=>{if(S&&!S.won&&!document.hidden&&$('dlg').hidden&&!document.body
 size();
 header();
 buildGrid();load();render();showHome();
+window.CTGame={menu:function(){try{$('dlg').hidden=true;if(S&&!S.won)save()}catch(e){}showHome()},inMenu:function(){return document.body.classList.contains('inhome')}};
 }
 </script>
 </body>

@@ -1048,6 +1048,8 @@ setInterval(()=>{if(S&&S.started&&!S.won&&!PR.timer)S.untimed=true;
 document.addEventListener('visibilitychange',save);
 loadP();loadPF();buildArt();applyLook();muteUI();
 new ResizeObserver(layout).observe(board);
+/* site hub Back button: hub.js shows Back while a game is on screen and calls menu() */
+window.CTGame={menu(){if(paused)setPause(false);save();home()},inMenu(){return !$('home').hidden}};
 if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP();S.fresh=true}
 home();
 }
