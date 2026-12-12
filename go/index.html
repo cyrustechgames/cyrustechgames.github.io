@@ -1066,6 +1066,7 @@ const _rd=resultDlg;resultDlg=function(r,o){_rd(r,o);const d=document.querySelec
 /* init */
 applyPrefs();xpUI();heroUI();homeUI();$('home').classList.add('on');requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.mode==='game')saveGame()});
+window.CTGame={menu:function(){showHome()},inMenu:function(){return $('home').classList.contains('on')}};
 window.__go_puzMove=puzMove;window.__go={get G(){return G},P,E,newGame,puzStart,lessonStart,doMove,finishGame,PZ,BOTS,startScoring,showHome};
 </script>
 </body>

@@ -1268,7 +1268,9 @@ function end(e,cancel){
 window.addEventListener('pointerup',e=>end(e,false));
 window.addEventListener('pointercancel',e=>end(e,true));
 
-$('new').onclick=()=>{if(RP!==null)replay(false);cfmNo();showHome()};
+function toMenu(){if(RP!==null)replay(false);cfmNo();showHome()}
+$('new').onclick=toMenu;
+window.CTGame={menu:()=>{snd('tap');toMenu()},inMenu:()=>!$('home').hidden};
 $('rfirst').onclick=()=>{clearInterval(rpT);seekRP(0)};$('rprev').onclick=()=>{clearInterval(rpT);seekRP(RP-1)};$('rnext').onclick=()=>{clearInterval(rpT);seekRP(RP+1)};$('rlast').onclick=()=>{clearInterval(rpT);seekRP(G.sans.length)};
 $('rplay').onclick=()=>{if(rpT){clearInterval(rpT);rpT=0;$('rplay').textContent='▶';return}if(RP>=G.sans.length)seekRP(0);$('rplay').textContent='❚❚';rpT=setInterval(()=>{if(RP>=G.sans.length){clearInterval(rpT);rpT=0;$('rplay').textContent='▶';return}seekRP(RP+1)},1000)};
 $('rdone').onclick=()=>replay(false);$('rfrom').onclick=()=>{if(RP!==null)playFrom(G.states[RP])};$('cfy').onclick=cfmYes;$('cfn').onclick=cfmNo;

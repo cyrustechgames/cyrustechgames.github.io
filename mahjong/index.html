@@ -987,7 +987,7 @@ function eventInfo(){const e=evNow(),[n]=SEASONS[seasonNow()],t=Object.values(TI
 
 /* ---------- home screen and journey ---------- */
 function home(){
-  const h=$('home'),lv=lvOf(PR.xp),a=lvStart(lv),b=lvStart(lv+1),jn=jNext(),stk=liveStreak(),cont=S&&!S.won&&!S.fresh&&S.alive.some(x=>!x);
+  const h=$('home'),lv=lvOf(PR.xp),a=lvStart(lv),b=lvStart(lv+1),jn=jNext(),stk=liveStreak(),cont=S&&!S.won&&!S.fresh;
   const tile=(k,x,y,r,d)=>'<div class="t" style="left:'+x+'px;top:'+y+'px;--rot:'+r+'deg;animation-delay:'+d+'s">'+ART[k]+'</div>';
   const ic=(t,c)=>'<span class="ic"'+(c?' style="background:'+c+'"':'')+'>'+t+'</span>';
   h.innerHTML='<div class="hero">'+tile(0,14,26,-12,0)+tile(32,128,26,12,-1.5)+tile(31,72,6,0,-.8)+'</div>'+

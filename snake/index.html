@@ -922,6 +922,7 @@ const tl=document.querySelector('header .top>div');tl.style.cursor='pointer';tl.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause();if(mus||P.music)musicSync()});
 new ResizeObserver(size).observe(area);
 reset();size();requestAnimationFrame(loop);home();
+window.CTGame={menu:function(){$('dlg').hidden=true;cdTok++;if(state==='count'){state='ready';$('msg').classList.remove('cd')}home()},inMenu:function(){return !$('home').hidden}};
 
 }
 </script>
