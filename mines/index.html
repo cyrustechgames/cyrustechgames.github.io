@@ -305,6 +305,8 @@ body[data-th=neon] #grid .c.o[class*=" n"]{text-shadow:0 0 7px currentColor}
 .fast{margin:4px 0;padding-left:20px}
 #mtr{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 10px;background:#1b2d5c;color:#eef2ff;border:1px solid #3a5599}.light #mtr{background:#fff;color:#15254d;border-color:#c9d3ea}
 .mode.cus .st{letter-spacing:0;font-weight:700;font-size:15px}
+.c.armed{box-shadow:0 0 0 3px #ffe08a,0 0 14px 3px rgba(245,185,66,.7)!important;transform:scale(1.06);z-index:2}
+.c.o.armed{transform:none}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
 </head>
@@ -431,6 +433,7 @@ function CUS(){const c=D.custom||{w:12,h:12,m:24},den=c.m/(c.w*c.h);return{n:'Cu
 function cur(){return daily?LV[1]:custom?CUS():LV[D.lv]}
 
 function newGame(isDaily=false,isCustom=false){
+  armed=-1;
   paused=false;Z=1;undoUsed=false;snap=null;
   daily=isDaily;custom=!isDaily&&isCustom;
   const L=cur();M=L.m;
@@ -441,7 +444,7 @@ function newGame(isDaily=false,isCustom=false){
   state='ready';flags=0;opened=0;flagsUsed=0;maxCascade=0;clearInterval(timer);t0=0;
   rng=daily?mulberry(hash('ct-mines-'+today())):Math.random;
   timed=D.timer!==false;hints=3;hintsUsed=0;$('hn').textContent=hints;$('hintbtn').disabled=false;
-  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`Custom board · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it');
+  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`Custom board · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it'));
   build();stats();pauseUI();dailyDot();
 }
 function plant(safe){
@@ -538,6 +541,7 @@ function settings(){
   const onoff=k=>seg(k,[[true,'On'],[false,'Off']]);
   show(`<h2>Settings</h2><div class="set">
   <div class="srow"><div>No-guess boards<small>Every board can be solved by logic alone</small></div>${onoff('ng')}</div>
+  <div class="srow"><div>Double tap to dig<small>First tap highlights a tile, second tap digs it. Stops accidental digs.</small></div>${onoff('dbl')}</div>
   <div class="srow"><div>Timer<small>Off hides the clock and skips the speed bonus</small></div>${onoff('timer')}</div>
   <div class="srow"><div>Sound effects</div>${onoff('snd')}</div>
   ${window.CTMusic?`<div class="srow"><div>Music<small>Calm background music, shared by all CyrusTech games</small></div>${onoff('music')}</div>
@@ -559,7 +563,7 @@ function settings(){
     if(k==='rmPref')setPref('reduceMotion',D.rmPref==='auto'?undefined:D.rmPref);
     save();
     if(k==='musicTrack')setPref('musicTrack',D.musicTrack);
-    if(k==='music'||k==='snd'||k==='musicTrack')music();if(k==='snd'&&D.snd)S.flag();
+    if(k==='music'||k==='snd'||k==='musicTrack')music();if(k==='dbl'&&!daily&&!custom&&!flagMode)$('hint').textContent=D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it';if(k==='snd'&&D.snd)S.flag();
     applyLook();header();if(state==='ready'&&(k==='ng'||k==='timer'))newGame(daily,custom);
     const y=$('pan').scrollTop;settings();$('pan').scrollTop=y});
   $('rst').onclick=confirmReset;
@@ -863,7 +867,7 @@ function zoomTo(z,cx,cy){
   w.scrollLeft=px*k-(cx-r.left);w.scrollTop=py*k-(cy-r.top);
 }
 function help(){
-  show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
+  show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Worried about stray taps? Turn on <b>Double tap to dig</b> in Settings. The first tap highlights a tile and the second tap digs it.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
   <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li><b>No-guess boards</b> (on by default in Settings) can always be solved by logic, so you never have to gamble.</li><li>Need a break? Tap the clock (or press P) to <b>pause</b>. The board hides until you resume.</li><li>Prefer to relax? Turn the <b>timer off</b> in Settings. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Big board? <b>Pinch</b> to zoom and drag to move around, or use the + and − buttons. On a computer, Ctrl plus the mouse wheel zooms too.</li><li>Hit a mine? You can <b>Undo</b> once per game. That mine gets flagged for you, and the win scores 25% less.</li><li><b>Custom</b> on the home screen lets you choose the width, height and number of mines.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
   <p class="small">Free from CyrusTech. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
 }
@@ -883,6 +887,15 @@ g.addEventListener('pointerdown',e=>{
   el.classList.add('press');
   press.t=setTimeout(()=>{if(press&&press.i===i){press.long=true;el.classList.remove('press');flagMode?dig(i):flag(i)}},380);
 });
+let armed=-1,armT=0;
+function disarm(){if(armed>=0){const e=$('grid').children[armed];e&&e.classList.remove('armed')}armed=-1}
+// double-tap to dig: first tap highlights, second tap on the same tile digs
+function safeDig(i){
+  const c=cells[i];
+  if(!D.dbl||state==='over'||c.f||(c.o&&!c.n)){disarm();return dig(i)}
+  if(armed===i&&Date.now()-armT<2500){disarm();return dig(i)}
+  disarm();armed=i;armT=Date.now();$('grid').children[i].classList.add('armed');tone(880,.08,.03,0,0,.1);
+}
 function cancel(){if(press){clearTimeout(press.t);press.el.classList.remove('press');press=null}}
 g.addEventListener('pointermove',e=>{
   const pr=pts.get(e.pointerId);if(!pr)return;const dx=e.clientX-pr.x,dy=e.clientY-pr.y;pr.x=e.clientX;pr.y=e.clientY;
@@ -897,7 +910,7 @@ $('zin').onclick=()=>zoomTo(Z*1.25);$('zout').onclick=()=>zoomTo(Z/1.25);$('zfit
 g.addEventListener('pointerup',()=>{
   if(!press)return;const p=press;cancel();
   if(p.long)return;
-  if(flagMode&&!cells[p.i].o)flag(p.i);else dig(p.i);
+  if(flagMode&&!cells[p.i].o)flag(p.i);else safeDig(p.i);
 });
 g.addEventListener('pointercancel',cancel);
 g.addEventListener('contextmenu',e=>{e.preventDefault();const el=e.target.closest('.c');if(el&&e.pointerType!=='touch')flag(+el.dataset.i)});
@@ -905,7 +918,7 @@ g.addEventListener('contextmenu',e=>{e.preventDefault();const el=e.target.closes
 $('new').onclick=()=>newGame(daily,custom);
 $('menu').onclick=home;
 $('hintbtn').onclick=hint;
-$('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);if(!daily)$('hint').textContent=flagMode?'Flag mode: tap to flag · long-press to dig':'Tap to dig · long-press to flag · tap a number to clear around it'};
+$('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);if(!daily)$('hint').textContent=flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it')};
 $('snd').onclick=()=>{D.snd=!D.snd;setPref('mute',!D.snd);music();save();header();if(D.snd)S.flag();toast(D.snd?'Sound on':'Sound off')};
 $('lvl').onclick=profile;
 $('help').onclick=help;
