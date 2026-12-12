@@ -589,7 +589,7 @@ function dealMode(mode,diff,seed){
     const d=shuffle([...Array(104).keys()],seed);for(let c=0;c<10;c++){tab.push([]);const k=c<4?6:5;for(let j=0;j<k;j++)tab[c].push({id:d.pop(),up:j===k-1})}stock=d}
   S=Object.assign({mode,fid,dealNo:seed*10+(mode==='f'?6:3+diff),stock,waste:[],found:mode==='s'?[]:[[],[],[],[]],tab,moves:0,t:0,started:false,won:false,score:0,diff,daily:null,hints:0,undos:0,passes:0,combo:0,lastF:0,untimed:me.timer===false},extra);
   me.mode=mode;me['d'+mode]=diff;saveMe();
-  hist=[];els.forEach(e=>e.classList.remove('boom'));setFID();layout();animDeal(mode==='s'?X(9):X(0));after();sfx.draw();
+  hist=[];INIT=JSON.stringify(S);els.forEach(e=>e.classList.remove('boom'));setFID();layout();animDeal(mode==='s'?X(9):X(0));after();sfx.draw();
 }
 function animDeal(sx){
   if(!L.cw||RM())return;
@@ -627,7 +627,7 @@ function startDeal(diff,daily,dl,checked,seed){
   const {tab,stock:d}=dl;
   S={mode:'k',dealNo:daily||seed==null?null:seed*10+diff,stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,t:0,started:false,won:false,score:0,diff,daily:daily||null,hints:0,undos:0,passes:0,combo:0,lastF:0,untimed:me.timer===false,winnable:!!checked};
   setFID();layout();me.mode='k';
-  hist=[];els.forEach(e=>e.classList.remove('boom'));
+  hist=[];INIT=JSON.stringify(S);els.forEach(e=>e.classList.remove('boom'));
   animDeal(X(TS()));
 
   if(!daily){me.diff=diff;saveMe()}
@@ -868,7 +868,7 @@ function findHint(){
 function hint(){
   if(busy||S.won)return;
   const h=findHint();
-  if(!h){sfx.no();dialog('<h2>No moves left</h2><p>There are no more useful moves in this deal. Start a fresh one?</p>',[{t:'Keep looking'},{t:'New game',pri:1,f:newDlg}]);return}
+  if(!h){sfx.no();dialog('<h2>No moves left</h2><p>There are no more useful moves in this deal. Start a fresh one?</p>',[{t:'Keep looking'},...(INIT?[{t:'Restart this deal',f:restart}]:[]),{t:'New game',pri:1,f:newDlg}]);return}
   if(S.diff>0||M()!=='k'){S.hints++;addScore(-10,null);}else S.hints++;
   save();stats();sfx.hint();
   const g=[];
@@ -918,9 +918,19 @@ function sparkle(x,y,n){
   const f=document.createElement('i');f.className='flash';f.style.left=(x-L.cw/2)+'px';f.style.top=(y-L.ch/2)+'px';board.appendChild(f);setTimeout(()=>f.remove(),500);
 }
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-150)}))}catch(e){}}
+let INIT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-150),init:INIT}))}catch(e){}}
+function restart(){
+  if(!INIT||busy)return;
+  $('dlg').hidden=true;$('home').hidden=true;
+  const was=S.started&&!S.won;if(was&&!S.lost){S.lost=1;stRec(gkey()).cs=0;me.ws=0;saveMe()}
+  if(was)snap();else hist=[];
+  S=JSON.parse(INIT);S.untimed=me.timer===false;
+  els.forEach(e=>e.classList.remove('boom'));setFID();layout();animDeal(M()==='s'?X(9):M()==='f'?X(0):X(TS()));after();sfx.draw();
+  toast('Same deal, fresh start');
+}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tab){
-  S=Object.assign({score:0,diff:o.draw3?1:0,daily:null,hints:0,undos:0,passes:0,combo:0,lastF:0},o.S);hist=o.hist||[];setFID();return true}}catch(e){}return false}
+  S=Object.assign({score:0,diff:o.draw3?1:0,daily:null,hints:0,undos:0,passes:0,combo:0,lastF:0},o.S);hist=o.hist||[];INIT=o.init||null;setFID();return true}}catch(e){}return false}
 
 /* ---------- UI ---------- */
 function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3100)}
@@ -966,7 +976,7 @@ function win(){
   sfx.win();
   const reduce=RM();
   if(!me.rewards){setTimeout(()=>{busy=false;dialog('<h2 style="text-align:center">You won!</h2><div class="big-score">'+final+'</div><p class="small" style="text-align:center">points in '+S.moves+' moves'+(S.untimed?'':', '+mmss(t))+'</p>',
-    [{t:'Close'},...(S.dealNo?[{t:'Replay deal',f:()=>playNo(S.dealNo)}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}])},reduce?200:500);applyLook();return}
+    [{t:'Close'},...(INIT?[{t:'Play same deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}])},reduce?200:500);applyLook();return}
   // burst the cards
   if(!reduce)els.forEach((e,i)=>{e.classList.add('boom');const a=Math.random()*Math.PI*2,r=L.W*.5+Math.random()*L.W*.4;
     e.style.transform='translate('+(L.W/2-L.cw/2+Math.cos(a)*r)+'px,'+(L.H/2+Math.sin(a)*r)+'px) rotate('+(Math.random()*720-360)+'deg)'});
@@ -978,7 +988,7 @@ function win(){
       '<div class="rows"><span>Play score</span><span>'+raw+'</span><span>'+dd.n+' win bonus</span><span>+'+base+'</span>'+(S.untimed?'':'<span>Speed bonus ('+mmss(t)+')</span><span>+'+tb+'</span>')+'<span>XP earned</span><span>+'+xp+'</span></div>'+
       '<div style="display:flex;justify-content:space-between;font-weight:800"><span>Level '+aft.l+'</span><span class="small">'+aft.into+' / '+aft.need+' XP</span></div><div class="xb"><i id="rb" style="width:'+(before.l<aft.l?0:before.into/before.need*100)+'%"></i></div>'+
       (dailyMsg?'<div class="hl">'+dailyMsg+'</div>':'')+(seasMsg?'<div class="hl">'+seasMsg+'</div>':'')+(S.dealNo?'<p class="small" style="text-align:center">Deal #'+S.dealNo+' · <a href="#" id="shr">Share this deal</a></p>':'')+[...ups,...news.map(n=>n.startsWith('Unlocked')?n:'New badge: '+n)].map((m,i)=>'<div class="hl" style="animation-delay:'+(1.4+i*.3)+'s">'+m+'</div>').join(''),
-      [{t:'Progress',f:progress},...(S.dealNo?[{t:'Replay deal',f:()=>playNo(S.dealNo)}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}],p=>{
+      [{t:'Progress',f:progress},...(INIT?[{t:'Play same deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}],p=>{
         const sh=$('shr');if(sh)sh.onclick=e=>{e.preventDefault();shareDeal(true)};
         const sv=p.querySelectorAll('.stars svg');
         for(let i=0;i<stars;i++)setTimeout(()=>{sv[i].classList.add('on');sfx.star(i)},350+i*300);
@@ -1001,8 +1011,9 @@ function newDlg(tab){
   if(md==='f')body='<p class="small">Every card is dealt face up. Use the four free cells at the top left to park cards. Almost every deal can be won.</p><div class="diff"><button data-fd="0">Deal FreeCell<small>Eight columns, four free cells</small></button></div>';
   body+='<h3>Deal numbers</h3><p class="small">Every deal has a number, shown at the bottom of the game. Type one to play that exact deal, or share yours with a friend.</p>'+
     '<div class="dno"><input id="o-dno" inputmode="numeric" placeholder="Deal number" aria-label="Deal number"><button id="o-go">Play</button></div>'+
-    (S&&S.dealNo?'<div class="dno"><button id="o-rep" style="flex:1">Replay this deal (#'+S.dealNo+')</button><button id="o-shr">Share</button></div>':'');
-  dialog('<h2>New game</h2>'+(inProg?'<p class="small">Your current game ends and you keep XP for cards already home.</p>':'')+tabs+body,
+    (S&&S.dealNo?'<div class="dno"><button id="o-shr" style="flex:1">Share this deal (#'+S.dealNo+')</button></div>':'');
+  const rs=INIT&&S&&S.started?'<div class="diff" style="margin-bottom:10px"><button id="o-rst">Restart this deal<small>Same cards, back to the start</small></button></div>':'';
+  dialog('<h2>New game</h2>'+rs+(inProg?'<p class="small">Your current game ends and you keep XP for cards already home.</p>':'')+tabs+body,
     [{t:'Cancel'}],p=>{
       p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>newDlg(b.dataset.m));
       const w=$('o-win');if(w)w.onchange=e=>{me.winnable=e.target.checked;saveMe()};
@@ -1010,8 +1021,9 @@ function newDlg(tab){
       p.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;dealMode('s',+b.dataset.sd)});
       p.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;dealMode('f',0)});
       const dl=p.querySelector('[data-daily]');if(dl)dl.onclick=()=>{$('dlg').hidden=true;deal(1,dayStr(0))};
+      if($('o-rst'))$('o-rst').onclick=restart;
       $('o-go').onclick=()=>playNo($('o-dno').value);$('o-dno').onkeydown=e=>{if(e.key==='Enter')playNo(e.target.value)};
-      if($('o-rep')){$('o-rep').onclick=()=>playNo(S.dealNo);$('o-shr').onclick=()=>shareDeal(false)}
+      if($('o-shr'))$('o-shr').onclick=()=>shareDeal(false);
     });
 }
 function cal(){
@@ -1046,7 +1058,7 @@ function home(){
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'"><div class="face">'+faceSVG(id)+'</div></div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
-    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DC().lab)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+
+    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DC().lab)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
     '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Klondike, Spider or FreeCell</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
     '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="stats">Statistics</button></div><div class="hr"><button data-h="style">Card backs</button><button data-h="set">Settings</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="seas">'+SEAS[season().id][1]+' Event</button></div></div>'+
@@ -1054,7 +1066,7 @@ function home(){
   $('home').hidden=false;
   $('home').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ac();const h=b.dataset.h;if(h==='new'){$('home').hidden=true;return newDlg()}
     if(h==='cont'||h==='new'||h==='daily')$('home').hidden=true;
-    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style,stats:statsPage,seas:seasDlg})[h]()});
+    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style,stats:statsPage,seas:seasDlg,rst:restart})[h]()});
   const sb=$('home').querySelector('.sban');if(sb)sb.onclick=seasDlg;
 }
 function seasBan(){
