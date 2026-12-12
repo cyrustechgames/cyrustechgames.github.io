@@ -33,6 +33,7 @@ header{position:relative;z-index:3;width:100%;max-width:680px;margin:0 auto;padd
 .brand{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.03em}
 h1{font-size:21px;line-height:1;margin:2px 0 0;font-weight:900;white-space:nowrap}
 @media (max-width:430px){header h1{display:none}}
+@media (max-width:360px){#colors{display:none}}
 .hr{margin-left:auto;display:flex;align-items:center;gap:7px}
 .ib{width:42px;height:42px;padding:0;display:grid;place-items:center}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -142,6 +143,7 @@ body.light .pill{color:#8a5a00}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .grid4 button{flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;min-height:72px;border-radius:18px;font-size:13px;padding:6px}
 .grid4 svg{width:24px;height:24px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.light #dgoal{color:#9a6400!important}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
 /* dialog */
 dialog{border:1px solid rgba(255,255,255,.14);border-radius:24px;background:var(--dlg);color:var(--ink);padding:18px;max-width:min(460px,94vw);width:94vw;max-height:88dvh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -167,7 +169,9 @@ body.light select{background:#fff;border-color:#c5d0e8}
 .th.lock{opacity:.55}
 .th .lk{font-size:11px;color:var(--mut);font-weight:600}
 .th .mini{position:relative;width:104px;height:104px;--cs:44px;--g:5px}
-.th .mini #x{display:none}
+.themes.sw{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.bgsw{position:relative;display:block;width:76px;height:76px;border-radius:14px;border:1px solid rgba(255,255,255,.25);overflow:hidden}.bgsw i{position:absolute;left:18px;top:18px;width:40px;height:40px;border-radius:9px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+#colors svg circle,#hcolors svg circle{fill:currentColor;stroke:none}
 .bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .bdg div{border-radius:16px;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--mut)}
 body.light .bdg div{background:#eef2fa;border-color:#dbe2f1}
@@ -211,6 +215,7 @@ body.light .res .sc{color:#b37400}
 <header id="ghead">
   <div><div class="brand">CyrusTech</div><h1>2048 Merge</h1></div>
   <div class="hr">
+    <button class="ib" id="colors" aria-label="Colours"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.6 1.7-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="14.5" cy="7" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/></svg></button>
     <button class="ib" id="music" aria-label="Music"></button>
     <button class="ib" id="mute" aria-label="Sound"></button>
     <button class="ib xp rew" id="xp" aria-label="Your progress" style="width:auto"><span class="streak" id="streakc"></span><span class="lvb" id="lvb">Lv 1</span><span class="xpbar"><i id="xpi"></i></span></button>
@@ -235,7 +240,7 @@ body.light .res .sc{color:#b37400}
 
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hcolors" aria-label="Colours"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.6 1.7-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="14.5" cy="7" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/></svg></button><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero" aria-hidden="true"><svg viewBox="0 0 360 190" id="heroSvg"></svg></div>
   <div class="title"><h2>2048 Merge</h2></div>
   <p class="tagl">Slide the tiles. Match the numbers. Reach 2048 and beyond.</p>
@@ -249,12 +254,13 @@ body.light .res .sc{color:#b37400}
     <button class="acc big-play" id="playC">Play</button>
   </div>
   <div class="card">
-    <h3>Daily challenge <span class="pill" id="dpill">New</span></h3>
-    <p id="dtext">Everyone gets the same tiles today on a 4×4 board. Make a 256 tile to keep your streak.</p>
-    <div class="row"><button class="acc" id="playD" style="flex:1">Play today’s board</button></div>
+    <h3>Daily goal <span class="pill" id="dpill">New</span></h3>
+    <div id="dgoal" style="font-weight:900;font-size:17px;margin:6px 0 4px;color:var(--gold2)"></div>
+    <p id="dtext"></p>
+    <div class="row"><button class="acc" id="playD" style="flex:1">Play today’s goal</button></div>
   </div>
   <div class="grid4">
-    <button id="bThemes"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/></svg>Tile themes</button>
+    <button id="bThemes"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/></svg>Colours</button>
     <button id="bStats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
     <button id="bBadges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Badges</button>
     <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>How to play</button>
@@ -286,9 +292,8 @@ const SPEEDS={fast:70,normal:110,gentle:170};
 function applyPrefs(){
   P.sound=!PR.mute;P.music=!!PR.music;
   const light=PR.theme?PR.theme==='light':mq.matches;
-  document.body.classList.toggle('light',light);document.body.classList.toggle('big',!!PR.big);
+  document.body.classList.toggle('big',!!PR.big);applyBg(light);
   document.body.classList.toggle('rm',RM());document.body.classList.toggle('norew',!REW());
-  document.querySelector('meta[name=theme-color]').content=light?'#e9eef9':'#15254d';
   document.documentElement.style.setProperty('--sp',(RM()?0:SPEEDS[P.speed]||110)+'ms');
   muteUI();musicUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}
   if(S){infoUI();toolsUI()}
@@ -352,6 +357,20 @@ const THEMES=[
   p:['#f2ddbb','#e8c99a','#dbb27a','#cd9a5e','#ba8047','#a16936','#8a5429','#734420','#5e3518','#4a2911','#e0aa45','#c9c9c9','#33200f']},
  {id:'neon',name:'Neon',lv:0,fin:'neon',b:['#141a36','#05081a','rgba(255,255,255,.04)','rgba(125,249,255,.5)'],
   p:['#7df9ff','#57e3ff','#4fb3ff','#7c8cff','#b47cff','#ff6ff2','#ff5c8a','#ff8f4f','#ffd84d','#b6ff5c','#3dffb0','#ffffff','#ff3df2']},
+ {id:'rainbow',name:'Rainbow',lv:0,fin:'gloss',b:['#22386e','#0b1430','rgba(255,255,255,.06)','rgba(255,255,255,.4)'],
+  p:['#ff5a5f','#ff8a3d','#ffb627','#ffd93d','#a8e05f','#4cd38a','#2ec4b6','#3aa0ff','#5b6cff','#8a5cff','#c055e6','#ff4fa3','#ffffff']},
+ {id:'pastel',name:'Pastel rainbow',lv:0,fin:'gloss',b:['#4a4f7a','#262a4a','rgba(255,255,255,.08)','rgba(255,220,240,.5)'],
+  p:['#ffc9c9','#ffd8b1','#fff1a8','#d9f5b0','#b4f0d8','#b3e5fc','#c5cafe','#e1c4ff','#ffc4ec','#ff9fb2','#ffd166','#9ad1ff','#ffffff']},
+ {id:'tropical',name:'Tropical',lv:0,fin:'gloss',b:['#0f4c5c','#062a33','rgba(255,255,255,.07)','rgba(255,209,102,.6)'],
+  p:['#fff3b0','#ffd166','#ffad5a','#ff7b54','#ef476f','#d63384','#06d6a0','#1b9aaa','#118ab2','#3a86ff','#8338ec','#ff006e','#fb5607']},
+ {id:'forest',name:'Forest',lv:0,fin:'gloss',b:['#2f4a2c','#132112','rgba(0,0,0,.18)','rgba(232,196,104,.55)'],
+  p:['#eef6e4','#d6ebc2','#b5d99c','#8fc479','#6aab5c','#4a8f4a','#357a3f','#e8c468','#d9a441','#b5762e','#ffd76a','#ffffff','#a3e635']},
+ {id:'berry',name:'Berry',lv:0,fin:'gloss',b:['#4a1838','#200716','rgba(255,255,255,.06)','rgba(249,198,224,.55)'],
+  p:['#fde7f3','#f9c6e0','#f39bc6','#e86aa8','#d4418e','#b02a78','#8a1f66','#ffcf70','#ffb340','#ff8f3d','#ffd84d','#ffffff','#c084fc']},
+ {id:'ice',name:'Ice',lv:0,fin:'gem',b:['#2b4a6b','#0d1d30','rgba(255,255,255,.08)','rgba(200,235,255,.6)'],
+  p:['#f5fbff','#e1f2ff','#c3e4ff','#9fd1ff','#78bbff','#57a3f5','#3e88e0','#2f6cc0','#cfd8e3','#aab8c8','#ffffff','#7df9ff','#b9a6ff']},
+ {id:'gold',name:'All gold',lv:0,fin:'gloss',b:['#2a2112','#120c04','rgba(255,255,255,.05)','rgba(245,185,66,.7)'],
+  p:['#fff8e6','#ffefc4','#ffe39a','#ffd36b','#f5b942','#e9a12a','#d4881c','#b86f12','#93560c','#6e3f08','#fff1b8','#ffffff','#ffd84d']},
  {id:'marble',name:'Marble',lv:3,fin:'marble',b:['#e9e4dc','#b9b2a6','rgba(0,0,0,.1)','rgba(200,160,80,.7)'],
   p:['#fbfbfa','#eef1f4','#dde6ee','#cadde8','#b6d1dd','#e9e0d0','#e2d1b6','#d8c095','#39404e','#2a2f3a','#f3dfa2','#1c1c20','#ffffff']},
  {id:'ocean',name:'Ocean',lv:5,fin:'gloss',b:['#0d4a66','#03192a','rgba(255,255,255,.06)','rgba(120,230,255,.5)'],
@@ -364,6 +383,34 @@ const THEMES=[
   p:['#f6f0ff','#e5d8ff','#cdb5ff','#ad8bf5','#8c66e6','#6f47cc','#5532a8','#3f2387','#f7d774','#f0be3a','#ffd84d','#fff7dd','#c99bff']}
 ];
 const thById=id=>THEMES.find(t=>t.id===id)||THEMES[0];
+// board frames: [top, bottom, empty cell, rim]; 'auto' = the tile theme's own board
+const BOARDS=[{id:'auto',name:'Match tiles'},
+ {id:'navy',name:'Navy',b:['#22386e','#0b1430','rgba(255,255,255,.06)','rgba(245,185,66,.55)']},
+ {id:'charcoal',name:'Charcoal',b:['#3a3d45','#16181d','rgba(255,255,255,.06)','rgba(255,255,255,.25)']},
+ {id:'walnut',name:'Walnut',b:['#7a4d2a','#2e1a0b','rgba(0,0,0,.22)','rgba(240,200,140,.5)']},
+ {id:'forest',name:'Forest',b:['#2f5a36','#102414','rgba(0,0,0,.2)','rgba(232,196,104,.5)']},
+ {id:'plum',name:'Plum',b:['#5a2d6e','#200c2c','rgba(255,255,255,.06)','rgba(225,196,255,.5)']},
+ {id:'teal',name:'Teal',b:['#1f6670','#08262b','rgba(255,255,255,.07)','rgba(160,240,240,.5)']},
+ {id:'wine',name:'Burgundy',b:['#6e1f33','#2a0913','rgba(255,255,255,.06)','rgba(255,190,150,.5)']},
+ {id:'slate',name:'Slate',b:['#56637a','#262d3a','rgba(0,0,0,.18)','rgba(200,215,235,.5)']},
+ {id:'ivory',name:'Ivory',b:['#f4efe4','#d9d0bd','rgba(120,100,60,.14)','rgba(190,150,80,.7)']},
+ {id:'sky',name:'Sky',b:['#cfe6ff','#9cc4ee','rgba(20,60,120,.12)','rgba(255,255,255,.8)']},
+ {id:'goldb',name:'Gold',b:['#f2c460','#b07d1c','rgba(80,50,0,.2)','rgba(255,240,190,.9)']}];
+// page backgrounds: [glow corner, top, bottom, glow colour, light?]
+const BGS=[{id:'auto',name:'Match site look'},
+ {id:'midnight',name:'Midnight',c:['#22386e','#15254d','#060b1a','#3b6cff']},
+ {id:'space',name:'Deep space',c:['#1a1f3a','#0a0d1c','#000000','#6b4cff']},
+ {id:'purple',name:'Royal purple',c:['#4b2a7a','#2a1450','#0e0520','#b46cff']},
+ {id:'forestbg',name:'Forest',c:['#2e5a3a','#163322','#06120a','#4cd38a']},
+ {id:'ocean',name:'Ocean',c:['#1b6a85','#0d3a52','#041622','#2ec4ff']},
+ {id:'wine',name:'Wine',c:['#6e2440','#3a0f22','#14040b','#ff6f91']},
+ {id:'sunset',name:'Sunset',c:['#ff9a5a','#7a2f6b','#1e0b2a','#ffb347']},
+ {id:'sky',name:'Sky',c:['#ffffff','#dcecff','#a9cdf5','#7fb2ff'],light:1},
+ {id:'cream',name:'Cream',c:['#ffffff','#fbf3e2','#eadcbc','#f5b942'],light:1},
+ {id:'rose',name:'Rose',c:['#ffffff','#ffe6ee','#f5c2d3','#ff8fb8'],light:1},
+ {id:'mint',name:'Mint',c:['#ffffff','#e2f8ef','#b8e8d4','#3ddc97'],light:1}];
+const bdById=id=>BOARDS.find(x=>x.id===id)||BOARDS[0],bgById=id=>BGS.find(x=>x.id===id)||BGS[0];
+function boardOf(th){const bd=bdById(P.board||'auto');return bd.b?Object.assign({},th,{b:bd.b}):th}
 const thOpen=t=>t.badge?!!P.badges[t.badge]:lvInfo(P.xp).l>=t.lv;
 function tileVars(th,k){const p=th.p,c=p[Math.min(k,p.length)-1];const extra=Math.max(0,k-p.length);
   if(th.fin==='neon')return `--a:${c};--b:${c};--e:#04060f;--tx:${c}`;
@@ -374,7 +421,13 @@ function tileVars(th,k){const p=th.p,c=p[Math.min(k,p.length)-1];const extra=Mat
 function themeCSS(th){let s='';for(let k=1;k<=17;k++){const x=k-th.p.length;s+=`#board .k${k}>.ti{${tileVars(th,k)}${x>0?`;filter:hue-rotate(${x*55}deg) saturate(1.15)`:''}}`}return s}
 function boardVars(el,th){el.style.setProperty('--f1',th.b[0]);el.style.setProperty('--f2',th.b[1]);el.style.setProperty('--cell',th.b[2]);el.style.setProperty('--rim',th.b[3]);
   el.className=el.className.replace(/\bfin-\w+/g,'').trim()+' fin-'+th.fin}
-function applyTheme(){const th=thById(P.theme);$('themecss').textContent=themeCSS(th);boardVars($('board'),th)}
+function applyTheme(){const th=thById(P.theme);$('themecss').textContent=themeCSS(th);boardVars($('board'),boardOf(th))}
+function applyBg(lightPref){const bg=bgById(P.bg||'auto'),st=document.body.style;
+  ['--bg0','--bg','--bg2','--glow'].forEach((k,i)=>{if(bg.c)st.setProperty(k,bg.c[i]);else st.removeProperty(k)});
+  const light=bg.c?!!bg.light:lightPref;document.body.classList.toggle('light',light);
+  document.querySelector('meta[name=theme-color]').content=bg.c?bg.c[1]:light?'#e9eef9':'#15254d';
+  // light backgrounds need their own panel colours; dark ones keep the navy panels
+  if(bg.c&&!bg.light){st.setProperty('--panel',`linear-gradient(180deg,${bg.c[0]},${shade(bg.c[2],.08)})`);st.setProperty('--dlg',shade(bg.c[1],-.15))}else{st.removeProperty('--panel');st.removeProperty('--dlg')}}
 function fontFor(v){const d=String(v).length;return [0,.5,.5,.42,.33,.27,.23,.2][Math.min(d,7)]}
 function tileHTML(v,extraCls,style){const k=lg(v);return `<div class="t k${k} ${extraCls||''}" style="${style||''}"><div class="ti"><span style="font-size:calc(var(--cs)*${fontFor(v)})">${v}</span>${k>=11?'<i class="sh"></i>':''}</div></div>`}
 
@@ -382,11 +435,24 @@ function tileHTML(v,extraCls,style){const k=lg(v);return `<div class="t k${k} ${
 const DIFF={relaxed:{name:'Relaxed',p4:.05,undo:99,mult:1,info:'Mostly 2s appear. Undo as often as you like.'},classic:{name:'Default',p4:.1,undo:3,mult:1.25,info:'The usual mix of 2s and 4s. 3 undos per game.'},hard:{name:'Hard',p4:.25,undo:0,mult:1.5,info:'More 4s appear and there is no undo. 1.5× XP.'}};
 const STARS={3:[64,128,256],4:[512,1024,2048],5:[1024,2048,4096],6:[2048,4096,8192]};
 const WIN={3:256,4:2048,5:2048,6:2048};
-const DSTARS=[256,512,1024];
+// Daily goal: one clear target per weekday, same tiles for everyone that day. Fewer moves (or more points) = more stars.
+const DGOALS=[
+ {n:4,type:'tile',tile:512,lim:420,s2:360,s3:320},  // Sun
+ {n:4,type:'tile',tile:128,lim:110,s2:95,s3:85},    // Mon
+ {n:4,type:'score',sc:[2000,2400,2800],lim:200},     // Tue
+ {n:4,type:'tile',tile:256,lim:220,s2:185,s3:165},  // Wed
+ {n:5,type:'score',sc:[2800,3200,3600],lim:250},     // Thu
+ {n:5,type:'tile',tile:512,lim:420,s2:370,s3:330},  // Fri
+ {n:4,type:'score',sc:[3000,3500,4000],lim:300}     // Sat
+];
+function dailyGoal(ds){return DGOALS[new Date(ds+'T12:00:00').getDay()]}
+function goalText(g,short){return g.type==='tile'?(short?'Make '+fmt(g.tile):'Make a '+fmt(g.tile)+' tile within '+g.lim+' moves'):(short?'Score '+fmt(g.sc[0]):'Score '+fmt(g.sc[0])+' points within '+g.lim+' moves')}
+function goalStarsText(g){return g.type==='tile'?'1 star for making it, 2 stars in '+g.s2+' moves or fewer, 3 stars in '+g.s3+' or fewer':'Stars at '+g.sc.map(fmt).join(' / ')+' points'}
+function goalMet(){const g=S.goal;return g.type==='tile'?S.maxTile>=g.tile:S.score>=g.sc[0]}
 let S=null,G=[],uid=0,pending=null,R=rng(1),undoStack=[];
 function newState(n,diff,mode,date){
   const seed=mode==='daily'?hashStr('cyrustech-2048-'+date):(Math.random()*4294967296)>>>0;R=rng(seed);
-  S={n,diff,mode,date:date||'',score:0,moves:0,merges:0,maxTile:2,won:false,shown:{},undoLeft:mode==='daily'?1:DIFF[diff].undo,undoUsed:0,t:0,over:false,bigMove:0,newBest:false,dailyDone:false};
+  S={n,diff,mode,date:date||'',score:0,moves:0,merges:0,maxTile:2,won:false,shown:{},undoLeft:mode==='daily'?1:DIFF[diff].undo,undoUsed:0,t:0,over:false,bigMove:0,newBest:false,dailyDone:false,goal:mode==='daily'?dailyGoal(date):null,metAt:0};
   G=new Array(n*n).fill(null);undoStack=[];
   spawn();spawn();
 }
@@ -453,7 +519,11 @@ function afterMove(newTop){
   if(S.mode==='classic'){const b=P.best[S.n]||0;if(S.score>b){if(b>0&&!S.newBest){S.newBest=true;if(REW())toast('🏅 New best score!')}P.best[S.n]=S.score}}
   if(newTop){P.topTile=Math.max(P.topTile,newTop);const bt=P.bestTile[S.n]||0;if(S.mode==='classic'&&newTop>bt)P.bestTile[S.n]=newTop}
   checkBadges();
-  if(S.mode==='daily'&&!S.dailyDone&&S.maxTile>=DSTARS[0]){S.dailyDone=true;dailyComplete()}
+  if(S.mode==='daily'){const g=S.goal;
+    if(g.type==='tile'&&goalMet()){S.metAt=S.moves;S.over=true;saveP();setTimeout(()=>{if(S&&!S.ended)endDlg()},SPEEDS[P.speed]+450);return}
+    if(g.type==='score'&&goalMet()&&!S.metAt){S.metAt=S.moves;if(REW())toast('🎯 Goal reached! Keep going for more stars')}
+    if(S.moves>=g.lim||!canMove()){S.over=true;S.outOfMoves=S.moves>=g.lim;saveP();setTimeout(()=>{if(S&&!S.ended)(S.outOfMoves?endDlg:overDlg)()},SPEEDS[P.speed]+500);return}
+    saveP();return}
   const goal=S.mode==='daily'?0:WIN[S.n];
   if(newTop&&newTop>=goal&&goal&&!S.won){S.won=true;setTimeout(()=>{if(S&&!S.over)winDlg(newTop)},SPEEDS[P.speed]+260);saveP();return}
   if(newTop>=1024&&!S.shown[newTop]){S.shown[newTop]=1;setTimeout(()=>{SFX.milestone();if(newTop>=2048)confetti(60);toast('✨ '+fmt(newTop)+' tile!')},SPEEDS[P.speed]+120)}
@@ -483,15 +553,16 @@ function checkBadges(){const s=S,m=s.maxTile;
   if(P.played>=25)award('g25');if(P.played>=100)award('g100')}
 function dailyComplete(){const ds=S.date;if(P.daily[ds]&&P.daily[ds].done)return;P.daily[ds]=Object.assign(P.daily[ds]||{},{done:1});
   if(P.lastDaily!==ds){P.streak=P.lastDaily===yesterday()?P.streak+1:1;P.lastDaily=ds;P.bestStreak=Math.max(P.bestStreak,P.streak)}
-  const xp=100+20*Math.min(P.streak,10);P.xp+=xp;award('daily1');if(P.streak>=3)award('streak3');if(P.streak>=7)award('streak7');saveP();SFX.win();if(REW())toast('🔥 Daily done! Streak '+P.streak+' (+'+xp+' XP)');headerUI();infoUI()}
-function starsFor(){const t=S.mode==='daily'?DSTARS:STARS[S.n];return t.filter(x=>S.maxTile>=x).length}
+  const xp=100+20*Math.min(P.streak,10);P.xp+=xp;award('daily1');if(P.streak>=3)award('streak3');if(P.streak>=7)award('streak7');saveP();if(REW())toast('🔥 Daily goal done! Streak '+P.streak+' (+'+xp+' XP)');headerUI()}
+function starsFor(){if(S.mode==='daily'){const g=S.goal;if(g.type==='score')return g.sc.filter(x=>S.score>=x).length;if(!goalMet())return 0;const m=S.metAt||S.moves;return m<=g.s3?3:m<=g.s2?2:1}
+  return STARS[S.n].filter(x=>S.maxTile>=x).length}
 function finish(silent){
   if(!S||S.ended)return null;S.ended=true;S.over=true;const lvBefore=lvInfo(P.xp).l,xpBefore=P.xp;if(!silent)pendingBadges=[];
   P.played++;const st=starsFor();const mult=S.mode==='daily'?1.25:DIFF[S.diff].mult;
   const xp=Math.round((10+S.score/120)*mult)+st*15;P.xp+=xp;
   const g=P.games[S.n]||(P.games[S.n]={p:0,w:0,sum:0});g.p++;g.sum+=S.score;if(S.won)g.w++;if(S.won)P.wins++;
   P.tiles[S.maxTile]=(P.tiles[S.maxTile]||0)+1;
-  if(S.mode==='daily'){const d=P.daily[S.date]||(P.daily[S.date]={});d.s=Math.max(d.s||0,S.score);d.t=Math.max(d.t||0,S.maxTile);d.st=Math.max(d.st||0,st)}
+  if(S.mode==='daily'){const d=P.daily[S.date]||(P.daily[S.date]={});d.s=Math.max(d.s||0,S.score);d.t=Math.max(d.t||0,S.maxTile);d.st=Math.max(d.st||0,st);if(st&&S.metAt)d.mv=Math.min(d.mv||1e9,S.metAt);if(st&&S.date===today())dailyComplete()}
   award('first');checkBadges();
   P.hist.push({d:today(),m:S.mode,n:S.n,s:S.score,t:S.maxTile});if(P.hist.length>300)P.hist=P.hist.slice(-300);
   saveP();localStorage.removeItem(SKEY);headerUI();
@@ -513,14 +584,14 @@ function overDlg(){
     $('oUndo').onclick=()=>{closeDlg();undo()};$('oEnd').onclick=()=>{closeDlg();endDlg()};return}
   endDlg()}
 function endDlg(){const r=finish();if(!r)return;const st=r.stars;if(st)setTimeout(()=>confetti(80),200);(st?SFX.win:SFX.over)();
-  const L=lvInfo(P.xp);const goals=S.mode==='daily'?DSTARS:STARS[S.n];const best=S.mode==='classic'&&S.newBest;
-  const title=best?'New best!':S.won?'Great game!':st?'Well played':'Game over';
-  const sub=S.mode==='daily'?'Daily challenge · '+S.date:S.n+'×'+S.n+' · '+DIFF[S.diff].name;
+  const L=lvInfo(P.xp);const daily=S.mode==='daily';const best=S.mode==='classic'&&S.newBest;
+  const title=daily?(st?'Daily goal reached!':S.outOfMoves?'Out of moves':'No moves left'):best?'New best!':S.won?'Great game!':st?'Well played':'Game over';
+  const sub=daily?'Daily goal · '+goalText(S.goal):S.n+'×'+S.n+' · '+DIFF[S.diff].name;
   openDlg(`<div class="res">${st||best?'<div class="ribbon">'+title+'</div>':'<h2>'+title+'</h2>'}
    <div style="color:var(--mut);font-size:14px">${sub}</div>
    <div class="stars rew">${starsHTML(st)}</div>
    <div class="sc" id="rsc">0</div>
-   <div style="color:var(--mut);font-size:13px">Top tile <b>${fmt(S.maxTile)}</b> · ${fmt(S.moves)} moves${PR.timer?' · '+fmtT(S.t|0):''}<br>Stars at ${goals.map(fmt).join(' / ')} tiles</div>
+   <div style="color:var(--mut);font-size:13px">Top tile <b>${fmt(S.maxTile)}</b> · ${fmt(S.moves)} moves${PR.timer?' · '+fmtT(S.t|0):''}<br>${daily?goalStarsText(S.goal)+(S.metAt&&S.goal.type==='tile'?'. You did it in <b>'+S.metAt+'</b> moves':''):'Stars at '+STARS[S.n].map(fmt).join(' / ')+' tiles'}</div>
    <div class="xpl rew">+${r.xp} XP ${r.lvUp?'· <b>Level up! Lv '+r.lvUp+'</b>':''}<div class="xpbar"><i id="rxp" style="width:0"></i></div>Level ${L.l} · ${L.need-L.into} XP to next</div>
    ${pendingBadges.length?'<p class="rew">'+pendingBadges.map(b=>b[1]+' '+b[2]).join(' · ')+'</p>':''}
   </div><div class="dact c"><button class="acc" id="rAgain">${S.mode==='daily'?'Try again':'Play again'}</button><button id="rHome">Menu</button></div>`,true);
@@ -545,9 +616,17 @@ function headerUI(){const L=lvInfo(P.xp);$('lvb').textContent=$('hlvb').textCont
 function hudUI(){if(!S)return;$('score').textContent=fmt(S.score);
   const best=S.mode==='daily'?Math.max((P.daily[S.date]||{}).s||0,S.score):Math.max(P.best[S.n]||0,S.score);$('best').textContent=fmt(best);
   $('top').textContent=fmt(S.maxTile);infoUI()}
-function infoUI(){if(!S)return;const goals=S.mode==='daily'?DSTARS:STARS[S.n];
-  const d=new Date(S.date+'T12:00:00');
-  $('tag').textContent=S.mode==='daily'?'Daily · '+d.toLocaleDateString(undefined,{day:'numeric',month:'short'}):S.n+'×'+S.n+' · '+DIFF[S.diff].name;
+function infoUI(){if(!S)return;
+  if(S.mode==='daily'){const g=S.goal;$('tag').textContent='🎯 '+goalText(g,true);
+    let k,m1,m2,st=starsFor();
+    if(g.type==='tile'){const L=Math.log2;k=Math.min(1,(L(S.maxTile)-1)/(L(g.tile)-1));m1=m2=-9}
+    else{k=Math.min(1,S.score/g.sc[2]);m1=g.sc[0]/g.sc[2]*100;m2=g.sc[1]/g.sc[2]*100}
+    $('gfill').style.width=(k*100)+'%';$('gm1').style.left=m1+'%';$('gm2').style.left=m2+'%';$('gm1').style.display=$('gm2').style.display=m1<0?'none':'';
+    const left=Math.max(0,g.lim-S.moves);$('gtext').textContent=left+' moves left';$('gtext').style.color=left<=20?'#ff8a7a':'';
+    $('clock').textContent=PR.timer?'⏱ '+fmtT(S.t|0):'';return}
+  $('gm1').style.display=$('gm2').style.display='';$('gtext').style.color='';
+  const goals=STARS[S.n];
+  $('tag').textContent=S.n+'×'+S.n+' · '+DIFF[S.diff].name;
   const L=x=>Math.log2(x),lo=1,hi=L(goals[2]);const k=Math.min(1,(L(S.maxTile)-lo)/(hi-lo));
   $('gfill').style.width=(k*100)+'%';$('gm1').style.left=((L(goals[0])-lo)/(hi-lo)*100)+'%';$('gm2').style.left=((L(goals[1])-lo)/(hi-lo)*100)+'%';
   const st=goals.filter(x=>S.maxTile>=x).length;$('gtext').textContent=st>=3?'★★★':'★'.repeat(st)+' next '+fmt(goals[st]);
@@ -562,7 +641,11 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!$('dlg').dataset.
 /* ---------------- starting games ---------------- */
 function bank(){if(S&&!S.ended&&S.moves>0){const r=finish(true);if(r&&REW())toast('Last game banked (+'+r.xp+' XP)')}}
 function startClassic(n,diff){bank();P.size=n;P.diff=diff;saveP();newState(n,diff,'classic');beginPlay()}
-function startDaily(){bank();newState(4,'classic','daily',today());beginPlay()}
+function startDaily(){bank();const ds=today(),g=dailyGoal(ds);newState(g.n,'classic','daily',ds);beginPlay();
+  openDlg(`<div class="res"><div class="ribbon">Today’s goal</div><h2 style="margin:6px 0 4px">${goalText(g)}</h2>
+   <p>Board ${g.n}×${g.n}. Everyone in the world gets the same tiles in the same places today, so you can compare with friends.</p>
+   <p>${goalStarsText(g)}. You get 1 undo.</p><p>Earn at least 1 star to keep your daily streak going${liveStreak()?' (now 🔥 '+liveStreak()+')':''}.</p></div>
+   <div class="dact c"><button class="acc" id="gGo">Start</button></div>`);$('gGo').onclick=closeDlg}
 function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');applyTheme();renderAll();hudUI();toolsUI();saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){finalize();$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 let selN=P.size||4,selD=P.diff||'classic';
@@ -574,8 +657,10 @@ function homeUI(){headerUI();
   const live=S&&!S.ended&&!S.over;$('cont').style.display=live?'':'none';
   if(live)$('cont').textContent='Continue '+(S.mode==='daily'?'daily':S.n+'×'+S.n)+' game · '+fmt(S.score);
   const d=P.daily[today()];const st=liveStreak();
-  $('dpill').textContent=d&&d.done?'✓ Done today':st?'🔥 '+st+' day streak':'New';
-  $('dtext').textContent=d&&d.done?'Today’s best: '+fmt(d.s||0)+' points, top tile '+fmt(d.t||256)+'. Play again to beat it, or come back tomorrow.':'Everyone gets the same tiles today on a 4×4 board. Make a 256 tile to keep your streak. Stars at 256 / 512 / 1024.';
+  const g=dailyGoal(today());
+  $('dpill').textContent=d&&d.done?'✓ Done '+'★'.repeat(d.st||1):st?'🔥 '+st+' day streak':'New';
+  $('dgoal').textContent='🎯 '+goalText(g)+' ('+g.n+'×'+g.n+')';
+  $('dtext').textContent=d&&d.done?'Your best today: '+(g.type==='tile'?(d.mv?d.mv+' moves':''):fmt(d.s||0)+' points')+'. Try again for more stars, or come back tomorrow for a new goal.':'Same tiles for everyone today. Reach the goal to keep your streak. '+goalStarsText(g)+'.';
   heroUI()}
 function heroUI(){const th=thById(P.theme);const col=k=>th.p[Math.min(k,th.p.length)-1];
   const tile=(x,y,s,v,rot,cls)=>{const k=lg(v),c=th.fin==='neon'?'#141b36':col(k),tx=th.fin==='neon'?col(k):lum(col(k))>.62?'#1d2440':'#fff';
@@ -594,19 +679,32 @@ function heroUI(){const th=thById(P.theme);const col=k=>th.p[Math.min(k,th.p.len
 /* ---------------- dialogs ---------------- */
 function miniBoard(th){const vs=[2,16,128,2048];const pos=[[5,5],[55,5],[5,55],[55,55]];
   return `<div class="mini fin-${th.fin}" style="border-radius:14px;background:linear-gradient(180deg,${th.b[0]},${th.b[1]});box-shadow:inset 0 0 0 2px ${th.b[3]}">${vs.map((v,i)=>tileHTML(v,'',tileVars(th,lg(v))+`;transform:translate(${pos[i][0]}px,${pos[i][1]}px)`)).join('')}</div>`}
-function themesDlg(){const L=lvInfo(P.xp).l;
-  openDlg(`<h2>Tile themes</h2><p>Five themes are free from the start. More open as you level up.</p><div class="themes">${THEMES.map(t=>{const o=thOpen(t);
-    return `<button class="th ${P.theme===t.id?'on':''} ${o?'':'lock'}" data-t="${t.id}" aria-label="${t.name}${o?'':' (locked)'}">${miniBoard(t)}<b>${t.name}</b>${o?'':`<span class="lk">🔒 ${t.badge?t.why:'Level '+t.lv}</span>`}</button>`}).join('')}</div>
-   <div class="dact"><button class="acc" id="dClose">Done</button></div>`);
-  document.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const t=thById(b.dataset.t);if(!thOpen(t)){toast('🔒 '+(t.badge?'Unlock with a '+t.why:'Reach level '+t.lv+' to unlock'));return}P.theme=t.id;saveP();applyTheme();heroUI();SFX.click();themesDlg()});
+let colTab='tiles';
+function swatchBoard(b,th){const v=[2,8,64,0];const pos=[[5,5],[37,5],[5,37],[37,37]];
+  return `<div class="mini fin-${th.fin}" style="--cs:27px;width:69px;height:69px;border-radius:12px;background:linear-gradient(180deg,${b[0]},${b[1]});box-shadow:inset 0 0 0 2px ${b[3]}">${v.map((x,i)=>x?tileHTML(x,'',tileVars(th,lg(x))+`;transform:translate(${pos[i][0]}px,${pos[i][1]}px)`):`<div class="cell" style="--cs:27px;background:${b[2]};transform:translate(${pos[i][0]}px,${pos[i][1]}px)"></div>`).join('')}</div>`}
+function colorsDlg(){const th=thById(P.theme);
+  const tabs=`<div class="seg" id="cTabs" style="margin:6px 0 10px">${[['tiles','Tiles'],['board','Board'],['bg','Background']].map(([k,n])=>`<button data-k="${k}" class="${colTab===k?'on':''}">${n}</button>`).join('')}</div>`;
+  let body='';
+  if(colTab==='tiles')body=`<p>${THEMES.filter(t=>!t.lv&&!t.badge).length} tile colour sets are free. A few more open as you level up.</p><div class="themes">${THEMES.map(t=>{const o=thOpen(t);
+    return `<button class="th ${P.theme===t.id?'on':''} ${o?'':'lock'}" data-t="${t.id}" aria-label="${t.name}${o?'':' (locked)'}">${miniBoard(boardOf(t))}<b>${t.name}</b>${o?'':`<span class="lk">🔒 ${t.badge?t.why:'Level '+t.lv}</span>`}</button>`}).join('')}</div>`;
+  else if(colTab==='board')body=`<p>Pick the colour of the board frame and empty squares.</p><div class="themes sw">${BOARDS.map(x=>`<button class="th ${(P.board||'auto')===x.id?'on':''}" data-b="${x.id}">${swatchBoard(x.b||th.b,th)}<b>${x.name}</b></button>`).join('')}</div>`;
+  else body=`<p>Pick the colour behind the board. “Match site look” follows your light or dark setting.</p><div class="themes sw">${BGS.map(x=>{const c=x.c||(document.body.classList.contains('light')&&!bgById(P.bg).c?['#ffffff','#e9eef9','#cfd9ef','#9db5ff']:['#22386e','#15254d','#060b1a','#3b6cff']);
+    return `<button class="th ${(P.bg||'auto')===x.id?'on':''}" data-g="${x.id}"><span class="bgsw" style="background:radial-gradient(90% 60% at 15% 0%,${c[3]}66,transparent 60%),linear-gradient(180deg,${c[1]},${c[2]})"><i style="background:linear-gradient(180deg,${th.b[0]},${th.b[1]})"></i></span><b>${x.name}</b></button>`}).join('')}</div>`;
+  openDlg(`<h2>Colours</h2>${tabs}${body}<div class="dact"><button id="cReset">Reset to default</button><button class="acc" id="dClose">Done</button></div>`);
+  document.querySelectorAll('#cTabs button').forEach(b=>b.onclick=()=>{colTab=b.dataset.k;SFX.click();colorsDlg()});
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=thById(b.dataset.t);if(!thOpen(t)){toast('🔒 '+(t.badge?'Unlock with a '+t.why:'Reach level '+t.lv+' to unlock'));return}P.theme=t.id;colChanged()});
+  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{P.board=b.dataset.b;colChanged()});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{P.bg=b.dataset.g;colChanged()});
+  $('cReset').onclick=()=>{P.theme='navy';P.board='auto';P.bg='auto';colChanged()};
   $('dClose').onclick=closeDlg}
+function colChanged(){saveP();applyPrefs();applyTheme();heroUI();SFX.click();const sc=$('dlgBody').parentNode.scrollTop;colorsDlg();$('dlgBody').parentNode.scrollTop=sc}
 function badgesDlg(){const got=BADGES.filter(b=>P.badges[b[0]]).length;openDlg(`<h2>Badges <span class="pill">${got}/${BADGES.length}</span></h2><p>Each badge gives +50 XP.</p><div class="bdg">${BADGES.map(b=>`<div class="${P.badges[b[0]]?'got':''}"><span class="e">${b[1]}</span><b>${b[2]}</b>${b[3]}</div>`).join('')}</div><div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 function progressDlg(){const L=lvInfo(P.xp);const got=BADGES.filter(b=>P.badges[b[0]]).length;
   openDlg(`<h2>Your progress</h2><div class="stgrid"><div><b>Lv ${L.l}</b>Level</div><div><b>${fmt(P.xp)}</b>Total XP</div><div><b>${liveStreak()}</b>Day streak</div></div>
    <div class="xpl" style="max-width:none">${L.into} / ${L.need} XP to level ${L.l+1}<div class="xpbar"><i style="width:${Math.round(L.into/L.need*100)}%"></i></div></div>
-   <p>Earn XP by finishing games (bigger tiles and scores give more), collecting stars, beating the daily challenge and winning badges. Levels open new tile themes.</p>
-   <div class="dact"><button id="pB">Badges ${got}/${BADGES.length}</button><button id="pT">Tile themes</button><button class="acc" id="dClose">Close</button></div>`);
-  $('pB').onclick=badgesDlg;$('pT').onclick=themesDlg;$('dClose').onclick=closeDlg}
+   <p>Earn XP by finishing games (bigger tiles and scores give more), collecting stars, beating the daily challenge and winning badges. Levels open extra tile colours.</p>
+   <div class="dact"><button id="pB">Badges ${got}/${BADGES.length}</button><button id="pT">Colours</button><button class="acc" id="dClose">Close</button></div>`);
+  $('pB').onclick=badgesDlg;$('pT').onclick=colorsDlg;$('dClose').onclick=closeDlg}
 function statsDlg(){const h=P.hist.slice(-30);const mx=Math.max(1,...h.map(x=>x.s));const avg=P.hist.length?Math.round(P.hist.reduce((a,b)=>a+b.s,0)/P.hist.length):0;
   const rows=[3,4,5,6].map(n=>{const g=P.games[n]||{p:0,w:0};return `<tr><td><b>${n}×${n}</b></td><td>${g.p}</td><td>${fmt(P.best[n]||0)}</td><td>${fmt(P.bestTile[n]||0)}</td><td>${g.p?Math.round(g.w/g.p*100)+'%':'–'}</td></tr>`}).join('');
   const tk=Object.keys(P.tiles).map(Number).filter(v=>v>=64).sort((a,b)=>b-a).slice(0,8);const tm=Math.max(1,...tk.map(v=>P.tiles[v]));
@@ -623,7 +721,7 @@ function helpDlg(){openDlg(`<div class="help"><h2>How to play</h2>
   <h3>Scoring</h3><ul><li>Every merge adds the new tile’s value to your score.</li><li>Stars come from your biggest tile. The bar under the scores shows the next star.</li><li>XP comes from your score, stars, badges and daily challenges.</li></ul>
   <h3>Tips</h3><ul><li>Keep your biggest tile in one corner.</li><li>Build a chain of falling numbers along one edge.</li><li>Avoid the move that pulls your big tile out of its corner.</li></ul>
   <h3>Levels</h3><ul><li><b>Relaxed</b>: mostly 2s, unlimited undo.</li><li><b>Default</b>: the usual mix, 3 undos.</li><li><b>Hard</b>: more 4s, no undo, 1.5× XP.</li></ul>
-  <h3>Daily challenge</h3><p>Same tiles for everyone today. Make 256 to keep your streak going. One undo.</p>
+  <h3>Daily goal</h3><p>Each day has one clear target, such as “Make a 512 tile within 420 moves” or “Score 2,000 points within 200 moves”. Everyone gets the same tiles that day. Reach the goal to keep your streak; fewer moves (or more points) earn more stars. One undo.</p>
   <p class="kbd">Keys: arrows or WASD to move · Z or Ctrl+Z undo · N new game · M sound · P pause · Esc menu</p>
   </div><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
@@ -682,7 +780,7 @@ $('cont').onclick=()=>{$('home').classList.remove('on');applyTheme();renderAll()
 $('playC').onclick=()=>{ac();startClassic(selN,selD)};$('playD').onclick=()=>{ac();startDaily()};
 document.querySelectorAll('#sizeSeg button').forEach(b=>b.onclick=()=>{selN=+b.dataset.n;SFX.click();homeUI()});
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{selD=b.dataset.d;SFX.click();homeUI()});
-$('bThemes').onclick=themesDlg;$('bStats').onclick=statsDlg;$('bBadges').onclick=badgesDlg;$('bHelp').onclick=helpDlg;$('bSet').onclick=settingsDlg;
+$('bThemes').onclick=colorsDlg;$('colors').onclick=colorsDlg;$('hcolors').onclick=colorsDlg;$('bStats').onclick=statsDlg;$('bBadges').onclick=badgesDlg;$('bHelp').onclick=helpDlg;$('bSet').onclick=settingsDlg;
 addEventListener('resize',()=>{if(S&&!$('home').classList.contains('on'))layout()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(PR.timer&&S&&!S.over&&!$('home').classList.contains('on'))pause(true)}});
 
