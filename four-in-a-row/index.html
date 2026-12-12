@@ -326,7 +326,7 @@ const BOARDS=[{id:'navy',n:'Navy',c:'#1f3a78'},...COLS.filter(c=>c.id!=='gold').
 const mix=(h,t,k)=>{const a=parseInt(h.slice(1),16),b=parseInt(t.slice(1),16);const f=s=>Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k);return '#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)};
 const discBg=c=>`radial-gradient(circle at 35% 30%,${mix(c,'#ffffff',.7)} 0 8%,${mix(c,'#ffffff',.12)} 30%,${c} 62%,${mix(c,'#000000',.35)})`;
 const colOf=id=>{const c=COLS.find(x=>x.id===id);if(c)return {n:c.n,bg:discBg(c.c)};const s=SKINS.find(x=>x.id===id);return s?{n:s.n,bg:s.bg}:{n:'Red',bg:discBg('#e53935')}};
-const NAMES=['Red','Blue'],LEVELS=['Easy','Medium','Hard','Expert'];
+const NAMES=['Red','Yellow'],LEVELS=['Easy','Medium','Hard','Expert'];
 const BOTS=[{n:'Pip',d:'Still learning',c1:'#8ff0bd',c2:'#2fb175'},{n:'Nova',d:'Plays smart',c1:'#ffb39d',c2:'#e0583a'},{n:'Titan',d:'Thinks far ahead',c1:'#b9a6ff',c2:'#5a3cc9'},{n:'Zenith',d:'The champion',c1:'#ffe9a8',c2:'#2a2d3a'}];
 let gid=0;
 function botSVG(k,mood){const b=BOTS[k],id='bg'+(gid++);
@@ -400,9 +400,9 @@ const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFul
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const todayChal=()=>CHALS[hash('four'+today())%CHALS.length];
 
-const PDEF=()=>({xp:0,ach:{},skin:'coral',c0:'red',c1:'blue',board:'navy',music:false,played:0,wins:[0,0,0,0],vs:{},pz:{solved:{}},losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0,0],daily:{last:null,streak:0,best:0},sound:true});
+const PDEF=()=>({xp:0,ach:{},skin:'coral',c0:'red',c1:'yellow',cv:2,board:'navy',music:false,played:0,wins:[0,0,0,0],vs:{},pz:{solved:{}},losses:0,draws:0,streak:0,bestStreak:0,stars:0,best:[0,0,0,0],daily:{last:null,streak:0,best:0},sound:true});
 let P=Object.assign(PDEF(),store.get(PKEY)||{});
-while(P.wins.length<4)P.wins.push(0);while(P.best.length<4)P.best.push(0);P.vs=P.vs||{};P.pz=P.pz||{solved:{}};
+while(P.wins.length<4)P.wins.push(0);while(P.best.length<4)P.best.push(0);P.vs=P.vs||{};if(!P.cv){if(P.c1==='blue'&&P.c0!=='yellow')P.c1='yellow';P.cv=2}P.pz=P.pz||{solved:{}};
 PR=Object.assign({},store.get(PREFS)||{});
 Object.defineProperty(P,'sound',{get:()=>!PR.mute,set:v=>setPref('mute',!v),enumerable:false,configurable:true});
 Object.defineProperty(P,'music',{get:()=>!!PR.music,set:v=>setPref('music',!!v),enumerable:false,configurable:true});
@@ -550,7 +550,7 @@ function buildFront(){let hm='',rims='',hit='';const VW=W*100,VH=H*100;
     hm+=`<circle cx="${x}" cy="${y}" r="40" fill="#000"/>`;rims+=`<circle cx="${x}" cy="${y}" r="40" fill="url(#hs)"/><circle cx="${x}" cy="${y}" r="41.5" fill="none" stroke="url(#rim)" stroke-width="5"/>`;}
     hit+=`<button data-c="${c}" aria-label="Column ${c+1}"></button>`;}
   $('hm').innerHTML=hm;$('rims').innerHTML=rims;$('hit').innerHTML=hit;}
-function applySkin(){if(!P.c0)P.c0='red';if(!P.c1)P.c1='blue';if(!P.board)P.board='navy';
+function applySkin(){if(!P.c0)P.c0='red';if(!P.c1)P.c1='yellow';if(!P.board)P.board='navy';
   const st=document.documentElement.style,a=colOf(P.c0),b=colOf(P.c1);st.setProperty('--p0',a.bg);st.setProperty('--p1',b.bg);NAMES[0]=a.n;NAMES[1]=b.n;
   const bd=(BOARDS.find(x=>x.id===P.board)||BOARDS[0]).c,stops=document.querySelectorAll('#fg stop');
   if(P.board==='navy'){stops[0].setAttribute('stop-color','#3a5fb0');stops[1].setAttribute('stop-color','#1f3a78');stops[2].setAttribute('stop-color','#0c1631')}
@@ -819,7 +819,7 @@ function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&(S.move
    <div class="mlabel">Play the computer · career ${P.wins.filter(x=>x>0).length} of 4 robots beaten</div>
    <div class="bots">${BOTS.map((b,k)=>{const lock=k===3&&!P.wins[2],r=P.vs[k]||{w:0,l:0,d:0};return `<button class="card${cfg.mode==='cpu'&&cfg.level===k?' sel':''}" data-k="${k}" ${lock?'disabled':''}>${botSVG(k,'calm')}<b>${b.n}</b><span>${LEVELS[k]} · ${b.d}</span>${lock?'<span class="lock">Beat Titan to unlock</span>':`<span class="pips">${stars0(k)}</span><span class="rec">W ${r.w} · L ${r.l} · D ${r.d}</span>`}</button>`}).join('')}</div>
    <div class="mlabel">More ways to play</div>
-   <button class="wide" id="m2"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="16" cy="23" r="13" fill="${COLS.find(c=>c.id===P.c0)?.c||'#e53935'}"/><circle cx="30" cy="23" r="13" fill="${COLS.find(c=>c.id===P.c1)?.c||'#2f8cff'}" stroke="#15254d" stroke-width="2"/></svg></span><div><b>Two players</b><span>Pass the phone. ${NAMES[0]} against ${NAMES[1].toLowerCase()}.</span></div><span class="go">›</span></button>
+   <button class="wide" id="m2"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><circle cx="16" cy="23" r="13" fill="${COLS.find(c=>c.id===P.c0)?.c||'#e53935'}"/><circle cx="30" cy="23" r="13" fill="${COLS.find(c=>c.id===P.c1)?.c||'#fdd835'}" stroke="#15254d" stroke-width="2"/></svg></span><div><b>Two players</b><span>Pass the phone. ${NAMES[0]} against ${NAMES[1].toLowerCase()}.</span></div><span class="go">›</span></button>
    <button class="wide" id="mz"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><rect x="4" y="8" width="38" height="32" rx="7" fill="#1f3a78" stroke="#9db8ff" stroke-width="1.5"/><circle cx="14" cy="31" r="5" fill="#e53935"/><circle cx="23" cy="31" r="5" fill="#e53935"/><circle cx="32" cy="31" r="5" fill="#2f8cff"/><circle cx="23" cy="20" r="5" fill="none" stroke="#f5b942" stroke-width="2.5" stroke-dasharray="3 2"/></svg></span><div><b>Puzzles</b><span>Find the forced win · ${Object.keys(P.pz.solved).length} of ${PUZ.length} solved</span></div><span class="go">›</span></button>
    <button class="wide" id="md"><span class="ic"><svg viewBox="0 0 46 46" width="46" height="46"><rect x="5" y="8" width="36" height="33" rx="7" fill="#fffdf8"/><rect x="5" y="8" width="36" height="10" rx="5" fill="#f5b942"/><text x="23" y="36" font-size="16" font-weight="800" text-anchor="middle" fill="#15254d" font-family="Outfit,sans-serif">${new Date().getDate()}</text></svg></span><div><b>Daily challenge${done?' ✓':''}</b><span>${todayChal().t}${P.daily.streak&&(P.daily.last===today()||P.daily.last===yesterday())?` · ${P.daily.streak}-day streak`:''}</span></div><span class="go">›</span></button>
    <div class="mfoot"><button id="mcol">Colours</button><button id="mp">Rewards</button><button id="mset">Settings</button><button id="mh">How to play</button></div></div>`;
