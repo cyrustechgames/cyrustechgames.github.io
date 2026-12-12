@@ -995,6 +995,7 @@ function pzSolved(){
 }
 $('tMoves').onclick=movesDlg;$('tStats').onclick=statsDlg;$('tPuz').onclick=puzzles;$('tPause').onclick=()=>pauseGame(!(TM&&TM.paused));$('pzR').onclick=()=>pauseGame(false);
 $('hPuz').onclick=puzzles;$('hStats').onclick=statsDlg;
+window.CTGame={menu:()=>{$('dlg').hidden=true;if(TM&&!TM.paused)pauseGame(true);home(true)},inMenu:()=>!$('home').hidden};
 
 function home(show){
   const H=$('home');

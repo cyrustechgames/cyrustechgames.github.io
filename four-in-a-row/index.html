@@ -831,7 +831,7 @@ function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&(S.move
   m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>start('cpu',+b.dataset.k));
   $('m2').onclick=()=>start('two',cfg.level);
   $('md').onclick=()=>{if(done){dailyDialog()}else close(()=>newGame(true))};
-  if($('cont'))$('cont').onclick=()=>close();
+  if($('cont'))$('cont').onclick=()=>close(()=>{if(!thinking)queueCpu()});
   $('mz').onclick=puzzlesDialog;
   $('mp').onclick=progressDialog;$('mcol').onclick=coloursDialog;$('mh').onclick=help;$('mset').onclick=settingsDialog;$('msnd').onclick=toggleSound;
 }
@@ -950,6 +950,8 @@ applyPrefs();
 if(!load())fresh(false);
 buildFront();applySkin();
 size();render(false);bokeh();openMenu();
+// lets the site's shared Back button return to this game's own menu
+window.CTGame={menu(){closeDlg();endReplay();clearTimeout(aiTimer);thinking=false;save();openMenu()},inMenu(){const m=$('menu');return !m.hidden&&!m.classList.contains('hide')}};
 if(!(S&&!S.over&&S.moves>0))queueCpu();else queueCpu();
 }
 </script>
