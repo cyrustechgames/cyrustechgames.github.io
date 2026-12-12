@@ -751,6 +751,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)saveGame
 heroSvg();applyPrefs();headerUI();resize();
 (function boot(){const sv=loadGame();if(sv){resumeGame(sv);showHome()}else showHome()})();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{dirty=true});
+window.CTGame={menu:function(){closeDlg();if(S)saveGame();showHome()},inMenu:function(){return $('home').classList.contains('on')}};
 window.__bp={get S(){return S},get T(){return TRAY},get B(){return [BX,BY,CELL]},place,startClassic,startJourney,startDaily,genSet,anyFit,finish,SHAPES};
 </script>
 </body>
