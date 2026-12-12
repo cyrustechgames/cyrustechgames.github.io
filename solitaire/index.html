@@ -177,7 +177,7 @@ body.isp #board{filter:blur(10px)}
 .panel button.danger{background:#7a1f2b;border-color:#a83242;color:#fff;width:100%}
 body.light .panel button.danger{background:#c62a3f;color:#fff}
 .set input{width:24px;height:24px;accent-color:var(--acc);flex:none}
-.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{outline:3px solid var(--acc)}
+.seg{display:flex;gap:6px}.seg button[data-m="k"]{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.seg button{flex:1}.seg button.on{outline:3px solid var(--acc)}
 .spin{width:42px;height:42px;margin:6px auto 10px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--acc);animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 body.light{color-scheme:light;--f1:#f4f7fc;--felt:#dfe7f5;--felt2:#b8c6e0;--ink:#15254d;--acc:#c98a12;--gold:#b07a0c}
@@ -273,7 +273,7 @@ const BACKS=[['coral','Navy gold',1],['wood','Wood inlay',1],['deco','Art deco',
 const TABLES=[['teal','Navy',1,'#15254d'],['plum','Plum',2,'#4a2346'],['slate','Slate',4,'#3a434f'],['wine','Wine',6,'#581828'],['moss','Moss',9,'#304a21'],['midnight','Teal','hard','#123f48'],['ice','Winter ice','season:winter','#1d4a6c'],['sakura','Spring sakura','season:spring','#673552'],['sunset','Summer sunset','season:summer','#73331d'],['harvest','Autumn harvest','season:autumn','#5a3b13']];
 const SEAS={winter:['Winter','❄️','frost','ice'],spring:['Spring','🌸','blossom','sakura'],summer:['Summer','☀️','sunset','sunset'],autumn:['Autumn','🍂','harvest','harvest']},SEASON_WINS=5;
 function season(dt){const d=dt||new Date(),m=d.getMonth(),id=m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn';return{id,key:id+'-'+(m<2?d.getFullYear()-1:d.getFullYear())}}
-const GT=[['k0','Klondike Draw 1'],['k1','Klondike Draw 3'],['k2','Klondike Draw 3 hard'],['s0','Spider 1 suit'],['s1','Spider 2 suits'],['s2','Spider 4 suits'],['f0','FreeCell']];
+const GT=[['k0','Classic (Klondike) Draw 1'],['k1','Classic (Klondike) Draw 3'],['k2','Classic (Klondike) Draw 3 hard'],['s0','Spider 1 suit'],['s1','Spider 2 suits'],['s2','Spider 4 suits'],['f0','FreeCell']];
 const fs=f=>Math.floor(f/13)%4,fr=f=>f%13+1,fred=f=>fs(f)===1||fs(f)===2;
 let FID=[...Array(104).keys()].map(i=>i%52);
 const suit=id=>fs(FID[id]),rank=id=>fr(FID[id]),red=id=>fred(FID[id]);
@@ -1082,7 +1082,7 @@ function win(){
 
 function newDlg(tab){
   const inProg=S&&S.started&&!S.won,md=tab||me.mode||'k';
-  const tabs='<div class="seg" style="margin-bottom:10px">'+[['k','Klondike'],['s','Spider'],['f','FreeCell']].map(x=>'<button data-m="'+x[0]+'"'+(x[0]===md?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
+  const tabs='<div class="seg" style="margin-bottom:10px">'+[['k','Classic <small style="display:block;font-size:11px;opacity:.75">(Klondike)</small>'],['s','Spider'],['f','FreeCell']].map(x=>'<button data-m="'+x[0]+'"'+(x[0]===md?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
   let body='';
   if(md==='k')body='<h3>How many cards to turn over?</h3><div class="diff">'+DIFF.map((d,i)=>'<button data-d="'+i+'"'+(i===me.diff?' class="on"':'')+'>'+d.t+'<small>'+d.d+'</small></button>').join('')+'</div>'+
     '<label class="set"><span>Winnable deals only<small>Every deal is checked by a solver first, so it can be won (on Draw 3 hard, only if you use your passes well)</small></span><input type="checkbox" id="o-win"'+(me.winnable?' checked':'')+'></label>'+
@@ -1118,7 +1118,7 @@ function settings(){
   const row=(id,label,on,sub)=>'<label class="set"><span>'+label+'<small>'+sub+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>';
   const pr=getPrefs();
   dialog('<h2>Settings</h2><h3>Look</h3><div class="seg" id="o-theme">'+[['','Auto'],['dark','Dark'],['light','Light']].map(x=>'<button data-t="'+x[0]+'"'+((pr.theme||'')===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>'+
-    row('o-big','Larger text',!!pr.big,'Bigger card numbers, buttons and menus')+row('o-rm','Reduce motion',RM(),'Simple fades instead of flying cards, confetti and sparkles')+row('o-rew','Rewards',me.rewards,'XP, levels, badges and reward screens. Progress is still saved when off')+'<h3>Sound</h3>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-mus','Background music',me.music,'Calm, gentle music while you play')+(CTM()?'<div class="seg" id="o-trk" style="flex-wrap:wrap;margin:4px 0 8px">'+CTM().tracks.map(t=>'<button data-tr="'+t.id+'"'+(((pr.musicTrack||'piano')===t.id)?' class="on"':'')+' style="flex:1 1 30%">'+t.name+'</button>').join('')+'</div>':'')+'<h3>Play</h3>'+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+'<div class="set" style="display:block"><span>Auto-play obvious moves<small>Safe cards fly up to the suit piles on their own. Pick how fast</small></span><div class="seg" id="o-asp" style="margin-top:6px">'+[[0,'Off'],[400,'Slow'],[170,'Normal'],[60,'Fast']].map(x=>'<button data-a="'+x[0]+'"'+(me.autoMs===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div></div>'+row('o-dbl','Double-tap for suit piles',me.dbl,'One tap moves a card to a column. Two quick taps send it to its suit pile (Klondike and FreeCell)')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left')+'<h3>Stats</h3><button id="o-reset" class="danger">Reset Solitaire stats</button><p class="small">Clears your level, XP, wins, badges, best scores and daily streak for Solitaire only. Your current game and settings stay.</p>',
+    row('o-big','Larger text',!!pr.big,'Bigger card numbers, buttons and menus')+row('o-rm','Reduce motion',RM(),'Simple fades instead of flying cards, confetti and sparkles')+row('o-rew','Rewards',me.rewards,'XP, levels, badges and reward screens. Progress is still saved when off')+'<h3>Sound</h3>'+row('o-snd','Sound effects',me.sound,'Card, win and level-up sounds')+row('o-mus','Background music',me.music,'Calm, gentle music while you play')+(CTM()?'<div class="seg" id="o-trk" style="flex-wrap:wrap;margin:4px 0 8px">'+CTM().tracks.map(t=>'<button data-tr="'+t.id+'"'+(((pr.musicTrack||'piano')===t.id)?' class="on"':'')+' style="flex:1 1 30%">'+t.name+'</button>').join('')+'</div>':'')+'<h3>Play</h3>'+row('o-tim','Timer',me.timer,'Off: play untimed, no speed bonus. The 2nd star is then for winning in few moves')+'<div class="set" style="display:block"><span>Auto-play obvious moves<small>Safe cards fly up to the suit piles on their own. Pick how fast</small></span><div class="seg" id="o-asp" style="margin-top:6px">'+[[0,'Off'],[400,'Slow'],[170,'Normal'],[60,'Fast']].map(x=>'<button data-a="'+x[0]+'"'+(me.autoMs===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div></div>'+row('o-dbl','Double-tap for suit piles',me.dbl,'One tap moves a card to a column. Two quick taps send it to its suit pile (Classic and FreeCell)')+row('o-left','Left-handed layout',me.lefty,'Deck on the right, suit piles on the left')+'<h3>Stats</h3><button id="o-reset" class="danger">Reset Solitaire stats</button><p class="small">Clears your level, XP, wins, badges, best scores and daily streak for Solitaire only. Your current game and settings stay.</p>',
     [{t:'Done',pri:1}],p=>{
       $('o-snd').onchange=e=>{setPrefs({mute:!e.target.checked});muteIcon();sfx.badge();musicSync()};
       $('o-mus').onchange=e=>{const o={music:e.target.checked};if(o.music&&!me.sound){o.mute=false;$('o-snd').checked=true}setPrefs(o);muteIcon();ac();musicSync()};
@@ -1140,7 +1140,7 @@ function home(){
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'"><div class="face">'+faceSVG(id)+'</div></div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
     '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DC().lab)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
-    '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Klondike, Spider or FreeCell</small></button>'+
+    '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Classic (Klondike), Spider or FreeCell</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
     '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="stats">Statistics</button></div><div class="hr"><button data-h="style">Card style</button><button data-h="set">Settings</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="seas">'+SEAS[season().id][1]+' Event</button></div></div>'+
     '<p class="small">Free. No ads, no purchases, no tracking.</p></div>';
@@ -1220,7 +1220,7 @@ function progress(){
     });
 }
 function help(){
-  dialog('<h2>How to play</h2><p>Build four piles from Ace to King, one per suit. In the seven columns, stack cards down in alternating colours. Only a King can go in an empty column.</p>'+
+  dialog('<h2>How to play</h2><h3>Classic (Klondike)</h3><p>Build four piles from Ace to King, one per suit. In the seven columns, stack cards down in alternating colours. Only a King can go in an empty column.</p>'+
   '<p>Tap a card to send it to the best place, or drag it. Tap the deck to turn cards over.</p>'+
   '<h3>Spider</h3><p>Two decks in ten columns. Build down in rank, any suit, but only a run of one suit moves together. A full King-to-Ace run in one suit clears away. Clear all eight to win. Tap the deck to deal one card onto every column (no column may be empty).</p>'+
   '<h3>FreeCell</h3><p>All cards face up in eight columns. Build down in alternating colours. Each of the four free cells holds one card. You can move several cards at once when you have free cells or empty columns to help.</p>'+
