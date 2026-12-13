@@ -845,7 +845,7 @@ function settings(){
     '<h3>Text size</h3><div class="opts">'+opt('tx-n',!PR.big,'Normal')+opt('tx-b',!!PR.big,'Larger')+'</div>'+
     '<h3>Sound</h3><div class="opts">'+opt('st-s',P.sound,P.sound?'🔊 Effects on':'🔇 Effects off')+opt('st-m',P.music,P.music?'🎵 Music on':'🎵 Music off')+'</div>'+
     (MUS()?'<h3>Music track</h3><div class="opts">'+MUS().tracks.map(t=>opt('mt-'+t.id,(PR.musicTrack||'piano')===t.id,t.name)).join('')+'</div>':'')+
-    '<h3>Helpers</h3><div class="opts">'+opt('as-mist',AS().mist,AS().mist?'Show mistakes: on':'Show mistakes: off')+opt('as-same',AS().same,AS().same?'Highlight matching numbers: on':'Highlight matching numbers: off')+opt('as-clear',AS().clear,AS().clear?'Auto-clear notes: on':'Auto-clear notes: off')+'</div>'+
+    '<h3>Helpers</h3><div class="opts">'+opt('as-mist',AS().mist,AS().mist?'Show mistakes: on':'Show mistakes: off')+opt('as-same',AS().same,AS().same?'Highlight matching numbers: on':'Highlight matching numbers: off')+opt('as-clear',AS().clear,AS().clear?'Auto-clear notes: on':'Auto-clear notes: off')+'</div><p class="small">With Show mistakes off, wrong numbers are not marked red and do not count as mistakes, so you can just play. Two of the same number in a row, column or box still show, because those break the rules. The mistake limit needs Show mistakes on.</p>'+
     '<h3>Mistake limit</h3><div class="opts">'+opt('lim',!!P.limit,P.limit?'3 mistakes and it\'s over: on':'3 mistakes and it\'s over: off')+'</div><p class="small">With the limit on you get one free second chance per puzzle. It needs Show mistakes switched on.</p>'+
     '<h3>Board size</h3><div class="opts">'+opt('bs-s',P.bsize==='small','Small')+opt('bs-m',!P.bsize||P.bsize==='medium','Medium')+opt('bs-l',P.bsize==='large','Large')+'</div>'+
     '<h3>Timer</h3><div class="opts">'+opt('st-t',P.timer,P.timer?'⏱ Timer on':'⏱ Timer off')+'</div><h3>Comfort</h3><div class="opts">'+opt('rm-t',RM(),RM()?'Reduced motion: on':'Reduced motion: off')+opt('rw-t',REW(),REW()?'Rewards pop-ups: on':'Rewards pop-ups: off')+'</div><p class="small">With the timer off there is no clock and no speed bonus. These settings apply to every CyrusTech game on this device.</p><h3>Sudoku data</h3><button id="rst">Reset Sudoku stats and progress…</button>',[{t:'Done',pri:true}]);
@@ -855,7 +855,7 @@ function settings(){
   $('st-s').onclick=()=>{toggleSound();settings()};$('st-m').onclick=()=>{toggleMusic();settings()};
   $('rst').onclick=resetAsk;
   if(MUS())MUS().tracks.forEach(t=>$('mt-'+t.id).onclick=()=>{setPR({musicTrack:t.id});if(!P.music){P.music=true;setPR({music:true});musicUI()}MUS().sync();settings()});
-  ['mist','same','clear'].forEach(k=>$('as-'+k).onclick=()=>{P.as=AS();P.as[k]=!P.as[k];saveP();if(S)render();settings()});
+  ['mist','same','clear'].forEach(k=>$('as-'+k).onclick=()=>{P.as=AS();P.as[k]=!P.as[k];if(k==='mist'&&!P.as.mist)P.limit=false;saveP();if(S)render();settings()});
   $('lim').onclick=()=>{P.limit=!P.limit;if(P.limit){P.as=AS();P.as.mist=true}saveP();if(S)render();settings()};
   [['bs-s','small'],['bs-m','medium'],['bs-l','large']].forEach(([id,v])=>$(id).onclick=()=>{P.bsize=v;saveP();size();setTimeout(size,60);settings()});
   $('st-t').onclick=()=>{P.timer=!P.timer;setPR({timer:P.timer});if(S)stats();settings()};
@@ -963,7 +963,7 @@ function why(i){ // explain a hint in plain words, like a friend would
 }
 function opts(i){let m=FULL;for(const p of PEERS[i])if(S.v[p])m&=~bit(S.v[p]);return m}
 function autoNotes(){if(!S||S.won)return;snap();S.usedNotes=true;SND.note();for(let i=0;i<NN;i++)if(!S.v[i])S.notes[i]=opts(i);after()}
-function after(){save();render();if(!S.won&&S.v.every((v,i)=>v===S.sol[i])){S.won=true;save();sel=-1;render();grid.classList.add('won');setTimeout(win,1300)}}
+function after(){save();render();if(!S.won&&S.v.every((v,i)=>v===S.sol[i])){S.won=true;save();sel=-1;render();grid.classList.add('won');setTimeout(win,1300)}else if(!S.won&&S.v.every(v=>v)){const n=S.v.filter((v,i)=>v!==S.sol[i]).length;toast('The board is full, but '+n+(n>1?' numbers are':' number is')+' not right yet. Tap Hint for help.')}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-100),noteMode}))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.sol){S=o.S;hist=o.hist||[];noteMode=!!o.noteMode;ensureGeo(S.var);cageMarks();return true}}catch(e){}return false}
 
