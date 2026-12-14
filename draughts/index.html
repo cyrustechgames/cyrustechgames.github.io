@@ -433,7 +433,7 @@ function render(){
     e.className='pc '+(p>0?'c':'w')+(Math.abs(p)===2?' k':'')+(e.classList.contains('fly')?' fly':'')+
       (sel&&sel.from===s?' sel':'')+
       (sel&&sel.taken.includes(s)?' gone':'')+
-      (!sel&&mustCap&&legal.some(m=>m.path[0]===s)?' must':'');
+      (mustCap&&(!sel||(sel.pre.length===1&&sel.from!==s))&&legal.some(m=>m.path[0]===s)?' must':'');
     e.style.transform=pos(at);
   }
   for(const k in els)if(!live.has(k)){els[k].remove();delete els[k]}
@@ -460,10 +460,19 @@ function msg(legal){
   if(G.over){m.innerHTML=G.over.text;return}
   const who=mode==='cpu'?(G.turn===1?'Your turn':'Computer is thinking…'):(G.turn===1?'<b>'+sideName(1)+'</b> to move':'<b>'+sideName(-1)+'</b> to move');
   let extra='';
-  if(human()&&RS.forced&&legal.length&&legal[0].caps.length)extra=sel&&sel.pre.length>1?' · keep jumping':' · you must capture';
+  if(human()&&RS.forced&&legal.length&&legal[0].caps.length)extra=sel&&sel.pre.length>1?' · keep jumping':sel&&new Set(legal.map(m=>m.path[0])).size>1?' · or tap another ringed piece':' · you must capture';
   m.innerHTML=who+extra;
 }
 
+// explain why a tapped piece may not capture, so a forced choice never feels arbitrary
+function whyNot(s){
+  const b=G.b,p=b[s],man=Math.abs(p)===1,any=rs=>{const o=RS;RS=Object.assign({},o,rs);const out=[];jumps(b,NB,s,p,s,[s],[],out,0);RS=o;return out.length>0};
+  const many=new Set(gen(b,G.turn).map(m=>m.path[0])).size>1,ring=many?'one of the <b>ringed</b> pieces':'the <b>ringed</b> piece';
+  if(any({}))return RS.ita?'This piece can capture, but '+RS.name+' rules pick the capture that takes the most (then kings first). Use '+ring+'.':'This piece can capture, but '+RS.name+' rules say you must take the most pieces. Use '+ring+'.';
+  if(man&&RS.noKings&&any({noKings:0}))return 'In '+RS.name+' rules a man can’t capture a king. Use '+ring+'.';
+  if(man&&!RS.back&&any({back:1}))return 'In '+RS.name+' rules men only capture forwards. Use '+ring+'.';
+  return 'You must capture: use '+ring+'.';
+}
 function tapSq(s){
   if(busy||!human())return;
   const legal=gen(G.b,G.turn);
@@ -485,7 +494,7 @@ function tapSq(s){
   }
   if(G.b[s]&&Math.sign(G.b[s])===G.turn){
     sel=null;render();
-    const must=$('msg');must.innerHTML=legal.length&&legal[0].caps.length?'You must capture: try a <b>ringed</b> piece':'That piece can’t move';
+    const must=$('msg');must.innerHTML=legal.length&&legal[0].caps.length?whyNot(s):'That piece can’t move';
   }else{sel=null;render()}
 }
 grid.addEventListener('click',e=>{const d=e.target.closest('.sq');if(d&&d.classList.contains('d'))tapSq(+d.dataset.s)});
