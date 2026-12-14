@@ -479,7 +479,8 @@ function findWinnable(k,seedBase,done){
   let n=0;const t0=Date.now();
   const step=()=>{
     for(let i=0;i<3;i++){const seed=seedBase+n;const dl=makeDeal(seed);n++;
-      if(solvable(dl,k)||n>=60){done(dl,n<60||solvable(dl,k),seed);return}}
+      if(solvable(dl,k,n>60?150000:50000)){done(dl,true,seed);return}
+      if(n>=500){done(dl,false,seed);return}}
     $('busyN').textContent=n;setTimeout(step,0);
   };
   setTimeout(step,30);
@@ -1046,7 +1047,7 @@ let stuckT=0;
 function checkStuck(){clearTimeout(stuckT);stuckT=setTimeout(()=>{
   if(!S||S.won||busy||!$('dlg').hidden||!$('home').hidden||S.stuckAt===S.moves||!S.started)return;
   if(!isStuck())return;S.stuckAt=S.moves;save();sfx.no();
-  dialog('<h2>No more moves</h2><p>There are no moves left that can help in this deal. You can try the same cards again, step back, or start a new deal.</p>',
+  dialog('<h2>No more moves</h2><p>There are no moves left that can help in this deal.'+(S.winnable||S.daily?' <b>This deal can be won</b> (a computer solved it), so try Restart this deal or a few Undos and take a different path.':' You can try the same cards again, step back, or start a new deal.')+'</p>',
     [{t:'Undo',f:()=>$('undo').click()},{t:'Restart this deal',f:restart},{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}]);
 },900)}
 function isWon(){return M()==='s'?S.found.length===8:S.found.every(f=>f.length===13)}
@@ -1260,7 +1261,7 @@ function statsPage(){
 function daily(){
   if(S.daily===dayStr(0)&&!S.won){toast('You are playing today’s daily challenge');return}
   const sk=streakNow(),done=me.daily.last===dayStr(0);
-  dialog('<h2>Daily challenge</h2><p>One deal a day, the same for everyone, on Medium rules. Win it for +100 XP and keep your streak going.</p>'+
+  dialog('<h2>Daily challenge</h2><p>One deal a day, the same for everyone, played Draw 3 (classic). Every daily deal is checked by a computer solver first, so it can always be won, though some take a few tries. Win it for +100 XP and keep your streak going.</p>'+
     '<div class="stat"><div><b>'+sk+'</b><span>Day streak</span></div><div><b>'+me.daily.best+'</b><span>Best streak</span></div><div><b>'+(done?'✓':'–')+'</b><span>Today</span></div></div>'+
     cal()+(done?'<p class="small">You already won today. You can replay it, but the bonus is once a day.</p>':''),
     [{t:'Not now'},{t:done?'Replay':'Play today’s deal',pri:1,f:()=>deal(1,dayStr(0))}]);
