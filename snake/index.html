@@ -48,8 +48,16 @@ canvas{display:block;border-radius:16px;border:5px solid #0a1330;box-shadow:0 0 
 #pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:6px;flex:none}
 #pad button{min-height:0;height:100%;font-size:22px;padding:0;border-radius:14px}
 #pad .u{grid-column:2}#pad .l{grid-column:1;grid-row:2}#pad .d{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
-body.touch #pad{display:grid}
-body.nopad #pad{display:none}
+body.touch.cpad #pad{display:grid}
+#joy{display:none;position:relative;width:136px;height:136px;flex:none;border-radius:50%;touch-action:none;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.10),rgba(255,255,255,.03) 70%);box-shadow:inset 0 0 0 2px rgba(245,185,66,.45),inset 0 4px 14px rgba(0,0,0,.35)}
+body.touch.cstick #joy{display:block}
+#joy i{position:absolute;left:50%;top:50%;width:0;height:0;border:7px solid transparent;opacity:.5}
+#joy .ju{border-bottom-color:#f5b942;transform:translate(-50%,-62px)}#joy .jd{border-top-color:#f5b942;transform:translate(-50%,48px)}
+#joy .jl{border-right-color:#f5b942;transform:translate(-62px,-50%)}#joy .jr{border-left-color:#f5b942;transform:translate(48px,-50%)}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#f5b942 55%,#a8761a);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.2);transition:transform .12s ease;pointer-events:none}
+#joy.on #knob{transition:none}
+body.light #joy{background:radial-gradient(circle at 50% 45%,#fff,#e9eef9 70%);box-shadow:inset 0 0 0 2px rgba(168,118,26,.5),inset 0 4px 14px rgba(20,30,60,.12)}
+body.nopad #pad,body.nopad #joy{display:none!important}
 .ovl{position:fixed;inset:0;background:rgba(3,6,16,.75);display:grid;place-items:center;padding:16px;z-index:50}
 .ovl[hidden]{display:none}
 .panel{background:#111d3d;color:#f4f1ea;box-shadow:0 0 0 1px #22386e,0 20px 60px rgba(0,0,0,.5);border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:88dvh;overflow:auto;-webkit-user-select:text;user-select:text;animation:pop .28s cubic-bezier(.2,1.4,.5,1)}
@@ -83,11 +91,11 @@ body.nopad #pad{display:none}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .kv div{background:#0c1631;border-radius:12px;padding:8px 4px;font-size:13px}
 .kv b{display:block;font-size:22px}
-.toast{border:1px solid #2c4180;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);pointer-events:none;transform:translateX(-50%);background:#111d3d;color:#f4f1ea;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:80;animation:tin .35s cubic-bezier(.2,1.4,.5,1),tout .4s ease 2.2s forwards;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.toast{border:1px solid #2c4180;position:fixed;left:50%;pointer-events:none;opacity:.97;transform:translateX(-50%);background:#111d3d;color:#f4f1ea;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.35);z-index:80;animation:tin .35s cubic-bezier(.2,1.4,.5,1),tout .4s ease 2.2s forwards;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .toast small{display:block;font-weight:400;font-size:13px;opacity:.7}
 .toast b{color:#f5b942}
-@keyframes tin{from{transform:translate(-50%,30px);opacity:0}}
-@keyframes tout{to{transform:translate(-50%,30px);opacity:0}}
+@keyframes tin{from{transform:translate(-50%,-20px);opacity:0}}
+@keyframes tout{to{transform:translate(-50%,-20px);opacity:0}}
 .cf{position:fixed;top:-20px;width:9px;height:14px;border-radius:2px;z-index:70;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
@@ -198,6 +206,7 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
     <button class="d" data-d="2" aria-label="Down">▼</button>
     <button class="r" data-d="1" aria-label="Right">▶</button>
   </div>
+  <div id="joy" aria-label="Joystick: drag the gold knob to steer"><i class="ju"></i><i class="jd"></i><i class="jl"></i><i class="jr"></i><div id="knob"></div></div>
 </main>
 
 <div class="home" id="home" hidden></div>
@@ -297,7 +306,8 @@ function confetti(n=60){
 const toasts=[];let toasting=false;
 function toast(h){toasts.push(h);if(!toasting)nextToast()}
 function nextToast(){const h=toasts.shift();if(!h){toasting=false;return}toasting=true;
-  const t=document.createElement('div');t.className='toast';t.innerHTML=h;document.body.appendChild(t);setTimeout(()=>{t.remove();nextToast()},2700)}
+  const t=document.createElement('div');t.className='toast';t.innerHTML=h;const wr=$('wrap').getBoundingClientRect(),cvr=cv.getBoundingClientRect();const hb=document.querySelector('header').getBoundingClientRect().bottom;t.style.top=Math.max(hb+4,(cvr.height?cvr.top:wr.top)-60)+'px';document.body.appendChild(t);setTimeout(()=>{t.remove();nextToast()},2700)}
+const ctrlMode=()=>P.ctrl||(P.pad===false?'swipe':'stick');
 let roundBadges=[];
 function award(id){
   if(P.badges.includes(id))return;P.badges.push(id);roundBadges.push(id);save();
@@ -359,7 +369,7 @@ function ui(){
   $('lvl').textContent='Lv '+L.l;$('xpf').style.width=(100*L.cur/L.need)+'%';
   $('streak').textContent=st?st+' day streak':'';
   const dd=P.daily.done===today();$('daily').textContent=mode==='daily'?'Daily on':dd?'Daily done':'Daily';$('daily').classList.toggle('done',dd&&mode!=='daily');
-  document.body.classList.toggle('nopad',!P.pad||mode==='two');
+  const ct=ctrlMode();document.body.classList.toggle('nopad',ct==='swipe'||mode==='two');document.body.classList.toggle('cstick',ct==='stick');document.body.classList.toggle('cpad',ct==='pad');
 }
 function show(t,p){if(state!=='count')$('msg').classList.remove('cd');$('mt').textContent=t;$('mp').textContent=p;$('msg').hidden=false}
 let cdTok=0;
@@ -600,7 +610,7 @@ function help(){
    '<li>Weekly goals: three new goals every Monday, 100 XP each. See them in Goals and stats.</li>'+
    '<li>Mazes: eat '+MGOAL+' fruit to clear each maze and unlock the next one.</li>'+
    '<li>Calm mode (in Settings): the snake can\'t crash, so you can relax. Tap Finish when you\'re done.</li>'+
-   '<li>On a phone, swipe anywhere or use the arrow pad.</li>'+
+   '<li>On a phone, drag the gold joystick knob to steer, or swipe on the board. You can switch to an arrow pad in Settings.</li>'+
    '<li>On a computer: arrow keys or W A S D to steer, Space or Enter to start and pause, P to pause, M to mute, Esc for the menu. Click the game once first if the keys do nothing.</li></ul>'+
    '<p class="small">Free, no ads, no tracking. Your progress stays on this device.</p>'+
    '<div class="bar"><button class="pri" id="close">Play</button></div>';
@@ -685,7 +695,7 @@ function settings(){
    row('s_big',!!PR.big,'Larger text','Shared across all CyrusTech games')+
    row('s_pow',P.pow!==false,'Power-ups','Slow-mo, magnet, shield and double points appear now and then. Not in the daily challenge.')+
    row('s_std',!!P.steady,'Steady speed','The snake stays at the same speed instead of getting faster.')+
-   row('s_pad',P.pad,'Arrow pad on touch screens')+
+   '<label><span>Touch controls<small>Joystick: drag the gold knob. Arrow pad: tap the arrows. Swipe only: swipe on the board.</small></span><select id="s_ctl" style="margin-left:auto;font:inherit;font-size:16px;padding:6px;border-radius:8px">'+[['stick','Joystick'],['pad','Arrow pad'],['swipe','Swipe only']].map(o=>'<option value="'+o[0]+'"'+(ctrlMode()===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
    '</div><h3>Reset</h3><p class="small">Clears your Snake level, XP, best scores, badges, skins, mazes and daily streak. Your settings and other games are not touched.</p><div class="bar" id="rsbar" style="justify-content:flex-start"><button class="danger" id="rs1">Reset this game\'s stats</button></div><div class="bar"><button class="pri" id="close">Done</button></div>';
   $('dlg').hidden=false;$('pan').scrollTop=0;
   $('s_snd').onchange=e=>{P.snd=e.target.checked;save();setPR('mute',!P.snd);muteUI();musicSync()};
@@ -693,7 +703,7 @@ function settings(){
   $('s_calm').onchange=e=>{P.calm=e.target.checked;save();if(state==='run'||state==='paused'){state='ready';reset();show(P.calm?'Calm mode on':'Calm mode off','Swipe or press Space to start')}ui();if(!$('home').hidden)home()};
   $('s_light').onchange=e=>{setPR('theme',e.target.checked?'light':'dark');applyPrefs()};
   $('s_big').onchange=e=>{setPR('big',e.target.checked);applyPrefs()};
-  $('s_pad').onchange=e=>{P.pad=e.target.checked;save();ui()};
+  $('s_ctl').onchange=e=>{P.ctrl=e.target.value;save();ui();size()};
   if($('s_trk'))$('s_trk').onchange=e=>{setPR('musicTrack',e.target.value);if(!P.music){P.music=true;save();setPR('music',true);musicUI();$('s_mus').checked=true}CTM().sync()};
   $('s_pow').onchange=e=>{P.pow=e.target.checked;save()};$('s_std').onchange=e=>{P.steady=e.target.checked;save()};
   $('rs1').onclick=()=>{$('rsbar').innerHTML='<span style="align-self:center">Are you sure? This can\'t be undone.</span><button id="rsn">Cancel</button><button class="danger" id="rsy">Yes, reset</button>';
@@ -907,6 +917,13 @@ addEventListener('pointermove',e=>{
 });
 addEventListener('pointerup',e=>{delete tp[e.pointerId]});addEventListener('pointercancel',e=>{delete tp[e.pointerId]});
 for(const b of document.querySelectorAll('#pad button'))b.addEventListener('pointerdown',e=>{e.preventDefault();turn(+b.dataset.d)});
+{const J=$('joy'),K=$('knob');let jid=null,jd=null;
+ const mv=e=>{const r=J.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy),M=r.width*.34;if(L>M){dx*=M/L;dy*=M/L}
+   K.style.transform='translate('+dx+'px,'+dy+'px)';if(L>14){const d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);if(d!==jd){jd=d;turn(d);if(navigator.vibrate)try{navigator.vibrate(5)}catch(x){}}}};
+ const end=e=>{if(e.pointerId!==jid)return;jid=null;jd=null;J.classList.remove('on');K.style.transform=''};
+ J.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{J.setPointerCapture(jid)}catch(x){}J.classList.add('on');mv(e)});
+ J.addEventListener('pointermove',e=>{if(e.pointerId===jid){e.preventDefault();mv(e)}});
+ J.addEventListener('pointerup',end);J.addEventListener('pointercancel',end);}
 
 $('new').onclick=()=>{mode='free';start()};
 $('menu').onclick=()=>{cdTok++;if(state==='count'){state='ready';$('msg').classList.remove('cd')}home()};

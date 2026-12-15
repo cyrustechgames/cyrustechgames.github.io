@@ -7,8 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Master Brain">
 <meta name="theme-color" content="#15254d">
+<meta name="color-scheme" content="dark light">
 <title>CyrusTech Master Brain: Code Breaker</title>
-<meta name="description" content="A free, ad-free code-breaking logic game. Guess the hidden colour code from gold and silver clues. No ads, no payments, no sign-up.">
+<meta name="description" content="A free, ad-free code-breaking logic game. Guess the hidden colour code from gold and white clues. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -167,12 +168,12 @@ body.light select{background:#fff;border-color:#c5d0e8}
 .pg.in{animation:pegin .22s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pegin{from{transform:scale(.4) translateY(-30%);opacity:.3}}
 body.rm .pg.in,body.rm .grow.bad{animation:none}
-.fb{display:grid;gap:3px;flex:none;place-items:center;padding:4px;border-radius:10px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
-.fb i{width:var(--fbs,10px);height:var(--fbs,10px);border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(0,0,0,.6),rgba(0,0,0,.25));display:block}
-.fb i.x{background:radial-gradient(circle at 35% 30%,#fff7d6,#f5b942 50%,#a56a08);box-shadow:0 0 6px rgba(245,185,66,.7)}
-.fb i.c{background:radial-gradient(circle at 35% 30%,#fff,#cfd6e6 55%,#7d879c);box-shadow:0 0 4px rgba(255,255,255,.4)}
-.fb i.x::after,.fb i.c::after{content:"";display:none}
-body.sym .fb i.x{position:relative}body.sym .fb i.x::after{display:block;position:absolute;inset:22%;border-radius:1px;background:#5a3600;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.fb{display:grid;gap:4px;flex:none;place-items:center;padding:5px;border-radius:12px;background:#0a0f1f;border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.fb i{width:var(--fbs,12px);height:var(--fbs,12px);border-radius:50%;display:block;position:relative;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.22);background:transparent}
+.fb i.x{background:radial-gradient(circle at 35% 30%,#fffbe8,#ffc83d 45%,#e08e00);border:2px solid #fff3c4;box-shadow:0 0 0 1.5px #3a2400,0 0 8px rgba(255,200,60,.9)}
+.fb i.c{background:radial-gradient(circle at 35% 30%,#ffffff,#f2f5fb 60%,#c9d1e2);border:2px solid #ffffff;box-shadow:0 0 0 1.5px #1a2238,0 0 6px rgba(255,255,255,.7)}
+.fb i.x::after{content:"";position:absolute;inset:28%;border-radius:50%;background:#7a4a00}
+.fb i.c::after{content:"";display:none}
 .fb.al{grid-auto-flow:column}
 .fb.pop i.x,.fb.pop i.c{animation:fbpop .3s cubic-bezier(.3,1.8,.5,1) backwards}
 @keyframes fbpop{from{transform:scale(0)}}
@@ -192,7 +193,9 @@ body.light #pal{background:rgba(20,40,90,.08)}
 #acts svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #acts #go{padding:0 22px;font-size:16px}
 #helper{font-size:12px;color:var(--mut);text-align:center;min-height:16px;margin-top:4px}
-#helper b{color:var(--gold2)}body.light #helper b,body.light .res .sc{color:#b37400}
+#helper b{color:var(--gold2)}
+#legend{display:flex;justify-content:center;gap:14px;font-size:12px;font-weight:700;color:var(--mut);margin-top:5px}#legend span{display:flex;align-items:center;gap:5px}#legend b{font-weight:700;white-space:nowrap}#legend .sh{display:none}@media (max-width:420px){#legend .lg{display:none}#legend .sh{display:inline}#legend{gap:10px}}
+#legend .fb{padding:3px;border-radius:8px;cursor:default;--fbs:12px}body.light #helper b,body.light .res .sc{color:#b37400}
 @media (max-width:420px){#ghead .xpbar{display:none}}
 .nb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.nb span{background:rgba(245,185,66,.16);border:1px solid rgba(245,185,66,.4);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
 /* overlay (pass device) */
@@ -241,7 +244,7 @@ body.rm .hero svg .glint{animation:none}
 input.nm{font:inherit;font-weight:700;width:100%;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 10px}
 body.light input.nm{background:#fff;border-color:#c5d0e8}
 .reveal{display:flex;gap:6px;justify-content:center;margin:8px 0}.reveal span{width:36px;height:36px;display:block}
-.lb .grow .n{color:#6b5a44}.lb #secret .lab{color:#8a5a00}.lb .grow.cur{background:rgba(160,110,20,.16)}.lb .fb{background:rgba(60,40,20,.25)}.lb #secret{border-bottom-color:rgba(90,60,20,.25)}
+.lb .grow .n{color:#6b5a44}.lb #secret .lab{color:#8a5a00}.lb .grow.cur{background:rgba(160,110,20,.16)}.lb #secret{border-bottom-color:rgba(90,60,20,.25)}
 @media (max-height:700px){.hero{height:150px}}
 @media (max-height:620px){#hud{display:none}}
 </style>
@@ -274,6 +277,7 @@ body.light input.nm{background:#fff;border-color:#c5d0e8}
 </div>
 <div id="tray">
   <div id="pal" aria-label="Colours"></div>
+  <div id="legend"><span><span class="fb"><i class="x"></i></span><b class="lg">Right colour, right place</b><b class="sh">Right place</b></span><span><span class="fb"><i class="c"></i></span><b class="lg">Right colour, wrong place</b><b class="sh">Right colour, wrong place</b></span></div>
   <div id="helper" aria-live="polite"></div>
   <div id="acts">
     <button id="clr" aria-label="Clear row"><svg viewBox="0 0 24 24"><path d="M20 5H9l-6 7 6 7h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m12 9 6 6M18 9l-6 6"/></svg>Clear</button>
@@ -519,11 +523,11 @@ function starsNow(){if(!S.cfg.tries||S.mode==='duo')return 0;const [p2,p3]=par(S
 /* ---------------- layout + render ---------------- */
 function layout(){if(!S)return;const bw=$('boardWrap'),rows=$('rows'),n=S.cfg.len;
   const W=rows.clientWidth||bw.clientWidth-16;const fbCols=P.clue==='aligned'?n:Math.ceil(n/2);
-  let gap=n>=6?5:7,pg=Math.min(48,Math.floor((W-16-22-16-gap*(n-1)-fbCols*12-10)/(n+fbCols*0.25)));
+  let gap=n>=6?5:7,pg=Math.min(48,Math.floor((W-16-22-16-gap*(n-1)-fbCols*16-14)/(n+fbCols*0.25)));
   const nr=isSet()?0:(S.cfg.tries||Math.max(used()+2,6));const H=rows.clientHeight||300;
   if(nr){const fitPg=Math.floor((H-6-(nr-1)*3)/nr)-6;if(fitPg<pg)pg=Math.max(30,fitPg)}
-  pg=Math.max(26,pg);const fbs=Math.max(7,Math.min(12,Math.floor((pg-12)/2)));
-  bw.style.setProperty('--pg',pg+'px');bw.style.setProperty('--gap',gap+'px');bw.style.setProperty('--fbs',fbs+'px');bw.style.setProperty('--fbw',(fbCols*(fbs+3)+8)+'px');
+  pg=Math.max(26,pg);const fbs=Math.max(10,Math.min(16,Math.floor((pg-12)/2)));
+  bw.style.setProperty('--pg',pg+'px');bw.style.setProperty('--gap',gap+'px');bw.style.setProperty('--fbs',fbs+'px');bw.style.setProperty('--fbw',(fbCols*(fbs+4)+10)+'px');
   bw.style.setProperty('--rgap',(nr&&nr*(pg+9)<H?Math.min(8,Math.floor((H-6-nr*(pg+6))/Math.max(1,nr-1))):3)+'px');
   // palette size
   const k=nSyms(S.cfg),TW=$('pal').clientWidth||W,pg2=k>=8?5:8;const tp=Math.max(30,Math.min(50,Math.floor((TW-18-(k-1)*pg2)/k)));$('pal').style.setProperty('--tp',tp+'px');$('pal').style.gap=pg2+'px';
@@ -561,7 +565,7 @@ function helperUI(){const el=$('helper');if(!S||S.over){el.textContent='';return
   const full=!S.cur.includes(-1);
   if(full&&P.helper&&used()){const bad=fits(S.cur);if(bad){el.innerHTML=bad.hint!=null?'This guess ignores your hint peg.':`This guess can’t be the code. Check row ${S.guesses.indexOf(bad)+1}.`;return}}
   if(P.helper&&used()){const C=cands();el.innerHTML=C?`<b>${fmt(C.N)}</b> code${C.N===1?'':'s'} still fit${C.N===1?'s':''} your clues`:'';return}
-  el.textContent=used()?'':'Fill the row, then tap Check. Gold = right colour, right place. Silver = right colour, wrong place.'}
+  el.textContent=used()?'':'Fill the row, then tap Check.'}
 function toolsUI(){if(!S)return;const set=isSet();$('go').textContent=set?'Lock code':'Check';$('go').disabled=S.over||S.cur.includes(-1);
   const mh=S.mode==='duo'?0:maxHints(S.cfg);$('hint').style.display=set||!mh?'none':'';$('hintN').textContent=mh-S.hints.length;$('hint').disabled=S.over||S.hints.length>=mh;
   $('clr').disabled=S.over||!S.cur.some(v=>v>=0);$('pause').style.display=PR.timer&&!set?'':'none'}
@@ -712,7 +716,7 @@ function helpDlg(){const s=a=>`<div class="p">${a.map(v=>`<span>${peg(v)}</span>
   openDlg(`<div class="help"><h2>How to play</h2>
   <p>A secret code of coloured pegs is hidden under the gold shield. Your job is to work it out.</p>
   <h3>Each guess</h3><p>Tap colours to fill the row (tap a slot to pick it, tap again to empty it), then tap <b>Check</b>. You get clue pegs:</p>
-  <p>🟡 <b>Gold</b>: a peg is the right colour in the right place.<br>⚪ <b>Silver</b>: a peg is the right colour but in the wrong place.<br>Empty: that colour isn’t used (or not that many times).</p>
+  <p>🟡 <b>Gold</b>: a peg is the right colour in the right place.<br>⚪ <b>White</b>: a peg is the right colour but in the wrong place.<br>Empty ring: that colour isn’t used (or not that many times).<br>Tap any clue box to have it read out in words.</p>
   <p>Clues don’t say <i>which</i> peg they mean. That’s the puzzle. (Switch Clue style to <b>Lined up</b> in Settings for an easier version.)</p>
   <h3>Example</h3><p>Secret code:</p><div class="ex">${s([0,4,4,2])}</div>
   <div class="ex">${s([0,2,1,3])}${fbx(1,1,4)}<small>Red is right, Yellow is in the wrong place</small></div>
@@ -832,7 +836,7 @@ function drawHero(){const sv=$('heroSvg');const row=(y,cols,fb,op)=>cols.map((c,
 
 /* ---------------- events ---------------- */
 $('pal').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)place(+b.dataset.v)});
-$('rows').addEventListener('click',e=>{const h=e.target.closest('.grow.cur .hole');if(h)tapSlot(+h.dataset.i)});
+$('rows').addEventListener('click',e=>{const f=e.target.closest('.grow .fb');if(f){const r=S&&S.guesses[+f.closest('.grow').dataset.r];if(r)toast(`${r.x} gold (right place) · ${r.c} white (wrong place)`);return}const h=e.target.closest('.grow.cur .hole');if(h)tapSlot(+h.dataset.i)});
 $('sslots').addEventListener('click',e=>{const h=e.target.closest('.hole');if(h&&isSet())tapSlot(+h.dataset.i)});
 $('go').onclick=check;$('clr').onclick=clearRow;$('hint').onclick=hint;
 $('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
