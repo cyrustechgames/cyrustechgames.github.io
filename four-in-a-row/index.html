@@ -58,7 +58,7 @@ button.pri{background:linear-gradient(#ffe08a,#f5b942 50%,#d99a1f);border-color:
 #discs{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--bw)/28);z-index:3}
 #front{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:2;pointer-events:none}
 #marks{position:absolute;inset:0;z-index:4;pointer-events:none}
-#hit{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:repeat(7,1fr)}
+#hit{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:repeat(var(--W,7),minmax(0,1fr));grid-template-rows:100%}
 #hit button{min-height:0;border:0;background:transparent;border-radius:0;padding:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .15s}
 #hit button:active{transform:none}
 @media (hover:hover){#hit button:not(:disabled):hover{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.02))}}
@@ -930,8 +930,10 @@ document.addEventListener('pointerdown',()=>{if(!window.CTMusic&&P.music&&P.soun
 let aimCol=3;
 function showGhost(c){const gh=$('ghost');if(c==null||S.over||thinking||isCpuTurn()||height(S.g,c)>=H){gh.hidden=true;return}
   aimCol=c;gh.hidden=false;gh.className='p'+S.turn;gh.style.left=`calc(var(--bw)/var(--W,7)*${c} + var(--bw)/var(--W,7)*.08)`;}
-$('hit').addEventListener('click',e=>{const b=e.target.closest('button');if(b)human(+b.dataset.c)});
-$('hit').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const b=e.target.closest('button');if(b)showGhost(+b.dataset.c)}});
+// pick the column from where the finger or mouse actually is, so the drop always matches the board
+function colAt(e){const r=$('hit').getBoundingClientRect();if(!e.detail||!r.width||(!e.clientX&&!e.clientY)){const b=e.target.closest('button');return b?+b.dataset.c:null}return Math.max(0,Math.min(W-1,Math.floor((e.clientX-r.left)/r.width*W)))}
+$('hit').addEventListener('click',e=>{const c=colAt(e);if(c==null)return;const b=$('hit').children[c];if(b&&!b.disabled)human(c)});
+$('hit').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')showGhost(colAt(e))});
 $('hit').addEventListener('pointerleave',()=>$('ghost').hidden=true);
 document.addEventListener('keydown',e=>{
   if(!$('dlg').hidden){if(e.key==='Escape')closeDlg();return}

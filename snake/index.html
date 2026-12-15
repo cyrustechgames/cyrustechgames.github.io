@@ -145,7 +145,7 @@ button.gold:active{box-shadow:0 1px 0 #b88a12}
 #fin[hidden],.hid{display:none!important}.big1{min-height:48px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px}.pz{flex:1;max-width:220px}.pz:disabled{opacity:.45}
 .tag{display:inline-block;font-size:12px;font-weight:800;background:rgba(59,108,255,.25);border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .set label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
-.set input{width:22px;height:22px;flex:none}
+.set input{width:22px;height:22px;flex:none}.set input[type=range]{width:100%;height:28px}.set select{flex:none;min-width:132px}
 .set small{display:block;opacity:.7;font-size:13px}
 body.light{background:radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 45%,#dde5f5);color:#15254d}
 body.light button:not(.pri):not(.gold):not(.maze){color:#15254d;background:#fff;border-color:#c9d3ea;box-shadow:0 3px 0 #c3cde6}
@@ -414,7 +414,7 @@ function tick(){
   if(hit(food,x,y)||hit(gold,x,y)){
     const g=hit(gold,x,y);
     combo=now-lastEat<3200?Math.min(5,combo+1):1;lastEat=now;maxCombo=Math.max(maxCombo,combo);
-    const pts=(g?50:10)*DIFF[c.diff].mult*combo*(eff.dbl>now?2:1);score+=pts;eaten++;grow++;P.berries++;wk('fruit',1);if(g){wk('golden',1);st('golden')}if(combo===5){wk('combo',1);st('combo5')}
+    const pts=Math.round((g?50:10)*DIFF[c.diff].mult*combo*(eff.dbl>now?2:1)*spdF());score+=pts;eaten++;grow++;P.berries++;wk('fruit',1);if(g){wk('golden',1);st('golden')}if(combo===5){wk('combo',1);st('combo5')}
     floats.push({x:x+.5,y:y,t:now,txt:'+'+pts,g});
     const FC=g?'#ffd54f':FR[food.k||0].c;bulges.push(now);
     if(!calm()){parts.push({x:x+.5,y:y+.5,vx:0,vy:0,t:now,c:'rgba(255,253,248,.9)',ring:1,life:420});
@@ -446,7 +446,8 @@ function maybePower(now){if(P.pow===false||mode==='daily'||mode==='two'||pw||rnd
 function takePower(p,now){const d=POW.find(x=>x.k===p.k);pw=null;if(d.k==='shield')eff.shield=1;else eff[d.k]=now+d.ms;
   SFX.gold();toast('<b>'+d.n+'</b>'+(d.k==='shield'?'<small>Saves you from one crash</small>':'<small>'+Math.round(d.ms/1000)+' seconds</small>'));wk('power',1);st('power');
   if(!calm())for(let k=0;k<12;k++){const a=k/12*6.283;parts.push({x:p[0]+.5,y:p[1]+.5,vx:Math.cos(a)*.18,vy:Math.sin(a)*.18,t:now,c:d.c,r:.09,life:500})}}
-const stepNow=()=>eff.slow>performance.now()?step*1.6:step;
+const spdF=()=>mode==='daily'?1:Math.min(130,Math.max(70,P.spd||100))/100;
+const stepNow=()=>step/spdF()*(eff.slow>performance.now()?1.6:1);
 function powIcon(k,x,y,r,col){cx.save();cx.translate(x,y);cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=r*.18;cx.lineCap='round';
   if(k==='slow'){cx.beginPath();cx.arc(0,0,r*.7,0,7);cx.stroke();cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-r*.45);cx.moveTo(0,0);cx.lineTo(r*.32,r*.1);cx.stroke()}
   else if(k==='magnet'){cx.lineWidth=r*.3;cx.beginPath();cx.arc(0,-r*.05,r*.45,Math.PI,0,true);cx.stroke();cx.strokeStyle='#e8ecf5';cx.beginPath();cx.moveTo(-r*.45,-r*.05);cx.lineTo(-r*.45,-r*.45);cx.moveTo(r*.45,-r*.05);cx.lineTo(r*.45,-r*.45);cx.stroke()}
@@ -563,7 +564,7 @@ function results(stars,xp,nb,before,full,calmEnd){
   $('pan').innerHTML=
    '<h2 class="ctr">'+(full?'You filled the board!':mode==='maze'&&goalHit?'Maze cleared!':nb?'New best!':stars===3?'Brilliant!':stars?'Nice round!':calmEnd?'Well played':'Game over')+'</h2>'+
    '<div class="stars rw">'+[0,1,2].map(i=>STARSVG.replace('<svg','<svg class="'+(i<stars?'on':'')+'" style="animation-delay:'+(.2+i*.35)+'s"')).join('')+'</div>'+
-   '<div class="big" id="rsc">0</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(mode==='maze'?' · '+MAZES[spec.maze][0]+' maze':c.wrap?' · wrap':'')+(calmOn()?' · calm':'')+'</p>'+
+   '<div class="big" id="rsc">0</div><p class="ctr small">'+eaten+' fruit · best combo x'+Math.max(1,maxCombo)+' · '+DIFF[c.diff].n+(mode==='maze'?' · '+MAZES[spec.maze][0]+' maze':c.wrap?' · wrap':'')+(calmOn()?' · calm':'')+(spdF()!==1?' · speed '+Math.round(spdF()*100)+'%':'')+'</p>'+
    (next?'<p class="ctr rw">Eat '+next+' fruit for '+(ni+1)+' star'+(ni?'s':'')+'.</p>':'')+
    (mode==='daily'?'<p class="ctr">Daily goal: '+Math.min(eaten,spec.goal)+' of '+spec.goal+' fruit'+(goalHit?', done!':'')+'</p>':'')+
    '<div class="rw"><h3>+'+xp+' XP</h3><div class="pxb"><div id="rx" style="width:'+(after.l>before.l?0:100*before.cur/before.need)+'%"></div></div>'+
@@ -694,6 +695,7 @@ function settings(){
    row('s_light',isLight(),'Light mode','Shared across all CyrusTech games')+
    row('s_big',!!PR.big,'Larger text','Shared across all CyrusTech games')+
    row('s_pow',P.pow!==false,'Power-ups','Slow-mo, magnet, shield and double points appear now and then. Not in the daily challenge.')+
+   '<label style="flex-wrap:wrap"><span>Snake speed <b id="s_spdv">'+(P.spd||100)+'%</b><small>70% is gentler, 130% is faster. Points scale with speed. The daily challenge always runs at 100%.</small></span><input type="range" id="s_spd" min="70" max="130" step="5" value="'+(P.spd||100)+'" style="width:100%;height:28px;accent-color:#f5b942"></label>'+
    row('s_std',!!P.steady,'Steady speed','The snake stays at the same speed instead of getting faster.')+
    '<label><span>Touch controls<small>Joystick: drag the gold knob. Arrow pad: tap the arrows. Swipe only: swipe on the board.</small></span><select id="s_ctl" style="margin-left:auto;font:inherit;font-size:16px;padding:6px;border-radius:8px">'+[['stick','Joystick'],['pad','Arrow pad'],['swipe','Swipe only']].map(o=>'<option value="'+o[0]+'"'+(ctrlMode()===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
    '</div><h3>Reset</h3><p class="small">Clears your Snake level, XP, best scores, badges, skins, mazes and daily streak. Your settings and other games are not touched.</p><div class="bar" id="rsbar" style="justify-content:flex-start"><button class="danger" id="rs1">Reset this game\'s stats</button></div><div class="bar"><button class="pri" id="close">Done</button></div>';
@@ -705,6 +707,7 @@ function settings(){
   $('s_big').onchange=e=>{setPR('big',e.target.checked);applyPrefs()};
   $('s_ctl').onchange=e=>{P.ctrl=e.target.value;save();ui();size()};
   if($('s_trk'))$('s_trk').onchange=e=>{setPR('musicTrack',e.target.value);if(!P.music){P.music=true;save();setPR('music',true);musicUI();$('s_mus').checked=true}CTM().sync()};
+  $('s_spd').oninput=e=>{P.spd=+e.target.value;$('s_spdv').textContent=P.spd+'%'};$('s_spd').onchange=e=>{P.spd=+e.target.value;save()};
   $('s_pow').onchange=e=>{P.pow=e.target.checked;save()};$('s_std').onchange=e=>{P.steady=e.target.checked;save()};
   $('rs1').onclick=()=>{$('rsbar').innerHTML='<span style="align-self:center">Are you sure? This can\'t be undone.</span><button id="rsn">Cancel</button><button class="danger" id="rsy">Yes, reset</button>';
     $('rsn').onclick=settings;
