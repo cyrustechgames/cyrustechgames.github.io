@@ -150,7 +150,9 @@ body.light select{background:#fff;border-color:#c5d0e8}
 .gcard .pts{color:var(--gold2);font-weight:800}
 body.light .gcard .pts{color:#a86e00}
 .tier{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:1px 7px;margin-top:2px}
-.t0{background:#8a97b8;color:#101830}.t1{background:#5fd38a;color:#062012}.t2{background:#4fa3ff;color:#04182e}.t3{background:#b67cff;color:#1b0838}.t4{background:linear-gradient(90deg,#ffe08a,#f5b942);color:#3a2200}
+.t0{background:#8a97b8;color:#101830}.t1{background:#5fd38a;color:#062012}.t2{background:#4fa3ff;color:#04182e}.t3{background:#b67cff;color:#1b0838}.t4{background:linear-gradient(90deg,#ffe08a,#f5b942);color:#3a2200}.t5{background:linear-gradient(90deg,#ff9a5a,#ff4f8a);color:#fff}.t6{background:linear-gradient(90deg,#5a3fd8,#b47cff,#5ad8ff);color:#fff}
+.bk img.sil{filter:brightness(0) opacity(.45)!important}.bkbar{height:10px;border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden;margin:4px 0 8px}.bkbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold2))}
+dialog.wide{max-width:min(820px,96vw)}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:8px}
 .bk{border-radius:16px;padding:8px 6px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:12px;font-weight:700;line-height:1.2}
 body.light .bk{background:#fff;border-color:#dce3f1}
@@ -529,6 +531,77 @@ buildSprites=function(R){
 fruitIcon=function(id){if(ICON[id])return ICON[id];const cv=document.createElement('canvas');cv.width=cv.height=96;const c=cv.getContext('2d');c.translate(48,49);(id==='kiwi'?CUT:DRAW)[id](c,id==='kiwi'?34:31);c.setTransform(1,0,0,1,0,0);try{premiumPass(cv,id==='kiwi')}catch(e){}ICON[id]=cv.toDataURL();return ICON[id]};
 </script>
 <script>
+/* ================= v3: more fruit, incl. very rare ones unlocked by runs played ================= */
+TIERS.push({n:'Mythic',v:200},{n:'Celestial',v:400});
+FRUITS.push(
+ {id:'pear',n:'Pear',t:0,j:'#d6df72',fam:'G',s:1},
+ {id:'cherry',n:'Cherries',t:1,j:'#b0102a',fam:'R',s:.9},
+ {id:'plum',n:'Plum',t:1,j:'#7a2378',fam:'P',s:.9},
+ {id:'passion',n:'Passion fruit',t:2,j:'#ffb21c',fam:'O',s:.9},
+ {id:'lychee',n:'Lychee',t:2,j:'#f8eef0',fam:'W',s:.8},
+ {id:'papaya',n:'Papaya',t:2,j:'#ff8a3a',fam:'O',s:1.1},
+ {id:'moon',n:'Moon melon',t:4,j:'#c4e6ff',fam:'W',s:1.15,wt:.3,unlock:10},
+ {id:'crystal',n:'Crystal grapes',t:4,j:'#8ff3ff',fam:'P',s:1,wt:.22,unlock:25},
+ {id:'phoenix',n:'Phoenix fruit',t:5,j:'#ff5a1a',fam:'R',s:1.05,wt:.1,unlock:50},
+ {id:'rainbow',n:'Rainbow berry',t:5,j:'#ff6ad5',fam:'*',s:.95,wt:.08,unlock:80},
+ {id:'starfall',n:'Starfall plum',t:6,j:'#4a35b0',fam:'P',s:1,wt:.04,unlock:150}
+);
+FR.gold.wt=.5;
+FRUITS.forEach((f,i)=>{f.i=i;FR[f.id]=f});
+Object.assign(DRAW,{
+ pear(c,r){const sh=()=>{c.beginPath();c.moveTo(0,-r*.95);c.bezierCurveTo(r*.32,-r*.95,r*.38,-r*.45,r*.5,-r*.15);c.bezierCurveTo(r*1.0,r*.2,r*.95,r*1.0,0,r*1.0);c.bezierCurveTo(-r*.95,r*1.0,-r*1.0,r*.2,-r*.5,-r*.15);c.bezierCurveTo(-r*.38,-r*.45,-r*.32,-r*.95,0,-r*.95);c.closePath()};
+  sh();c.fillStyle=rg(c,-r*.3,-r*.1,r*.05,0,r*.2,r*1.1,[[0,'#f4ffb0'],[.45,'#b8d43a'],[1,'#5a7a10']]);c.fill();c.save();sh();c.clip();c.fillStyle=rg(c,r*.35,r*.4,0,r*.35,r*.4,r*.6,[[0,'rgba(230,120,40,.45)'],[1,'rgba(230,120,40,0)']]);c.fillRect(-r,-r,r*2,r*2);specks(c,r,90,'rgba(110,90,20,.35)',r*.018,61);rimShadow(c,r);c.restore();
+  gloss(c,r,.6,-r*.3,r*.05,r*.25,r*.35);stem(c,0,-r*.9,r*.12,-r*1.15,r*.08,'#5a3a1a');leaf(c,r*.06,-r*1.0,r*.5,r*.18,-.5,'#9fe070','#2f7a2a')},
+ cherry(c,r){c.strokeStyle='#4a6a1a';c.lineWidth=r*.07;c.lineCap='round';c.beginPath();c.moveTo(-r*.42,r*.15);c.quadraticCurveTo(-r*.2,-r*.6,r*.15,-r*.98);c.moveTo(r*.45,r*.3);c.quadraticCurveTo(r*.35,-r*.4,r*.15,-r*.98);c.stroke();leaf(c,r*.15,-r*.95,r*.55,r*.2,-.2,'#9fe070','#2f7a2a');
+  [[-r*.45,r*.4,r*.48],[r*.42,r*.52,r*.46]].forEach(([x,y,rr])=>{c.save();c.translate(x,y);c.beginPath();c.moveTo(0,-rr*.75);c.bezierCurveTo(rr*.6,-rr*1.15,rr*1.1,-rr*.3,rr*.9,rr*.3);c.bezierCurveTo(rr*.7,rr*.95,-rr*.7,rr*.95,-rr*.9,rr*.3);c.bezierCurveTo(-rr*1.1,-rr*.3,-rr*.6,-rr*1.15,0,-rr*.75);c.closePath();
+   c.fillStyle=rg(c,-rr*.35,-rr*.35,rr*.05,0,0,rr*1.1,[[0,'#ff7a8a'],[.45,'#c8102e'],[1,'#4a0010']]);c.fill();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(-rr*.38,-rr*.3,rr*.2,rr*.12,-.6,0,7);c.fill();c.restore()})},
+ plum(c,r){c.save();c.scale(.95,1.02);c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=rg(c,-r*.35,-r*.4,r*.05,0,0,r*1.05,[[0,'#c88ad8'],[.45,'#6a1f78'],[1,'#22062a']]);c.fill();c.clip();c.globalAlpha=.3;specks(c,r,140,'#d8c8f0',r*.03,71);c.globalAlpha=1;
+  c.strokeStyle='rgba(30,0,40,.45)';c.lineWidth=r*.04;c.beginPath();c.moveTo(r*.05,-r);c.bezierCurveTo(r*.35,-r*.2,r*.3,r*.5,r*.1,r);c.stroke();rimShadow(c,r);c.restore();gloss(c,r,.4,-r*.4,-r*.35,r*.35,r*.2);stem(c,0,-r*.9,-r*.05,-r*1.12,r*.07,'#5a3a1a')},
+ passion(c,r){c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=rg(c,-r*.35,-r*.4,r*.05,0,0,r*1.05,[[0,'#a878b8'],[.45,'#4a1a5a'],[1,'#14041c']]);c.fill();c.save();c.clip();
+  const R=srand(81);c.strokeStyle='rgba(20,0,30,.4)';c.lineWidth=r*.025;for(let i=0;i<18;i++){const x=(R()-.5)*r*2,y=(R()-.5)*r*2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+r*.2,y+(R()-.5)*r*.3,x+r*.35,y+(R()-.5)*r*.2);c.stroke()}specks(c,r,40,'rgba(230,200,255,.35)',r*.02,82);rimShadow(c,r);c.restore();gloss(c,r,.45);
+  stem(c,0,-r*.92,r*.1,-r*1.12,r*.07,'#6a7a2a')},
+ lychee(c,r){c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=rg(c,-r*.35,-r*.4,r*.05,0,0,r*1.05,[[0,'#ffb0b8'],[.45,'#e0405a'],[1,'#6a0a1a']]);c.fill();c.save();c.clip();
+  for(let y=-r;y<r;y+=r*.2)for(let x=-r;x<r;x+=r*.2){const ox=x+((Math.round(y/(r*.2)))%2?r*.1:0);c.fillStyle='rgba(120,10,30,.35)';c.beginPath();c.moveTo(ox,y-r*.08);c.lineTo(ox+r*.08,y+r*.06);c.lineTo(ox-r*.08,y+r*.06);c.closePath();c.fill();c.fillStyle='rgba(255,210,210,.3)';c.beginPath();c.arc(ox-r*.02,y-r*.02,r*.025,0,7);c.fill()}
+  rimShadow(c,r);c.restore();gloss(c,r,.4);stem(c,0,-r*.92,r*.05,-r*1.1,r*.06,'#6a4a20')},
+ papaya(c,r){c.save();c.rotate(-.5);c.beginPath();c.moveTo(-r*1.15,0);c.bezierCurveTo(-r*1.1,-r*.55,-r*.3,-r*.62,r*.3,-r*.72);c.bezierCurveTo(r*1.05,-r*.8,r*1.2,r*.6,r*.3,r*.72);c.bezierCurveTo(-r*.3,r*.62,-r*1.1,r*.55,-r*1.15,0);c.closePath();
+  c.fillStyle=lg2(c,-r,0,r,0,[[0,'#3f9a2a'],[.35,'#b8c42a'],[.7,'#ffa030'],[1,'#ff7a1a']]);c.fill();c.save();c.clip();c.fillStyle=lg2(c,0,-r*.8,0,r*.8,[[0,'rgba(255,255,255,.25)'],[.5,'rgba(255,255,255,0)'],[1,'rgba(60,20,0,.4)']]);c.fillRect(-r*1.3,-r,r*2.6,r*2);specks(c,r,40,'rgba(255,240,180,.5)',r*.018,91);c.restore();
+  c.fillStyle='#5a4a1a';c.beginPath();c.ellipse(-r*1.15,0,r*.07,r*.09,0,0,7);c.fill();c.restore();gloss(c,r,.5,-r*.1,-r*.45,r*.4,r*.12)},
+ moon(c,r){c.save();c.scale(1.08,.96);c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=rg(c,-r*.35,-r*.4,r*.05,0,0,r*1.05,[[0,'#ffffff'],[.45,'#a8cff0'],[1,'#3a5a8a']]);c.fill();c.clip();
+  c.fillStyle='rgba(90,120,180,.35)';for(let i=-3;i<=3;i++){c.beginPath();c.ellipse(i*r*.32,0,r*.06,r*1.1,0,0,7);c.fill()}
+  c.fillStyle='rgba(255,255,255,.9)';[[r*.3,-r*.35,.22],[-r*.45,r*.3,.14],[r*.1,r*.55,.1]].forEach(([x,y,s])=>{c.beginPath();c.arc(x,y,r*s,0,7);c.fill();c.fillStyle='rgba(168,207,240,.95)';c.beginPath();c.arc(x+r*s*.4,y-r*s*.2,r*s*.85,0,7);c.fill();c.fillStyle='rgba(255,255,255,.9)'});rimShadow(c,r);c.restore();gloss(c,r,.8);
+  c.fillStyle='#fff';[[-r*.75,-r*.7,.1],[r*.8,-r*.55,.07]].forEach(([x,y,s])=>{c.save();c.translate(x,y);starPath(c,r*s,r*s*.3,4,0);c.fill();c.restore()})},
+ crystal(c,r){stem(c,0,-r*.8,r*.15,-r*1.1,r*.07,'#8aa0b8');const P=[[0,-.5],[-.42,-.42],[.42,-.42],[-.22,-.05],[.22,-.05],[-.58,.02],[.58,.02],[0,.35],[-.33,.33],[.33,.33],[0,.72],[-.15,.62],[.15,.62]];
+  P.sort((a,b)=>a[1]-b[1]).forEach(([x,y],k)=>{const rr=r*.3;c.save();c.translate(x*r,y*r);c.rotate(k);c.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fillStyle=rg(c,-rr*.3,-rr*.3,0,0,0,rr,[[0,'#ffffff'],[.4,'#b8f8ff'],[1,'#3aa8d8']]);c.fill();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=rr*.08;c.stroke();
+   c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(0,0);c.lineTo(rr,0);c.lineTo(Math.cos(1.05)*rr,Math.sin(1.05)*rr);c.closePath();c.fill();c.restore()});
+  c.fillStyle='#fff';c.save();c.translate(r*.5,-r*.7);starPath(c,r*.14,r*.04,4,0);c.fill();c.restore()},
+ phoenix(c,r){for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.32;c.save();c.rotate(a+Math.PI/2);c.translate(0,-r*.75);c.beginPath();c.moveTo(-r*.12,0);c.quadraticCurveTo(-r*.2,-r*.4,0,-r*(.62-Math.abs(i-3)*.07));c.quadraticCurveTo(r*.2,-r*.4,r*.12,0);c.closePath();c.fillStyle=lg2(c,0,0,0,-r*.6,[[0,'#ff3a1a'],[.6,'#ffb020'],[1,'#fff3a0']]);c.fill();c.restore()}
+  c.beginPath();c.moveTo(0,-r*.85);c.bezierCurveTo(r*.85,-r*.75,r*1.0,r*.3,r*.5,r*.8);c.bezierCurveTo(r*.2,r*1.05,-r*.2,r*1.05,-r*.5,r*.8);c.bezierCurveTo(-r*1.0,r*.3,-r*.85,-r*.75,0,-r*.85);c.closePath();
+  c.fillStyle=rg(c,-r*.2,-r*.2,r*.05,0,r*.2,r*1.1,[[0,'#fff3a0'],[.35,'#ffa020'],[.7,'#ff3a1a'],[1,'#7a0a00']]);c.fill();c.save();c.clip();c.strokeStyle='rgba(255,240,160,.45)';c.lineWidth=r*.04;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*r*.25,r);c.quadraticCurveTo(i*r*.32+r*.1,0,i*r*.15,-r*.8);c.stroke()}rimShadow(c,r);c.restore();gloss(c,r,.6,-r*.3,-r*.35,r*.3,r*.15)},
+ rainbow(c,r){strawShape(c,r);c.save();c.clip();const cols=['#ff4d6d','#ff9419','#ffe14a','#7ed957','#3aa0ff','#8a5cff'];cols.forEach((col,i)=>{c.fillStyle=col;c.fillRect(-r*1.1,-r*1.1+i*r*2.2/6,r*2.2,r*2.2/6+1)});
+  c.fillStyle=rg(c,-r*.35,-r*.35,r*.05,0,0,r*1.05,[[0,'rgba(255,255,255,.55)'],[.5,'rgba(255,255,255,0)'],[1,'rgba(30,0,60,.45)']]);c.fillRect(-r*1.1,-r*1.1,r*2.2,r*2.2);
+  for(let y=-r*.5;y<r;y+=r*.24)for(let x=-r;x<r;x+=r*.26){const ox=x+((y/r*10|0)%2)*r*.13;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(ox,y,r*.03,r*.05,0,0,7);c.fill()}c.restore();
+  for(let i=0;i<6;i++)leaf(c,0,-r*.72,r*.5,r*.16,-Math.PI/2+(i-2.5)*.55,'#c8f7ff','#4ab0d8');gloss(c,r,.6,-r*.4,-r*.2,r*.3,r*.2)},
+ starfall(c,r){c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=rg(c,-r*.3,-r*.35,r*.05,0,0,r*1.05,[[0,'#8a7aff'],[.4,'#3a2a9a'],[1,'#0a0428']]);c.fill();c.save();c.clip();
+  c.fillStyle=rg(c,r*.3,r*.2,0,r*.3,r*.2,r*.6,[[0,'rgba(255,90,200,.5)'],[1,'rgba(255,90,200,0)']]);c.fillRect(-r,-r,r*2,r*2);c.fillStyle=rg(c,-r*.4,r*.4,0,-r*.4,r*.4,r*.5,[[0,'rgba(90,220,255,.4)'],[1,'rgba(90,220,255,0)']]);c.fillRect(-r,-r,r*2,r*2);
+  const R=srand(150);for(let i=0;i<40;i++){c.fillStyle=`rgba(255,255,255,${.4+R()*.6})`;c.beginPath();c.arc((R()-.5)*r*2,(R()-.5)*r*2,r*(.01+R()*.025),0,7);c.fill()}
+  c.fillStyle='#fff';[[r*.35,-r*.3,.13],[-r*.3,r*.1,.09]].forEach(([x,y,s])=>{c.save();c.translate(x,y);starPath(c,r*s,r*s*.3,4,0);c.fill();c.restore()});rimShadow(c,r);c.restore();
+  c.strokeStyle='rgba(255,224,138,.85)';c.lineWidth=r*.05;c.beginPath();c.ellipse(0,0,r*1.25,r*.3,-.35,Math.PI*.08,Math.PI*.92);c.stroke();gloss(c,r,.5);stem(c,0,-r*.92,r*.08,-r*1.12,r*.07,'#c8b0ff')}
+});
+Object.assign(CUT,{
+ pear(c,r){c.fillStyle='#9ab82a';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.1,0,0,r*.92,[[0,'#fffbe6'],[1,'#f2f0c0']]);c.beginPath();c.arc(0,0,r*.92,0,7);c.fill();c.strokeStyle='rgba(180,170,90,.5)';c.lineWidth=r*.03;c.beginPath();c.ellipse(0,0,r*.25,r*.4,0,0,7);c.stroke();c.fillStyle='#4a2a10';c.beginPath();c.ellipse(-r*.08,0,r*.05,r*.1,.3,0,7);c.ellipse(r*.08,0,r*.05,r*.1,-.3,0,7);c.fill()},
+ cherry(c,r){c.fillStyle='#6a0018';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.1,0,0,r*.9,[[0,'#ff5a70'],[1,'#a8102a']]);c.beginPath();c.arc(0,0,r*.9,0,7);c.fill();c.fillStyle='#f0d8b0';c.beginPath();c.ellipse(0,0,r*.28,r*.34,0,0,7);c.fill()},
+ plum(c,r){c.fillStyle='#4a1050';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.2,0,0,r*.92,[[0,'#ffd060'],[.6,'#f0a030'],[1,'#d84050']]);c.beginPath();c.arc(0,0,r*.92,0,7);c.fill();c.fillStyle='#8a4a20';c.beginPath();c.ellipse(0,0,r*.25,r*.36,0,0,7);c.fill()},
+ passion(c,r){c.fillStyle='#3a0a4a';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle='#fff6e0';c.beginPath();c.arc(0,0,r*.88,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.1,0,0,r*.75,[[0,'#ffd040'],[1,'#ff9a10']]);c.beginPath();c.arc(0,0,r*.76,0,7);c.fill();specks(c,r*.7,40,'#1a1008',r*.045,83,'seed')},
+ lychee(c,r){c.fillStyle='#c02040';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.2,0,0,r*.92,[[0,'#ffffff'],[1,'#ecece0']]);c.beginPath();c.arc(0,0,r*.92,0,7);c.fill();c.fillStyle=rg(c,-r*.08,-r*.08,0,0,0,r*.3,[[0,'#b07040'],[1,'#5a2a10']]);c.beginPath();c.ellipse(0,0,r*.24,r*.3,0,0,7);c.fill()},
+ papaya(c,r){c.fillStyle='#6a9a2a';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.3,0,0,r*.92,[[0,'#ffb070'],[1,'#ff7a2a']]);c.beginPath();c.arc(0,0,r*.92,0,7);c.fill();c.fillStyle='#fff0d8';c.beginPath();starPath(c,r*.42,r*.3,5,0);c.fill();specks(c,r*.35,30,'#1a1010',r*.06,93)},
+ moon(c,r){c.fillStyle='#5a7aaa';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.1,0,0,r*.9,[[0,'#ffffff'],[1,'#a8d8ff']]);c.beginPath();c.arc(0,0,r*.9,0,7);c.fill();c.fillStyle='#c0c8e0';for(let i=0;i<10;i++){const a=i*.63,d=r*(i%2?.45:.6);c.save();c.translate(Math.cos(a)*d,Math.sin(a)*d);starPath(c,r*.07,r*.025,4,a);c.fill();c.restore()}},
+ crystal(c,r){c.fillStyle='#3aa8d8';c.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();for(let i=0;i<6;i++){const a=i/6*Math.PI*2,b=(i+1)/6*Math.PI*2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);c.lineTo(Math.cos(b)*r*.9,Math.sin(b)*r*.9);c.closePath();c.fillStyle=i%2?'#c8fbff':'#8ae8ff';c.fill()}},
+ phoenix(c,r){c.fillStyle='#7a0a00';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,r*.05,0,0,r*.92,[[0,'#fffbe0'],[.3,'#ffd040'],[.7,'#ff7a1a'],[1,'#e03010']]);c.beginPath();c.arc(0,0,r*.92,0,7);c.fill();specks(c,r*.75,24,'#fff3a0',r*.05,151,'seed')},
+ rainbow(c,r){['#8a5cff','#3aa0ff','#7ed957','#ffe14a','#ff9419','#ff4d6d'].forEach((col,i)=>{c.fillStyle=col;c.beginPath();c.arc(0,0,r*(1-i*.15),0,7);c.fill()});c.fillStyle='#fff';c.beginPath();c.arc(0,0,r*.12,0,7);c.fill()},
+ starfall(c,r){c.fillStyle='#1a0a50';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.fillStyle=rg(c,0,0,0,0,0,r*.9,[[0,'#fff6d0'],[.15,'#b8a8ff'],[.5,'#4a35b0'],[1,'#120838']]);c.beginPath();c.arc(0,0,r*.9,0,7);c.fill();const R=srand(152);c.fillStyle='#fff';for(let i=0;i<30;i++){c.beginPath();c.arc((R()-.5)*r*1.6,(R()-.5)*r*1.6,r*.02,0,7);c.fill()}}
+});
+</script>
+<script>
 /* ================= RECIPES ================= */
 // Named recipes: glass must hold exactly these fruits (any amounts, each at least once).
 const RECIPES=[
@@ -640,6 +713,114 @@ const BADGES=[
  ['blend30','🎨','Colour chemist','Discover 30 two-fruit blends'],
  ['fruit1k','🧺','Fruit basket','Slice 1,000 fruit in total']
 ];
+</script>
+<script>
+/* ================= v3: many more recipes + rule-based specials ================= */
+RECIPES.push(
+ {id:'peardrop',n:'Pear Drop',f:['pear','lemon'],t:0},
+ {id:'orchbreeze',n:'Orchard Breeze',f:['pear','apple'],t:0},
+ {id:'garden',n:'Green Garden',f:['pear','kiwi','apple'],t:1},
+ {id:'cherrybomb',n:'Cherry Bomb',f:['cherry','lime'],t:1},
+ {id:'blackforest',n:'Black Forest',f:['cherry','grape','banana'],t:1},
+ {id:'blossom',n:'Cherry Blossom',f:['cherry','peach','lychee'],t:2},
+ {id:'plumpunch',n:'Plum Punch',f:['plum','orange'],t:1},
+ {id:'royalplum',n:'Royal Plum',f:['plum','grape','blue'],t:2},
+ {id:'autumn',n:'Autumn Harvest',f:['plum','apple','pear'],t:1},
+ {id:'passionpop',n:'Passion Pop',f:['passion','orange'],t:2},
+ {id:'hurricane',n:'Hurricane',f:['passion','pine','orange'],t:2},
+ {id:'lovepotion',n:'Love Potion',f:['passion','straw','dragon'],t:3},
+ {id:'lycheerose',n:'Lychee Rose',f:['lychee','straw'],t:2},
+ {id:'pearldrop',n:'Pearl Drop',f:['lychee','coco'],t:2},
+ {id:'jade',n:'Jade Garden',f:['lychee','lime','kiwi'],t:2},
+ {id:'papsun',n:'Papaya Sunrise',f:['papaya','orange','straw'],t:2},
+ {id:'fever',n:'Island Fever',f:['papaya','pine','passion'],t:3},
+ {id:'sunnypap',n:'Sunny Papaya',f:['papaya','banana'],t:2},
+ {id:'strawlem',n:'Strawberry Lemonade',f:['straw','lemon'],t:1},
+ {id:'twist',n:'Tropic Twist',f:['kiwi','mango'],t:2},
+ {id:'goldglow',n:'Golden Glow',f:['mango','peach'],t:2},
+ {id:'lagoon',n:'Blue Lagoon',f:['blue','lemon','coco'],t:2},
+ {id:'dragonfire',n:'Dragon Fire',f:['dragon','orange','mango'],t:3},
+ {id:'pinkpara',n:'Pink Paradise',f:['dragon','coco'],t:3},
+ {id:'pompunch',n:'Garnet Punch',f:['pom','orange','lemon'],t:3},
+ {id:'garnet',n:'Garnet Gold',f:['pom','peach'],t:3},
+ {id:'starspritz',n:'Star Spritz',f:['star','lime'],t:3},
+ {id:'frozenberry',n:'Frozen Berry',f:['frost','straw'],t:3},
+ {id:'glacier',n:'Glacier',f:['frost','coco','lemon'],t:3},
+ {id:'wave',n:'Watermelon Wave',f:['melon','straw','lime'],t:1},
+ {id:'moonlight',n:'Moonlight Sonata',f:['moon','blue','coco'],t:4},
+ {id:'lunar',n:'Lunar Lagoon',f:['moon','lime'],t:4},
+ {id:'crystalclear',n:'Crystal Clear',f:['crystal','lemon','lychee'],t:4},
+ {id:'diamond',n:'Diamond Dew',f:['crystal','frost'],t:4},
+ {id:'goldorch',n:'Golden Orchard',f:['gold','apple','pear'],t:4},
+ {id:'goldsun',n:'Golden Sunrise',f:['gold','orange','straw'],t:4},
+ {id:'phoenixflame',n:'Phoenix Flame',f:['phoenix','dragon','orange'],t:5},
+ {id:'firebird',n:'Firebird',f:['phoenix','passion'],t:5},
+ {id:'rebirth',n:'Rebirth',f:['phoenix','gold'],t:5},
+ {id:'prism',n:'Prism Punch',f:['rainbow','star','crystal'],t:5},
+ {id:'spectrum',n:'Spectrum',f:['rainbow','straw','blue'],t:5},
+ {id:'unicorn',n:'Unicorn Tears',f:['rainbow','lychee','coco'],t:5},
+ {id:'starfallr',n:'Starfall',f:['starfall','moon'],t:6},
+ {id:'galaxy',n:'Galaxy Swirl',f:['starfall','blue','grape'],t:6},
+ {id:'cosmicdawn',n:'Cosmic Dawn',f:['starfall','phoenix','gold'],t:6},
+ {id:'nebula',n:'Nebula',f:['starfall','dragon','crystal'],t:6}
+);
+SPECIALS.push(
+ {id:'cosmic',n:'Cosmic Nectar',t:6,d:'A Celestial fruit plus two other Epic or rarer fruits.'},
+ {id:'mythelix',n:'Mythic Elixir',t:5,d:'A Mythic fruit together with a Legendary one.'},
+ {id:'legcup',n:'Legend’s Cup',t:4,d:'Two or more slices of Legendary or rarer fruit.'},
+ {id:'mono_R',n:'Ruby Red',t:2,d:'Three or more different red fruits and nothing else.'},
+ {id:'mono_O',n:'Tangerine Dream',t:2,d:'Three or more different orange fruits and nothing else.'},
+ {id:'mono_Y',n:'Sunshine Gold',t:2,d:'Three or more different yellow fruits and nothing else.'},
+ {id:'mono_G',n:'Emerald Elixir',t:2,d:'Lime, kiwi and pear together, nothing else.'},
+ {id:'mono_P',n:'Violet Velvet',t:3,d:'Three or more different purple or blue fruits and nothing else.'},
+ {id:'mono_W',n:'Pearl White',t:3,d:'Coconut, lychee and moon melon together.'},
+ {id:'tropstorm',n:'Tropical Storm',t:2,d:'Four or more different tropical fruits and nothing else.'},
+ {id:'harvest',n:'Orchard Harvest',t:2,d:'Four or more different orchard fruits and nothing else.'},
+ {id:'bonanza',n:'Berry Bonanza',t:2,d:'Four or more different berries and nothing else.'}
+);
+SPECIALS.find(s=>s.id==='rainbow').d='Red, orange, yellow, green and purple juice in one glass (a rainbow berry counts as any colour). Stays in layers!';
+TIER_MULT.push(8,12);
+const GROUPS={trop:['pine','mango','coco','banana','papaya','passion','lychee'],orch:['apple','pear','peach','plum','cherry'],berry:['straw','blue','grape','cherry','frost','rainbow']};
+classify=function(portions){
+ const set=[...new Set(portions)],d=set.length,F=set.map(id=>FR[id]);
+ const fams=new Set(F.map(f=>f.fam));const wild=fams.has('*');
+ const miss=['R','O','Y','G','P'].filter(f=>!fams.has(f)).length;
+ const maxT=Math.max(...F.map(f=>f.t));
+ const rainbow=miss===0||(wild&&miss<=1);
+ if(rainbow&&d>=6&&maxT>=3)return{kind:'special',id:'royalrb',n:'Royal Rainbow',t:4,layered:1};
+ if(rainbow)return{kind:'special',id:'rainbow',n:'Rainbow Layer',t:3,layered:1};
+ const key=set.slice().sort().join('+');
+ const r=RECIPES.find(x=>x.f.slice().sort().join('+')===key);
+ if(r)return{kind:'recipe',id:r.id,n:r.n,t:r.t};
+ const sp=id=>{const s=SPECIALS.find(x=>x.id===id);return{kind:'special',id,n:s.n,t:s.t}};
+ if(F.some(f=>f.t===6)&&F.filter(f=>f.t>=3&&f.t<6).length>=2)return sp('cosmic');
+ if(F.some(f=>f.t===5)&&F.some(f=>f.t===4))return sp('mythelix');
+ if(portions.filter(id=>FR[id].t>=4).length>=2)return sp('legcup');
+ if(d>=3&&fams.size===1&&!wild){const f=[...fams][0];if(SPECIALS.some(s=>s.id==='mono_'+f))return sp('mono_'+f)}
+ if(d>=4&&set.every(id=>GROUPS.trop.includes(id)))return sp('tropstorm');
+ if(d>=4&&set.every(id=>GROUPS.orch.includes(id)))return sp('harvest');
+ if(d>=4&&set.every(id=>GROUPS.berry.includes(id)))return sp('bonanza');
+ if(d===1){const f=F[0];return{kind:'pure',id:'pure_'+f.id,n:'Pure '+f.n+(f.id==='melon'||f.id==='coco'||f.id==='moon'?' Water':' Juice'),t:Math.min(6,f.t+1)}}
+ if(d===2){const [x,y]=F.slice().sort((p,q)=>p.i-q.i);return{kind:'duo',id:'duo_'+x.id+'_'+y.id,n:x.n+' & '+y.n,t:Math.min(6,Math.max(x.t,y.t))}}
+ if(d>=5)return{kind:'swamp',id:'swamp',n:'Swamp Smoothie',t:0};
+ return{kind:d===3?'punch':'medley',id:d===3?'punch':'medley',n:d===3?'Fruit Punch':'Fruit Medley',t:Math.min(2,maxT)};
+};
+const DUO_ALL=(()=>{let n=0;for(let i=0;i<FRUITS.length;i++)for(let j=i+1;j<FRUITS.length;j++){const k=[FRUITS[i].id,FRUITS[j].id].sort().join('+');if(!RECIPES.some(r=>r.f.slice().sort().join('+')===k))n++}return n})();
+BADGES.push(
+ ['newfruit','🔭','Explorer','Discover a fruit that only appears after many runs'],
+ ['mythic','🔥','Myth maker','Slice a Mythic fruit'],
+ ['celestial','🌌','Stargazer','Slice a Celestial fruit'],
+ ['allfruit','🧺','Fruit encyclopedia','Slice every kind of fruit'],
+ ['pure10','💧','Pure collection','Make 10 different pure juices'],
+ ['book25','📗','Collector','Fill 25 pages of the Juice Book'],
+ ['book50','📘','Curator','Fill 50 pages of the Juice Book'],
+ ['book100','📙','Archivist','Fill 100 pages of the Juice Book'],
+ ['book150','📕','Juice legend','Fill 150 pages of the Juice Book'],
+ ['combo8','🌪️','Juicenado','Slice 8 fruit in one swipe']
+);
+// Book pages = named recipes + specials + pure juices + blends + fruits discovered
+function bookCount(){let n=0;RECIPES.forEach(r=>{if(P.found[r.id])n++});SPECIALS.forEach(s=>{if(P.found[s.id])n++});FRUITS.forEach(f=>{if(P.found['pure_'+f.id])n++;if(P.sliced[f.id])n++});return n+Object.keys(P.duos).length}
+function bookTotal(){return RECIPES.length+SPECIALS.length+FRUITS.length*2+DUO_ALL}
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -769,13 +950,16 @@ function newGame(mode,diff){
 }
 
 /* ---------------- spawning ---------------- */
+const TIER_W=[50,26,13,4];
+function fruitOpen(f){return !f.unlock||(P.played||0)>=f.unlock}
 function weightedFruit(){const r=G.r,t=G.time;
  if(r()<.25){const th=THEMES[Math.floor(r()*THEMES.length)];return th[Math.floor(r()*th.length)]}
- let tot=0;const ws=FRUITS.map(f=>{let w=TIERS[f.t].w/ (f.t===4?1:(f.t===3?4:1));if(f.id==='gold'&&t<25)w=0;if(f.id==='frost')w=1.2;if(G.special&&G.special.f.includes(f.id))w*=2.2;
-   if(f.t<4)w=w/FRUITS.filter(g=>g.t===f.t).length*5;tot+=w;return w});
+ let tot=0;const ws=FRUITS.map(f=>{let w;if(f.wt!=null)w=f.wt;else w=TIER_W[f.t]/FRUITS.filter(g=>g.t===f.t&&g.wt==null).length;
+   if(f.id==='frost')w=1.2;if(f.t>=4&&t<20)w=0;if(!fruitOpen(f))w=0;if(G.special&&G.special.f.includes(f.id)&&f.t<4)w*=2.2;tot+=w;return w});
  let x=r()*tot;for(let i=0;i<FRUITS.length;i++){x-=ws[i];if(x<=0)return FRUITS[i].id}return 'orange'}
 function launch(id,delay){const r=G.r,g=grav();const side=r();let x=W*(.15+r()*.7);const peak=H*(.42+r()*.38);const vy=-Math.sqrt(2*g*peak);const tf=-2*vy/g;const tx=W*(.25+r()*.5);let vx=(tx-x)/tf;
- const isB=id==='bomb',f=isB?{s:1}:FR[id];G.fruits.push({id,x,y:H+FR_R*1.4,vx,vy,rot:r()*6,vr:(r()-.5)*4,r:FR_R*f.s,bomb:isB,delay:delay||0,sliced:false,born:G.time})}
+ const isB=id==='bomb',f=isB?{s:1}:FR[id];if(!isB&&f.t>=4){setTimeout(()=>{if(G&&!G.over){toast('✨ A '+TIERS[f.t].n+' '+f.n+' appeared!');[24,28,31,36].forEach((s,i)=>tone(nf(s),i*.06,.5,.04))}},(delay||0)*1000)}
+ G.fruits.push({id,x,y:H+FR_R*1.4,vx,vy,rot:r()*6,vr:(r()-.5)*4,r:FR_R*f.s,bomb:isB,delay:delay||0,sliced:false,born:G.time})}
 function grav(){return H*1.15*DIFF[G.diff].ts*DIFF[G.diff].ts}
 function spawnWave(){const r=G.r,t=G.time,m=G.mode;
  let n=2+Math.floor(Math.min(4,t/18))+(r()<.5?1:0);if(m==='rush')n+=1;if(m==='calm')n=Math.min(n,3);
@@ -795,8 +979,10 @@ function cutSeg(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),dt=Math.max(1,b.t-a.t);
  if(b.t-lastSwipeSnd>160&&d/dt>.6){SFX.swipe();lastSwipeSnd=b.t}
  const ang=Math.atan2(b.y-a.y,b.x-a.x);
  for(const f of G.fruits){if(f.sliced||f.delay>0)continue;if(segDist(f.x,f.y,a.x,a.y,b.x,b.y)<f.r*.92){f.sliced=true;f.dead=true;f.bomb?hitBomb(f):sliceFruit(f,ang)}}}
-function sliceFruit(f,ang){const F=FR[f.id];G.sliced++;G.lastJ=F.j;P.fruits++;P.sliced[f.id]=(P.sliced[f.id]||0)+1;if(G.mode==='calm')P.calmFruits++;
- if(!P.badges.first)award('first');if(f.id==='gold'){award('golden');SFX.gold();burst(f.x,f.y,'#fff3b0',30,1.4)}if(f.id==='frost'){award('frost');G.slowT=5;SFX.frost();toast('❄️ Frost berry: slow motion!')}
+function sliceFruit(f,ang){const F=FR[f.id];const firstEver=!P.sliced[f.id];G.sliced++;G.lastJ=F.j;P.fruits++;P.sliced[f.id]=(P.sliced[f.id]||0)+1;if(G.mode==='calm')P.calmFruits++;
+ if(!P.badges.first)award('first');if(f.id==='gold'){award('golden');SFX.gold();burst(f.x,f.y,'#fff3b0',30,1.4)}if(F.t===5)award('mythic');if(F.t===6)award('celestial');if(firstEver&&F.unlock)award('newfruit');if(firstEver&&(F.t>=2||F.unlock))setTimeout(()=>fruitBanner(F),300);if(F.t>=4&&f.id!=='gold'){SFX.gold();burst(f.x,f.y,'#ffffff',30,1.4)}
+ if(FRUITS.every(x=>P.sliced[x.id]))award('allfruit');
+ if(f.id==='frost'){award('frost');G.slowT=5;SFX.frost();toast('❄️ Frost berry: slow motion!')}
  // halves
  const nx=Math.cos(ang+Math.PI/2),ny=Math.sin(ang+Math.PI/2),sp=FR_R*2.2;
  [1,-1].forEach(s=>G.halves.push({id:f.id,x:f.x,y:f.y,vx:f.vx*.6+nx*sp*s,vy:Math.min(f.vy,0)*.4+ny*sp*s-FR_R,rot:ang,vr:(s*2+(Math.random()-.5)),cut:ang,side:s,r:f.r,life:0}));
@@ -810,7 +996,8 @@ function sliceFruit(f,ang){const F=FR[f.id];G.sliced++;G.lastJ=F.j;P.fruits++;P.
  G.drops.push({id:f.id,x:f.x,y:f.y,t:0,col:F.j});
  G.pending=(G.pending||0)+1;
 }
-function endCombo(){if(!G)return;if(G.combo>=3){const b=G.combo*G.combo*5;addScore(b,G.comboX,G.comboY-40,true);popText(G.comboX,G.comboY-70,G.combo+' fruit combo! +'+b,'#ffe08a',1.2);SFX.combo(G.combo);if(G.combo>=3)award('combo3');if(G.combo>=5)award('combo5');G.bestCombo=Math.max(G.bestCombo,G.combo);P.bestCombo=Math.max(P.bestCombo||0,G.combo)}G.combo=0}
+const COMBON=['','','','Triple!','Quad combo!','Fruit storm!','Juicenado!','Juicenado!','Fruitquake!'];
+function endCombo(){if(!G)return;if(G.combo>=3){const n=G.combo,b=n*n*5*(n>=6?2:1);addScore(b,G.comboX,G.comboY-40,true);popText(G.comboX,G.comboY-95,COMBON[Math.min(8,n)],n>=6?'#ff9af0':'#ffe08a',1.4+Math.min(.6,(n-3)*.12));popText(G.comboX,G.comboY-60,n+' fruit +'+b,'#ffe08a',1);SFX.combo(n);if(n>=6&&!RM()){G.shake=6;burst(G.comboX,G.comboY,'#fff6d0',30,1.3)}award('combo3');if(n>=5)award('combo5');if(n>=8)award('combo8');G.bestCombo=Math.max(G.bestCombo,n);P.bestCombo=Math.max(P.bestCombo||0,n)}G.combo=0}
 function hitBomb(f){G.bombs++;SFX.bomb();buzz([60,40,90]);G.flash=1;G.shake=RM()?0:14;burst(f.x,f.y,'#ff5a3a',36,1.6);burst(f.x,f.y,'#ffe08a',20,1.2);
  const had=G.glass.p.length;G.glass.p=[];G.glass.state='fill';G.queue=[];G.drops=[];G.pending=0;G.mult=1;
  if(G.mode==='rush'){G.score=Math.max(0,G.score-100);popText(f.x,f.y,'-100','#ff8a7e',1.2)}
@@ -834,20 +1021,24 @@ function serveGlass(){const g=G.glass,res=g.res,base=g.p.reduce((s,id)=>s+TIERS[
  const b=glassBox();popText(b.x-b.w*.2,b.y-b.h-30,res.n,TIERC[res.t],1.15,true);popText(b.x-b.w*.2,b.y-b.h-6,'+'+fmt(pts)+(isNew?'  NEW!':''),'#ffe08a',1,true);
  if(res.t>=2||isNew||isSpecial)banner(res,pts,isNew,isSpecial);
  SFX.serve(res.t);buzz(25);
- award('glass1');if(res.kind==='pure')award('pure');if(res.kind==='recipe')award('recipe');if(res.id==='rainbow'||res.id==='royalrb')award('rainbow');if(res.t===4)award('legend');if(res.id==='swamp')award('swamp');
+ award('glass1');if(res.kind==='pure'){award('pure');if(FRUITS.filter(x=>P.found['pure_'+x.id]).length>=10)award('pure10')}bookCheck();if(res.kind==='recipe')award('recipe');if(res.id==='rainbow'||res.id==='royalrb')award('rainbow');if(res.t===4)award('legend');if(res.id==='swamp')award('swamp');
  if(isSpecial){award('special');G.specialsMade++;G.special=pickSpecial(G.r,G.diff);setTimeout(()=>toast('New special: '+G.special.n),1600)}
  const nrec=RECIPES.filter(r=>P.found[r.id]).length;if(nrec>=10)award('recipe10');if(nrec>=RECIPES.length)award('allrec');if(Object.keys(P.duos).length>=30)award('blend30');
  if(G.served.length>=10)award('g10');if(G.served.length>=25)award('g25');
  G.mult=Math.min(3,+(G.mult+.2).toFixed(2));if(G.mult>=2)award('streak5');G.spill=0;
  // new glass
  G.glass={p:[],state:'fill',t:0};const q=G.queue;G.queue=[];q.forEach(addPortion);hudUI();saveP()}
-const TIERC=['#c8d2ea','#7ef0a8','#7fc0ff','#d3a6ff','#ffd96a'];
+const TIERC=['#c8d2ea','#7ef0a8','#7fc0ff','#d3a6ff','#ffd96a','#ff8ab8','#b8a8ff'];
 
 /* ---------------- effects ---------------- */
 function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*7,v=(80+Math.random()*320)*(sp||1);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,r:2+Math.random()*4.5,col,life:0,max:.5+Math.random()*.6})}}
 function splat(x,y,col,r){if(RM())return;const b=[];for(let i=0;i<9;i++){const a=Math.random()*7,d=Math.random()*r*1.4;b.push([Math.cos(a)*d,Math.sin(a)*d,r*(.12+Math.random()*.3)])}for(let i=0;i<5;i++){const a=Math.random()*7;b.push([Math.cos(a)*r*1.9,Math.sin(a)*r*1.9,r*.08])}b.push([0,0,r*.6]);G.stains.push({x,y,col,b,life:0});if(G.stains.length>24)G.stains.shift()}
 function popText(x,y,t,col,s,fixed){G.pops.push({x:clamp(x,60,W-60),y,t,col,s:s||1,life:0,fixed})}
 let bannerEl=null;
+function bookCheck(){const n=bookCount();[[25,'book25'],[50,'book50'],[100,'book100'],[150,'book150']].forEach(([k,id])=>{if(n>=k)award(id)});const ms=Math.floor(n/10);if(ms>(P.bookMs||0)){P.bookMs=ms;setTimeout(()=>{toast('📖 Juice Book: '+n+' pages! +100 XP');},1200);P.xp+=100}}
+function fruitBanner(F){const d=document.createElement('div');const tc=TIERC[F.t];d.style.cssText=`position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);z-index:6;pointer-events:none;text-align:center;font-weight:900;opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s;padding:10px 22px 12px;border-radius:22px;background:rgba(8,14,36,.75);border:1px solid ${tc};display:flex;align-items:center;gap:12px`;
+ d.innerHTML=`<img src="${fruitIcon(F.id)}" width="56" height="56" alt=""><div style="text-align:left"><div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:${tc}">New fruit discovered</div><div style="font-size:24px;color:#fff">${F.n}</div><span class="tier t${F.t}">${TIERS[F.t].n}</span></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>{d.style.opacity=1;d.style.transform='translate(-50%,-50%) scale(1)'});setTimeout(()=>{d.style.opacity=0},1800);setTimeout(()=>d.remove(),2200);saveP()}
 function banner(res,pts,isNew,isSpecial){const d=document.createElement('div');const tc=TIERC[res.t];d.style.cssText=`position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);z-index:6;pointer-events:none;text-align:center;font-weight:900;opacity:0;padding:10px 26px 12px;border-radius:22px;background:rgba(8,14,36,.72);border:1px solid ${tc};box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s;`;
  d.innerHTML=`<div style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:${tc};text-shadow:0 2px 8px rgba(0,0,0,.6)">${isSpecial?'★ House special ★':isNew?'New discovery':TIERS[res.t].n+' juice'}</div><div style="font-size:clamp(28px,7vw,46px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px ${tc}">${res.n}</div><div class="tier t${res.t}" style="font-size:12px">${TIERS[res.t].n}</div>`;
  document.body.appendChild(d);requestAnimationFrame(()=>{d.style.opacity=1;d.style.transform='translate(-50%,-50%) scale(1)'});setTimeout(()=>{d.style.opacity=0;d.style.transform='translate(-50%,-70%) scale(.9)'},1500);setTimeout(()=>d.remove(),1900)}
@@ -897,7 +1088,7 @@ function render(t){const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,fx.wid
  // fruit
  for(const f of G.fruits){if(f.delay>0)continue;const s=SPR[f.bomb?'bomb':f.id];const sz=s.w.width/DPR;c.save();c.translate(f.x,f.y);
   if(f.bomb){const pulse=.5+.5*Math.sin(t*10);c.fillStyle=rg(c,0,0,f.r*.6,0,0,f.r*1.7,[[0,`rgba(255,60,60,${.25+pulse*.25})`],[1,'rgba(255,60,60,0)']]);c.beginPath();c.arc(0,0,f.r*1.7,0,7);c.fill()}
-  if(f.id==='gold'||f.id==='frost'){c.fillStyle=rg(c,0,0,f.r*.5,0,0,f.r*1.8,[[0,f.id==='gold'?'rgba(255,230,120,.45)':'rgba(140,230,255,.45)'],[1,'rgba(255,255,255,0)']]);c.beginPath();c.arc(0,0,f.r*1.8,0,7);c.fill()}
+  if(!f.bomb&&(FR[f.id].t>=4||f.id==='frost')){const ft=FR[f.id];const pul=.35+.15*Math.sin(t*6);c.fillStyle=rg(c,0,0,f.r*.5,0,0,f.r*(1.8+(ft.t-4)*.25),[[0,ft.t>=6?`rgba(180,160,255,${pul+.15})`:ft.t===5?`rgba(255,140,90,${pul+.1})`:f.id==='frost'?'rgba(140,230,255,.45)':rgbaH(ft.j,pul)],[1,'rgba(255,255,255,0)']]);c.beginPath();c.arc(0,0,f.r*1.8,0,7);c.fill()}
   c.rotate(f.rot*.35);c.drawImage(s.w,-sz/2,-sz/2,sz,sz);c.restore()}
  // particles
  for(const p of G.parts){const a=1-p.life/p.max;c.globalAlpha=a;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r*(.6+a*.4),0,7);c.fill()}c.globalAlpha=1;
@@ -941,6 +1132,7 @@ function addXP(n){const before=lvInfo(P.xp).l;P.xp+=Math.round(n);const after=lv
 /* ---------------- dialog ---------------- */
 function openDlg(h){$('dlgBody').innerHTML=h;const d=$('dlg');if(!d.open)d.showModal();const x=$('dlgBody').querySelector('.x');x&&(x.onclick=closeDlg)}
 function closeDlg(){const d=$('dlg');if(d.open)d.close()}
+$('dlg').addEventListener('close',()=>$('dlg').classList.remove('wide'));
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!$('dlg').dataset.lock)closeDlg()});
 $('dlg').addEventListener('cancel',e=>{if($('dlg').dataset.lock)e.preventDefault()});
 const X='<button class="x" aria-label="Close">✕</button>';
@@ -1024,16 +1216,22 @@ function drawHero(t){const r=hero.getBoundingClientRect();if(!r.width)return;con
 }
 
 /* ---------------- Juice Book ---------------- */
-let bookTab='recipes';
-function bookDlg(){const nrec=RECIPES.filter(r=>P.found[r.id]).length,npure=FRUITS.filter(f=>P.found['pure_'+f.id]).length,nsp=SPECIALS.filter(s=>P.found[s.id]).length,nduo=Object.keys(P.duos).length;
- const Gd=glassDef(),L=LIGHT();let body='';
- if(bookTab==='recipes')body=RECIPES.map(r=>{const got=P.found[r.id],cols=r.f.map(id=>FR[id].j);const fin=mixCols(cols.concat(cols));return `<div class="bk ${got?'':'lock'}"><img class="g" src="${glassImg(Gd,got?[...cols,...cols].slice(0,6):[],fin,false,got?fin:null,L)}" alt=""><div>${got?r.n:'???'}</div><span class="tier t${r.t}">${TIERS[r.t].n}</span><div class="ing">${r.f.map(id=>`<img src="${fruitIcon(id)}" alt="${FR[id].n}" title="${FR[id].n}">`).join('')}</div><small>${got?'Made '+got+'×':'Only these fruits'}</small></div>`}).join('');
- else if(bookTab==='pure')body=FRUITS.map(f=>{const id='pure_'+f.id,got=P.found[id];return `<div class="bk ${got?'':'lock'}"><img class="g" src="${glassImg(Gd,got?Array(6).fill(f.j):[],f.j,false,got?f.j:null,L)}" alt=""><div>${got?'Pure '+f.n:f.n}</div><span class="tier t${Math.min(4,f.t+1)}">${TIERS[Math.min(4,f.t+1)].n}</span><div class="ing"><img src="${fruitIcon(f.id)}" alt=""></div><small>${got?'Made '+got+'×':'6 '+f.n+' slices'}</small></div>`}).join('');
- else if(bookTab==='special')body=SPECIALS.map(s=>{const got=P.found[s.id];const cols=s.id==='swamp'?['#ff9419','#93d63f','#7a2f9a','#ff4a66','#f7e24b','#3f55c9']:['#ff4a66','#ff9419','#f7e24b','#93d63f','#3f55c9','#7a2f9a'];return `<div class="bk ${got?'':'lock'}" style="grid-column:span 2"><img class="g" src="${glassImg(Gd,got?cols:[],mixCols(cols),s.id!=='swamp',got?'#ffd84a':null,L)}" alt=""><div>${got?s.n:'???'}</div><span class="tier t${s.t}">${TIERS[s.t].n}</span><small>${s.d}${got?' · Made '+got+'×':''}</small></div>`}).join('');
- else{const out=[];for(let i=0;i<FRUITS.length;i++)for(let j=i+1;j<FRUITS.length;j++){const a=FRUITS[i],b=FRUITS[j],id='duo_'+a.id+'_'+b.id;if(RECIPES.some(r=>r.f.length===2&&r.f.includes(a.id)&&r.f.includes(b.id)))continue;const got=P.found[id];if(!got)continue;const cols=[a.j,a.j,a.j,b.j,b.j,b.j];out.push(`<div class="bk"><img class="g" src="${glassImg(Gd,cols,mixCols(cols),false,mixCols(cols),L)}" alt=""><div>${a.n} &amp; ${b.n}</div><span class="tier t${Math.max(a.t,b.t)}">${TIERS[Math.max(a.t,b.t)].n}</span><small>Made ${got}×</small></div>`)}body=out.join('')||'<p class="sub" style="grid-column:1/-1">No blends yet. Fill a glass with exactly two kinds of fruit.</p>'}
- openDlg(`${X}<h2>📖 Juice Book</h2><p class="sub">Recipes ${nrec}/${RECIPES.length} · Pure ${npure}/${FRUITS.length} · Specials ${nsp}/${SPECIALS.length} · Blends ${nduo}/${DUO_TOTAL}</p>
- <div class="tabs">${[['recipes','Recipes'],['pure','Pure juices'],['blends','Blends'],['special','Specials']].map(([k,n])=>`<button data-t="${k}" class="${bookTab===k?'on':''}">${n}</button>`).join('')}</div>
- <p class="sub" style="font-size:13px">A glass holds 6 slices. Rarer fruit and rarer recipes score more. Locked recipes show their fruit as a hint.</p><div class="book">${body}</div>`);
+let bookTab='recipes';const GIMG={};
+function gImg(key,...a){const k=key+'|'+P.glass+'|'+LIGHT();return GIMG[k]||(GIMG[k]=glassImg(...a))}
+function ingIcons(ids){return ids.map(id=>{const f=FR[id],seen=P.sliced[id];return `<img src="${fruitIcon(id)}" class="${seen?'':'sil'}" alt="${seen?f.n:'Unknown fruit'}" title="${seen?f.n:'Undiscovered fruit'+(f.unlock&&!fruitOpen(f)?' (appears after '+f.unlock+' runs)':'')}">`}).join('')}
+function bookDlg(){const n=bookCount(),tot=bookTotal(),next=(Math.floor(n/10)+1)*10;
+ const Gd=glassDef(),L=LIGHT();let body='';const cnt=(a,f)=>a.filter(f).length;
+ if(bookTab==='recipes')body=RECIPES.slice().sort((a,b)=>a.t-b.t).map(r=>{const got=P.found[r.id],cols=r.f.map(id=>FR[id].j),six=[0,1,2,3,4,5].map(i=>cols[i%cols.length]),fin=mixCols(six);const lockF=r.f.map(id=>FR[id]).find(f=>!fruitOpen(f));
+  return `<div class="bk ${got?'':'lock'}"><img class="g" src="${gImg('r'+r.id+(got?1:0),Gd,got?six:[],fin,false,got?fin:null,L)}" alt=""><div>${got?r.n:'???'}</div><span class="tier t${r.t}">${TIERS[r.t].n}</span><div class="ing">${ingIcons(r.f)}</div><small>${got?'Made '+got+'×':lockF?'🔒 after '+lockF.unlock+' runs':'Only these fruits'}</small></div>`}).join('');
+ else if(bookTab==='pure')body=FRUITS.map(f=>{const id='pure_'+f.id,got=P.found[id],t=Math.min(6,f.t+1),seen=P.sliced[f.id];return `<div class="bk ${got?'':'lock'}"><img class="g" src="${gImg('p'+f.id+(got?1:0),Gd,got?Array(6).fill(f.j):[],f.j,false,got?f.j:null,L)}" alt=""><div>${got?'Pure '+f.n:seen?f.n:'???'}</div><span class="tier t${t}">${TIERS[t].n}</span><div class="ing">${ingIcons([f.id])}</div><small>${got?'Made '+got+'×':'6 slices of one fruit'}</small></div>`}).join('');
+ else if(bookTab==='special')body=SPECIALS.slice().sort((a,b)=>a.t-b.t).map(s=>{const got=P.found[s.id];const cols=s.id==='swamp'?['#ff9419','#93d63f','#7a2f9a','#ff4a66','#f7e24b','#3f55c9']:['#ff4a66','#ff9419','#f7e24b','#93d63f','#3f55c9','#7a2f9a'];const lay=s.id==='rainbow'||s.id==='royalrb';return `<div class="bk ${got?'':'lock'}" style="grid-column:span 2"><img class="g" src="${gImg('s'+s.id+(got?1:0),Gd,got?cols:[],mixCols(cols),lay,got?'#ffd84a':null,L)}" alt=""><div>${got?s.n:'???'}</div><span class="tier t${s.t}">${TIERS[s.t].n}</span><small>${s.d}${got?' · Made '+got+'×':''}</small></div>`}).join('');
+ else if(bookTab==='fruits')body=FRUITS.slice().sort((a,b)=>a.t-b.t).map(f=>{const seen=P.sliced[f.id],op=fruitOpen(f);return `<div class="bk ${seen?'':'lock'}"><img class="g ${seen?'':'sil'}" style="width:60px;height:60px" src="${fruitIcon(f.id)}" alt=""><div>${seen?f.n:'???'}</div><span class="tier t${f.t}">${TIERS[f.t].n}</span><small>${seen?'Sliced '+fmt(seen)+'×':op?(f.t>=4?'Very rare. Keep slicing!':'Not found yet'):'🔒 Appears after '+f.unlock+' runs ('+(P.played||0)+' so far)'}</small></div>`}).join('');
+ else{const out=[];for(let i=0;i<FRUITS.length;i++)for(let j=i+1;j<FRUITS.length;j++){const a=FRUITS[i],b=FRUITS[j],id='duo_'+a.id+'_'+b.id;const got=P.found[id];if(!got)continue;const cols=[a.j,a.j,a.j,b.j,b.j,b.j],t=Math.max(a.t,b.t);out.push(`<div class="bk"><img class="g" src="${gImg('d'+id,Gd,cols,mixCols(cols),false,mixCols(cols),L)}" alt=""><div>${a.n} &amp; ${b.n}</div><span class="tier t${t}">${TIERS[t].n}</span><small>Made ${got}×</small></div>`)}body=out.join('')||'<p class="sub" style="grid-column:1/-1">No blends yet. Fill a glass with exactly two kinds of fruit.</p>'}
+ const tabs=[['recipes','Recipes',cnt(RECIPES,r=>P.found[r.id])+'/'+RECIPES.length],['special','Specials',cnt(SPECIALS,s=>P.found[s.id])+'/'+SPECIALS.length],['pure','Pure',cnt(FRUITS,f=>P.found['pure_'+f.id])+'/'+FRUITS.length],['blends','Blends',Object.keys(P.duos).length+'/'+DUO_ALL],['fruits','Fruits',cnt(FRUITS,f=>P.sliced[f.id])+'/'+FRUITS.length]];
+ $('dlg').classList.add('wide');
+ openDlg(`${X}<h2>📖 Juice Book</h2><div class="sub" style="display:flex;justify-content:space-between"><b>${n} / ${tot} pages</b><span>Next reward at ${next} pages: +100 XP</span></div><div class="bkbar"><i style="width:${n/tot*100}%"></i></div>
+ <div class="tabs">${tabs.map(([k,nm,c])=>`<button data-t="${k}" class="${bookTab===k?'on':''}">${nm} <small style="opacity:.7">${c}</small></button>`).join('')}</div>
+ <p class="sub" style="font-size:13px">A glass holds 6 slices. Rarer fruit and rarer recipes score more. Some fruit only start to appear after many runs, and the rarest may take many more runs to find.</p><div class="book">${body}</div>`);
  document.querySelectorAll('#dlgBody .tabs button').forEach(b=>b.onclick=()=>{bookTab=b.dataset.t;bookDlg()})}
 $('bBook').onclick=bookDlg;
 
@@ -1069,11 +1267,11 @@ $('bHow').onclick=()=>openDlg(`${X}<h2>How to play</h2>
  <div class="howimg">${['orange','straw','pine','dragon','gold'].map(id=>`<img src="${fruitIcon(id)}" alt="">`).join('')}</div>
  <p><b>Swipe</b> (or drag with the mouse) across fruit to slice it. Each slice pours juice into your glass. Slice several fruit in one swipe for a <b>combo</b>.</p>
  <p><b>A glass holds 6 slices.</b> When it is full it gets stirred and served. The juice colour mixes from the fruit you sliced.</p>
- <h3>Rarer juice scores more</h3><ul><li><b>Named recipes</b> (like Citrus Zing: only orange, lemon and lime) score double.</li><li><b>Pure juice</b>: all 6 slices from one fruit.</li><li><b>Blends</b>: exactly two kinds of fruit.</li><li><b>Rainbow Layer</b>: red, orange, yellow, green and purple in one glass.</li><li>Rarity: <span class="tier t0">Common</span> <span class="tier t1">Uncommon</span> <span class="tier t2">Rare</span> <span class="tier t3">Epic</span> <span class="tier t4">Legendary</span></li></ul>
+ <h3>Rarer juice scores more</h3><ul><li><b>Named recipes</b> (like Citrus Zing: only orange, lemon and lime) score double.</li><li><b>Pure juice</b>: all 6 slices from one fruit.</li><li><b>Blends</b>: exactly two kinds of fruit.</li><li><b>Rainbow Layer</b>: red, orange, yellow, green and purple in one glass.</li><li>Rarity: <span class="tier t0">Common</span> <span class="tier t1">Uncommon</span> <span class="tier t2">Rare</span> <span class="tier t3">Epic</span> <span class="tier t4">Legendary</span> <span class="tier t5">Mythic</span> <span class="tier t6">Celestial</span></li></ul>
  <h3>Glass streak</h3><p>Every glass you serve raises the multiplier by x0.2, up to x3. Hitting a bomb or losing a heart resets it.</p>
  <h3>House special</h3><p>The card at the top shows a recipe worth <b>double</b>. Its fruit turn up more often.</p>
  <h3>Watch out</h3><p><b>Fizz bombs</b> glow red: slicing one spills your glass and costs a heart. Letting fruit fall fills the <b>Drops</b> meter; when it is full you lose a heart. Serving a glass empties it.</p>
- <p>❄️ <b>Frost berry</b> slows time. 🍎 <b>Golden apple</b> is Legendary.</p>
+ <p>❄️ <b>Frost berry</b> slows time. 🍎 <b>Golden apple</b> is Legendary. Even rarer <b>Legendary, Mythic and Celestial</b> fruit start to appear once you have played enough runs (10, 25, 50, 80 and 150 runs), and they glow when they fly up. Slice them to fill your Juice Book.</p>
  <h3>Modes</h3><ul><li><b>Classic</b>: 3 hearts, no timer.</li><li><b>Rush</b>: 90 seconds, bombs cost points. This is the only timed mode.</li><li><b>Calm</b>: no bombs, no hearts, finish when you like (half XP).</li><li><b>Daily</b>: the same fruit for everyone today. Serve 3 glasses to keep your streak.</li></ul>
  <p class="sub">Keys: P or Space pause, M mute, Esc pause.</p>`);
 
