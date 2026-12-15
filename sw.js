@@ -1,7 +1,7 @@
 /* CyrusTech Games offline service worker. VERSION and FILES are filled in by build.py. */
-const VERSION = '517d9f68b7';
+const VERSION = '662c4ff2ab';
 const CACHE = 'cyrustech-' + VERSION;
-const FILES = ["./", "index.html", "hub.js", "manifest.webmanifest", "solitaire/", "solitaire/index.html", "sudoku/", "sudoku/index.html", "mines/", "mines/index.html", "mahjong/", "mahjong/index.html", "snake/", "snake/index.html", "chess/", "chess/index.html", "draughts/", "draughts/index.html", "four-in-a-row/", "four-in-a-row/index.html", "go/", "go/index.html", "block-puzzle/", "block-puzzle/index.html", "2048/", "2048/index.html", "reversi/", "reversi/index.html", "chinese-checkers/", "chinese-checkers/index.html", "master-brain/", "master-brain/index.html", "word-search/", "word-search/index.html", "word-grid/", "word-grid/index.html", "why-free.html", "prefs.js", "settings.html", "music.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const FILES = ["./", "index.html", "hub.js", "manifest.webmanifest", "solitaire/", "solitaire/index.html", "sudoku/", "sudoku/index.html", "mines/", "mines/index.html", "mahjong/", "mahjong/index.html", "snake/", "snake/index.html", "chess/", "chess/index.html", "draughts/", "draughts/index.html", "four-in-a-row/", "four-in-a-row/index.html", "go/", "go/index.html", "block-puzzle/", "block-puzzle/index.html", "2048/", "2048/index.html", "reversi/", "reversi/index.html", "chinese-checkers/", "chinese-checkers/index.html", "code-breaker/", "code-breaker/index.html", "word-search/", "word-search/index.html", "word-grid/", "word-grid/index.html", "why-free.html", "prefs.js", "settings.html", "music.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
