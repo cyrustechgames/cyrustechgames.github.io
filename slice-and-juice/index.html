@@ -103,6 +103,7 @@ body.light .xpbar{background:#d5ddef}
 body.light .diff{background:#d5ddef}
 .diff button{flex:1;min-height:38px;box-shadow:none;background:transparent;border-color:transparent}
 .diff button.on{background:linear-gradient(180deg,var(--gold2),var(--acc));color:#2a1a00}
+.bombtg{display:flex;align-items:center;gap:8px;min-height:38px;font-size:14px;font-weight:600}.bombtg b{color:var(--acc)}.bombtg.off img{filter:grayscale(1);opacity:.5}
 .hbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .hbtns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;min-height:62px;font-size:13px;padding:6px}
 .hbtns button i{font-style:normal;width:30px;height:30px;display:block}.hbtns button i svg{width:30px;height:30px}
@@ -213,6 +214,7 @@ body.rm *{animation:none!important;transition:none!important}
   <div class="tag">Slice fruit, pour juice, discover rare blends.</div>
   <div class="plv rew"><span class="lvb" id="hlv">Lv 1</span><div class="xpbar"><i id="hxp"></i></div><small id="hstreak"></small></div>
   <div class="diff" id="diff"><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button></div>
+  <button id="bombTg" class="bombtg" aria-label="Fizz bombs on or off"></button>
   <div class="modes">
    <button class="mode m-classic" data-m="classic"><em id="em-classic"></em><b>Classic</b><span>3 hearts. Dodge the fizz bombs.</span></button>
    <button class="mode m-rush" data-m="rush"><em id="em-rush"></em><b>Rush</b><span>90 seconds of fruit. Optional timed mode.</span></button>
@@ -945,7 +947,7 @@ function newGame(mode,diff){
  if(daily)diff=1;
  G={mode,diff,daily,r,score:0,lives:MODES[mode].lives,spill:0,time:0,left:MODES[mode].time||0,fruits:[],halves:[],parts:[],pops:[],drops:[],trail:[],
   glass:{p:[],state:'fill',t:0,level:0},stains:[],queue:[],served:[],mult:1,bombs:0,sliced:0,combo:0,comboT:0,comboPts:0,bestCombo:0,waveT:1.2,slowT:0,flash:0,shake:0,over:false,paused:false,
-  special:pickSpecial(r,diff),specialsMade:0,newFinds:[],badges:[],started:performance.now()};
+  special:pickSpecial(r,diff),bombsOn:mode!=='calm'&&P.bombs!==false,specialsMade:0,newFinds:[],badges:[],started:performance.now()};
   hudUI();
 }
 
@@ -963,7 +965,7 @@ function launch(id,delay){const r=G.r,g=grav();const side=r();let x=W*(.15+r()*.
 function grav(){return H*1.15*DIFF[G.diff].ts*DIFF[G.diff].ts}
 function spawnWave(){const r=G.r,t=G.time,m=G.mode;
  let n=2+Math.floor(Math.min(4,t/18))+(r()<.5?1:0);if(m==='rush')n+=1;if(m==='calm')n=Math.min(n,3);
- let bombP=m==='calm'?0:(m==='rush'?.13:clamp(.06+t*.0009,.06,.2))*DIFF[G.diff].bomb;if(t<6)bombP=0;
+ let bombP=m==='calm'||!G.bombsOn?0:(m==='rush'?.13:clamp(.06+t*.0009,.06,.2))*DIFF[G.diff].bomb;if(t<6)bombP=0;
  const salvo=r()<.4;let bombs=0;
  for(let i=0;i<n;i++){const isB=r()<bombP&&bombs<2;if(isB)bombs++;launch(isB?'bomb':weightedFruit(),salvo?i*.22:0)}
  const base=m==='rush'?.95:m==='calm'?1.5:clamp(1.5-t*.005,.9,1.5);G.waveT=base+(salvo?n*.18:0)+r()*.35}
@@ -1046,7 +1048,7 @@ function addScore(n,x,y,quiet){G.score+=n;if(!quiet&&n>0)popText(x,y,'+'+n,'#fff
 
 /* ---------------- HUD ---------------- */
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z" fill="url(#hg)" stroke="#fff" stroke-width="1.2"/><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8aa5"/><stop offset="1" stop-color="#d81b4a"/></linearGradient></defs></svg>',HEART0='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.4 0 5.6 3.4 4.1 6.8C19.5 16.4 12 21 12 21z" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/></svg>';
-function hudUI(){$('hud').style.display=G?'':'none';if(!G)return;$('score').textContent=fmt(G.score);const bk=G.mode+'_'+G.diff;$('best').textContent=P.best[bk]?'Best '+fmt(P.best[bk]):MODES[G.mode].n+' · '+DIFF[G.diff].n;
+function hudUI(){$('hud').style.display=G?'':'none';if(!G)return;$('score').textContent=fmt(G.score);const bk=G.mode+'_'+G.diff;$('best').textContent=(P.best[bk]?'Best '+fmt(P.best[bk]):MODES[G.mode].n+' · '+DIFF[G.diff].n)+(G.mode!=='calm'&&!G.bombsOn?' · No bombs':'');
  $('lives').innerHTML=MODES[G.mode].lives?Array.from({length:MODES[G.mode].lives},(_,i)=>i<G.lives?HEART:HEART0).join(''):'';
  const sp=DIFF[G.diff].spill;$('spill').innerHTML=MODES[G.mode].lives?'<span style="margin-right:3px">Drops</span>'+Array.from({length:sp},(_,i)=>`<i class="${i<G.spill?'on':''}"></i>`).join(''):'';
  $('mult').textContent=`🥤 ${G.served.length} served · x${G.mult.toFixed(1)} glass streak`;
@@ -1144,8 +1146,8 @@ function endRun(quit){if(!G||G.over)return;G.over=true;down=false;endCombo();
  const bk=G.mode+'_'+G.diff,prevBest=P.best[bk]||0,isBest=G.score>prevBest&&G.score>0;if(isBest)P.best[bk]=G.score;
  P.played++;P.games++;if(stars>0)P.wins++;P.bestGlasses=Math.max(P.bestGlasses||0,ns);
  P.hist.push({d:today(),m:G.mode,df:G.diff,s:G.score,g:ns,st:stars});if(P.hist.length>60)P.hist.splice(0,P.hist.length-60);
- if(G.score>=5000)award('score5k');if(G.score>=20000)award('score20k');if(G.mode==='classic'&&G.bombs===0&&ns>=8)award('nobomb');if(P.calmFruits>=100)award('calm100');if(P.fruits>=1000)award('fruit1k');
- let xp=G.score/25+ns*8+stars*20;if(G.mode==='calm')xp/=2;let dailyMsg='';
+ if(G.score>=5000)award('score5k');if(G.score>=20000)award('score20k');if(G.mode==='classic'&&G.bombsOn&&G.bombs===0&&ns>=8)award('nobomb');if(P.calmFruits>=100)award('calm100');if(P.fruits>=1000)award('fruit1k');
+ let xp=G.score/25+ns*8+stars*20;if(G.mode==='calm')xp/=2;else if(!G.bombsOn)xp*=.75;let dailyMsg='';
  if(G.daily){const prev=P.daily[today()]||0;if(stars>prev)P.daily[today()]=stars;if(stars>=1&&P.lastDaily!==today()){P.streak=P.lastDaily===yesterday()?P.streak+1:1;P.bestStreak=Math.max(P.bestStreak,P.streak);P.lastDaily=today();xp+=100+20*P.streak;award('daily1');if(P.streak>=3)award('streak3');if(P.streak>=7)award('streak7');dailyMsg=`Daily done! Streak: ${P.streak} day${P.streak>1?'s':''} 🔥`}else if(stars<1)dailyMsg='Serve 3 glasses to complete today’s challenge.'}
  xp=Math.round(xp);const lv0=lvInfo(P.xp);addXP(xp);saveP();
  SFX[stars?'win':'over']();if(stars&&!RM())confetti();
@@ -1185,7 +1187,7 @@ addEventListener('keydown',e=>{if($('dlg').open)return;const k=e.key.toLowerCase
 const heroOn=()=>$('home').classList.contains('on');
 function homeUI(){const li=lvInfo(P.xp);$('hlv').textContent='Lv '+li.l;$('hxp').style.width=(li.into/li.need*100)+'%';const st=liveStreak();$('hstreak').textContent=(st?'🔥 '+st+' day streak · ':'')+fmt(li.into)+'/'+fmt(li.need)+' XP';
  document.querySelectorAll('#diff button').forEach(b=>b.classList.toggle('on',+b.dataset.d===P.diff));
- const done=P.daily[today()]>0;$('dailyBtn').classList.toggle('done',done);const sp=pickSpecial(rng(hashStr('cyrustech-juice-'+today())),1);$('dailySub').textContent='Special: '+sp.n;}
+ const done=P.daily[today()]>0;$('dailyBtn').classList.toggle('done',done);const bb=$('bombTg');if(bb){const on=P.bombs!==false;bb.innerHTML=`<img src="${fruitIcon('bomb')}" width="26" height="26" alt=""> Fizz bombs: <b>${on?'On':'Off'}</b>`;bb.setAttribute('aria-pressed',String(on));bb.classList.toggle('off',!on)}const cs=document.querySelector('.m-classic span');if(cs)cs.textContent=P.bombs!==false?'3 hearts. Dodge the fizz bombs.':'3 hearts. Bombs are off.';const sp=pickSpecial(rng(hashStr('cyrustech-juice-'+today())),1);$('dailySub').textContent='Special: '+sp.n;}
 document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{P.diff=+b.dataset.d;saveP();homeUI();SFX.click()});
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{ac();start(b.dataset.m,P.diff)});
 const hero=$('hero'),hx2=hero.getContext('2d');
@@ -1234,6 +1236,7 @@ function bookDlg(){const n=bookCount(),tot=bookTotal(),next=(Math.floor(n/10)+1)
  <p class="sub" style="font-size:13px">A glass holds 6 slices. Rarer fruit and rarer recipes score more. Some fruit only start to appear after many runs, and the rarest may take many more runs to find.</p><div class="book">${body}</div>`);
  document.querySelectorAll('#dlgBody .tabs button').forEach(b=>b.onclick=()=>{bookTab=b.dataset.t;bookDlg()})}
 $('bBook').onclick=bookDlg;
+$('bombTg').onclick=()=>{P.bombs=P.bombs===false;saveP();homeUI();SFX.click();toast(P.bombs!==false?'Fizz bombs on':'Fizz bombs off: earn 75% XP')};
 
 /* ---------------- badges ---------------- */
 $('bBadges').onclick=()=>{const n=BADGES.filter(b=>P.badges[b[0]]).length;openDlg(`${X}<h2>🏅 Badges</h2><p class="sub">${n}/${BADGES.length} earned · each badge +50 XP</p><div class="badges">${BADGES.map(b=>`<div class="bdg ${P.badges[b[0]]?'':'off'}"><i>${b[1]}</i><b>${b[2]}</b>${b[3]}</div>`).join('')}</div>`)};
@@ -1270,7 +1273,11 @@ $('bHow').onclick=()=>openDlg(`${X}<h2>How to play</h2>
  <h3>Rarer juice scores more</h3><ul><li><b>Named recipes</b> (like Citrus Zing: only orange, lemon and lime) score double.</li><li><b>Pure juice</b>: all 6 slices from one fruit.</li><li><b>Blends</b>: exactly two kinds of fruit.</li><li><b>Rainbow Layer</b>: red, orange, yellow, green and purple in one glass.</li><li>Rarity: <span class="tier t0">Common</span> <span class="tier t1">Uncommon</span> <span class="tier t2">Rare</span> <span class="tier t3">Epic</span> <span class="tier t4">Legendary</span> <span class="tier t5">Mythic</span> <span class="tier t6">Celestial</span></li></ul>
  <h3>Glass streak</h3><p>Every glass you serve raises the multiplier by x0.2, up to x3. Hitting a bomb or losing a heart resets it.</p>
  <h3>House special</h3><p>The card at the top shows a recipe worth <b>double</b>. Its fruit turn up more often.</p>
- <h3>Watch out</h3><p><b>Fizz bombs</b> glow red: slicing one spills your glass and costs a heart. Letting fruit fall fills the <b>Drops</b> meter; when it is full you lose a heart. Serving a glass empties it.</p>
+ <h3>Fizz bombs</h3><div style="display:flex;gap:12px;align-items:center"><img src="${fruitIcon('bomb')}" width="64" height="64" alt="A fizz bomb" style="flex:none"><p style="margin:0">Fizz bombs are dark navy balls with a <b>red band and a red "!"</b>. They <b>glow and pulse red</b> and fizz sparks from the fuse, so they stand out from fruit. Swipe <b>around</b> them, not through them.</p></div>
+ <ul><li><b>Classic and Daily:</b> slicing a bomb <b>costs a heart</b>, <b>spills the glass you are filling</b> and resets your glass streak to x1.0.</li><li><b>Rush:</b> there are no hearts, so a bomb <b>takes 100 points</b>, spills your glass and resets the streak.</li><li><b>Calm:</b> never has bombs.</li></ul>
+ <p>Bombs don't appear in the first few seconds, then turn up more often the longer you play, and more on Hard. Fruit that flies up with a bomb is often safe to slice if you swipe from the other side.</p>
+ <p><b>Don't want bombs?</b> Turn <b>Fizz bombs</b> off on the main menu or in Settings. You can still play every mode; you earn 75% XP, and the Bomb dodger badge needs bombs on.</p>
+ <h3>Dropped fruit</h3><p>Letting fruit fall fills the <b>Drops</b> meter; when it is full you lose a heart. Serving a glass empties it.</p>
  <p>❄️ <b>Frost berry</b> slows time. 🍎 <b>Golden apple</b> is Legendary. Even rarer <b>Legendary, Mythic and Celestial</b> fruit start to appear once you have played enough runs (10, 25, 50, 80 and 150 runs), and they glow when they fly up. Slice them to fill your Juice Book.</p>
  <h3>Modes</h3><ul><li><b>Classic</b>: 3 hearts, no timer.</li><li><b>Rush</b>: 90 seconds, bombs cost points. This is the only timed mode.</li><li><b>Calm</b>: no bombs, no hearts, finish when you like (half XP).</li><li><b>Daily</b>: the same fruit for everyone today. Serve 3 glasses to keep your streak.</li></ul>
  <p class="sub">Keys: P or Space pause, M mute, Esc pause.</p>`);
@@ -1286,6 +1293,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
  <div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div>
  <div class="setrow"><span>Reduce motion<small>Fewer splashes, no shaking</small></span>${t('sRM',RM())}</div>
  <div class="setrow"><span>Show rewards<small>XP, levels and badges</small></span>${t('sRew',REW())}</div>
+ <div class="setrow"><span>Fizz bombs<small>Off: no bombs in Classic, Rush or Daily (XP x0.75)</small></span>${t('sBomb',P.bombs!==false)}</div>
  <div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div>
  <div class="setrow"><span>Reset Slice &amp; Juice<small>Clears this game's progress only</small></span><button id="sReset">Reset</button></div>
  <p class="sub">Look, text size, sound and music are shared by all CyrusTech games.</p>`);
@@ -1295,7 +1303,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
  $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg()};
  $('sRM').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg()};
  $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg()};
- $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();settingsDlg()};
+ $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();settingsDlg()};$('sBomb').onclick=()=>{P.bombs=P.bombs===false;saveP();homeUI();settingsDlg()};
  $('sReset').onclick=()=>{if(confirmReset()){try{localStorage.removeItem(PKEY)}catch(e){}location.reload()}}}
 let resetArm=0;function confirmReset(){if(Date.now()-resetArm<4000)return true;resetArm=Date.now();toast('Tap Reset again to confirm');return false}
 $('bSet').onclick=$('hset').onclick=settingsDlg;
