@@ -504,12 +504,15 @@ const CFG={
 };
 const lettersOf=m=>m.replace(/[^A-Z]/g,'');
 function conflict(a,b){const ra=[...a].reverse().join(''),rb=[...b].reverse().join('');return a.includes(b)||b.includes(a)||ra.includes(b)||rb.includes(a)}
-function place(g,n,w,dirs,r){let best=null,bs=-1,valid=0;
-  for(let t=0;t<400&&valid<30;t++){const d=dirs[Math.floor(r()*dirs.length)],L=w.length;
-    const r0=Math.floor(r()*n),c0=Math.floor(r()*n),r1=r0+d[0]*(L-1),c1=c0+d[1]*(L-1);if(r1<0||r1>=n||c1<0||c1>=n)continue;
-    let ok=true,ov=0;const cells=[];for(let k=0;k<L;k++){const i=(r0+d[0]*k)*n+c0+d[1]*k,x=g[i];if(x&&x!==w[k]){ok=false;break}if(x)ov++;cells.push(i)}
-    if(!ok||ov===L)continue;valid++;const sc=ov*2+r();if(sc>bs){bs=sc;best={w,cells,d}}}
-  if(best)best.cells.forEach((i,k)=>g[i]=w[k]);return best}
+function place(g,n,w,dirs,r,used){const L=w.length;
+  /* try the least-used directions first so words spread across every direction */
+  const order=shuf(dirs.slice(),r).sort((a,b)=>((used&&used[a.join()])||0)-((used&&used[b.join()])||0));
+  for(const d of order){let best=null,bs=-1,valid=0;
+    for(let t=0;t<160&&valid<20;t++){const r0=Math.floor(r()*n),c0=Math.floor(r()*n),r1=r0+d[0]*(L-1),c1=c0+d[1]*(L-1);if(r1<0||r1>=n||c1<0||c1>=n)continue;
+      let ok=true,ov=0;const cells=[];for(let k=0;k<L;k++){const i=(r0+d[0]*k)*n+c0+d[1]*k,x=g[i];if(x&&x!==w[k]){ok=false;break}if(x)ov++;cells.push(i)}
+      if(!ok||ov===L)continue;valid++;const sc=ov*2+r();if(sc>bs){bs=sc;best={w,cells,d}}}
+    if(best){best.cells.forEach((i,k)=>g[i]=w[k]);if(used)used[d.join()]=(used[d.join()]||0)+1;return best}}
+  return null}
 function countIn(g,n,w){let c=0;for(let r0=0;r0<n;r0++)for(let c0=0;c0<n;c0++){if(g[r0*n+c0]!==w[0])continue;for(const d of ALL8){const r1=r0+d[0]*(w.length-1),c1=c0+d[1]*(w.length-1);if(r1<0||r1>=n||c1<0||c1>=n)continue;let k=1;for(;k<w.length;k++)if(g[(r0+d[0]*k)*n+c0+d[1]*k]!==w[k])break;if(k===w.length)c++}}return c}
 function uniqueOK(g,n,list){for(const w of list){const pal=w===[...w].reverse().join('');if(countIn(g,n,w)!==(pal?2:1))return false}return true}
 function msgPool(th){const m=new Map();for(const s of th.f.concat(SAYINGS)){const L=lettersOf(s).length;if(!m.has(L))m.set(L,[]);m.get(L).push({s,fact:th.f.includes(s)})}return m}
@@ -517,13 +520,13 @@ function gen(th,diff,seedStr){const C=CFG[diff],n=C.n,r=seedStr?rng(hashStr(seed
   const pool=th.words.filter(w=>w.length>=3&&w.length<=n),MP=msgPool(th),maxM=Math.max(...MP.keys());let fallback=null;
   for(let att=0,AT=diff==="expert"?50:120;att<AT;att++){const g=new Array(n*n).fill(''),sh=shuf(pool.slice(),r);
     const pick=[];for(const w of sh){if(pick.length>=C.cnt)break;if(!pick.some(p=>conflict(p,w)))pick.push(w)}
-    pick.sort((a,b)=>b.length-a.length);const words=[];let ok=true;
-    for(const w of pick){const p=place(g,n,w,C.dirs,r);if(!p){ok=false;break}words.push(p)}
+    pick.sort((a,b)=>b.length-a.length);const words=[],used={};let ok=true;
+    for(const w of pick){const p=place(g,n,w,C.dirs,r,used);if(!p){ok=false;break}words.push(p)}
     if(!ok||words.length<Math.min(C.cnt,pick.length))continue;
     const rest=sh.filter(w=>!pick.includes(w)&&w.length>=4&&!pick.some(p=>conflict(p,w))),bonus=[];
     const free=()=>g.reduce((a,x)=>a+(x?0:1),0);
     let ri=0;
-    const addB=()=>{while(ri<rest.length){const w=rest[ri++];if(bonus.some(b=>conflict(b.w,w)))continue;const p=place(g,n,w,ALL8,r);if(p){bonus.push(p);return true}}return false};
+    const addB=()=>{while(ri<rest.length){const w=rest[ri++];if(bonus.some(b=>conflict(b.w,w)))continue;const p=place(g,n,w,ALL8,r,used);if(p){bonus.push(p);return true}}return false};
     while(bonus.length<C.bonus&&addB());
     while(free()>maxM&&addB());
     let F=free(),tries=0;
@@ -805,7 +808,7 @@ function helpDlg(){openDlg(`<div class="help"><h2>How to play</h2>
   <h3>Timer</h3><p>The timer is optional. <b>Off</b> means no clock at all. <b>Stopwatch</b> counts up and gives a speed bonus. <b>3 min</b> and <b>5 min</b> count down: find them all before time runs out. Timed puzzles can be paused.</p>
   <h3>Zen mode</h3><p>No score, no stars, no clock and unlimited hints. Just relax and find words.</p>
   <h3>Themes</h3><p>Pick from ${THEMES.length} theme packs. Each one keeps count of the puzzles you solve and gives a medal at 3, 6 and 10. Seasonal themes give 25% extra XP while in season.</p>
-  <h3>Daily puzzle</h3><p>Everyone gets the same Medium puzzle each day, with a theme picked for the day. Solve it to keep your streak going.</p>
+  <h3>Daily puzzle</h3><p>Everyone gets the same Hard puzzle each day (12×12, words in every direction, even backwards), with a theme picked for the day. Solve it to keep your streak going.</p>
   </div><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
   const tr=has&&CTMusic.tracks?`<div class="setrow"><span>Music track</span><select id="sTrack">${CTMusic.tracks.map(x=>`<option value="${x.id}" ${PR.musicTrack===x.id?'selected':''}>${x.name}</option>`).join('')}</select></div>`:'';
@@ -841,7 +844,7 @@ function themesDlg(){const seas=THEMES.filter(inSeason),rest=THEMES.filter(t=>!i
 /* ---------------- starting games ---------------- */
 function bank(){if(S&&!S.ended&&S.found.length){const r=finish(false);if(r&&REW())toast('Last puzzle banked (+'+r.xp+' XP)');flushBadges()}}
 function startGame(themeId,diff,time,mode,zen){bank();newState(themeId,diff,time,mode,zen);beginPlay()}
-function startDaily(){bank();newState(dailyTheme(today()).id,'medium',P.time?-1:0,'daily',false);beginPlay()}
+function startDaily(){bank();newState(dailyTheme(today()).id,'hard',P.time?-1:0,'daily',false);beginPlay()}
 function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');closeDlg();applyLook();SEL=[];anchor=-1;busyEnd=false;
   renderCells();wordsUI();hudUI();saveGame();requestAnimationFrame(()=>{layout();if(!RM()){document.querySelectorAll('#cells .cl').forEach((e,i)=>{e.style.animation=`pop .4s ${((i%S.n)+Math.floor(i/S.n))*18}ms both`;setTimeout(()=>e.style.animation='',600+i*2)})}});
   tone(nf(12),0,.3,.05);tone(nf(19),.08,.4,.05);try{window.CTMusic&&CTMusic.sync()}catch(e){}}
@@ -857,7 +860,7 @@ function homeUI(){headerUI();heroUI();const rnd=P.theme==='random',th=rnd?RANDOM
   $('cont').style.display=S&&!S.ended?'':'none';if(S&&!S.ended)$('cont').textContent=(S.mode==='daily'?'Continue daily puzzle':'Continue '+thById(S.theme).name)+' ('+S.found.length+'/'+S.words.length+')';
   const ds=today(),rec=P.daily[ds],dt=dailyTheme(ds);$('dpill').textContent=rec&&rec.s?'★ done':'New';
   $('dinfo').textContent=liveStreak()?'🔥 '+liveStreak()+'-day streak':'Start a streak today';
-  $('dtext').textContent=`Today’s theme: ${dt.ic} ${dt.name}. Everyone gets the same Medium puzzle. Solve it to keep your streak.`;
+  $('dtext').textContent=`Today’s theme: ${dt.ic} ${dt.name}. Everyone gets the same Hard puzzle: 12×12, words in every direction. Solve it to keep your streak.`;
   $('playD').textContent=rec&&rec.s?'Play again':'Play today’s puzzle';
   let cal='';for(let k=-27;k<=0;k++){const d=dayOff(k),r=P.daily[d];cal+=`<i class="${r&&r.s?'d3':''} ${k===0?'td':''}" title="${d}">${+d.slice(8)}</i>`}$('cal').innerHTML=cal}
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{selD=b.dataset.d;P.diff=selD;saveP();SFX.click();homeUI()});
