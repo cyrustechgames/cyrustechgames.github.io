@@ -193,7 +193,7 @@ body.light .res .sc{color:#b37400}
   </div>
   <div class="card">
     <h3>Journey <span class="pill" id="jpill">Level 1</span></h3>
-    <p>60 hand-picked boards. Clear the lines holding every gem, or reach the target score.</p>
+    <p>100 hand-picked boards. Clear the lines holding every gem, or reach the target score.</p>
     <div class="row"><button class="acc" id="playJ" style="flex:1">Play next level</button><button id="lvlsJ">Levels</button></div>
   </div>
   <div class="card">
@@ -267,7 +267,7 @@ const SFX={
   pick(){tone(nf(7),0,.12,.08)},
   place(){tone(196,0,.18,.16,'triangle');tone(392,0,.1,.05)},
   bad(){tone(220,0,.12,.07,'triangle');tone(185,.07,.16,.06,'triangle')},
-  clear(n,c){const base=Math.min(c-1,6);for(let i=0;i<2+n;i++)tone(nf(PENTA[Math.min(base+i,13)]),i*.06,.5,.11)},
+  clear(n,c){const base=Math.max(0,Math.min((c||1)-1,6));for(let i=0;i<2+n;i++)tone(nf(PENTA[Math.min(base+i,13)]),i*.06,.5,.11)},
   perfect(){[0,4,7,12,16,19,24].forEach((s,i)=>tone(nf(s),i*.07,.7,.1))},
   over(){[12,9,7,4,0].forEach((s,i)=>tone(nf(s-12),i*.13,.6,.09))},
   win(){[0,4,7,12,7,12,16,19].forEach((s,i)=>tone(nf(s),i*.09,.6,.1))},
@@ -430,15 +430,20 @@ function freshState(o){
      undoLeft:o.mode==='daily'?0:o.diff==='hard'?0:o.diff==='relaxed'?3:1,swapLeft:o.diff==='hard'?0:1,helps:0,seed:o.seed>>>0,rs:0,level:o.level||0,gemTotal:0,target:o.target||0,tgts:o.tgts||null,par:o.par||0,
      t:0,over:false,won:false,dailyDone:false,date:o.date||'',snap:null};
   S.R=rng(S.seed);
+  S.cyc=randStartCyc();
 }
+/* Default style: start each new game/level on a random unlocked look (never the same as last start) */
+let lastStartSkin='';
+function randStartCyc(){const L=CYCLE.filter(k=>unlocked(SKINS.find(x=>x.id===k)));if(!L.length)return 0;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===lastStartSkin)i=(i+1+Math.floor(Math.random()*(L.length-1)))%L.length;lastStartSkin=L[i];return i}
 function startClassic(diff){P.diff=diff;saveP();freshState({mode:'classic',diff,seed:(Math.random()*4e9)>>>0});S.pieces=genSet();beginPlay()}
 function startDaily(ds){const seed=hashStr('cyrustech-blocks-daily-'+ds);freshState({mode:'daily',diff:'classic',seed,date:ds,tgts:[1200,2500,4000]});
   const R=rng(seed^0x9e37);const k=6+Math.floor(R()*6);prefill(R,k,false);S.pieces=genSet();beginPlay()}
 function prefill(R,k,gems){let placed=0,guard=0;while(placed<k&&guard++<500){const i=Math.floor(R()*64);if(S.board[i])continue;S.board[i]=1+Math.floor(R()*8);
     const r=i/N|0,c=i%N;let fr=true,fc=true;for(let j=0;j<N;j++){if(!S.board[r*N+j])fr=false;if(!S.board[j*N+c])fc=false}if(fr||fc){S.board[i]=0;continue}placed++}}
-/* Journey: 60 levels, seeded, each checked to have no full line */
-function journeyDef(L){const R=rng(hashStr('cyrustech-blocks-journey-'+L));const scoreLvl=L%5===0;const fill=Math.min(.18+L*.005,.45);
-  return{L,R,scoreLvl,fill,gems:scoreLvl?0:Math.min(2+Math.ceil(L/4),14),target:scoreLvl?500+L*40:0,diff:L<8?'relaxed':L<35?'classic':'classic'}}
+/* Journey: 100 levels (JMAX), seeded, each checked to have no full line */
+const JMAX=100;
+function journeyDef(L){const R=rng(hashStr('cyrustech-blocks-journey-'+L));const scoreLvl=L%5===0;const fill=L<=60?Math.min(.18+L*.005,.45):Math.min(.45+(L-60)*.001,.49);
+  return{L,R,scoreLvl,fill,gems:scoreLvl?0:L<=60?Math.min(2+Math.ceil(L/4),14):Math.min(14+Math.floor((L-60)/10),18),target:scoreLvl?500+L*40:0,diff:L<8?'relaxed':L<35?'classic':'classic'}}
 function startJourney(L){const d=journeyDef(L);freshState({mode:'journey',diff:d.diff,seed:hashStr('jr-pieces-'+L),level:L,target:d.target});
   S.undoLeft=1;S.swapLeft=1;
   const R=d.R;prefill(R,Math.round(64*d.fill),false);
@@ -513,7 +518,7 @@ const BADGES=[
  ['firstGame','🧩','First game','Finish a game'],['score1k','⭐','1,000 club','Score 1,000 in one game'],['score5k','🌟','High flyer','Score 5,000'],['score10k','💫','Star stacker','Score 10,000'],['score25k','🏆','Block legend','Score 25,000'],
  ['combo3','🔥','On fire','Reach combo x3'],['combo6','☄️','Unstoppable','Reach combo x6'],['combo10','🌋','Combo king','Reach combo x10'],['triple','✨','Triple clear','Clear 3 lines with one shape'],['quad','💥','Mega clear','Clear 4+ lines with one shape'],
  ['perfect','🧼','Spotless','Empty the whole board'],['lines100','📏','Line worker','Clear 100 lines in total'],['lines1000','🏗️','Master builder','Clear 1,000 lines'],['games50','🎮','Regular','Finish 50 games'],
- ['journey10','🗺️','Explorer','Finish Journey level 10'],['journey30','🧭','Voyager','Finish Journey level 30'],['journey60','👑','Journey’s end','Finish all 60 levels'],['stars30','🌠','Starry','Collect 30 Journey stars'],
+ ['journey10','🗺️','Explorer','Finish Journey level 10'],['journey30','🧭','Voyager','Finish Journey level 30'],['journey60','🏅','Seasoned traveller','Finish Journey level 60'],['journey100','👑','Journey’s end','Finish all 100 levels'],['stars150','🌌','Star collector','Collect 150 Journey stars'],['stars30','🌠','Starry','Collect 30 Journey stars'],
  ['daily1','📅','Daily player','Beat a daily challenge'],['streak7','🗓️','Week streak','Beat 7 dailies in a row'],['pure','🎯','No help needed','Score 5,000 without undo or swap'],['hardcore','🛡️','Hard as nails','Score 3,000 on Hard']];
 let pendingBadges=[];
 function award(id){if(P.badges[id])return;P.badges[id]=today();P.xp+=50;const b=BADGES.find(x=>x[0]===id);pendingBadges.push(b);if(REW())toast(b[1]+' Badge: '+b[2]+' (+50 XP)')}
@@ -522,7 +527,7 @@ function checkBadges(){const s=S;
   if(s.score>=1000)award('score1k');if(s.score>=5000)award('score5k');if(s.score>=10000)award('score10k');if(s.score>=25000)award('score25k');
   if(s.maxCombo>=3)award('combo3');if(s.maxCombo>=6)award('combo6');if(s.maxCombo>=10)award('combo10');if(s.best3>=3)award('triple');if(s.best3>=4)award('quad');
   if(s.perfects)award('perfect');if(P.lines>=100)award('lines100');if(P.lines>=1000)award('lines1000');if(P.played>=50)award('games50');
-  if(P.jmax>10)award('journey10');if(P.jmax>30)award('journey30');if(P.jmax>60)award('journey60');if(jStars()>=30)award('stars30');
+  if(P.jmax>10)award('journey10');if(P.jmax>30)award('journey30');if(P.jmax>60)award('journey60');if(P.jmax>JMAX)award('journey100');if(jStars()>=150)award('stars150');if(jStars()>=30)award('stars30');
   if(s.helps===0&&s.score>=5000)award('pure');if(s.diff==='hard'&&s.mode==='classic'&&s.score>=3000)award('hardcore')}
 function dailyComplete(){const ds=S.date;if(ds!==today()){toast('Past days don’t change your streak');return}
   if(P.daily[ds])return;P.daily[ds]=1;P.streak=P.lastDaily===yesterday()?P.streak+1:1;P.lastDaily=ds;P.bestStreak=Math.max(P.bestStreak,P.streak);
@@ -545,7 +550,7 @@ function finish(win){
 const STAR='<svg viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".55" stop-color="#f5b942"/><stop offset="1" stop-color="#c47f0c"/></linearGradient></defs><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="url(#sg)" stroke="#8a5a0a" stroke-width=".8" stroke-linejoin="round"/></svg>';
 const STAR0='<svg viewBox="0 0 24 24" class="on"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.25)" stroke-width=".8"/></svg>';
 function resultDlg(o){
-  const L=lvInfo(P.xp);const next=S.mode==='journey'&&o.win&&S.level<60;
+  const L=lvInfo(P.xp);const next=S.mode==='journey'&&o.win&&S.level<JMAX;
   const goals=S.mode==='classic'?STARS_C:S.mode==='daily'?S.tgts:null;
   openDlg(`<div class="res">${o.win||o.stars?'<div class="ribbon">'+o.title+'</div>':'<h2>'+o.title+'</h2>'}
    <div style="color:var(--mut);font-size:14px">${o.sub}</div>
@@ -706,18 +711,18 @@ function heroSvg(){const cells=[[1,1,1],[1,2,1],[2,2,1],[3,1,3],[3,2,3],[4,2,3],
 function showHome(){if(drag)drag=null;kb=null;$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function homeUI(){headerUI();const sv=loadGame();$('cont').style.display=sv?'':'none';if(sv)$('cont').textContent='Continue '+(sv.mode==='journey'?'Journey level '+sv.level:sv.mode==='daily'?'daily challenge':'game')+' · '+sv.score.toLocaleString();
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===P.diff));$('hbest').textContent='Best '+(P.best[P.diff]||0).toLocaleString();
-  const jl=Math.min(P.jmax,60);$('jpill').textContent=P.jmax>60?'All done ★'+jStars():'Level '+jl+' · ★'+jStars();$('playJ').textContent=P.jmax>60?'Replay a level':'Play level '+jl;
+  const jl=Math.min(P.jmax,JMAX);$('jpill').textContent=P.jmax>JMAX?'All done ★'+jStars():'Level '+jl+' · ★'+jStars();$('playJ').textContent=P.jmax>JMAX?'Replay a level':'Play level '+jl;
   const dd=!!P.daily[today()],st=liveStreak();$('dpill').textContent=dd?'Done ✓':st?'🔥 '+st+' day streak':'New';$('playD').textContent=dd?'Play again for a higher score':'Play today’s board';
   $('dtext').textContent=dd?'Nice work! Today’s best: '+(P.daily['s'+today()]||0).toLocaleString()+'. Come back tomorrow to grow your streak.':'Everyone gets the same board and shapes today. Reach 1,200 points to keep your streak going.'}
 document.querySelectorAll('#diffSeg button').forEach(b=>b.onclick=()=>{P.diff=b.dataset.d;saveP();SFX.click();homeUI()});
 function confirmNew(fn){const sv=loadGame();if(sv&&!sv.over){openDlg(`<h2>Start a new game?</h2><p>Your current game (${sv.score.toLocaleString()} points) will end.</p><div class="dact"><button id="cNo">Keep playing</button><button class="acc" id="cYes">New game</button></div>`);$('cNo').onclick=()=>{closeDlg();resumeGame(sv)};$('cYes').onclick=()=>{closeDlg();try{localStorage.removeItem(SKEY)}catch(e){}fn()}}else fn()}
 $('playC').onclick=()=>{ac();confirmNew(()=>startClassic(P.diff))};
-$('playJ').onclick=()=>{ac();if(P.jmax>60)levelsDlg();else confirmNew(()=>startJourney(Math.min(P.jmax,60)))};
+$('playJ').onclick=()=>{ac();if(P.jmax>JMAX)levelsDlg();else confirmNew(()=>startJourney(Math.min(P.jmax,JMAX)))};
 $('lvlsJ').onclick=()=>levelsDlg();
 $('playD').onclick=()=>{ac();confirmNew(()=>startDaily(today()))};
 $('cont').onclick=()=>{ac();const sv=loadGame();if(sv)resumeGame(sv)};
 function levelsDlg(){let h='<h2>Journey</h2><p>Gem levels: clear every line that holds a 💎. Every 5th level: reach the target score. Finish under par moves for 3 stars.</p><div class="lvls">';
-  for(let L=1;L<=60;L++){const st=P.jr[L]||0,open=L<=P.jmax;h+=`<button data-l="${L}" ${open?'':'disabled'} class="${L===Math.min(P.jmax,60)?'cur':''}">${open?L:'🔒'}<small>${'★'.repeat(st)}${'☆'.repeat(open?3-st:0)}</small></button>`}
+  for(let L=1;L<=JMAX;L++){const st=P.jr[L]||0,open=L<=P.jmax;h+=`<button data-l="${L}" ${open?'':'disabled'} class="${L===Math.min(P.jmax,JMAX)?'cur':''}">${open?L:'🔒'}<small>${'★'.repeat(st)}${'☆'.repeat(open?3-st:0)}</small></button>`}
   h+='</div><div class="dact"><button class="acc" id="dClose">Close</button></div>';openDlg(h);$('dClose').onclick=closeDlg;
   document.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{closeDlg();confirmNew(()=>startJourney(+b.dataset.l))})}
 function stylesDlg(){const L=lvInfo(P.xp).l;let h='<h2>Styles</h2><p>Pick your blocks and board. More unlock as you level up.</p><b>Blocks</b><div class="skins">';
@@ -732,7 +737,7 @@ function statsDlg(){const h=P.hist.slice(-30);const mx=Math.max(1,...h.map(x=>x.
   openDlg(`<h2>Statistics</h2><div class="stgrid"><div><b>${P.played}</b>games</div><div><b>${(P.lines||0).toLocaleString()}</b>lines</div><div><b>x${P.maxCombo||0}</b>best combo</div>
   <div><b>${(P.best.relaxed||0).toLocaleString()}</b>best relaxed</div><div><b>${(P.best.classic||0).toLocaleString()}</b>best default</div><div><b>${(P.best.hard||0).toLocaleString()}</b>best hard</div>
   <div><b>${avg.toLocaleString()}</b>avg classic</div><div><b>${P.perfects||0}</b>perfect clears</div><div><b>${P.maxLines||0}</b>most lines at once</div>
-  <div><b>${Math.min(P.jmax,61)-1}/60</b>journey</div><div><b>★${jStars()}</b>journey stars</div><div><b>${P.bestStreak||0}</b>best streak</div></div>
+  <div><b>${Math.min(P.jmax,JMAX+1)-1}/${JMAX}</b>journey</div><div><b>★${jStars()}</b>journey stars</div><div><b>${P.bestStreak||0}</b>best streak</div></div>
   <b>Last ${h.length} games</b><div class="chart">${h.map(x=>`<i style="height:${Math.max(2,x.s/mx*100)}%" title="${x.s}"></i>`).join('')||'<span style="color:var(--mut);font-size:13px;margin:auto">Play a game to see your scores here.</span>'}</div>
   <div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 function badgesDlg(){const got=BADGES.filter(b=>P.badges[b[0]]).length;openDlg(`<h2>Badges <span class="pill">${got}/${BADGES.length}</span></h2><p>Each badge gives +50 XP.</p><div class="bdg">${BADGES.map(b=>`<div class="${P.badges[b[0]]?'got':''}"><span class="e">${b[1]}</span><b>${b[2]}</b>${b[3]}</div>`).join('')}</div><div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
@@ -746,7 +751,7 @@ function helpDlg(){openDlg(`<div class="help"><h2>How to play</h2>
  <li><b>Combos:</b> clear lines again within your next 3 moves and the combo grows. Each step adds +50% to clear points.</li><li><b>Perfect clear:</b> empty the whole board for a big bonus.</li><li>Default gives ×1.25 points, Hard ×1.5.</li><li>In Classic mode you get three new shapes after every line clear (you can turn this off in Settings).</li></ul>
  <h3>Crowns</h3><p>A 👑 crown on a shape in the tray means that, placed in the right spot, it clears the whole board for a big bonus. You can also switch on small stars for shapes that can clear a line (Settings).</p><h3>Game over</h3><p>When none of your shapes fit, the game ends. Faded shapes in the tray don’t fit anywhere right now.</p>
  <h3>Helpers</h3><ul><li><b>Undo</b> takes back your last move (Relaxed 3, Default 1, Hard none).</li><li><b>Swap</b> gives you three new shapes once per game (not on Hard).</li></ul>
- <h3>Modes</h3><ul><li><b>Classic:</b> play for a high score. Relaxed deals friendlier shapes, Default is the standard game, Hard deals bigger ones.</li><li><b>Journey:</b> 60 levels. Clear the lines holding all the 💎 gems, or reach the target score. Use par moves or fewer for 3 stars.</li><li><b>Daily:</b> the same board and shapes for everyone today. Reach the target to grow your streak.</li></ul>
+ <h3>Modes</h3><ul><li><b>Classic:</b> play for a high score. Relaxed deals friendlier shapes, Default is the standard game, Hard deals bigger ones.</li><li><b>Journey:</b> 100 levels. Clear the lines holding all the 💎 gems, or reach the target score. Use par moves or fewer for 3 stars.</li><li><b>Daily:</b> the same board and shapes for everyone today. Reach the target to grow your streak.</li></ul>
  <h3>Rewards</h3><p>Stars, XP, levels and badges are just for fun. Levels unlock new block and board styles. Nothing to buy, ever.</p>
  <p class="kbd">Keyboard: 1, 2, 3 pick a shape, arrows move it, Enter places, Tab switches, M mutes, Ctrl+Z undoes.</p></div><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
