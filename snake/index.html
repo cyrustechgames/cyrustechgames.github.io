@@ -321,7 +321,7 @@ function addXP(n){
   if(after>=5)award('lv5');if(after>=10)award('lv10')
 }
 
-let prev=null,bulges=[],shake=0,snake,dir,queue,food,gold,rocks,score,eaten,combo,lastEat,state='ready',acc=0,last=0,step,px=0,grow=0,mode='free',spec=null,goalHit=false,maxCombo=0;
+let lastT=null,lastT2=null,prev=null,bulges=[],shake=0,snake,dir,queue,food,gold,rocks,score,eaten,combo,lastEat,state='ready',acc=0,last=0,step,px=0,grow=0,mode='free',spec=null,goalHit=false,maxCombo=0;
 const floats=[],parts=[];
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 const cur=()=>mode==='free'||mode==='two'?{diff:P.diff,wrap:P.wrap}:spec;
@@ -346,7 +346,7 @@ function reset(){
   const nN=mode==='free'||mode==='two'?SIZES[P.size??1][1]:17;if(nN!==N){N=nN;if(px)size()}
   eff={};pw=null;
   const c=cur(),m=N>>1;snake=[[m,m+1],[m,m+2],[m,m+3]];
-  if(mode==='two'){snake=[[m-3,m+1],[m-3,m+2],[m-3,m+3]];S2={b:[[m+3,m-1],[m+3,m-2],[m+3,m-3]],d:2,q:[],score:0,grow:0,bul:[],dead:false};S2.pv=S2.b.map(p=>p.slice())}else S2=null;dir=0;queue=[];score=0;eaten=0;combo=0;lastEat=-1e9;grow=0;acc=0;gold=null;food=null;goalHit=false;maxCombo=0;roundBadges=[];
+  if(mode==='two'){snake=[[m-3,m+1],[m-3,m+2],[m-3,m+3]];S2={b:[[m+3,m-1],[m+3,m-2],[m+3,m-3]],d:2,q:[],score:0,grow:0,bul:[],dead:false};S2.pv=S2.b.map(p=>p.slice())}else S2=null;lastT=lastT2=null;dir=0;queue=[];score=0;eaten=0;combo=0;lastEat=-1e9;grow=0;acc=0;gold=null;food=null;goalHit=false;maxCombo=0;roundBadges=[];
   floats.length=0;parts.length=0;rnd=mode==='daily'?rngOf('food-'+today()):Math.random;
   step=DIFF[c.diff].ms;rocks=[];
   if(mode==='maze')rocks=mazeCells(spec.maze);
@@ -402,7 +402,7 @@ function tick(){
   const cm=calmOn(),nxt=d=>{let x=snake[0][0]+DX[d],y=snake[0][1]+DY[d];if(c.wrap||cm){x=(x+N)%N;y=(y+N)%N}return[x,y]};
   let [x,y]=nxt(dir);
   if(cm&&rocks.some(r=>hit(r,x,y))){const alt=[(dir+1)%4,(dir+3)%4].find(d=>{const q=nxt(d);return!rocks.some(r=>hit(r,q[0],q[1]))});if(alt==null){prev=snake.map(p=>p.slice());return}dir=alt;queue=[];[x,y]=nxt(dir)}
-  const bad=(x,y)=>x<0||y<0||x>=N||y>=N||rocks.some(r=>hit(r,x,y))||(!cm&&snake.some(s=>hit(s,x,y)));
+  const bad=(x,y)=>x<0||y<0||x>=N||y>=N||rocks.some(r=>hit(r,x,y))||(!cm&&(snake.some(s=>hit(s,x,y))||hit(lastT,x,y)));
   if(bad(x,y)){
     if(!eff.shield)return die();
     eff.shield=0;SFX.badge();floats.push({x:snake[0][0]+.5,y:snake[0][1],t:now,txt:'Shield!',g:1});shieldHit=now;
@@ -434,7 +434,7 @@ function tick(){
   }
   if(gold&&--gold[2]<=0)gold=null;
   if(pw&&--pw.life<=0)pw=null;
-  if(grow>0)grow--;else snake.pop();
+  lastT=null;if(grow>0)grow--;else lastT=snake.pop();
   if(snake.length>(P.st.longest||0))P.st.longest=snake.length;wkMax('long',snake.length);
   if(!food&&!gold)return die(true);
 }
@@ -497,7 +497,7 @@ function tick2(){
   if(queue.length)dir=queue.shift();if(B.q.length)B.d=B.q.shift();
   const nx=(b,d)=>{let x=b[0][0]+DX[d],y=b[0][1]+DY[d];if(c.wrap){x=(x+N)%N;y=(y+N)%N}return[x,y]};
   const h1=nx(snake,dir),h2=nx(B.b,B.d);
-  const occ=(x,y)=>x<0||y<0||x>=N||y>=N||rocks.some(r=>hit(r,x,y))||snake.some(s=>hit(s,x,y))||B.b.some(s=>hit(s,x,y));
+  const occ=(x,y)=>x<0||y<0||x>=N||y>=N||rocks.some(r=>hit(r,x,y))||snake.some(s=>hit(s,x,y))||B.b.some(s=>hit(s,x,y))||hit(lastT,x,y)||hit(lastT2,x,y);
   let d1=occ(...h1),d2=occ(...h2);if(h1[0]===h2[0]&&h1[1]===h2[1]){d1=d2=true}
   if(d1||d2){B.dead=d2;S2.p1dead=d1;return die()}
   snake.unshift(h1);B.b.unshift(h2);
@@ -507,7 +507,7 @@ function tick2(){
     if(!g&&!gold&&eaten%6===0&&rnd()<.6){gold=spot();if(gold){gold[2]=45;gold.t=now}}
     if(eaten%5===0&&!P.steady)step=Math.max(58,step*.94);ui()}}
   if(gold&&--gold[2]<=0)gold=null;
-  if(grow>0)grow--;else snake.pop();if(B.grow>0)B.grow--;else B.b.pop();
+  lastT=lastT2=null;if(grow>0)grow--;else lastT=snake.pop();if(B.grow>0)B.grow--;else lastT2=B.b.pop();
 }
 function die2(){
   P.st.modes.two=(P.st.modes.two||0)+1;save();
