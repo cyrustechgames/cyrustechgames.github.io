@@ -38,6 +38,9 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#3a2a00}
 button.done{opacity:.6}
 .row{display:flex;gap:8px;align-items:center}.mute{width:32px;min-height:32px;padding:0;border-radius:9px;display:grid;place-items:center}.home .mute{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:44px;min-height:44px;animation:none}.row .lv{flex:1}#help{width:32px;min-height:32px;padding:0;border-radius:9px}
 main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+#pows{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:30px;margin-bottom:-4px}
+.pwi{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 3px;border:1.5px solid;border-radius:999px;background:#111d3d;color:#f4f1ea;font-size:13px;white-space:nowrap}
+.pwi canvas{width:24px;height:24px}.pwi i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 #wrap{position:relative;flex:1;width:100%;min-height:0;display:grid;place-items:center}
 canvas{display:block;border-radius:16px;border:5px solid #0a1330;box-shadow:0 0 0 2px rgba(245,185,66,.55),0 0 30px rgba(59,108,255,.25),0 14px 36px rgba(0,0,0,.5);touch-action:none;background:#15254d}
 #msg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
@@ -199,6 +202,7 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
   </div>
 </header>
 <main>
+  <div id="pows" aria-live="polite"></div>
   <div id="wrap"><canvas id="cv" aria-label="Snake board"></canvas><div id="msg"><div><h2 id="mt">Snake</h2><p id="mp">Swipe or tap New to start</p></div></div></div>
   <div id="pad">
     <button class="u" data-d="0" aria-label="Up">▲</button>
@@ -449,7 +453,8 @@ function takePower(p,now){const d=POW.find(x=>x.k===p.k);pw=null;if(d.k==='shiel
   if(!calm())for(let k=0;k<12;k++){const a=k/12*6.283;parts.push({x:p[0]+.5,y:p[1]+.5,vx:Math.cos(a)*.18,vy:Math.sin(a)*.18,t:now,c:d.c,r:.09,life:500})}}
 const spdF=()=>mode==='daily'?1:Math.min(130,Math.max(70,P.spd||100))/100;
 const stepNow=()=>step/spdF()*(eff.slow>performance.now()?1.6:1);
-function powIcon(k,x,y,r,col){cx.save();cx.translate(x,y);cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=r*.18;cx.lineCap='round';
+function powIcon(k,x,y,r,col,g){return powIconOn(g||cx,k,x,y,r,col)}
+function powIconOn(cx,k,x,y,r,col){cx.save();cx.translate(x,y);cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=r*.18;cx.lineCap='round';
   if(k==='slow'){cx.beginPath();cx.arc(0,0,r*.7,0,7);cx.stroke();cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-r*.45);cx.moveTo(0,0);cx.lineTo(r*.32,r*.1);cx.stroke()}
   else if(k==='magnet'){cx.lineWidth=r*.3;cx.beginPath();cx.arc(0,-r*.05,r*.45,Math.PI,0,true);cx.stroke();cx.strokeStyle='#e8ecf5';cx.beginPath();cx.moveTo(-r*.45,-r*.05);cx.lineTo(-r*.45,-r*.45);cx.moveTo(r*.45,-r*.05);cx.lineTo(r*.45,-r*.45);cx.stroke()}
   else if(k==='shield'){cx.beginPath();cx.moveTo(0,-r*.75);cx.lineTo(r*.6,-r*.45);cx.quadraticCurveTo(r*.55,r*.45,0,r*.8);cx.quadraticCurveTo(-r*.55,r*.45,-r*.6,-r*.45);cx.closePath();cx.fill()}
@@ -460,13 +465,18 @@ function drawPower(now){
     const g=cx.createRadialGradient(x,y,r*.2,x,y,r*1.9);g.addColorStop(0,d.c+'aa');g.addColorStop(1,d.c+'00');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*1.9,0,7);cx.fill();
     const b=cx.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);b.addColorStop(0,'#ffffff');b.addColorStop(.35,'#26386e');b.addColorStop(1,'#0c1631');cx.fillStyle=b;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     cx.strokeStyle=d.c;cx.lineWidth=px*.06;cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke();powIcon(pw.k,x,y,r*.8,d.c)}
-  let i=0;for(const d of POW){const on=d.k==='shield'?eff.shield:eff[d.k]>now;if(!on)continue;
-    const u=px*N/17,x=u*.8+i*u*1.3,y=u*.8,r=u*.55;cx.fillStyle='rgba(6,11,26,.75)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-    if(d.ms){const k=(eff[d.k]-now)/d.ms;cx.strokeStyle=d.c;cx.lineWidth=r*.18;cx.beginPath();cx.arc(x,y,r*.9,-Math.PI/2,-Math.PI/2+6.283*k);cx.stroke()}
-    else{cx.strokeStyle=d.c;cx.lineWidth=px*.06;cx.beginPath();cx.arc(x,y,r*.9,0,7);cx.stroke()}
-    powIcon(d.k,x,y,r*.62,d.c);i++}
+  powStrip(now);
   if(eff.magnet>now&&snake){const [hx,hy]=snake[0];cx.strokeStyle='rgba(255,107,107,.25)';cx.setLineDash([px*.15,px*.2]);cx.lineWidth=2;cx.beginPath();cx.arc((hx+.5)*px,(hy+.5)*px,px*3.5,0,7);cx.stroke();cx.setLineDash([])}
   if(eff.shield&&snake){const [hx,hy]=snake[0];cx.strokeStyle='rgba(108,224,156,.55)';cx.lineWidth=px*.07;cx.beginPath();cx.arc((hx+.5)*px,(hy+.5)*px,px*.85,0,7);cx.stroke()}
+}
+const pwEl={};let pwKey='';
+function powStrip(now){
+  const on=state==='over'?[]:POW.filter(d=>d.k==='shield'?eff.shield:eff[d.k]>now),key=on.map(d=>d.k).join();
+  const box=$('pows');
+  if(key!==pwKey){pwKey=key;box.innerHTML='';for(const d of on){const e=document.createElement('span');e.className='pwi';e.style.borderColor=d.c;
+      e.innerHTML='<canvas width="48" height="48"></canvas><b>'+d.n+'</b><i></i>';box.appendChild(e);pwEl[d.k]=e;
+      const g=e.firstChild.getContext('2d');g.fillStyle='#0c1631';g.beginPath();g.arc(24,24,22,0,7);g.fill();powIcon(d.k,24,24,19,d.c,g)}}
+  for(const d of on){const t=pwEl[d.k].lastChild;t.textContent=d.ms?Math.ceil((eff[d.k]-now)/1000)+'s':'1 save';t.style.color=d.c}
 }
 // ---- lifetime stats & weekly goals ----
 P.st=Object.assign({time:0,longest:0,golden:0,power:0,mazes:0,combo5:0,modes:{}},P.st||{});
