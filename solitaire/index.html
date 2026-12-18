@@ -304,6 +304,9 @@ function stRec(k){return me.st[k]=me.st[k]||{p:0,w:0,bt:0,bs:0,cs:0,ls:0}}
 function ddAdd(i){const k=dayStr(0);(me.dd[k]=me.dd[k]||[0,0])[i]++;const cut=dayStr(-40);for(const d in me.dd)if(d<cut)delete me.dd[d]}
 function applyLook(){if(!BACKS.some(b=>b[0]===me.back))me.back='coral';document.body.dataset.back=me.back;const bs='#'+backSym(me.back);document.querySelectorAll('.back use').forEach(u=>u.setAttribute('href',bs));document.body.dataset.table=me.table;const t=TABLES.find(x=>x[0]===me.table);if(t)$('tc').content=t[3];
   const i=lv(me.xp);$('lvt').textContent='Lv '+i.l;$('lvb').style.width=(i.into/i.need*100)+'%'}
+/* daily label always shows its date, so an unfinished older daily can't pass for today's */
+const dayLab=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function gameLab(){return S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (old)'):DC().lab}
 function streakNow(){return me.daily.last===dayStr(0)||me.daily.last===dayStr(-1)?me.daily.streak:0}
 
 /* ---------- sound ---------- */
@@ -854,7 +857,7 @@ function render(){
 function stats(){
   $('sc').textContent=S.score;$('rst').disabled=!(INIT&&S.started&&!S.won);
   const extra=M()==='s'?' · '+Math.ceil(S.stock.length/10)+' deals left':DC().pass?' · '+Math.max(0,passesLeft())+' passes':'';
-  $('stats').textContent=(S.daily?'Daily':DC().lab)+' · '+S.moves+' moves'+(S.untimed?'':' · '+mmss(S.t|0))+extra+(S.dealNo?' · #'+S.dealNo:'');
+  $('stats').textContent=gameLab()+' · '+S.moves+' moves'+(S.untimed?'':' · '+mmss(S.t|0))+extra+(S.dealNo?' · #'+S.dealNo:'');
 }
 
 function locate(id){
@@ -1212,7 +1215,7 @@ function home(){
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'"><div class="face">'+faceSVG(id)+'</div></div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
-    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+(S.daily?'Daily':DC().lab)+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
+    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+gameLab()+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
     '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Classic (Klondike), Spider or FreeCell</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
     '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="stats">Statistics</button></div><div class="hr"><button data-h="style">Card style</button><button data-h="set">Settings</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="seas">'+SEAS[season().id][1]+' Event</button></div></div>'+
