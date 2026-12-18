@@ -402,9 +402,10 @@ function tick(){
   const cm=calmOn(),nxt=d=>{let x=snake[0][0]+DX[d],y=snake[0][1]+DY[d];if(c.wrap||cm){x=(x+N)%N;y=(y+N)%N}return[x,y]};
   let [x,y]=nxt(dir);
   if(cm&&rocks.some(r=>hit(r,x,y))){const alt=[(dir+1)%4,(dir+3)%4].find(d=>{const q=nxt(d);return!rocks.some(r=>hit(r,q[0],q[1]))});if(alt==null){prev=snake.map(p=>p.slice());return}dir=alt;queue=[];[x,y]=nxt(dir)}
-  const bad=(x,y)=>x<0||y<0||x>=N||y>=N||rocks.some(r=>hit(r,x,y))||(!cm&&(snake.some(s=>hit(s,x,y))||hit(lastT,x,y)));
+  const self=(x,y)=>!cm&&(snake.some(s=>hit(s,x,y))||hit(lastT,x,y)),bad=(x,y)=>x<0||y<0||x>=N||y>=N||rocks.some(r=>hit(r,x,y))||self(x,y);
   if(bad(x,y)){
-    if(!eff.shield)return die();
+    // the shield saves you from a wall or a rock, never from your own body
+    if(!eff.shield||self(x,y))return die();
     eff.shield=0;SFX.badge();floats.push({x:snake[0][0]+.5,y:snake[0][1],t:now,txt:'Shield!',g:1});shieldHit=now;
     const alt=[(dir+1)%4,(dir+3)%4].find(d=>{const q=nxt(d);return!bad(q[0],q[1])});
     if(alt==null){prev=snake.map(p=>p.slice());return}dir=alt;queue=[];[x,y]=nxt(dir)}
@@ -444,7 +445,7 @@ let eff={},pw=null,shieldHit=0;
 const POW=[{k:'slow',n:'Slow-mo',c:'#8ecae6',ms:7000},{k:'magnet',n:'Magnet',c:'#ff6b6b',ms:9000},{k:'shield',n:'Shield',c:'#6ce09c'},{k:'dbl',n:'Double points',c:'#f5b942',ms:9000}];
 function maybePower(now){if(P.pow===false||mode==='daily'||mode==='two'||pw||rnd()>.28)return;const f=spot();if(!f)return;pw=f;pw.k=POW[Math.random()*4|0].k;pw.life=60;pw.t=now}
 function takePower(p,now){const d=POW.find(x=>x.k===p.k);pw=null;if(d.k==='shield')eff.shield=1;else eff[d.k]=now+d.ms;
-  SFX.gold();toast('<b>'+d.n+'</b>'+(d.k==='shield'?'<small>Saves you from one crash</small>':'<small>'+Math.round(d.ms/1000)+' seconds</small>'));wk('power',1);st('power');
+  SFX.gold();toast('<b>'+d.n+'</b>'+(d.k==='shield'?'<small>Saves you from one wall or rock crash. Your own tail still ends the round</small>':'<small>'+Math.round(d.ms/1000)+' seconds</small>'));wk('power',1);st('power');
   if(!calm())for(let k=0;k<12;k++){const a=k/12*6.283;parts.push({x:p[0]+.5,y:p[1]+.5,vx:Math.cos(a)*.18,vy:Math.sin(a)*.18,t:now,c:d.c,r:.09,life:500})}}
 const spdF=()=>mode==='daily'?1:Math.min(130,Math.max(70,P.spd||100))/100;
 const stepNow=()=>step/spdF()*(eff.slow>performance.now()?1.6:1);
@@ -606,7 +607,7 @@ function help(){
    '<li>Don\'t hit your tail. With Walls on, the edges are out too. Normal scores double, and Hard adds rocks and scores triple.</li>'+
    '<li>Earn 1, 2 or 3 stars per round at '+STAR.join(', ')+' fruit. Every round earns XP toward your next level, and new levels unlock snake skins.</li>'+
    '<li>The daily challenge is a new board each day. Today: eat '+d.goal+' fruit on '+DIFF[d.diff].n+(d.wrap?' with wrap edges':' with walls')+'. Finish it on back-to-back days to build a streak.</li>'+
-   '<li>Power-ups: slow-mo, a magnet that pulls fruit to you, a shield that saves you once, and double points. Turn them off in Settings.</li>'+
+   '<li>Power-ups: slow-mo, a magnet that pulls fruit to you, a shield that saves you once from a wall or rock (not from your own tail), and double points. Turn them off in Settings.</li>'+
    '<li>2 players: Player 1 steers with W A S D (or swipes on the left half), Player 2 with the arrow keys (or the right half). Crash and the other player wins.</li>'+
    '<li>Weekly goals: three new goals every Monday, 100 XP each. See them in Goals and stats.</li>'+
    '<li>Mazes: eat '+MGOAL+' fruit to clear each maze and unlock the next one.</li>'+
