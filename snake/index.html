@@ -40,6 +40,7 @@ button.done{opacity:.6}
 main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:6px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
 #pows{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:30px;margin-bottom:-4px}
 .pwi{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 3px;border:1.5px solid;border-radius:999px;background:#111d3d;color:#f4f1ea;font-size:13px;white-space:nowrap}
+.pwi.calm{border-color:#8ecae6;padding-left:10px}.pwi.calm i{font-weight:600;opacity:.85}
 .pwi canvas{width:24px;height:24px}.pwi i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 #wrap{position:relative;flex:1;width:100%;min-height:0;display:grid;place-items:center}
 canvas{display:block;border-radius:16px;border:5px solid #0a1330;box-shadow:0 0 0 2px rgba(245,185,66,.55),0 0 30px rgba(59,108,255,.25),0 14px 36px rgba(0,0,0,.5);touch-action:none;background:#15254d}
@@ -220,6 +221,7 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
 <script>
 {
 const $=id=>document.getElementById(id);
+const VER='2026.12.18-4';
 const cv=$('cv'),cx=cv.getContext('2d'),KEY='cyrustech.snake.v1';
 let N=17;const DX=[0,1,0,-1],DY=[-1,0,1,0],SIZES=[['Small',13],['Medium',17],['Large',21]];
 const DIFF=[{n:'Easy',ms:175,mult:1,rocks:0},{n:'Normal',ms:130,mult:2,rocks:0},{n:'Hard',ms:100,mult:3,rocks:7}];
@@ -447,7 +449,7 @@ function tick(){
 // ---- power-ups ----
 let eff={},pw=null,shieldHit=0;
 const POW=[{k:'slow',n:'Slow-mo',c:'#8ecae6',ms:7000},{k:'magnet',n:'Magnet',c:'#ff6b6b',ms:9000},{k:'shield',n:'Shield',c:'#6ce09c'},{k:'dbl',n:'Double points',c:'#f5b942',ms:9000}];
-function maybePower(now){if(P.pow===false||mode==='daily'||mode==='two'||pw||rnd()>.28)return;const f=spot();if(!f)return;pw=f;pw.k=POW[Math.random()*4|0].k;pw.life=60;pw.t=now}
+function maybePower(now){if(P.pow===false||mode==='daily'||mode==='two'||pw||rnd()>.28)return;const f=spot();if(!f)return;const ks=POW.map(x=>x.k).filter(k=>!(k==='shield'&&calmOn()));pw=f;pw.k=ks[Math.random()*ks.length|0];pw.life=60;pw.t=now}
 function takePower(p,now){const d=POW.find(x=>x.k===p.k);pw=null;if(d.k==='shield')eff.shield=1;else eff[d.k]=now+d.ms;
   SFX.gold();toast('<b>'+d.n+'</b>'+(d.k==='shield'?'<small>Saves you from one wall or rock crash. Your own tail still ends the round</small>':'<small>'+Math.round(d.ms/1000)+' seconds</small>'));wk('power',1);st('power');
   if(!calm())for(let k=0;k<12;k++){const a=k/12*6.283;parts.push({x:p[0]+.5,y:p[1]+.5,vx:Math.cos(a)*.18,vy:Math.sin(a)*.18,t:now,c:d.c,r:.09,life:500})}}
@@ -471,9 +473,9 @@ function drawPower(now){
 }
 const pwEl={};let pwKey='';
 function powStrip(now){
-  const on=state==='over'?[]:POW.filter(d=>d.k==='shield'?eff.shield:eff[d.k]>now),key=on.map(d=>d.k).join();
+  const on=state==='over'?[]:POW.filter(d=>d.k==='shield'?eff.shield:eff[d.k]>now),cm=calmOn()&&mode!=='two'&&state!=='over',key=(cm?'calm,':'')+on.map(d=>d.k).join();
   const box=$('pows');
-  if(key!==pwKey){pwKey=key;box.innerHTML='';for(const d of on){const e=document.createElement('span');e.className='pwi';e.style.borderColor=d.c;
+  if(key!==pwKey){pwKey=key;box.innerHTML=cm?'<span class="pwi calm"><b>Calm mode</b><i>no crashes, you pass through yourself</i></span>':'';for(const d of on){const e=document.createElement('span');e.className='pwi';e.style.borderColor=d.c;
       e.innerHTML='<canvas width="48" height="48"></canvas><b>'+d.n+'</b><i></i>';box.appendChild(e);pwEl[d.k]=e;
       const g=e.firstChild.getContext('2d');g.fillStyle='#0c1631';g.beginPath();g.arc(24,24,22,0,7);g.fill();powIcon(d.k,24,24,19,d.c,g)}}
   for(const d of on){const t=pwEl[d.k].lastChild;t.textContent=d.ms?Math.ceil((eff[d.k]-now)/1000)+'s':'1 save';t.style.color=d.c}
@@ -709,7 +711,7 @@ function settings(){
    '<label style="flex-wrap:wrap"><span>Snake speed <b id="s_spdv">'+(P.spd||100)+'%</b><small>70% is gentler, 130% is faster. Points scale with speed. The daily challenge always runs at 100%.</small></span><input type="range" id="s_spd" min="70" max="130" step="5" value="'+(P.spd||100)+'" style="width:100%;height:28px;accent-color:#f5b942"></label>'+
    row('s_std',!!P.steady,'Steady speed','The snake stays at the same speed instead of getting faster.')+
    '<label><span>Touch controls<small>Joystick: drag the gold knob. Arrow pad: tap the arrows. Swipe only: swipe on the board.</small></span><select id="s_ctl" style="margin-left:auto;font:inherit;font-size:16px;padding:6px;border-radius:8px">'+[['stick','Joystick'],['pad','Arrow pad'],['swipe','Swipe only']].map(o=>'<option value="'+o[0]+'"'+(ctrlMode()===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
-   '</div><h3>Reset</h3><p class="small">Clears your Snake level, XP, best scores, badges, skins, mazes and daily streak. Your settings and other games are not touched.</p><div class="bar" id="rsbar" style="justify-content:flex-start"><button class="danger" id="rs1">Reset this game\'s stats</button></div><div class="bar"><button class="pri" id="close">Done</button></div>';
+   '</div><h3>Reset</h3><p class="small">Clears your Snake level, XP, best scores, badges, skins, mazes and daily streak. Your settings and other games are not touched.</p><div class="bar" id="rsbar" style="justify-content:flex-start"><button class="danger" id="rs1">Reset this game\'s stats</button></div><p class="small" style="opacity:.6">Snake version '+VER+'</p><div class="bar"><button class="pri" id="close">Done</button></div>';
   $('dlg').hidden=false;$('pan').scrollTop=0;
   $('s_snd').onchange=e=>{P.snd=e.target.checked;save();setPR('mute',!P.snd);muteUI();musicSync()};
   $('s_mus').onchange=e=>{P.music=e.target.checked;save();setPR('music',P.music);musicUI();musicSync()};
