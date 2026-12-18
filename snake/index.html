@@ -221,7 +221,7 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='2026.12.18-4';
+const VER='2026.12.18-5';
 const cv=$('cv'),cx=cv.getContext('2d'),KEY='cyrustech.snake.v1';
 let N=17;const DX=[0,1,0,-1],DY=[-1,0,1,0],SIZES=[['Small',13],['Medium',17],['Large',21]];
 const DIFF=[{n:'Easy',ms:175,mult:1,rocks:0},{n:'Normal',ms:130,mult:2,rocks:0},{n:'Hard',ms:100,mult:3,rocks:7}];
@@ -256,6 +256,7 @@ const BADGES=[
 
 let P={diff:1,wrap:false,pad:true,snd:true,skin:'coral',best:{},xp:0,games:0,berries:0,badges:[],daily:{streak:0,last:'',done:'',best:0,bestDay:''}};
 try{const o=JSON.parse(localStorage.getItem(KEY))||{};if(o.speed!=null&&o.diff==null)o.diff=o.speed;
+  delete o.calm; // Calm mode lasts until the game is closed: every visit starts in normal mode, where crashes count
   if(o.best)for(const k in o.best)if(!/^\d[wb]$/.test(k))delete o.best[k];
   if(o.best&&o.speed!=null){const nb={};for(const k in o.best){const m=k.match(/^(\d)([wb])$/);if(m)nb[k]=o.best[k]}o.best=nb}
   Object.assign(P,o);P.daily=Object.assign({streak:0,last:'',done:'',best:0,bestDay:''},o.daily);if(!Array.isArray(P.badges))P.badges=[]}catch(e){}
@@ -704,7 +705,7 @@ function settings(){
    row('s_snd',P.snd,'Sound effects')+
    row('s_mus',P.music,'Background music','Calm, soft tunes while you play')+
    (CTM()?'<label><span>Music track</span><select id="s_trk" style="margin-left:auto;font:inherit;font-size:16px;padding:6px;border-radius:8px">'+CTM().tracks.map(t=>'<option value="'+t.id+'"'+((PR.musicTrack||'piano')===t.id?' selected':'')+'>'+t.name+'</option>').join('')+'</select></label>':'')+
-   row('s_calm',P.calm,'Calm mode','The snake can\'t crash: it slides through walls and its own tail, and turns away from rocks. Tap Finish to end a round. Half XP, and the daily challenge always uses normal rules.')+
+   row('s_calm',P.calm,'Calm mode','The snake can\'t crash: it slides through walls and its own tail, and turns away from rocks. Tap Finish to end a round. Switches off when you close the game. Half XP, and the daily challenge always uses normal rules.')+
    row('s_light',isLight(),'Light mode','Shared across all CyrusTech games')+
    row('s_big',!!PR.big,'Larger text','Shared across all CyrusTech games')+
    row('s_pow',P.pow!==false,'Power-ups','Slow-mo, magnet, shield and double points appear now and then. Not in the daily challenge.')+
