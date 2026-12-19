@@ -171,7 +171,10 @@ body.isp #board{filter:blur(10px)}
 .cal b{opacity:.5;font-weight:600}
 .cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#1b2b57}
 .cal span:empty{background:none}
-.cal .fut{opacity:.4}.cal .td{outline:2px solid var(--acc)}
+.cal .fut{opacity:.4}
+.cal .pl{cursor:pointer}.cal .pl:hover,.cal .pl:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px}.calh h3{margin:8px 0}
+.cnav{min-width:40px;min-height:36px;font-size:20px;line-height:1;padding:0 10px}.cnav:disabled{opacity:.3}.cal .td{outline:2px solid var(--acc)}
 .cal .won{background:linear-gradient(135deg,#ffe08a,#f5b942);box-shadow:0 0 10px rgba(245,185,66,.5)}
 .cal svg{width:62%;fill:#1a1200}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-weight:600}
@@ -306,7 +309,7 @@ function applyLook(){if(!BACKS.some(b=>b[0]===me.back))me.back='coral';document.
   const i=lv(me.xp);$('lvt').textContent='Lv '+i.l;$('lvb').style.width=(i.into/i.need*100)+'%'}
 /* daily label always shows its date, so an unfinished older daily can't pass for today's */
 const dayLab=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-function gameLab(){return S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (old)'):DC().lab}
+function gameLab(){return S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (past)'):DC().lab}
 function streakNow(){return me.daily.last===dayStr(0)||me.daily.last===dayStr(-1)?me.daily.streak:0}
 
 /* ---------- sound ---------- */
@@ -1138,7 +1141,7 @@ function win(){
   if(S.daily&&me.daily.last!==S.daily&&S.daily>=dayStr(-1)){
     me.daily.streak=me.daily.last===dayStr(-1,S.daily)?me.daily.streak+1:1;me.daily.last=S.daily;me.daily.best=Math.max(me.daily.best,me.daily.streak);
     me.daily.days[S.daily]=1;dailyX=100;dailyMsg='Daily challenge done. Streak: '+me.daily.streak+' day'+(me.daily.streak>1?'s':'');
-  }
+  }else if(S.daily&&!me.daily.days[S.daily]){me.daily.days[S.daily]=1;dailyX=50;dailyMsg='Daily for '+dayLab(S.daily)+' done. A crown is on your calendar'}
   const xp=30+stars*20+S.diff*25+dailyX;
   const before=lv(me.xp);me.xp+=xp;const aft=lv(me.xp);
   {const r=stRec(gkey());r.w++;r.cs++;r.ls=Math.max(r.ls,r.cs);r.bs=Math.max(r.bs,final);if(!S.untimed&&(!r.bt||t<r.bt))r.bt=t;ddAdd(1);me.ws++;me.wsb=Math.max(me.wsb,me.ws)}
@@ -1149,34 +1152,40 @@ function win(){
   award('first',news);if(me.wins>=10)award('wins10',news);if(me.wins>=50)award('wins50',news);
   if(M()==='k'){if(S.diff>=1)award('medium',news);if(S.diff===2)award('hard',news)}if(M()==='s'){award('spider',news);if(S.diff===2)award('spider4',news)}if(M()==='f')award('freecell',news);
   if(stars===3)award('three',news);if(!S.untimed&&t<180)award('fast',news);if(S.hints===0&&S.undos===0)award('pure',news);
-  if(final>=1000)award('k1',news);if(dailyX){award('daily1',news);if(me.daily.streak>=3)award('streak3',news);if(me.daily.streak>=7)award('streak7',news)}
+  if(final>=1000)award('k1',news);if(dailyX){award('daily1',news);if(dailyX>=100){if(me.daily.streak>=3)award('streak3',news);if(me.daily.streak>=7)award('streak7',news)}}
   if(aft.l>=5)award('lvl5',news);if(aft.l>=10)award('lvl10',news);
   const ups=[];for(let l=before.l+1;l<=aft.l;l++){ups.push('Level up! You reached level '+l);[...BACKS,...TABLES].filter(x=>x[2]===l).forEach(x=>ups.push('Unlocked '+x[1]))}
   saveMe();save();
   sfx.win();
   const reduce=RM();
-  if(!me.rewards){setTimeout(()=>{busy=false;dialog('<h2 style="text-align:center">You won!</h2><div class="big-score">'+final+'</div><p class="small" style="text-align:center">points in '+S.moves+' moves'+(S.untimed?'':', '+mmss(t))+'</p>',
-    [{t:'Close'},...(INIT?[{t:'Play same deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}])},reduce?200:500);applyLook();return}
+  const msgs=[...ups,...news.map(n=>n.startsWith('Unlocked')?n:'New badge: '+n)];
+  S.wv={simple:!me.rewards,raw,base,tb,xp,final,stars,dn:dd.n,t,moves:S.moves,untimed:!!S.untimed,dealNo:S.dealNo||0,lvl:aft.l,into:aft.into,need:aft.need,from:before.l<aft.l?0:before.into/before.need*100,dailyMsg,seasMsg,msgs};save();
+  if(!me.rewards){setTimeout(()=>{busy=false;showWin(true)},reduce?200:500);applyLook();return}
   // burst the cards
   if(!reduce)els.forEach((e,i)=>{e.classList.add('boom');const a=Math.random()*Math.PI*2,r=L.W*.5+Math.random()*L.W*.4;
     e.style.transform='translate('+(L.W/2-L.cw/2+Math.cos(a)*r)+'px,'+(L.H/2+Math.sin(a)*r)+'px) rotate('+(Math.random()*720-360)+'deg)'});
   for(let i=0;i<40&&!reduce;i++){const s=document.createElement('span');s.className='cf';s.textContent=SU[i%4];s.style.left=Math.random()*100+'vw';s.style.color=i%4===1||i%4===2?'#f5b942':i%3?'#fffdf8':'#ffe08a';s.style.animationDuration=(1.8+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4500)}
+  setTimeout(()=>{busy=false;showWin(true)},reduce?300:1300);
+}
+/* the win screen; it can be opened again from the menu or the stats row after closing it */
+function winBtns(){return[{t:'Menu',f:home},{t:'Progress',f:progress},...(INIT?[{t:'Play same deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}]}
+function showWin(first){
+  const v=S&&S.won&&S.wv;if(!v)return;
+  if(v.simple)return dialog('<h2 style="text-align:center">You won!</h2><div class="big-score">'+v.final+'</div><p class="small" style="text-align:center">points in '+v.moves+' moves'+(v.untimed?'':', '+mmss(v.t))+'</p>',winBtns());
   const star='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>';
-  setTimeout(()=>{
-    busy=false;
-    dialog('<h2 style="text-align:center">You won!</h2><div class="stars">'+star+star+star+'</div><div class="big-score" id="bs">0</div><p class="small" style="text-align:center;margin:2px 0 0">points</p>'+
-      '<div class="rows"><span>Play score</span><span>'+raw+'</span><span>'+dd.n+' win bonus</span><span>+'+base+'</span>'+(S.untimed?'':'<span>Speed bonus ('+mmss(t)+')</span><span>+'+tb+'</span>')+'<span>XP earned</span><span>+'+xp+'</span></div>'+
-      '<div style="display:flex;justify-content:space-between;font-weight:800"><span>Level '+aft.l+'</span><span class="small">'+aft.into+' / '+aft.need+' XP</span></div><div class="xb"><i id="rb" style="width:'+(before.l<aft.l?0:before.into/before.need*100)+'%"></i></div>'+
-      (dailyMsg?'<div class="hl">'+dailyMsg+'</div>':'')+(seasMsg?'<div class="hl">'+seasMsg+'</div>':'')+(S.dealNo?'<p class="small" style="text-align:center">Deal #'+S.dealNo+' · <a href="#" id="shr">Share this deal</a></p>':'')+[...ups,...news.map(n=>n.startsWith('Unlocked')?n:'New badge: '+n)].map((m,i)=>'<div class="hl" style="animation-delay:'+(1.4+i*.3)+'s">'+m+'</div>').join(''),
-      [{t:'Progress',f:progress},...(INIT?[{t:'Play same deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}],p=>{
-        const sh=$('shr');if(sh)sh.onclick=e=>{e.preventDefault();shareDeal(true)};
-        const sv=p.querySelectorAll('.stars svg');
-        for(let i=0;i<stars;i++)setTimeout(()=>{sv[i].classList.add('on');sfx.star(i)},350+i*300);
-        const t0=performance.now();const tick=n=>{const k=Math.min(1,(n-t0)/900);$('bs').textContent=Math.round(final*(1-(1-k)**3));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
-        setTimeout(()=>{$('rb').style.width=(aft.into/aft.need*100)+'%';applyLook()},700);
-        if(ups.length)setTimeout(sfx.level,1400);else if(news.length)setTimeout(sfx.badge,1400);
-      });
-  },reduce?300:1300);
+  dialog('<h2 style="text-align:center">You won!</h2><div class="stars">'+star+star+star+'</div><div class="big-score" id="bs">'+(first?0:v.final)+'</div><p class="small" style="text-align:center;margin:2px 0 0">points</p>'+
+    '<div class="rows"><span>Play score</span><span>'+v.raw+'</span><span>'+v.dn+' win bonus</span><span>+'+v.base+'</span>'+(v.untimed?'':'<span>Speed bonus ('+mmss(v.t)+')</span><span>+'+v.tb+'</span>')+'<span>XP earned</span><span>+'+v.xp+'</span></div>'+
+    '<div style="display:flex;justify-content:space-between;font-weight:800"><span>Level '+v.lvl+'</span><span class="small">'+v.into+' / '+v.need+' XP</span></div><div class="xb"><i id="rb" style="width:'+(first?v.from:v.into/v.need*100)+'%"></i></div>'+
+    (v.dailyMsg?'<div class="hl">'+v.dailyMsg+'</div>':'')+(v.seasMsg?'<div class="hl">'+v.seasMsg+'</div>':'')+(v.dealNo?'<p class="small" style="text-align:center">Deal #'+v.dealNo+' · <a href="#" id="shr">Share this deal</a></p>':'')+v.msgs.map((m,i)=>'<div class="hl" style="animation-delay:'+(first?1.4+i*.3:0)+'s">'+m+'</div>').join(''),
+    winBtns(),p=>{
+      const sh=$('shr');if(sh)sh.onclick=e=>{e.preventDefault();shareDeal(true)};
+      const sv=p.querySelectorAll('.stars svg');
+      if(!first){for(let i=0;i<v.stars;i++)sv[i].classList.add('on');return}
+      for(let i=0;i<v.stars;i++)setTimeout(()=>{sv[i].classList.add('on');sfx.star(i)},350+i*300);
+      const t0=performance.now();const tick=n=>{const k=Math.min(1,(n-t0)/900);$('bs').textContent=Math.round(v.final*(1-(1-k)**3));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+      setTimeout(()=>{$('rb').style.width=(v.into/v.need*100)+'%';applyLook()},700);
+      if(v.msgs.some(m=>m.startsWith('Level up')))setTimeout(sfx.level,1400);else if(v.msgs.length)setTimeout(sfx.badge,1400);
+    });
 }
 
 function newDlg(tab){
@@ -1206,12 +1215,20 @@ function newDlg(tab){
       if($('o-shr'))$('o-shr').onclick=()=>shareDeal(false);
     });
 }
-function cal(){
-  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=d.getDate();
-  let h='<h3>'+d.toLocaleString(undefined,{month:'long',year:'numeric'})+'</h3><div class="cal">'+['M','T','W','T','F','S','S'].map(x=>'<b>'+x+'</b>').join('');
+const DAILY0='2026-12-12'; // first daily that can be replayed from the calendar
+function cal(off=0){
+  const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+off,1),y=d.getFullYear(),m=d.getMonth(),first=(d.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=dayStr(0);
+  const canPrev=y+'-'+pad(m+1)>DAILY0.slice(0,7),canNext=off<0;
+  let h='<div id="calw"><div class="calh"><button class="cnav" data-co="'+(off-1)+'"'+(canPrev?'':' disabled')+' aria-label="Previous month">‹</button><h3>'+d.toLocaleString(undefined,{month:'long',year:'numeric'})+'</h3><button class="cnav" data-co="'+(off+1)+'"'+(canNext?'':' disabled')+' aria-label="Next month">›</button></div><div class="cal">'+['M','T','W','T','F','S','S'].map(x=>'<b>'+x+'</b>').join('');
   for(let i=0;i<first;i++)h+='<span></span>';
-  for(let i=1;i<=n;i++){const k=y+'-'+pad(m+1)+'-'+pad(i),won=me.daily.days[k];h+='<span class="'+(won?'won':'')+(i===today?' td':'')+(i>today?' fut':'')+'">'+(won?'<svg viewBox="0 0 24 24"><path d="M3 18L4.5 7l5 4.5L12 4l2.5 7.5 5-4.5L21 18z"/></svg>':i)+'</span>'}
-  return h+'</div><p class="small">Gold crowns mark the days you won.</p>';
+  for(let i=1;i<=n;i++){const k=y+'-'+pad(m+1)+'-'+pad(i),won=me.daily.days[k],pl=k>=DAILY0&&k<=today;
+    h+='<span class="'+(won?'won':'')+(k===today?' td':'')+(k>today?' fut':'')+(pl?' pl':k<DAILY0?' fut':'')+'"'+(pl?' data-day="'+k+'" role="button" tabindex="0" aria-label="Play the daily for '+dayLab(k)+'"':'')+'>'+(won?'<svg viewBox="0 0 24 24"><path d="M3 18L4.5 7l5 4.5L12 4l2.5 7.5 5-4.5L21 18z"/></svg>':i)+'</span>'}
+  return h+'</div><p class="small">Tap any day from 12 December to play that day\u2019s deal. Gold crowns mark the days you won.</p></div>';
+}
+function wireCal(p){
+  p.querySelectorAll('[data-day]').forEach(e=>e.onclick=e.onkeydown=ev=>{if(ev.key&&ev.key!=='Enter'&&ev.key!==' ')return;const k=e.dataset.day;$('dlg').hidden=true;
+    if(S.daily===k&&!S.won)return;deal(1,k)});
+  p.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{$('calw').outerHTML=cal(+b.dataset.co);wireCal(p)});
 }
 function settings(){
   const row=(id,label,on,sub)=>'<label class="set"><span>'+label+'<small>'+sub+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>';
@@ -1238,15 +1255,15 @@ function home(){
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'"><div class="face">'+faceSVG(id)+'</div></div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
-    '<div class="hm">'+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+gameLab()+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
-    '<button'+(inProg?'':' class="pri"')+' data-h="new">New game<small>Classic (Klondike), Spider or FreeCell</small></button>'+
+    '<div class="hm">'+(S&&S.won&&S.wv?'<button class="pri" data-h="win">View win screen<small>'+gameLab()+' · '+S.wv.final+' points</small></button>':'')+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+gameLab()+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
+    '<button'+(inProg||(S&&S.won&&S.wv)?'':' class="pri"')+' data-h="new">New game<small>Classic (Klondike), Spider or FreeCell</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
     '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="stats">Statistics</button></div><div class="hr"><button data-h="style">Card style</button><button data-h="set">Settings</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="seas">'+SEAS[season().id][1]+' Event</button></div></div>'+
     '<p class="small">Free. No ads, no purchases, no tracking.</p></div>';
   $('home').hidden=false;
   $('home').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ac();const h=b.dataset.h;if(h==='new'){$('home').hidden=true;return newDlg()}
-    if(h==='cont'||h==='new'||h==='daily')$('home').hidden=true;
-    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style,stats:statsPage,seas:seasDlg,rst:restart})[h]()});
+    if(h==='cont'||h==='new'||h==='daily'||h==='win')$('home').hidden=true;
+    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style,stats:statsPage,seas:seasDlg,rst:restart,win:()=>showWin(false)})[h]()});
   const sb=$('home').querySelector('.sban');if(sb)sb.onclick=seasDlg;
 }
 function seasBan(){
@@ -1285,12 +1302,11 @@ function statsPage(){
     [{t:'Close',pri:1}]);
 }
 function daily(){
-  if(S.daily===dayStr(0)&&!S.won){toast('You are playing today’s daily challenge');return}
-  const sk=streakNow(),done=me.daily.last===dayStr(0);
+  const sk=streakNow(),done=me.daily.last===dayStr(0),onIt=S.daily===dayStr(0)&&!S.won;
   dialog('<h2>Daily challenge</h2><p>One deal a day, the same for everyone, played Draw 3 (classic). Every daily deal is tested first by playing it many different ways, so there are lots of routes to a win, not just one. Win it for +100 XP and keep your streak going.</p>'+
     '<div class="stat"><div><b>'+sk+'</b><span>Day streak</span></div><div><b>'+me.daily.best+'</b><span>Best streak</span></div><div><b>'+(done?'✓':'–')+'</b><span>Today</span></div></div>'+
-    cal()+(done?'<p class="small">You already won today. You can replay it, but the bonus is once a day.</p>':''),
-    [{t:'Not now'},{t:done?'Replay':'Play today’s deal',pri:1,f:()=>deal(1,dayStr(0))}]);
+    cal()+(done?'<p class="small">You already won today. You can replay it, but the bonus is once a day. Past days you haven\u2019t won give +50 XP.</p>':'<p class="small">Past days you haven\u2019t won give +50 XP (no streak).</p>'),
+    [{t:'Not now'},{t:onIt?'Back to today’s deal':done?'Replay today':'Play today’s deal',pri:1,f:()=>{if(!onIt)deal(1,dayStr(0))}}],wireCal);
 }
 function style(){
   const pick=(arr,key)=>arr.map(x=>{const ok=unlocked(x[2]);return '<button data-'+key+'="'+x[0]+'"'+(me[key==='bk'?'back':'table']===x[0]?' class="on"':'')+(ok?'':' disabled')+'>'+
