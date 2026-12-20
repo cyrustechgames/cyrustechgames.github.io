@@ -526,8 +526,11 @@ function checkEnd(){
   if(S.mode==='journey'){const done=S.target?S.score>=S.target:gemsLeft()===0;if(done){S.won=true;finish(true);return}}
   if(S.mode==='daily'&&!S.dailyDone&&S.score>=S.tgts[0]){S.dailyDone=true;dailyComplete()}
   const left=S.pieces.filter(p=>p);if(left.length&&!left.some(p=>anyFit(S.board,p))){
-    setTimeout(()=>{if(S.over)return;if(S.undoLeft>0&&S.snap||S.swapLeft>0)stuckDlg();else finish(false)},650)}
+    setTimeout(()=>{if(S.over)return;freshDeal()},650)}
 }
+/* Never a dead end: if the shapes left can't fit, deal 3 new ones that do (single blocks if need be) */
+function freshDeal(){const left=S.pieces.filter(p=>p);if(!left.length||left.some(p=>anyFit(S.board,p)))return;
+  S.pieces=genSet();const now=performance.now();pieceAnim=[0,1,2].map(j=>({t0:now+j*70,from:1}));SFX.pick();floatText('Fresh shapes!','#ffe08a',1,now);toolsUI();saveGame();dirty=true}
 function stuckDlg(){SFX.bad();openDlg(`<div class="res"><h2>No room left!</h2><p>None of your shapes fit. You can use a free helper to keep going.</p></div>
   <div class="dact c">${S.swapLeft>0?'<button class="acc" id="sSwap">Swap shapes ('+S.swapLeft+')</button>':''}${S.undoLeft>0&&S.snap?'<button id="sUndo">Undo ('+S.undoLeft+')</button>':''}<button id="sEnd">End game</button></div>`,true);
   $('sSwap')&&($('sSwap').onclick=swap);$('sUndo')&&($('sUndo').onclick=undo);$('sEnd').onclick=()=>{closeDlg();finish(false)}}
