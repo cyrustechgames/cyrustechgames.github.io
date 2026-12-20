@@ -175,6 +175,7 @@ body.light .res .sc{color:#b37400}
 <div id="tools">
   <button id="undo" aria-label="Undo last move"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo <span class="cnt" id="undoN">1</span></button>
   <button id="swap" aria-label="Swap the three pieces"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>Swap <span class="cnt" id="swapN">1</span></button>
+  <button id="fin" aria-label="Finish game and see results"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg>Finish</button>
   <button id="pause" class="ib" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
 </div>
 
@@ -531,6 +532,7 @@ function checkEnd(){
 /* Never a dead end: if the shapes left can't fit, deal 3 new ones that do (single blocks if need be) */
 function freshDeal(){const left=S.pieces.filter(p=>p);if(!left.length||left.some(p=>anyFit(S.board,p)))return;
   S.pieces=genSet();const now=performance.now();pieceAnim=[0,1,2].map(j=>({t0:now+j*70,from:1}));SFX.pick();floatText('Fresh shapes!','#ffe08a',1,now);toolsUI();saveGame();dirty=true}
+function finishDlg(){if(!S||S.over)return;openDlg(`<h2>Finish this game?</h2><p>Your score of ${S.score.toLocaleString()} will count and you'll see your results.</p><div class="dact"><button id="fN">Keep playing</button><button class="acc" id="fY">Finish</button></div>`);$('fN').onclick=closeDlg;$('fY').onclick=()=>{closeDlg();finish(false)}}
 function stuckDlg(){SFX.bad();openDlg(`<div class="res"><h2>No room left!</h2><p>None of your shapes fit. You can use a free helper to keep going.</p></div>
   <div class="dact c">${S.swapLeft>0?'<button class="acc" id="sSwap">Swap shapes ('+S.swapLeft+')</button>':''}${S.undoLeft>0&&S.snap?'<button id="sUndo">Undo ('+S.undoLeft+')</button>':''}<button id="sEnd">End game</button></div>`,true);
   $('sSwap')&&($('sSwap').onclick=swap);$('sUndo')&&($('sUndo').onclick=undo);$('sEnd').onclick=()=>{closeDlg();finish(false)}}
@@ -558,7 +560,7 @@ function finish(win){
   if(S.over)return;S.over=true;const lvBefore=lvInfo(P.xp).l,xpBefore=P.xp;pendingBadges=[];
   P.played++;P.lines+=S.lines;P.perfects+=S.perfects;P.maxCombo=Math.max(P.maxCombo,S.maxCombo);P.maxLines=Math.max(P.maxLines,S.best3);
   let stars=0,xp=0,isBest=false,title='Game over',sub='';
-  if(S.mode==='classic'){stars=STARS_C.filter(t=>S.score>=t).length;xp=Math.round(S.score/25)+stars*15;isBest=S.score>(P.best[S.diff]||0);if(isBest)P.best[S.diff]=S.score;title=isBest&&S.score>0?'New best!':'Out of space';sub={relaxed:'Relaxed',classic:'Default',hard:'Hard'}[S.diff]}
+  if(S.mode==='classic'){stars=STARS_C.filter(t=>S.score>=t).length;xp=Math.round(S.score/25)+stars*15;isBest=S.score>(P.best[S.diff]||0);if(isBest)P.best[S.diff]=S.score;title=isBest&&S.score>0?'New best!':'Well played!';sub={relaxed:'Relaxed',classic:'Default',hard:'Hard'}[S.diff]}
   else if(S.mode==='daily'){stars=S.tgts.filter(t=>S.score>=t).length;xp=Math.round(S.score/30)+stars*10;title=stars?'Daily beaten!':'So close!';sub='Daily challenge · '+S.date;const prev=P.daily['s'+S.date]||0;if(S.score>prev)P.daily['s'+S.date]=S.score}
   else{sub='Journey level '+S.level;if(win){stars=S.moves<=S.par?3:S.moves<=Math.ceil(S.par*1.6)?2:1;if(S.helps&&stars===3)stars=2;const prev=P.jr[S.level]||0;xp=40+Math.max(0,stars-prev)*30;if(stars>prev)P.jr[S.level]=stars;if(S.level>=P.jmax)P.jmax=S.level+1;title='Level complete!'}else{xp=10;title='Out of moves'}}
   P.xp+=xp;award('firstGame');checkBadges();
@@ -603,7 +605,7 @@ function hudUI(){
     else{const left=gemsLeft();$('gfill').style.width=(S.gemTotal?(S.gemTotal-left)/S.gemTotal*100:0)+'%';$('gtext').textContent='💎 '+left+' left · '+S.moves+'/'+S.par+' moves'}}
 }
 function bumpScore(){const e=$('score');e.classList.add('bump');setTimeout(()=>e.classList.remove('bump'),150)}
-function toolsUI(){if(!S)return;$('undoN').textContent=S.undoLeft;$('swapN').textContent=S.swapLeft;$('undo').disabled=!(S.undoLeft>0&&S.snap)||S.over;$('swap').disabled=!(S.swapLeft>0)||S.over;$('pause').style.display=PR.timer?'':'none'}
+function toolsUI(){if(!S)return;$('undoN').textContent=S.undoLeft;$('swapN').textContent=S.swapLeft;$('undo').disabled=!(S.undoLeft>0&&S.snap)||S.over;$('swap').disabled=!(S.swapLeft>0)||S.over;$('pause').style.display=PR.timer?'':'none';$('fin').style.display=S.mode==='journey'?'none':'';$('fin').disabled=S.over}
 function clockUI(){$('clock').textContent=PR.timer&&S?fmtT(S.t|0):'';toolsUI()}
 setInterval(()=>{if(S&&!S.over&&PR.timer&&!$('home').classList.contains('on')&&!$('paused').classList.contains('on')&&!$('dlg').open&&!document.hidden){S.t++;clockUI();if(S.t%10===0)saveGame()}},1000);
 function openDlg(h,modal){$('dlgBody').innerHTML=h;const d=$('dlg');d.dataset.modal=modal?'1':'';if(!d.open)d.showModal()}
@@ -773,7 +775,7 @@ function helpDlg(){openDlg(`<div class="help"><h2>How to play</h2>
  <li><b>Combos:</b> clear lines again within your next 3 moves and the combo grows. Each step adds +50% to clear points.</li><li><b>Perfect clear:</b> empty the whole board for a big bonus.</li><li>Default gives ×1.25 points, Hard ×1.5.</li><li>In Classic mode you get three new shapes after every line clear (you can turn this off in Settings).</li></ul>
  <h3>Crowns</h3><p>A 👑 crown on a shape in the tray means that, placed in the right spot, it clears the whole board for a big bonus. You can also switch on small stars for shapes that can clear a line (Settings).</p><h3>Game over</h3><p>When none of your shapes fit, the game ends. Faded shapes in the tray don’t fit anywhere right now.</p>
  <h3>Helpers</h3><ul><li><b>Undo</b> takes back your last move (Relaxed 3, Default 1, Hard none).</li><li><b>Swap</b> gives you three new shapes once per game (not on Hard).</li></ul>
- <h3>Modes</h3><ul><li><b>Classic:</b> play for a high score. Relaxed deals friendlier shapes, Default is the standard game, Hard deals bigger ones.</li><li><b>Journey:</b> 100 levels. Clear the lines holding all the 💎 gems, or reach the target score. Use par moves or fewer for 3 stars.</li><li><b>Daily:</b> the same board and shapes for everyone today. Reach the target to grow your streak.</li></ul>
+ <h3>Modes</h3><ul><li><b>Classic:</b> play for a high score. Relaxed deals friendlier shapes, Default is the standard game, Hard deals bigger ones. You never get stuck: if no shape fits, you get 3 fresh ones. Tap Finish when you want to end and count your score.</li><li><b>Journey:</b> 100 levels. Clear the lines holding all the 💎 gems, or reach the target score. Use par moves or fewer for 3 stars.</li><li><b>Daily:</b> the same board and shapes for everyone today. Reach the target to grow your streak.</li></ul>
  <h3>Rewards</h3><p>Stars, XP, levels and badges are just for fun. Levels unlock new block and board styles. Nothing to buy, ever.</p>
  <p class="kbd">Keyboard: 1, 2, 3 pick a shape, arrows move it, Enter places, Tab switches, M mutes, Ctrl+Z undoes.</p></div><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
@@ -817,7 +819,7 @@ function menuDlg(){openDlg(`<h2>Menu</h2><div style="display:flex;flex-direction
   $('mRes').onclick=closeDlg;$('mHome').onclick=()=>{closeDlg();saveGame();showHome()};$('mStyle').onclick=stylesDlg;$('mHelp').onclick=helpDlg;$('mSet').onclick=settingsDlg;
   $('mRestart').onclick=()=>{closeDlg();if(!S)return;try{localStorage.removeItem(SKEY)}catch(e){}if(S.mode==='journey')startJourney(S.level);else if(S.mode==='daily')startDaily(S.date);else startClassic(S.diff)}}
 $('menu').onclick=menuDlg;$('mute').onclick=$('hmute').onclick=toggleMute;$('music').onclick=$('hmusic').onclick=toggleMusic;
-$('xp').onclick=$('hxp').onclick=progressDlg;$('undo').onclick=undo;$('swap').onclick=swap;
+$('xp').onclick=$('hxp').onclick=progressDlg;$('undo').onclick=undo;$('swap').onclick=swap;$('fin').onclick=finishDlg;
 $('pause').onclick=()=>{$('paused').classList.add('on')};$('resume').onclick=()=>{$('paused').classList.remove('on')};
 $('bStyles').onclick=stylesDlg;$('bStats').onclick=statsDlg;$('bBadges').onclick=badgesDlg;$('bHelp').onclick=helpDlg;$('bSet').onclick=settingsDlg;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)saveGame()});
