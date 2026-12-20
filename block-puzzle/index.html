@@ -422,7 +422,26 @@ function genSet(){
     {const n=canPlaceAll(b,set);sc=n<0?(set.some(s=>anyFit(b,s))?-50:-100):n*(diff==='relaxed'?10:diff==='hard'?0:4)+R()*8;if(diff==='relaxed')sc-=set.reduce((a,s)=>a+s.cells.length,0)*1.1}
     if(sc>bestSc){bestSc=sc;best=set}
   }
-  return best;
+  return ensurePlayable(best,R,diff,fill);
+}
+/* A fresh deal must never be an instant game over: if the 3 shapes can't all be placed,
+   swap the ones that don't fit for smaller shapes that do (down to single blocks). */
+function ensurePlayable(set,R,diff,fill){
+  if(canPlaceAll(S.board,set)>=0)return set;
+  let t=S.board;const out=[];
+  for(const sh of set){
+    let m=bestMove(t,sh),use=sh;
+    if(!m){
+      const fitsNow=SHAPES.filter(x=>x.cells.length<=sh.cells.length&&anyFit(t,x));
+      const pool=fitsNow.length?fitsNow:SHAPES.filter(x=>anyFit(t,x));
+      let pick=null;
+      if(pool.length){let tot=0;const di={relaxed:0,classic:1,hard:2}[diff];const ws=pool.map(x=>{const w=W[x.k][di]+1;tot+=w;return w});let v=R()*tot;for(let i=0;i<pool.length;i++){v-=ws[i];if(v<=0){pick=pool[i];break}}pick=pick||pool[0]}
+      else pick=SHAPES.find(x=>x.k==='dot');
+      use={...pick,col:sh.col};m=bestMove(t,use);
+    }
+    out.push(use);if(m)t=m.t;
+  }
+  return out;
 }
 function packShape(sh){return sh?{k:sh.k,cells:sh.cells,h:sh.h,w:sh.w,col:sh.col}:null}
 function freshState(o){
