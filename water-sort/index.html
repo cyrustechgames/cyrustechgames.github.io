@@ -317,9 +317,9 @@ function toggleMute(){setPR({mute:!PR.mute});applyPrefs();if(P.sound)SFX.click()
 function toggleMusic(){setPR({music:!PR.music});applyPrefs()}
 
 /* per journey level: deal try number + best known move count, two base-36 digits each (made by gen.js) */
-const LT="00040007000i000l060l000t000v000y000y001f001a0017001c000v011e0014011c000u011b0129011r001j001u001a001u001k001p001e021u022u001s001m011w001a001s002001240020012b003j012c0020001z001k0026001x00240125002600420126001p0025001j002601210022012100260147002j0029002h0123002h002a002h002g002h0142012f0028002n0027002h002g002d002s042k004b002c002a002b0221002k002e042f022i002o0051012k002c002r0021002j012a002l012u00310051012r012i032t00290031002n0030002t0033014l0033002x012y002c0232002p002z002q002w004m002w002m0035002m002v002l0032002x002u014l0038002m0033002a0130002o002y012y02360059002s012o012r012d0038012o0033002s003200560233002m0030002h012y002r002z002o0134004v0037002l012w002i0034002k0030002y022z0040002z002l002z002f0033002r002z002s0031024n004500360237002s003a003e01390239013g00520033002q003d002r013h0131003g002z0035005f0039003j0030002y023k013100390132003v004p003b003203390230003d0039013m002z003c0044003700340133002u00370233003e002y00390051003l01390142002r013h0137013g002y003i025e003g002z003c002w003a003p0133002x013f004u003i00300034002s00390034003k0030013c004v0047012s003n002x003700330341003f003b013x00360030013i002l003g023c003h002v003b004p003b003e003z012q0038002u003e002x003k014w0038003d023m002w003a003f003e01300033005x013c00360333002y003k0035003o002y003a004k013z0130003c002x003k003601360030003x0049003a0135013q002t023j0038003i002y0037004n013g00380038002o003a0034003j0039013a005m013a0030013b002s003p0030003g002s003b004t003j0030003t002s013a012v00380038003e014w003g0033003d002w003f003m0234002v003f0045023e0039003e002o024c00340038002u013h004f013e002u003h002u003g0032013l01330139005a00370036003k002p003c0034013f002v003t0059023b003g003v022t003f0230003b0234003b014r00380033003f01310037003c003o002z003f013y003c00390037002t003c0037003f002u003f004s003r0034003n002x003j0030003f002w003v024z00340133003g002l0038023500380038003c004j003b0037003c002z003d013b003n003n003a004i003o00320136012w003e00310038003500370041003e013g003d042s0145002s003i0132003c014n00310031013j012w00370030003a002w003d0158003i0038003g042m013i0036003g002v003a0158";
+const LT="00040007000m000m000n010v000r000t0010001i01190213001d000t011c00170016000t001c0321001p001i001q001e011t011l001q011k011t0037001r031k011o0017001m021w002600200026013m0024001z0222011q0021001x0020001y0025003w0125011y001y001o0028011v0228002601240152002j002e002k0128002f002a002f002i002l0042002b002a002j0020012k0029012k002j002c024y002i002b002j0021002q032c012g012j002l004w002h012a012h0025012l012f012g002m002f004r002z002p002y002d002y002l002w002m002w0144002q0032002x002d003k002l002w032x002t003x002z002t002q002e002u002l002z002s0034004k002y002j012x002j002n002l0032002p012z0054002m002k002z002n022s012e002s002t032u0057002s002k0037022m002m002o00330232002w004b002u002n022p002l0131012k012u012u01320145002m002i012v002b0038002k002w012u0031014l0236002t0038002n003604390034002t0035004x02370131003d002n0235002s0038002r003a004n0333013g0032012m0031023a013e002z0038004k003h0030013a012s00330135012y012u0037003u003500320031012s003k002x003d0033003a004m0133002x003o002v023700300031012w003a00520037002s0041012o023a00310038002z0034014j003a002z0031002v00330338003603320038004o0038002s003e002s00340036013300300134014a003c002y003a002y0037002u003500320033014k043401310037002m023700330138002n003d004m003e012q013c002i003e0032013h002t0034004s003o0139003f002x003f003f0038012w0035014b0038002v0035002t013f013c0133002r003g023s003l00320035002r01370031003f002z043a014u013600310037002v003a003f0033002v01360359003a0033003b002n0335003a003e012q003c004t0034012w003h012k003501350137023b003h004j003o012z0036002u003c0031013e012u0532013u013d012q023h002t0137002x0137012r01350250013j0032023y002z023y012q003i002s013d014x002x002r0232012r003m00310036002w00360057003900350031002s00320134003a002y023603490038003a003b002o03350033003a032t013b013p0131002z0139012o003a00300035002p003k024h003m002y00370030003d022w013d0031013n014q013g013i003e012p0136002z00370031003200510037003b002z022n003f0030003d002s0036014i0236003b003g002o003200310034002s0138013k003c002y003e002k00320036003b002s003a0058003j0030003o0030003802330137002w0035005f013i002y0137032q013d013h0036002y0239005a";
 /* centre-bottle version of each level: try number, spare bottles, best known move count, in base 36 (made by genbig.js) */
-const BT="02000200020k020m020n020t020x020y0210021g011c0116011b010v011h0116011f010v011e0224021u021k021w011a021w021l021t011e021x0233021t021p021u011c021t021v02270224022a023b022d02220222021k022a021y022c02230229033z022a021r0227021k0226021x02250226022c034d022i022c022n0226022i022d022i022j022i0344022e0228022o0227022j022g022h0232022o0347022n0227022g0223022m022b022i022m022l035c022p022g022m0223022g0229022k022n022q035f022y022f022w022f0233022l022u022z0232034w0231022p0231022c0230022o0235022s022x033x0236022j022y022f022y022n0233022o022w034j0231022p022z022b0238022l022m022u023a0359023c022w023e022g0238022o023b023b022q034z0231022p0238022e0236022q023d022r0233034q0234022g022v022l022w022j022w0231022z0349022w022o023c022f022y022r022z022t0239034m023i0232023d022v023d0233023a0238023h035d0235022t023a022u023j022y023g022y0239025d023h023f0238022y023j0230023b022v023g024r02380238023c0231023h0237023l0231023f0249023c02350237022t023z0238023d022x023d024j023d023c023p022s023i0238023e0233023b0258023h0233023a022u023t023f0237023h023d024u023i0234023e022x023g0236023q022v023e024y023o022u0238022r023a023a023a0235023e024d023k0233023h022q023e022z024v022x0238024m023g0239023h022w0239022x023j022x023d0258023f0237023k022x023b0234023r022w023a024y023c023g0235022w023b0236023f022u023g024l023e023d023l023002390236023d022x023k024e023l023g023f022r023d0239023n022x023i024k023j023a023a022v023e023a023c022t023d025902390238023c022t023q0237023a022z02350259023q022v023k022u0236022x02390235023h024n023r023b0242022w023a0238023802310238023u023l02350239022q023g0234023m02300236024f023l022y023s022w023e023c023n022z023f025d02370230023h022w023m0236023e022w023x025h023d0233023f022w023h0239023a0235023p0245023e023d023e022z023d023k023g0230023l0249023a0237023j022t023c023j02390238023l024x023i0234023d022w023g0238023m022x023h024x02390238023t022n023h022z023i024m023f0252023i023c023i0237023k023l023g0231023g024j023v0236023e022v023e0230023b023h0232024e023f0239023f022w023k022x023d0233023g025o023f0233023h022t02390233023g0232023v025i023h0235023k022p023v0235023g022w023k025g";
+const BT="02000200020n020n020o020x020s020v0213021l011b0114011f010u011e01190118010v011c0223021s021i021q011g021w021o021s011o021s0232021s021l021q011a021p0221022a0221022a023f022402220224021p0225021z022102220227033t0226021y021y021p022c021x02290226022h034p022j022h022k0221022h022d022h022m022l033v022g022a022h0221022p022d022i022j022h0346022n022g022h0225022n022c022i022j022n0359022m022d022g0220022l022e022h022o022l024z022u022u0236022p022y022l022z022p02300246022n022w0233022f023h022l022z0230022w023z0234022l022x022d022w022q023a022u0236024r022t022n022u022k022s022l022y022p022x025u022k022m022u022d022y022n022r0231022z0256022w022m0231022g022s022n022x0234022x024d022v022n022t022m0233022m022y022x02330247022u022m022z022d023d022m0231022o0237024t023o022w0236022p023c0235023g022t023g024v023q0239023c022t023a0239023d022s0236024t023h023c022y022u02360237023w02320235024d023c0232023e022s0233022y023202300231023v023f023002300230023f0230023a0231023a024g02360236023d022t023j0232023h0234023j02580238022q0241022v023d023b023o022w0235024u0238022x0235022y02370234023b02340239024o023f022y0239022s023a0231023g022u02380241023a02310236022t023d022x0238022y0238024q023g023s023b022p023b0237023f022o023m024w023l022w023d022j023a022u0238022s023f024s023d0237023o022x023r0234023a0234023f024b0236022q023i022q023i02360236022z023e0242023c02320239022s02380238023x022s023e025d023c022w023y022s023c0234023f022w02360252023c023g023c022o023b023j023e0234023j02520239022v023b022p023d023002370232023v024f023l022z023b022y023f022x0235023002370247023c022x023f022u023302320238022z0235024s023r0231023e022w023j022w023l0232023l02560237022u0233022s023a0235023a022t023c025902380238023b022r023g02320239022v023r024e02370231023c022n023e0231023c022q023f023t0237023a023c022s023c02300239022s023d0252023c022y023h022u0239022y023s0231023d0253023k023m023e022r02370235023b02340231025h023602360235022p023q0235023e022w0238024p023c0233023c022n023a0235023g022v0234023q023l0238023o022p023402330233022s0235024w023c0232023e022x023f02330238022p0235025f023i02360238022q023i023d023k022q02320252";
 
 /* ================= rules + solver =================
    A state is an array of bottles; each bottle is an array of colour numbers, bottom first. */
@@ -376,7 +376,9 @@ const winRate=(st,cap,seed,n)=>{const R=rng(seed);let w=0;for(let i=0;i<n;i++)if
 /* spec: {n colours, f filled bottles (default n, so one bottle a colour), cap, sp spare bottles, lo..hi share of casual games that win} */
 const DEALS={};
 function shuffled(seed,sp,t){const h=hashStr(seed+'#'+t),R=rng(h);
-  const pal=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=R()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}
+  const pal=[0,1,2,3,5,6,7,8,9,11];for(let i=9;i>0;i--){const j=R()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}
+  // lime with yellow, and blue with purple, are the hard ones for colour-blind eyes: leave one out whenever there is a colour to spare
+  for(const[a,b]of[[2,3],[7,8]]){const i=pal.indexOf(a),j=pal.indexOf(b),hi=Math.max(i,j);if(hi>=sp.n)continue;const k=pal.findIndex((c,q)=>q>=sp.n&&!([2,3].includes(c)&&[7,8].includes(a)));if(k>0)[pal[hi],pal[k]]=[pal[k],pal[hi]]}
   const u=[];const F=sp.f||sp.n;for(let i=0;i<F;i++)for(let j=0;j<sp.cap;j++)u.push(pal[i%sp.n]);
   for(let i=u.length-1;i>0;i--){const j=R()*(i+1)|0;[u[i],u[j]]=[u[j],u[i]]}
   const st=[];for(let i=0;i<F;i++)st.push(u.slice(i*sp.cap,(i+1)*sp.cap));
@@ -409,14 +411,14 @@ function makeBig(seed,d,sp,fix){let best=null;
 const JMAX=500;
 /* f = filled bottles. Shelves follow from it: about 3 at the start, 5 by level 20, 7 later on, and 8 to 10 on the big waves */
 /* empty bottles: more on a big board, or it would be a slog rather than a puzzle */
-const sparesFor=(f,n)=>f<18?2:f<44?3:n<200?4:3;
+const sparesFor=(f,n)=>f<18?2:f<44?3:n<100?4:3;
 function levelSpec(n){
   if(n<=2)return{n:n+1,cap:4,sp:n===1?1:2,lo:0,hi:1};
   const boss=n%10===0,myst=n>=15&&n%5===0&&!boss,tall=n>=28&&n%10===8;
-  let c=n<=5?4:n<=10?5:n<=20?6:n<=35?7:n<=55?8:n<=85?9:n<=130?10:n<=200?11:12;
+  let c=n<=5?4:n<=10?5:n<=20?6:n<=35?7:n<=55?8:n<=85?9:10;
   let f=n<=5?8:n<=10?12:n<=20?17:n<=35?22:n<=60?26:n<=100?30:n<=180?34:38;
   if(n>10)f-=[0,0,3,0,6,0,3,0,6,0][n%10];             // smaller levels in between, so it breathes
-  if(boss){c=Math.min(12,c+1);f=n<=50?[18,28,34,40,46][n/10-1]:n%50===0?58:[46,52,46,52,58][n/10%5]}
+  if(boss){c=Math.min(10,c+1);f=n<=50?[18,28,34,40,46][n/10-1]:n%50===0?58:[46,52,46,52,58][n/10%5]}
   if(tall){f=Math.min(f,26);c=Math.max(5,c-2)}
   const ease=Math.max(.1,.6-n*.004);
   return{n:c,f,cap:tall?5:4,sp:sparesFor(f,n),lo:boss?.04:ease*.6,hi:boss?.35:1,myst,boss,tall}}
@@ -425,26 +427,27 @@ const bigFix=n=>[parseInt(BT[n*4-4],36),+BT[n*4-3],parseInt(BT.substr(n*4-2,2),3
 const hasBig=n=>n>=7&&n%4===3;   // centre-bottle levels when the setting is 'some'
 const DIFFS=[
  {id:'easy',name:'Easy',sub:'14 bottles',mult:1,sp:{n:6,f:12,cap:4,sp:2,lo:.55,hi:1}},
- {id:'normal',name:'Normal',sub:'25 bottles',mult:1.5,sp:{n:9,f:22,cap:4,sp:3}},
- {id:'hard',name:'Hard',sub:'40 bottles',mult:2,sp:{n:12,f:37,cap:4,sp:3}},
- {id:'expert',name:'Expert',sub:'60 bottles',mult:3,sp:{n:12,f:57,cap:4,sp:3}}];
+ {id:'normal',name:'Normal',sub:'25 bottles',mult:1.5,sp:{n:8,f:22,cap:4,sp:3}},
+ {id:'hard',name:'Hard',sub:'40 bottles',mult:2,sp:{n:10,f:37,cap:4,sp:3}},
+ {id:'expert',name:'Expert',sub:'60 bottles',mult:3,sp:{n:10,f:57,cap:4,sp:3}}];
 const DAILY0='2026-12-01';
 function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,7,8,8,9,9,10][w],f=[32,18,22,24,28,32,40][w];return{n,f,cap:4,sp:3,lo:.25,hi:1,myst:w===0}}
 
 /* ================= looks: waters, bottles, scenes ================= */
-// 12 colours: red orange yellow lime green teal sky blue purple pink brown white
-/* chosen by measuring: every pair is at least 26 apart (CIEDE2000), so no two can be mistaken for each other. Keep it that way if one changes (colcheck.js) */
-const HUES=[[346,95,52],[28,100,55],[52,100,50],[96,97,47],[138,99,26],[173,92,47],[196,96,56],[215,96,53],[282,89,45],[317,96,75],[28,89,25],[215,59,98]];
-const CNAME=['red','orange','yellow','lime','green','teal','sky blue','blue','purple','pink','brown','white'];
+// colours: red orange yellow lime mint aqua sky blue purple pink peach white
+/* ten neon colours, chosen by measuring so that no two can be mistaken for each other (colcheck.js). Puzzles only deal these ten:
+   mint (4) and peach (10) are here for games started before the neon set */
+const HUES=[[356,100,56],[31,100,54],[54,100,51],[114,100,51],[150,100,82],[174,100,51],[194,100,50],[218,100,56],[280,100,52],[326,100,68],[29,100,80],[229,92,99]];
+const CNAME=['red','orange','yellow','lime green','mint','aqua','sky blue','blue','purple','pink','peach','white'];
 const WATERS=[
  {id:'fresh',name:'Fresh water',lv:0,f:c=>c},
  {id:'fizz',name:'Fizzy pop',lv:0,f:([h,s,l])=>[h,Math.min(100,s+6),l+2],bub:1},
- {id:'newyear7',name:'Liquid fireworks',sea:'newyear7',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.06),i===11?95:l*.94],bub:1,glit:1,fw:1},
- {id:'jewel',name:'Jewel',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.05),i===11?96:l*.88],deep:1},
- {id:'milky',name:'Milkshake',lv:0,f:([h,s,l],i)=>[h,s*.84,i===11?97:l+(i===10||i===4?2:(84-l)*.13)],flat:1},
- {id:'paint',name:'Artist paint',lv:0,f:([h,s,l],i)=>[h,s*.82,l],flat:1,gloss:1},
+ {id:'newyear7',name:'Liquid fireworks',sea:'newyear7',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.06),i===11?95:l*.97],bub:1,glit:1,fw:1},
+ {id:'jewel',name:'Jewel',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.05),i===11?96:l*.96],deep:1},
+ {id:'milky',name:'Milkshake',lv:0,f:([h,s,l],i)=>[h,s*.92,i===11?97:l+(84-l)*.13],flat:1},
+ {id:'paint',name:'Artist paint',lv:0,f:([h,s,l],i)=>[h,s*.93,l],flat:1,gloss:1},
  {id:'glitter',name:'Glitter',lv:3,f:c=>c,glit:1},
- {id:'neon',name:'Neon glow',lv:6,f:([h,s,l],i)=>[h,i===11?40:100,i===11?96:l+(i===10||i===4?1:2)],glow:1},
+ {id:'neon',name:'Neon glow',lv:6,f:([h,s,l],i)=>[h,i===11?40:100,i===11?96:l+2],glow:1},
  {id:'potion',name:'Magic potion',lv:9,f:([h,s,l],i)=>[h,Math.min(100,s+4),i===11?96:l],bub:1,glit:1,deep:1},
  {id:'stardust',name:'Stardust',lv:14,f:([h,s,l],i)=>[h,s,i===11?96:l],glit:1,glow:1}];
 if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=WATERS.length;i--;)if(/^newyear/.test(WATERS[i].sea||WATERS[i][2]))WATERS.splice(i,1)} // not shown before its first season
@@ -554,18 +557,16 @@ function waterLabels(x,o,wt,W,runs,cols,a){if(!a)for(const r of runs){const my=-
 const runsOf=u=>{const runs=[];for(const q of u){const l=runs[runs.length-1];if(l&&!l.h&&!q.h&&l.c===q.c)l.v+=q.v;else runs.push({c:q.c,h:q.h,v:q.v})}return runs};
 const trace=(x,pts,s)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*s,-p[1]*s));x.closePath()};
 
-/* ---------------- the flat 2D look: clean outline, solid bright colour, one highlight ---------------- */
+/* ---------------- the flat 2D look: clean outline, solid bright colour, no shine ---------------- */
 function drawFlat(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(P.water),cols=o.cols||COL,light=o.light,line=light?'#33498c':'#e4ecff',lw=Math.max(1.4,W*.058);
   x.save();x.translate(o.x,o.y);
   if(o.glow>0){x.save();x.globalAlpha=o.glow;x.rotate(a);trace(x,G.poly,W);x.shadowColor='#ffe27a';x.shadowBlur=W*.5;x.strokeStyle='#ffe27a';x.lineWidth=lw*2.4;x.stroke();x.restore()}
   x.save();x.rotate(a);trace(x,G.poly,W);x.fillStyle=light?'rgba(120,145,205,.22)':'rgba(5,6,32,.62)';x.fill();x.restore();
   if(o.u.length){x.save();x.rotate(sl);const P2=a-sl?rotPoly(G.poly,-(a-sl)):G.poly;x.save();trace(x,P2,W);x.clip();const runs=runsOf(o.u),still=!a&&!sl;let vol=0,y0=still?0:levelFor(P2,0);
-    for(const r of runs){vol+=r.v;const y1=still&&Number.isInteger(vol)?G.lev[vol]:levelFor(P2,vol*G.unit);x.fillStyle=r.h?(light?'#7583ad':'#262c52'):hsl(cols[r.c],wt.deep?-4:0);x.fillRect(-W*4,-y1*W,W*8,(y1-y0)*W+.8);if(r.h&&y0>0){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(-W*4,-y0*W-1,W*8,1)}r.y0=y0;r.y1=y1;y0=y1}
+    for(const r of runs){vol+=r.v;const y1=still&&Number.isInteger(vol)?G.lev[vol]:levelFor(P2,vol*G.unit);x.fillStyle=r.h?(light?'#7583ad':'#262c52'):hsl(cols[r.c],wt.deep?-1:0);x.fillRect(-W*4,-y1*W,W*8,(y1-y0)*W+.8);if(r.h&&y0>0){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(-W*4,-y0*W-1,W*8,1)}r.y0=y0;r.y1=y1;y0=y1}
     waterFx(x,o,wt,W,y0);
     x.restore();waterLabels(x,o,wt,W,runs,cols,a);x.restore()}
   x.rotate(a);x.lineCap='round';x.lineJoin='round';
-  // highlight: one long stroke and a dot, following the side of the bottle
-  x.strokeStyle=light?'rgba(255,255,255,.85)':'rgba(255,255,255,.62)';x.lineWidth=W*.085;x.beginPath();for(let k=0;k<=12;k++){const y=G.H*(.3+.42*k/12);x.lineTo(-(G.half(y)-.13)*W,-y*W)}x.stroke();x.beginPath();x.moveTo(-(G.half(G.H*.2)-.13)*W,-G.H*.21*W);x.lineTo(-(G.half(G.H*.2)-.13)*W,-G.H*.2*W);x.stroke();
   if(G.s.facet){x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1;for(const f of[-.35,.35]){x.beginPath();for(const y of G.ys)x.lineTo(G.half(y)*f*W,-y*W);x.stroke()}}
   trace(x,G.poly,W);x.strokeStyle=line;x.lineWidth=lw;x.stroke();
   const m=G.mouth*W+lw*1.1,my=-G.H*W,rh=W*.13;x.fillStyle=light?'#c9d5f2':'#141a45';x.beginPath();rr(x,-m,my-rh*.55,m*2,rh,rh*.45);x.fill();x.lineWidth=lw*.9;x.stroke();
@@ -577,13 +578,13 @@ function flatStopper(x,m,y,W,k){x.save();x.globalAlpha=Math.min(1,k*2);x.transla
    r: right-hand outline from the middle of the base up to the mouth, 1 = full width; round = how soft the corners are; top = height the water reaches when full */
 const eye=(x,X,Y,r)=>{x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
 const BIGS=[
- {id:'heart',name:'Heart',lv:0,round:3,top:.83,r:[[0,0],[.2,.13],[.4,.34],[.5,.56],[.49,.76],[.37,.88],[.2,.88],[.1,.8],[.1,.9],[.1,1.02]],deco(x,W){x.lineWidth=W*.028;x.beginPath();x.arc(-W*.3,-W*.66,W*.1,2.9,4.5);x.stroke()}},
- {id:'star',name:'Star',lv:0,drop:.63,round:2,top:.83,r:[[0,.17],[.3,0],[.36,.05],[.26,.36],[.5,.58],[.47,.65],[.2,.68],[.1,.84],[.1,1]],deco(x,W){x.lineWidth=W*.028;x.beginPath();x.moveTo(-W*.36,-W*.58);x.lineTo(-W*.22,-W*.6);x.stroke();eye(x,-W*.13,-W*.44,W*.024);eye(x,W*.13,-W*.44,W*.024);x.beginPath();x.arc(0,-W*.4,W*.08,.35,2.8);x.stroke()}},
+ {id:'heart',name:'Heart',lv:0,round:3,top:.83,r:[[0,0],[.2,.13],[.4,.34],[.5,.56],[.49,.76],[.37,.88],[.2,.88],[.1,.8],[.1,.9],[.1,1.02]],deco(){}},
+ {id:'star',name:'Star',lv:0,drop:.63,round:2,top:.83,r:[[0,.17],[.3,0],[.36,.05],[.26,.36],[.5,.58],[.47,.65],[.2,.68],[.1,.84],[.1,1]],deco(x,W){x.lineWidth=W*.028;eye(x,-W*.13,-W*.44,W*.024);eye(x,W*.13,-W*.44,W*.024);x.beginPath();x.arc(0,-W*.4,W*.08,.35,2.8);x.stroke()}},
  {id:'gem',name:'Diamond',lv:0,round:1,top:.8,r:[[0,0],[.5,.54],[.34,.8],[.1,.8],[.1,.98]],deco(x,W){x.lineWidth=W*.014;x.beginPath();for(const p of[[-.46,.54,.46,.54],[0,0,-.18,.54],[0,0,.18,.54],[-.18,.54,-.3,.79],[-.18,.54,0,.79],[.18,.54,0,.79],[.18,.54,.3,.79]]){x.moveTo(p[0]*W,-p[1]*W);x.lineTo(p[2]*W,-p[3]*W)}x.stroke()}},
- {id:'tower',name:'Tall tower',lv:0,round:3,top:3.55,thin:1,r:[[0,0],[.4,0],[.48,.1],[.48,3.5],[.46,3.7],[.3,3.86],[.3,4.1]],deco(x,W){x.lineWidth=W*.05;for(let i=1;i<8;i++){x.beginPath();x.moveTo(W*.48,-i*W*.444);x.lineTo(W*.3,-i*W*.444);x.stroke()}x.lineWidth=W*.08;x.beginPath();x.moveTo(-W*.32,-W*1);x.lineTo(-W*.32,-W*3.1);x.stroke()}},
+ {id:'tower',name:'Tall tower',lv:0,round:3,top:3.55,thin:1,r:[[0,0],[.4,0],[.48,.1],[.48,3.5],[.46,3.7],[.3,3.86],[.3,4.1]],deco(x,W){x.lineWidth=W*.05;for(let i=1;i<8;i++){x.beginPath();x.moveTo(W*.48,-i*W*.444);x.lineTo(W*.3,-i*W*.444);x.stroke()}}},
  {id:'snowman',name:'Snowman',lv:0,drop:.28,round:3,top:.93,r:[[0,0],[.3,0],[.46,.2],[.41,.42],[.24,.5],[.35,.64],[.31,.84],[.16,.94],[.1,.95],[.1,1.1]],deco(x,W){eye(x,-W*.1,-W*.76,W*.026);eye(x,W*.1,-W*.76,W*.026);eye(x,0,-W*.35,W*.026);eye(x,0,-W*.22,W*.026);x.save();x.fillStyle='#ff8a1e';x.beginPath();x.moveTo(-W*.01,-W*.73);x.lineTo(W*.17,-W*.67);x.lineTo(-W*.01,-W*.655);x.fill();x.restore()}},
  {id:'cat',name:'Cat',lv:5,drop:.62,round:2,top:.74,r:[[0,.02],[.34,.02],[.48,.24],[.47,.56],[.45,.94],[.4,.95],[.23,.77],[.1,.76],[.1,.98]],deco(x,W){eye(x,-W*.19,-W*.46,W*.042);eye(x,W*.19,-W*.46,W*.042);x.lineWidth=W*.02;x.beginPath();x.moveTo(-W*.035,-W*.36);x.lineTo(W*.035,-W*.36);x.lineTo(0,-W*.325);x.closePath();x.fill();for(const s of[-1,1]){x.moveTo(0,-W*.325);x.quadraticCurveTo(s*W*.03,-W*.26,s*W*.09,-W*.29);for(const k of[0,1]){x.moveTo(s*W*.27,-W*(.35-k*.07));x.lineTo(s*W*.42,-W*(.37-k*.1))}}x.stroke()}},
- {id:'apple',name:'Apple',lv:9,round:3,top:.75,r:[[0,.06],[.16,-.01],[.38,.06],[.5,.36],[.46,.66],[.3,.8],[.13,.73],[.1,.78],[.1,1]],deco(x,W){x.save();x.fillStyle='#5dff3a';x.beginPath();x.moveTo(W*.13,-W*.86);x.quadraticCurveTo(W*.2,-W*1.04,W*.4,-W*1);x.quadraticCurveTo(W*.34,-W*.84,W*.13,-W*.86);x.fill();x.restore();x.lineWidth=W*.03;x.beginPath();x.arc(-W*.27,-W*.46,W*.13,2.8,4.1);x.stroke()}}];
+ {id:'apple',name:'Apple',lv:9,round:3,top:.75,r:[[0,.06],[.16,-.01],[.38,.06],[.5,.36],[.46,.66],[.3,.8],[.13,.73],[.1,.78],[.1,1]],deco(x,W){x.save();x.fillStyle='#5dff3a';x.beginPath();x.moveTo(W*.13,-W*.86);x.quadraticCurveTo(W*.2,-W*1.04,W*.4,-W*1);x.quadraticCurveTo(W*.34,-W*.84,W*.13,-W*.86);x.fill();x.restore()}}];
 const BGEO={};
 function geoBig(id,units){const k=id+units;if(BGEO[k])return BGEO[k];const s=BIGS.find(b=>b.id===id)||BIGS[0];let p=s.r.concat(s.r.slice().reverse().map(q=>[-q[0],q[1]])).filter((q,i,A)=>!i||q[0]!==A[i-1][0]||q[1]!==A[i-1][1]);const H=Math.max(...p.map(q=>q[1]));
   for(let t=0;t<s.round;t++){const n=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(a[1]===H&&b[1]===H){n.push(a,b);continue}
@@ -593,7 +594,7 @@ function geoBig(id,units){const k=id+units;if(BGEO[k])return BGEO[k];const s=BIG
 function drawBig(x,B,o){const W=o.w,wt=o.water||waterById(P.water),cols=o.cols||COL,c=cols[o.c],light=o.light,lw=Math.max(1.8,o.lw||W*.022),vol=o.u.reduce((s,q)=>s+q.v,0),y1=vol?levelFor(B.poly,vol*B.unit):0;
   x.save();x.translate(o.x,o.y);trace(x,B.poly,W);x.save();x.shadowColor=hsl(c,5);x.shadowBlur=14+(o.pulse||0)*16;x.strokeStyle=hsl(c,0,.9);x.lineWidth=lw*2.6;x.lineJoin='round';x.stroke();x.restore();
   x.fillStyle=light?'#dbe4f8':'#0a0d33';x.fill();x.save();trace(x,B.poly,W);x.clip();
-  if(vol){x.save();x.rotate(o.g||0);x.fillStyle=hsl(c,wt.deep?-4:0);x.fillRect(-W*2,-y1*W,W*4,y1*W+W);x.restore();waterFx(x,{seed:7,t:o.t},wt,W,y1);
+  if(vol){x.save();x.rotate(o.g||0);x.fillStyle=hsl(c,wt.deep?-1:0);x.fillRect(-W*2,-y1*W,W*4,y1*W+W);x.restore();waterFx(x,{seed:7,t:o.t},wt,W,y1);
     if(wt.glow){x.globalCompositeOperation='lighter';x.fillStyle=hsl(c,0,.07);x.fillRect(-W,-y1*W,W*2,y1*W);x.globalCompositeOperation='source-over'}}
   x.restore();
   x.save();x.strokeStyle=x.fillStyle='rgba(255,255,255,.8)';x.lineCap='round';x.lineJoin='round';B.s.deco(x,W);x.restore();
@@ -948,14 +949,14 @@ function helpDlg(){
    <p><small>Hard to tell colours apart? Turn on <b>Symbols on the water</b> in Settings. Keys: Tab and Enter, U undo, H hint, M mute, Esc menu.</small></p>
    <div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg;
   $('hp1').append(pic(76,104,[{x:20,u:[0,6,0,6],w:32},{x:57,u:[6,0,6,0],w:32}]),Object.assign(document.createElement('b'),{textContent:'→'}),pic(76,104,[{x:20,u:[0,0,0,0],w:32,cork:1},{x:57,u:[6,6,6,6],w:32,cork:1}]));
-  $('hp2').append(pic(150,126,[{x:104,u:[4,2],w:36,y:116},{x:40,u:[8,6,2],w:36,y:98,a:.62,g:0}]));
+  $('hp2').append(pic(150,126,[{x:104,u:[3,9],w:36,y:116},{x:40,u:[8,6,9],w:36,y:98,a:.62,g:0}]));
   $('hp4').append(bigPic(110,112,'heart',3),bigPic(110,112,'star',7));
-  $('hp3').append(pic(112,104,[{x:20,u:[-1,-1,-1,2],w:32},{x:57,u:[-1,-1,-1,8],w:32},{x:94,u:[-1,-1,4],w:32}]))}
+  $('hp3').append(pic(112,104,[{x:20,u:[-1,-1,-1,2],w:32},{x:57,u:[-1,-1,-1,8],w:32},{x:94,u:[-1,-1,3],w:32}]))}
 function styleDlg(tab){tab=tab||'shape';const T={shape:['Bottles',SHAPES],water:['Water',WATERS],centre:['Centre',[{id:'mix',name:'Surprise me',lv:0},...BIGS]],scene:['Scenes',SCENES]},top=$('dlg').open&&$('dlg').querySelector('.sty')?$('dlg').scrollTop:0;
   openDlg(`<h2>Your style</h2><div class="seg" id="stT">${Object.keys(T).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${T[k][0]}</button>`).join('')}</div><div class="sty">${T[tab][1].map(s=>{const ok=unlocked(s);return `<button data-s="${s.id}" class="${(P[tab]||'mix')===s.id?'on':''}" ${ok?'':'disabled'}><span class="pv"></span>${s.name}${ok?'':`<small>${s.sea?seaE(s.sea)+' '+seaN(s.sea)+' prize':'🔒 '+(s.streak?s.streak+'-day streak':'Level '+s.lv)}</small>`}</button>`}).join('')}</div><div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   $('dlg').scrollTop=top;document.querySelectorAll('.sty button').forEach((b,i)=>{const s=T[tab][1][i],pv=b.querySelector('.pv');
     if(tab==='shape')pv.append(pic(60,112,[{shape:s.id,x:30,u:[6,2,0],w:34}]));
-    else if(tab==='water'){const c=HUES.map((q,k)=>s.f(q,k));pv.append(pic(92,108,[{x:25,u:[7,2,9],w:33,water:s,cols:c,seed:4},{x:66,u:[4,0,6],w:33,water:s,cols:c,seed:9}]))}
+    else if(tab==='water'){const c=HUES.map((q,k)=>s.f(q,k));pv.append(pic(92,108,[{x:25,u:[7,2,9],w:33,water:s,cols:c,seed:4},{x:66,u:[3,0,6],w:33,water:s,cols:c,seed:9}]))}
     else if(tab==='centre')pv.append(bigPic(100,104,s.id));
     else{const c=document.createElement('canvas');paintScene(c,104,70,s.id,[{x:10,y:52,w:84,h:6}],1);c.style.cssText='width:104px;height:70px;border-radius:12px';pv.append(c)}
     b.onclick=()=>{P[tab]=s.id;saveP();setWater();SFX.click();if(tab==='centre'&&S&&S.big&&s.id!=='mix')S.big.shape=s.id;if(S&&!inMenu())layout();else homeUI();styleDlg(tab)}});
@@ -1008,7 +1009,7 @@ function heroLoop(t){hr=0;if(!inMenu())return;const c=$('heroC'),w=c.clientWidth
   const pour=Math.max(0,Math.min(1,(T-1.1)/1)),back=k(2.3,3),away=k(5.4,6.2);const U=(l)=>l.filter(z=>z[1]>.01).map(([c,v])=>({c,h:0,v}));
   let g=x.createRadialGradient(cx,h*.55,0,cx,h*.55,Math.min(w,h)*.52);g.addColorStop(0,'rgba(90,140,255,.35)');g.addColorStop(1,'rgba(90,140,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
   const gp=B*1.42,d=(i,u,o)=>drawBottle(x,GG,Object.assign({x:cx+i*gp,y:by,w:B,u,light,t:t/1000,seed:i+5},o));
-  d(-2,U([[6,4]]).flatMap(()=>[0,1,2,3].map(()=>({c:6,h:0,v:1}))),{cork:1});d(-1,U([[8,1],[4,1],[4,1]]));d(2,U([[2,1],[2,1],[9,1]]));
+  d(-2,U([[6,4]]).flatMap(()=>[0,1,2,3].map(()=>({c:6,h:0,v:1}))),{cork:1});d(-1,U([[8,1],[3,1],[3,1]]));d(2,U([[2,1],[2,1],[9,1]]));
   const a0=pourAngle(GG,4),a1=pourAngle(GG,3),up=k(.3,1.1)*(1-back),v=pour*(1-away),dst=U([[0,1],[0,1],[0,1],[0,v]]),a=-(T<1.1?a0*.985*Math.pow(k(.3,1.1),1.5):T<2.3?a0+(a1-a0)*pour:a1*(1-back));
   const sx=cx+gp,Lx=(sx-GG.mouth*B)*(1-up)+(cx+GG.mouth*B*.4)*up,Ly=(by-GG.H*B)*(1-up)+(by-GG.H*B-B*.22)*up-Math.sin(Math.PI*up)*B*.1,lx=-GG.mouth*B,ly=-GG.H*B,ca=Math.cos(a),sa=Math.sin(a);
   if(pour>0&&pour<1){const y1=by-levelFor(GG.poly,(3+v)*GG.unit)*B,q=B*.09,hd=Math.min(1,pour*9);x.fillStyle=hsl(COL[0],6);x.beginPath();x.moveTo(Lx+q*.4,Ly-q*.2);x.quadraticCurveTo(cx-q*.8,Ly-q*.1,cx-q*.7,Ly+B*.4);x.lineTo(cx-q*.5,Ly+(y1-Ly)*hd);x.lineTo(cx+q*.5,Ly+(y1-Ly)*hd);x.lineTo(cx+q*.6,Ly+B*.45);x.quadraticCurveTo(cx+q*.6,Ly+q*.8,Lx+q*.6,Ly+q*.7);x.fill()}
