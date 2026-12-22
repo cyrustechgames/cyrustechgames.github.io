@@ -207,15 +207,20 @@ body.rm .bod,body.rm .go.pulse{animation:none!important}body.rm .go.pulse{outlin
 .kinds .pi{width:46px;height:56px;object-fit:contain}.kinds>div>span{display:flex;align-items:center;justify-content:center;min-width:64px}.kinds .no{margin:0 -5px;z-index:1;width:20px;height:20px}.pb{width:84px}.rl .pi{width:42px;height:51px}.rl>div{align-items:center}.rl>div>span{min-width:104px;max-width:132px;flex-wrap:wrap}
 .sty .pv{height:78px}.sty .pv img{width:104px}.sty canvas{border-radius:12px;width:112px;height:76px}.crew{display:flex;justify-content:center;margin:2px 0}.crew .pi{width:52px;height:63px}.chp{width:48px;height:58px}
 .cls{display:grid;gap:8px}.cls button{display:flex;align-items:center;gap:10px;text-align:left;border-radius:18px;padding:8px 12px;line-height:1.2}.cls .pi{width:44px;height:54px;flex:none}.cls span{flex:1}.cls b,.cls small{display:block}.cls small{color:var(--mut);font-weight:500;font-size:13px;margin-top:2px}.cls em{font-style:normal;color:var(--acc);font-weight:900}body.light .cls em{color:#8f5d00}
-#gos i{font-style:normal}@media (max-width:430px),(max-height:500px){#gos i{display:none}}@media (max-width:380px){#gos .go,#gos .go:only-child{font-size:16px}#tools{gap:6px;padding-left:8px;padding-right:8px}#hint span{display:none}#gauge{width:62px}#tools button#hint{width:42px;padding:0;justify-content:center}}
+#gos i{font-style:normal}@media (max-width:430px),(max-height:500px){#gos i{display:none}}@media (max-width:380px){#gos .go,#gos .go:only-child{font-size:16px}#tools{gap:6px;padding-left:8px;padding-right:8px}}
+/* every button says what it does: picture on top, word underneath */
+#tools .tb{flex:none;flex-direction:column;justify-content:center;gap:2px;min-width:56px;min-height:52px;padding:0 6px;border-radius:17px;font-size:12px;font-weight:800;line-height:1}#tools .tb svg{width:20px;height:20px}body.big #tools .tb{font-size:13.5px}
+@media (max-width:360px){#tools .tb{min-width:46px;padding:0 3px;font-size:11px}}@media (min-width:700px){#tools .tb{min-width:68px;min-height:58px;font-size:14px}}
+#ghead .ct-back{width:auto!important;padding:0 14px 0 9px!important;gap:4px!important}#ghead .ct-back span{display:inline!important}
+#info>#gauge{flex:none;width:76px;height:26px}
 /* the buttons float over the scenery, so they are solid enough to read on grass, water or sky */
 #ghead .ib,#tools button:not(.acc){background:linear-gradient(180deg,#2c4685,#16265a);border-color:rgba(255,255,255,.3);color:#fff}body.light #ghead .ib,body.light #tools button:not(.acc){background:linear-gradient(180deg,#fff,#e6ecf8);border-color:#fff;color:#121a33}#tools button:disabled{opacity:1;filter:saturate(.5) brightness(.75)}body.light #tools button:disabled{filter:none;color:#9aa6c0}#gauge{background:rgba(8,16,40,.8)}
 #ghead .brand a,#ghead .brand button{background:linear-gradient(180deg,#2c4685,#16265a)!important;border-color:rgba(255,255,255,.3)!important}body.light #ghead .brand a,body.light #ghead .brand button{background:linear-gradient(180deg,#fff,#e6ecf8)!important;border-color:#fff!important}
-#info i{font-style:normal}@media (max-width:699px),(max-height:500px){.ar,.ps .x2{display:none}}@media (max-width:400px){.ps .pi{width:24px;height:29px}.rc{gap:5px;padding:3px 5px}#rules{font-size:13.5px!important}body.big #rules{font-size:15.5px!important}}@media (max-height:600px) and (orientation:portrait){#lkind{display:none!important}#board #info .r{display:flex;gap:8px;align-items:baseline;flex:none}#board #info{padding-bottom:3px}.rh{margin-bottom:3px}.rf{margin-top:4px}#board{padding:5px 8px 6px}}
+#info i{font-style:normal}@media (max-width:699px),(max-height:500px){.ar,.ps .x2{display:none}}@media (max-width:400px){.ps .pi{width:24px;height:29px}.rc{gap:5px;padding:3px 5px}#rules{font-size:13.5px!important}body.big #rules{font-size:15.5px!important}}@media (max-height:600px) and (orientation:portrait){#info:has(#gauge.on) .r small{display:none!important}#lkind{display:none!important}#board #info .r{display:flex;gap:8px;align-items:baseline;flex:none}#board #info{padding-bottom:3px}.rh{margin-bottom:3px}.rf{margin-top:4px}#board{padding:5px 8px 6px}}
 @media (min-width:700px){#gos .go{min-height:56px}#rules{font-size:16px!important}#rules small{font-size:14px!important}.rf{font-size:15px}.ps .pi{width:34px;height:42px}#board{padding:9px 14px 11px}#tools{padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}}
 @media (min-width:1000px) and (min-height:501px){#ghead{max-width:none;padding-left:16px;padding-right:16px}#board{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:50%;translate:-50% 0;width:min(760px,calc(100% - 540px))}@media (max-width:1340px){#ghead .xpbar{display:none}}.rcs.n5:not(.sb){grid-template-columns:repeat(6,1fr)}.rcs.n5:not(.sb) .rc{grid-column:span 2}.rcs.n5:not(.sb) .rc:nth-child(n+4){grid-column:span 3}#tools{gap:10px}}
 @media (max-height:500px) and (orientation:landscape){#ghead{position:fixed;left:max(6px,env(safe-area-inset-left));top:0;width:236px;margin:0;padding:5px 0;gap:6px}#ghead .hr{margin-left:auto}#ghead #xp{display:none!important}#board{position:fixed;left:max(6px,env(safe-area-inset-left));top:50px;width:236px;margin:0;padding:6px 8px;border-radius:16px;max-height:calc(100dvh - 154px);overflow:auto}#board #info{padding-bottom:4px}#board #info b{font-size:14.5px}#board #info small{font-size:11px}#board #info{gap:6px}#lkind,.upto{display:none!important}#info .r{display:flex;gap:6px;align-items:baseline;flex:none!important}#rules{font-size:13px!important}#rules small{font-size:11.500px!important}.rh{font-size:13px;margin-bottom:3px}.rcs{grid-template-columns:1fr!important;gap:3px}.rcs .rc{grid-column:auto!important}.rc{justify-content:flex-start;padding:1px 6px}.ps .pi{width:22px;height:27px}.rf{font-size:12.500px;margin-top:4px}
- #tools{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:7px;width:236px;flex-wrap:wrap;padding:0;gap:6px;justify-content:flex-start}#gos{flex:1 0 100%;order:9;max-width:none}#gos .go{min-height:44px}#tools .ib,#tools button#hint{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#hint span{display:none}#gauge{width:76px;margin-left:auto}
+ #tools{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:7px;width:236px;flex-wrap:wrap;padding:0;gap:6px;justify-content:flex-start}#gos{flex:1 0 100%;order:9;max-width:none}#gos .go{min-height:44px}#tools .tb{flex:1;min-height:44px}#info:has(#gauge.on) .r small{display:none}
  #board.tight{padding:4px 6px}#board.tight #info{padding-bottom:1px}.tight #rules{font-size:12px!important;line-height:1.1}.tight #rules small{font-size:10.5px!important;margin:0}.tight .rh{font-size:12px;margin:0 0 2px}.tight .rh .pi{width:16px;height:19px}.tight .rcs{gap:2px}.tight .rc{padding:0 5px;border-radius:9px}.tight .ps .pi{width:18px;height:22px}.tight .ps .no{width:12px;height:12px}.tight .rf{margin-top:2px;font-size:11.5px}.tight .rf i{margin:0 4px}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
@@ -230,17 +235,16 @@ body.rm .bod,body.rm .go.pulse{animation:none!important}body.rm .go.pulse{outlin
     <button class="ib" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
-<div id="board"><div id="info"><div><b id="lname"></b><small id="lkind"></small></div><span id="clock"></span><div class="r"><b><span id="mv"></span></b><small id="mvt"></small></div></div>
+<div id="board"><div id="info"><div><b id="lname"></b><small id="lkind"></small></div><div id="gauge"></div><span id="clock"></span><div class="r"><b><span id="mv"></span></b><small id="mvt"></small></div></div>
 <button id="rules" aria-label="Who can't be together. Tap for more about the rules"></button></div>
 <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><canvas id="wv" aria-hidden="true"></canvas><div id="act"></div><div id="bub" role="status"></div>
   <div id="paused"><div style="text-align:center"><h2 style="margin:0 0 12px">Paused</h2><button class="acc" id="resume">Resume</button></div></div>
 </div>
 <div id="tools">
-  <button id="undo" class="ib" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button id="restart" class="ib" aria-label="Restart puzzle"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-  <button id="pause" class="ib" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-  <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2z"/></svg><span>Hint</span></button>
-  <div id="gauge"></div>
+  <button id="undo" class="tb" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
+  <button id="restart" class="tb" aria-label="Restart puzzle"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Restart</span></button>
+  <button id="pause" class="tb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button>
+  <button id="hint" class="tb"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2z"/></svg><span>Hint</span></button>
   <div id="gos"></div>
 </div>
 
@@ -961,7 +965,7 @@ function helpDlg(){openDlg(`<h2>How to play</h2><p>Get everyone safely to the ot
    <div><span>${pic('fox')}${NO}${pic('chicken')}</span><p>The board above the river shows <b>who can’t be together</b>, and who keeps the peace. Break a rule and that rule flashes red.</p></div></div>
    <p>Made a mistake? The boat simply comes back and tells you why. <b>You can never get stuck</b>, because every trip can be undone.</p>
    <h3>Kinds of puzzle</h3><div class="kinds">${KINDS.slice(0,8).map((k,i)=>`<div><span>${pic(...k.p)}</span><p><b>${k.name}</b><br>${['Keep hungry friends apart.','Passengers have weights, and the boat can only hold so much.','Foxes may never outnumber the rabbits.','A cub is shy near other mums unless its own mum is there.','One lantern in the dark, and everyone walks at their own speed.','Use the island in the middle as a stepping stone.','Some want to go over, some want to come back.','The whole family, a ranger and a cheeky raccoon.'][i]}</p></div>`).join('')}</div>
-   <h3>Help, always free</h3><p><b>Undo</b> as often as you like. <b>Hint</b> puts the right passengers in the boat. Really stuck? Open the menu and choose <b>Show me how to win</b>.</p>
+   <h3>Help, always free</h3><p><b>Undo</b> as often as you like, or <b>Restart</b> the puzzle. <b>Quit</b> goes to the menu and keeps your place. <b>Hint</b> puts the right passengers in the boat. Really stuck? Open the menu and choose <b>Show me how to win</b>.</p>
    <h3 class="rew">Rewards</h3><p class="rew">Fewer trips earn more stars, and the fewest possible is <b>perfect</b> 👑. Points give XP, and levels unlock new boats and scenery.</p>
    <p><small>Keys: Tab and Enter to choose, or 1 to 9. Arrow keys to cross, U undo, H hint, R rules, M mute, Esc menu.</small></p>
    <div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
@@ -994,15 +998,17 @@ const sameG=o=>S&&!S.over&&!S.demo&&S.hist.length&&!S.sea&&S.mode===o.mode&&(o.m
 function begin(o){if(sameG(o)){beginPlay();return}newGame(o);beginPlay();SFX.small()}
 const playJ=n=>begin({mode:'j',lvl:n}),playD=ds=>begin({mode:'d',ds}),playC=n=>begin({mode:'c',n});
 function playQuick(kind,tier){begin({mode:'q',kind,tier});saveP()}
-function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');hideBub();hud();layout();requestAnimationFrame(()=>{layout();wake()});saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
+/* the shared Back button leaves the puzzle, so on this screen it says so */
+function quitLabel(){const b=document.querySelector('#ghead .ct-back');if(b){b.querySelector('span').textContent='Quit';b.setAttribute('aria-label','Quit to the menu. Your puzzle is saved')}}
+function beginPlay(){quitLabel();$('home').classList.remove('on');$('paused').classList.remove('on');hideBub();hud();layout();requestAnimationFrame(()=>{layout();wake()});saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){clearTimeout(demoT);if(S&&S.demo)S=null;if(S&&!S.over)saveGame();hideBub();$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 let ruleFor='';
 function hud(){if(!S)return;const m=cost(),s=starsNow();$('lname').textContent=lvlName();$('lkind').textContent=S.demo?'Showing the shortest way':S.mode==='c'?CLASS[S.n][0]:kindOf(S.k).name;
   $('mv').textContent=unit(m);$('mvt').innerHTML=S.demo?'':`<span class="rew">${s>1?'★'.repeat(s)+' <i class="upto">up to</i> '+(s===3?goal3():goal2()):'★'}</span>`;
   const rk=S.code+S.t0;if(ruleFor!==S.code){ruleFor=S.code;$('rules').innerHTML=rulePics()}
   $('undo').disabled=!S.hist.length||S.over||S.demo;$('hint').disabled=S.over||S.demo;$('restart').disabled=S.over;$('pause').style.display=PR.timer?'':'none';$('clock').textContent=PR.timer?'⏱ '+fmtT(S.t|0):'';
-  const w=L.mw?loadW():0;$('gauge').innerHTML=L.mw?`<i style="width:${Math.min(100,w/L.mw*100)}%"></i><span>⚖ ${w} / ${L.mw}</span>`:'';$('gauge').style.display=L.mw?'':'none';
-  const ds=dirs(),gw=$('gos'),wd=wideNow(innerWidth,innerHeight),sig=ds.join()+L.bridge+S.at+L.P+wd;if(gw.dataset.sig!==sig){gw.dataset.sig=sig;gw.innerHTML=ds.map(d=>`<button class="acc go" data-d="${d}" aria-label="${L.bridge?'Walk':'Go'} to the ${place(d)}">${L.P===3?cap1(place(d)).replace(' side','<i> side</i>'):'Go'} <span>${wd?(d>S.at?'▶':'◀'):d>S.at?'▲':'▼'}</span></button>`).join('');gw.querySelectorAll('button').forEach(b=>b.onclick=()=>sail(+b.dataset.d))}
+  const w=L.mw?loadW():0;$('gauge').innerHTML=L.mw?`<i style="width:${Math.min(100,w/L.mw*100)}%"></i><span>⚖ ${w} / ${L.mw}</span>`:'';$('gauge').style.display=L.mw?'':'none';$('gauge').classList.toggle('on',!!L.mw);
+  const ds=dirs(),gw=$('gos'),wd=wideNow(innerWidth,innerHeight),sig=ds.join()+L.bridge+S.at+L.P+wd;if(gw.dataset.sig!==sig){gw.dataset.sig=sig;gw.innerHTML=(wd?ds.slice().reverse():ds).map(d=>`<button class="acc go" data-d="${d}" aria-label="${L.bridge?'Walk':'Go'} to the ${place(d)}">${L.P===3?cap1(place(d)).replace(' side','<i> side</i>'):'Go'} <span>${wd?(d>S.at?'▶':'◀'):d>S.at?'▲':'▼'}</span></button>`).join('');gw.querySelectorAll('button').forEach(b=>b.onclick=()=>sail(+b.dataset.d))}
   gw.querySelectorAll('button').forEach(b=>{b.disabled=S.over||S.demo;b.classList.toggle('idle',!S.ab.length)})}
 function homeUI(){headerUI();const n=jNext(),done=Object.keys(P.lv).length,ch=Math.floor((n-1)/PER);
   $('cont').style.display=S&&!S.over&&S.hist.length?'':'none';if(S&&!S.over)$('cont').textContent='Continue: '+lvlName();
