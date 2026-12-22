@@ -314,9 +314,16 @@ function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)
 
 /* ---------- layouts (half-tile units: x, y, layer) ---------- */
 function rect(p,x0,x1,y0,y1,z,ox=0,oy=0){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)p.push([x*2+ox,y*2+oy,z])}
-// Christmas boards (sea), played from the Christmas challenges only
+// seasonal boards (sea), played from the seasonal challenges only
 const rows=(ws,cx,y0,z,p)=>ws.forEach((w,y)=>{if(w)rect(p,cx-w/2,cx+w/2-1,y+y0,y+y0,z)});
 const LAYS={
+  nhat:{name:'Party Hat',lv:999,sea:1,build(){const p=[];rows([2,2,4,4,6,6,8,10],5,0,0,p);rows([2,2,4,4,6,8],5,1,1,p);rows([2,2,4,4],5,3,2,p);rows([2,2],5,4,3,p);return p}},
+  nglass:{name:'Hourglass',lv:999,sea:1,build(){const p=[];rows([8,8,6,4,2,4,6,8,8],4,0,0,p);rows([6,6,4,2,0,2,4,6,6],4,0,1,p);rows([4,4,2,0,0,0,2,4,4],4,0,2,p);rows([2,2,0,0,0,0,0,2,2],4,0,3,p);return p}},
+  nballoon:{name:'Balloon',lv:999,sea:1,build(){const p=[];rows([4,6,8,8,6,4,2,2,2],4,0,0,p);rows([2,4,6,6,4,2],4,0,1,p);rows([4,4,4,2],4,1,2,p);rows([2,2],4,2,3,p);return p}},
+  nrocket:{name:'Rocket',lv:999,sea:1,build(){const p=[];rows([2,4,4,4,6,8,8,4,2],4,0,0,p);rows([2,4,4,4,6,6,2],4,1,1,p);rows([2,2,2,4,4],4,2,2,p);rows([2,2,2],4,3,3,p);return p}},
+  nclock:{name:'Party Clock',lv:999,sea:1,build(){const p=[];rows([4,8,10,10,10,10,8,4],5,0,0,p);rows([2,6,8,8,8,8,6,2],5,0,1,p);rows([2,2,2,6,2],5,1,2,p);rows([2,2,2],5,2,3,p);return p}},
+  ntower:{name:'Clock Tower',lv:999,sea:1,build(){const p=[];rows([2,4,6,6,4,4,4,6,8,10],5,0,0,p);rows([2,4,4,4,4,4,4,6,8],5,1,1,p);rows([2,4,2,2,2,2,4,4],5,2,2,p);rows([2,2,2,2,2,2,2],5,3,3,p);return p}},
+  nburst:{name:'Big Firework',lv:999,sea:1,build(){const p=[];rows([2,6,8,10,12,12,10,8,6,2],6,0,0,p);rows([2,4,6,8,8,6,4,2],6,1,1,p);rows([2,4,6,6,4,2],6,2,2,p);rows([2,4,4,2],6,3,3,p);return p}},
   xtree:{name:'Christmas Tree',lv:999,sea:1,build(){const p=[];rows([2,4,6,4,6,8,6,8,10,2],5,0,0,p);rows([2,4,2,4,6,4,6,8],5,1,1,p);rows([2,0,2,4,2,4,6],5,2,2,p);rows([2,0,2,4],5,5,3,p);return p}},
   xgift:{name:'Big Present',lv:999,sea:1,build(){const p=[];rows([2,6,8,8,8,8,8,8],4,0,0,p);rect(p,3,4,0,7,1);rect(p,0,2,4,4,1);rect(p,5,7,4,4,1);rows([4,2],4,1,2,p);rect(p,3,4,3,5,2);rect(p,3,4,4,4,3);return p}},
   xbell:{name:'Golden Bell',lv:999,sea:1,build(){const p=[];rows([2,4,6,6,6,8,10,10,2],5,0,0,p);rows([2,4,4,4,6,8],5,1,1,p);rows([2,2,4,4,6],5,2,2,p);rows([2,2,4],5,4,3,p);return p}},
@@ -527,7 +534,7 @@ function buildArt(){const set=ARTSETS[PR.art]?PR.art:'classic';ART=[];for(let k=
 
 
 /* ---------- cosmetics, badges, profile ---------- */
-const TILES={xmas:{name:'Candy Cane',lv:999,sea:'xmas',v:['#fffdfb','#fbe9e5','#f3cfc8','#dd8f8a','#df3342','#8d1022']},ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:1,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
+const TILES={newyear:{name:'Party',lv:999,sea:'newyear',v:['#fffcff','#f6e8fb','#e6cdf2','#b98ad6','#f0609f','#6a2aa6']},newyear7:{name:'Midnight gold',lv:999,sea:'newyear7',v:['#fffbe9','#fbeab8','#efcf7c','#c8962e','#2f2a86','#0b082e']},xmas:{name:'Candy Cane',lv:999,sea:'xmas',v:['#fffdfb','#fbe9e5','#f3cfc8','#dd8f8a','#df3342','#8d1022']},ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:1,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
   frost:{name:'Winter Frost',season:'frost',when:'Dec to Feb',v:['#f7fbff','#e3eefa','#cddff2','#9bb8da','#8fb6e6','#3d6aa8']},
   blossom:{name:'Spring Blossom',season:'blossom',when:'Mar to May',v:['#fff8fb','#fbe3ec','#f3cada','#d99ab3','#e07aa3','#9c3d68']},
   lagoon:{name:'Summer Lagoon',season:'lagoon',when:'Jun to Aug',v:['#f7fffd','#ddf3ef','#bfe6df','#86c4ba','#2aa198','#126b64']},
@@ -537,6 +544,7 @@ const TILES={xmas:{name:'Candy Cane',lv:999,sea:'xmas',v:['#fffdfb','#fbe9e5','#
   royal:{name:'Royal',lv:3,v:['#fffcf7','#efe6f6','#ddd0ec','#a993c9','#6a3fb0','#38206a']},
   aurum:{name:'Aurum',lv:6,v:['#fffaf0','#fbecc8','#efcd7e','#b98a2a','#f5b942','#9a6a10']},
   onyx:{name:'Onyx',lv:9,v:['#ffffff','#eceff4','#d5dae3','#9aa3b3','#3a4150','#101318']}};
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(const k in TILES)if(/^newyear/.test(k))delete TILES[k]} // not shown before its first season
 const FELTS={teal:{name:'Midnight Navy',lv:1,v:['#22386e','#15254d','#060b1a']},plum:{name:'Plum',lv:1,v:['#5a3566','#3d2347','#24132b']},
   forest:{name:'Forest',lv:1,v:['#2c5a3c','#1d3d2a','#10261a']},night:{name:'Teal',lv:1,v:['#1d6170','#123f48','#071f26']},
   wine:{name:'Burgundy',lv:1,v:['#6a2436','#4a1726','#260a12']},
@@ -626,7 +634,7 @@ function newGame(lay,diff,daily,jr,code,sea){
   S={lay,diff,code,daily:daily||null,journey:jr||null,sea:sea||null,untimed:!PR.timer,faces,alive:Array(g.n).fill(true),score:0,moves:0,t:0,started:false,won:false,hints:0,shufs:0,combo:0,maxCombo:0};
   hist=[];sel=-1;stuckShown=false;paused=false;busy=false;PR.games++;saveP();
   if(pl!==lay)Z=1;
-  applyLook(sea?'xmas':'');
+  applyLook(seaLook(sea));
   build();after();
 }
 function playJ(i){i=Math.min(JN,i);const j=jOf(i);newGame(j.lay,j.diff,null,i)}
@@ -681,7 +689,7 @@ function pauseUI(){const show=!!(S&&PR.timer&&!S.zen&&S.started&&!S.won);if(!sho
 function setPause(v){paused=v;if(hasCTM())try{v?CTMusic.pause():CTMusic.resume()}catch(e){}if(v)sel=-1;pauseUI();render()}
 function stats(){
   const left=S.alive.filter(Boolean).length;
-  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.sea?' · 🎄':S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;pauseUI();
+  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.sea?' · '+seaE(S.sea):S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;pauseUI();
 }
 function freeTiles(){const r=[];for(let i=0;i<G.n;i++)if(S.alive[i]&&isFree(G,i,S.alive))r.push(i);return r}
 function findPair(){
@@ -850,7 +858,7 @@ function profile(){
   const lv=lvOf(PR.xp),a=lvStart(lv),b=lvStart(lv+1),got=Object.keys(PR.badges).length;
   const best=Object.entries(PR.best).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([k,v])=>{const[l,d]=k.split('.');return'<span>'+LAYS[l].name+' · '+DIFF[d].name+'</span><span>'+v.toLocaleString()+'</span>'}).join('');
   const sw=(set,cur,attr)=>'<div class="grid">'+Object.entries(set).map(([k,v])=>{const open=attr==='tile'?tileOpen(k):v.lv<=lv;
-    const note=v.sea?(open?'Yours to keep':'Christmas prize'):v.season?(PR.kept[k]?'Yours to keep':v.season===seasonNow()?'In season now. Win with it to keep it':'Seasonal, back '+v.when):open?'Unlocked':'Level '+v.lv;
+    const note=v.sea?(open?'Yours to keep':seaN(v.sea)+' prize'):v.season?(PR.kept[k]?'Yours to keep':v.season===seasonNow()?'In season now. Win with it to keep it':'Seasonal, back '+v.when):open?'Unlocked':'Level '+v.lv;
     return'<button class="opt'+(k===cur?' on':'')+'" data-'+attr+'="'+k+'"'+(open?'':' disabled')+'><b><span class="sw" style="background:linear-gradient(135deg,'+v.v[1]+' 50%,'+(v.v[4]||v.v[1])+' 50%)"></span>'+v.name+'</b><small>'+note+'</small></button>'}).join('')+'</div>';
   const p=dialog((RW()?'':'<h2>Styles</h2>')+(RW()?'<h2>Level '+lv+'</h2>':'')+(RW()?'<div class="lvbar"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div><p class="small">'+PR.xp.toLocaleString()+' XP · '+(b-PR.xp)+' to level '+(lv+1)+'</p>'+
     '<div class="rows"><span>Games won</span><span>'+PR.wins+'</span><span>Daily streak</span><span>'+liveStreak()+' (best '+PR.bestStreak+')</span>'+best+'</div>'+
@@ -897,7 +905,7 @@ window.addEventListener('storage',e=>{if(e.key===PFK){loadPF();applyPrefs();if(!
 
 /* seasonal tile sets: open during their season; a win in season keeps the set for good */
 const seasonNow=()=>['frost','frost','blossom','blossom','blossom','lagoon','lagoon','lagoon','ember','ember','ember','frost'][new Date().getMonth()];
-const tileOpen=k=>{const v=TILES[k];if(!v)return false;if(v.sea)return!!(window.CTSeason&&CTSeason.owns('mahjong',v.sea));if(v.season)return v.season===seasonNow()||!!(PR.kept&&PR.kept[k]);return v.lv<=lvOf(PR.xp)};
+const tileOpen=k=>{const v=TILES[k];if(!v)return false;if(v.sea)return seaHas('mahjong',v.sea);if(v.season)return v.season===seasonNow()||!!(PR.kept&&PR.kept[k]);return v.lv<=lvOf(PR.xp)};
 /* calm generative music: slow warm pads with an occasional soft bell, off by default */
 let MT=null,MBUS=null,mStep=0;
 const CH=[[0,7,11,16],[-3,4,7,14],[-7,0,4,11],[-5,2,7,14]];
@@ -1058,7 +1066,15 @@ loadP();loadPF();buildArt();applyLook();muteUI();
 new ResizeObserver(layout).observe(board);
 /* site hub Back button: hub.js shows Back while a game is on screen and calls menu() */
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'mahjong',home:'#home',after:'.htitle',packs:{xmas:{
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'mahjong',home:'#home',after:'.htitle',packs:{newyear:{puzzles:[['nhat','easy'],['nglass','easy'],['nballoon','easy'],['nrocket','normal'],['nclock','normal'],['ntower','normal'],['nburst','hard']].map(([l,d])=>({n:LAYS[l].name,d:LAYS[l].build().length+' tiles, '+DIFF[d].name+'. Clear the whole board',go(k){newGame(l,d,null,null,null,k)}})),
+  prize:{n:'Party tiles',k:'tile set',pv:'<svg viewBox="0 0 90 90">'+[[10,16,'福'],[44,10,'春']].map(([x,y,t])=>'<g transform="translate('+x+' '+y+')"><rect x="-5" y="5" width="36" height="52" rx="6" fill="#6a2aa6"/><rect x="-3" y="3" width="36" height="52" rx="6" fill="#f0609f"/><rect width="36" height="52" rx="6" fill="#fffcff"/><rect x="2" y="2" width="32" height="48" rx="4" fill="none" stroke="#e6cdf2"/><text x="18" y="36" text-anchor="middle" font-size="26" font-weight="700" fill="#c0357f">'+t+'</text></g>').join('')+'</svg>',use(){PR.tiles='newyear';saveP();applyLook();if(!$('home').hidden)home()}},
+  grand:{n:'Midnight gold tiles',k:'tile set',pv:'<svg viewBox="0 0 90 90"><rect width="90" height="90" rx="14" fill="#1b1660"/>'+[[10,16,'福'],[44,10,'春']].map(([x,y,t])=>'<g transform="translate('+x+' '+y+')"><rect x="-5" y="5" width="36" height="52" rx="6" fill="#0b082e"/><rect x="-3" y="3" width="36" height="52" rx="6" fill="#e0a93a"/><rect width="36" height="52" rx="6" fill="#fffbe9"/><rect x="2" y="2" width="32" height="48" rx="4" fill="none" stroke="#efcf7c"/><text x="18" y="36" text-anchor="middle" font-size="26" font-weight="700" fill="#2f2a86">'+t+'</text></g>').join('')+'</svg>',use(){PR.tiles='newyear7';saveP();applyLook();if(!$('home').hidden)home()}}},xmas:{
   puzzles:[['xtree','easy'],['xgift','easy'],['xbell','normal']].map(([l,d])=>({n:LAYS[l].name,d:LAYS[l].build().length+' tiles, '+DIFF[d].name+'. Clear the whole board',go(k){newGame(l,d,null,null,null,k)}})),
   prize:{n:'Candy Cane tiles',k:'tile set',pv:'<svg viewBox="0 0 90 90"><defs><pattern id="c" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><rect width="6" height="12" fill="#df3342"/></pattern></defs>'+[[10,16,'中'],[44,10,'發']].map(([x,y,t])=>'<g transform="translate('+x+' '+y+')"><rect x="-5" y="5" width="36" height="52" rx="6" fill="#8d1022"/><rect x="-3" y="3" width="36" height="52" rx="6" fill="url(#c)"/><rect width="36" height="52" rx="6" fill="#fffdfb"/><rect x="2" y="2" width="32" height="48" rx="4" fill="none" stroke="#f3cfc8"/><text x="18" y="36" text-anchor="middle" font-size="26" font-weight="700" fill="'+(t==='中'?'#c8202f':'#17804e')+'">'+t+'</text></g>').join('')+'</svg>',
     use(){PR.tiles='xmas';saveP();applyLook();if(!$('home').hidden)home()}}}}});

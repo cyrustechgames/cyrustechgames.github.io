@@ -470,6 +470,8 @@ const BOARDS=[
 const DISCS=[
  {id:'xmas',name:'Star & snowflake',sea:'xmas',why:'Christmas prize',b:{g:['#e8505c','#8d1022','#3d040d'],e:'#26020a',mk:'star'},w:{g:['#ffffff','#eef5ff','#b9cbe4'],e:'#8297b8',mk:'flake'}},
  {id:'classic',name:'Classic',b:{g:['#6a6a72','#1f1f25','#050507'],e:'#000'},w:{g:['#ffffff','#efede6','#bcb7aa'],e:'#8a8578'}},
+ {id:'newyear',name:'Star & moon',sea:'newyear',why:'New Year prize',b:{g:['#a57ae8','#54249f','#1d0850'],e:'#0f0330',mk:'star'},w:{g:['#ffffff','#fff3fb','#dcbcd6'],e:'#a57f9f',mk:'moon'}},
+ {id:'newyear7',name:'Fireworks',sea:'newyear7',why:'New Year special prize',b:{g:['#5b59c0','#1d1b60','#05041a'],e:'#02010c',mk:'burst'},w:{g:['#fffbe0','#f9d978','#c08d2c'],e:'#7f5510',mk:'burstn'}},
  {id:'navygold',name:'Navy & gold',b:{g:['#6d8ad6','#1c3270','#09122e'],e:'#050b1f'},w:{g:['#fff4c2','#f5b942','#a86e0e'],e:'#6e4504'}},
  {id:'ruby',name:'Ruby & pearl',b:{g:['#ff8d9c','#bf1f3b','#560614'],e:'#33020b'},w:{g:['#ffffff','#f4ede6','#cdbfb2'],e:'#958676'}},
  {id:'jade',name:'Jade & ivory',b:{g:['#93e6be','#1e8a5b','#0a3824'],e:'#052016'},w:{g:['#fffdf3','#f1e7c9','#c4b383'],e:'#8c7b4e'}},
@@ -478,9 +480,10 @@ const DISCS=[
  {id:'sapphire',name:'Sapphire & amber',b:{g:['#9cc0ff','#2456c9','#0a1a4a'],e:'#050f2e'},w:{g:['#ffe6a8','#f0a020','#7e4a00'],e:'#4e2d00'},lv:7},
  {id:'neon',name:'Neon',b:{g:['#ff8cf2','#b01ad0','#3a0552'],e:'#22023a'},w:{g:['#b2fdff','#18c8e0','#04505e'],e:'#023540'},lv:10},
  {id:'galaxy',name:'Galaxy',b:{g:['#b09bff','#3b1f8a','#090420'],e:'#05020f'},w:{g:['#fffbe0','#ffd36a','#9c640c'],e:'#5e3a04'},lv:15,stars:1}];
-const unlocked=x=>x.sea?!!(window.CTSeason&&CTSeason.owns('reversi','xmas')):x.badge?!!P.badges[x.badge]:!x.lv||lvInfo(P.xp).l>=x.lv;
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=DISCS.length;i--;)if(/^newyear/.test(DISCS[i].sea||DISCS[i][2]))DISCS.splice(i,1)} // not shown before its first season
+const unlocked=x=>x.sea?seaHas('reversi',x.sea):x.badge?!!P.badges[x.badge]:!x.lv||lvInfo(P.xp).l>=x.lv;
 const curBoard=()=>{const b=BOARDS.find(x=>x.id===P.board);return b&&unlocked(b)?b:BOARDS[0]};
-const curDiscs=()=>{if(G&&G.sea&&!isHome())return DISCS[0];const b=DISCS.find(x=>x.id===P.discs);return b&&unlocked(b)?b:DISCS[1]};
+const curDiscs=()=>{if(G&&G.sea&&!isHome())return DISCS.find(x=>x.id===seaLook(G.sea))||DISCS[0];const b=DISCS.find(x=>x.id===P.discs);return b&&unlocked(b)?b:DISCS[1]};
 function rngF(seed){return E.mkRng(seed)}
 function makeSurface(bd,w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const g=c.getContext('2d'),r=rngF(hashStr(bd.id));
   const gr=g.createLinearGradient(0,0,c.width,c.height);gr.addColorStop(0,bd.base[0]);gr.addColorStop(1,bd.base[1]);g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
@@ -495,6 +498,8 @@ function seaMark(g,x,y,r,k){g.save();g.lineCap='round';g.lineJoin='round';g.tran
   if(k==='flake'){g.strokeStyle='rgba(86,140,205,.8)';g.lineWidth=r*.09;for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-r*.66);g.moveTo(-r*.17,-r*.58);g.lineTo(0,-r*.4);g.lineTo(r*.17,-r*.58);g.stroke();g.rotate(Math.PI/3)}}
   else if(k==='holly'){for(const s of [-1,1]){g.save();g.translate(0,r*.12);g.rotate(s*1.02);g.beginPath();g.moveTo(0,0);[[.24,-.16],[.13,-.3],[.27,-.44],[.12,-.56],[0,-.78],[-.12,-.56],[-.27,-.44],[-.13,-.3],[-.24,-.16]].forEach(q=>g.lineTo(q[0]*r,q[1]*r));g.closePath();const h=g.createLinearGradient(-r*.2,0,r*.2,0);h.addColorStop(0,'#5fdc98');h.addColorStop(1,'#1e8f55');g.fillStyle=h;g.fill();g.strokeStyle='rgba(5,45,25,.8)';g.lineWidth=r*.04;g.stroke();g.beginPath();g.moveTo(0,-r*.08);g.lineTo(0,-r*.62);g.stroke();g.restore()}
     for(const q of [[-.13,.16],[.13,.16],[0,.36]]){g.beginPath();g.arc(q[0]*r,q[1]*r,r*.13,0,7);g.fillStyle='#ff4a4a';g.fill();g.beginPath();g.arc(q[0]*r-r*.04,q[1]*r-r*.04,r*.04,0,7);g.fillStyle='#fff';g.fill()}}
+  else if(k==='moon'){g.beginPath();g.arc(0,0,r*.56,-1.95,1.2,true);g.arc(r*.3,-r*.12,r*.5,1.75,-2.35,false);g.closePath();const h=g.createLinearGradient(0,-r*.5,0,r*.5);h.addColorStop(0,'#8f63f5');h.addColorStop(1,'#4a2399');g.fillStyle=h;g.fill();for(const q of [[.26,-.2,.09],[.42,.12,.07],[.12,.1,.06]]){g.beginPath();g.arc(q[0]*r,q[1]*r,q[2]*r,0,7);g.fillStyle='#f0489a';g.fill()}}
+  else if(k==='burst'||k==='burstn'){const A=k==='burst'?['#fff0b0','#ffc83d']:['#c0357f','#4a35c0'];for(let i=0;i<12;i++){const q=i%2?.42:.66;g.strokeStyle=A[i%2];g.lineWidth=r*.085;g.beginPath();g.moveTo(0,-r*.15);g.lineTo(0,-r*q);g.stroke();g.beginPath();g.arc(0,-r*(q+.03),r*.055,0,7);g.fillStyle=k==='burst'?'#fff':'#c0357f';g.fill();g.rotate(Math.PI/6)}g.beginPath();g.arc(0,0,r*.09,0,7);g.fillStyle=A[0];g.fill()}
   else{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=(i%2?.28:.64)*r;g[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}g.closePath();const h=g.createLinearGradient(0,-r*.6,0,r*.6);h.addColorStop(0,'#fff0b0');h.addColorStop(1,'#e09a1c');g.fillStyle=h;g.fill();g.strokeStyle='rgba(90,50,0,.6)';g.lineWidth=r*.04;g.stroke()}
   g.restore()}
 function makeDisc(ds,col,r){const key=ds.id+col+Math.round(r*10);if(sprC[key])return sprC[key];const d=col===1?ds.b:ds.w,dpr=LAY.dpr||Math.min(3,devicePixelRatio||1),half=Math.ceil(r*1.4),c=document.createElement('canvas');c.width=c.height=half*2*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const cx=half,cy=half-r*.06;
@@ -738,7 +743,7 @@ function rematch(){if(!G||G.mode!=='game')return showHome();const o=P.opts;newGa
 /* ---------------- puzzles ---------------- */
 const PLV=['Beginner','Easy','Medium','Hard'],PXP=[15,25,40,60];
 // new positions for the seasonal challenges [board, winning square]; each has one winning move
-const SEAP=[["o.xxxxxxo.xxxxxooxxxooooxxxooxoooxoooxoxooxxxoo.ooooooo.oo.xxxxx",58],["xoooooooxxxxxoxoxxxxoxxoxxxoooxoxxxxooooxxxoooooooo.oo..oo.xoo..",62],["xx.....xxxxxo.xxxxxooxxx.xoxooxxxoxxooxxooxooxoxoooooooxxooooxxx",24],["oooo...xxxoo..xx.xoxoxo.oxooxoooxxoxoxooxxxoxoooxxxxxooooooooooo",16],["xoooo.xooxooooo..xooooxx.xoxoxoo.x.oxxoooxoxxxoo.oxooxxooxooo.xx",61],["xooooxxxxooxxxoxoooooooooooooxoo.xooxox.x.xxxxx..xxxxx..x..ooxxx",32],["oox....oxooxooo.xoxoxoox.ooxoooxooxoxxoxoooxxxoxoooox.xxxo.o.x.x",24]].map((z,i)=>({id:'x'+i,lv:[0,1,1,2,2,3,3][i],g:z[0],s:z[1],no:i+1}));
+const SEAP=[["o.xxxxxxo.xxxxxooxxxooooxxxooxoooxoooxoxooxxxoo.ooooooo.oo.xxxxx",58],["xoooooooxxxxxoxoxxxxoxxoxxxoooxoxxxxooooxxxoooooooo.oo..oo.xoo..",62],["xx.....xxxxxo.xxxxxooxxx.xoxooxxxoxxooxxooxooxoxoooooooxxooooxxx",24],["oooo...xxxoo..xx.xoxoxo.oxooxoooxxoxoxooxxxoxoooxxxxxooooooooooo",16],["xoooo.xooxooooo..xooooxx.xoxoxoo.x.oxxoooxoxxxoo.oxooxxooxooo.xx",61],["xooooxxxxooxxxoxoooooooooooooxoo.xooxox.x.xxxxx..xxxxx..x..ooxxx",32],["oox....oxooxooo.xoxoxoox.ooxoooxooxoxxoxoooxxxoxoooox.xxxo.o.x.x",24],["x.oooxooxxoooxooxxxxooooxxxxoooooxxoxoooooxoxooooox.x.ooo.xxx.ox",1],["ox.ooooo.xxoxoo.oooxxooxooxoxooxoxoooooxooxxxxxxoxxx.x.xxxxxxx.x",8],["ooox.o.xooxxo.oxoxxxoooxxoxxoxoxxooxooxxxoxooxxxxoooxx.xxoxxx..x",6]].map((z,i)=>({id:'x'+i,lv:[0,1,1,2,2,3,3,0,1,1][i],g:z[0],s:z[1],no:i+1}));
 const PZ=[];PUZ.forEach((arr,lv)=>arr.forEach((z,i)=>PZ.push({id:lv+'-'+i,lv,g:z[0],s:z[1]})));PZ.forEach((z,i)=>z.no=i+1);
 const solvedN=()=>Object.keys(P.puz).length;
 const empN=z=>[...z.g].filter(c=>c==='.').length;
@@ -794,7 +799,7 @@ async function lessonMove(p){const L=LESSONS[G.li],before=Int8Array.from(G.b),go
   if(L.counts){G.replyCount={};for(const q of G.legal)G.replyCount[q]=replies(G.g,G.b,q)}G.busy=false;G.msg='';lpanelUI();barsUI();toolsUI();dirty=true}
 function lpanelUI(){const lp=$('lpanel');if(!G||G.mode==='game'){lp.classList.remove('on');return}lp.classList.add('on');
   if(G.mode==='lesson'){const L=LESSONS[G.li];$('lt').innerHTML=`<span class="pill">${G.li+1}/${LESSONS.length}</span>${L.t}`;$('ltx').textContent=L.x;$('lgoal').textContent=G.msg||L.goal}
-  else{const z=G.z;$('lt').innerHTML=G.sea?`<span class="pill">🎄 Christmas</span>Puzzle ${z.no}`:G.daily?`<span class="pill">Daily</span>Daily puzzle`:`<span class="pill">${PLV[z.lv]}</span>Puzzle ${z.no}`;
+  else{const z=G.z;$('lt').innerHTML=G.sea?`<span class="pill">${seaE(G.sea)} ${seaN(G.sea)}</span>Puzzle ${+G.sea.split(':')[1]+1}`:G.daily?`<span class="pill">Daily</span>Daily puzzle`:`<span class="pill">${PLV[z.lv]}</span>Puzzle ${z.no}`;
     $('ltx').textContent=`You are Black. ${empN(z)} squares left. Find the move that wins, then play it out against perfect defence.`;
     $('lgoal').textContent=G.msg||(P.puz[z.id]?'Solved before: '+'★'.repeat(P.puz[z.id]):'')}layoutCheck()}
 /* ---------------- dialogs ---------------- */
@@ -895,7 +900,15 @@ $('playD').onclick=()=>{ac();puzStart(dailyIdx(),true)};
 $('bStyles').onclick=()=>stylesDlg('b');$('bStats').onclick=statsDlg;$('bBadges').onclick=badgesDlg;$('bHelp').onclick=helpDlg;$('bSet').onclick=settingsDlg;
 $('menu').onclick=showHome;$('mute').onclick=$('hmute').onclick=toggleMute;$('music').onclick=$('hmusic').onclick=toggleMusic;$('xp').onclick=$('hxp').onclick=statsDlg;
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'reversi',home:'#home',after:'.tag',packs:{xmas:{
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'reversi',home:'#home',after:'.tag',packs:{newyear:{puzzles:[['Five to go',7],['Last dance',8],['Turning tables',9],['Half past ten',3],['Quarter to twelve',4],['Final minute',5],['Midnight flip',6]].map(([n,q])=>({n,d:'You are Black. '+empN(SEAP[q])+' squares left. Find the move that wins',go(k){closeDlg();sprC={};puzStart(q,false,null,k)}})),
+  prize:{n:'Star & moon discs',k:'disc set',pv(el){const o=LAY.dpr;LAY.dpr=2;const d=document.createElement('div'),D0=DISCS.find(x=>x.id==='newyear');d.style.cssText='display:flex;width:100%';[1,2].forEach(c=>{const m=makeDisc(D0,c,31).cv;m.style.width='50%';d.appendChild(m)});LAY.dpr=o;el.appendChild(d)},use(){P.discs='newyear';saveP();sprC={};dirty=true;if(G)barsUI();heroUI()}},
+  grand:{n:'Firework discs',k:'disc set',pv(el){const o=LAY.dpr;LAY.dpr=2;const d=document.createElement('div'),D0=DISCS.find(x=>x.id==='newyear7');d.style.cssText='display:flex;width:100%';[1,2].forEach(c=>{const m=makeDisc(D0,c,31).cv;m.style.width='50%';d.appendChild(m)});LAY.dpr=o;el.appendChild(d)},use(){P.discs='newyear7';saveP();sprC={};dirty=true;if(G)barsUI();heroUI()}}},xmas:{
   puzzles:['Five gold rings','Six more sleeps','Seven swans'].map((n,i)=>({n,d:'You are Black. '+empN(SEAP[i])+' squares left. Find the move that wins',go(k){closeDlg();sprC={};puzStart(i,false,null,k)}})),
   prize:{n:'Star & snowflake discs',k:'disc set',pv(el){const o=LAY.dpr;LAY.dpr=2;const d=document.createElement('div');d.style.cssText='display:flex;width:100%';[1,2].forEach(c=>{const m=makeDisc(DISCS[0],c,31).cv;m.style.width='50%';d.appendChild(m)});LAY.dpr=o;el.appendChild(d)},
     use(){P.discs='xmas';saveP();sprC={};dirty=true;if(G)barsUI();heroUI()}}}}});

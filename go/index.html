@@ -530,6 +530,8 @@ const BOARDS=[
 const STONES=[
  {id:'xmas',name:'Holly & snow',sea:'xmas',why:'Christmas prize',b:{g:['#4a6a58','#16382a','#07180f','#020805'],spec:.45,mk:'holly'},w:{g:['#ffffff','#f6faff','#dfe9f6','#aebfd6'],spec:.5,mk:'flake'}},
  {id:'classic',name:'Slate & shell',b:{g:['#707070','#2e2e2e','#0d0d0d','#040404'],spec:.38},w:{g:['#ffffff','#f7f4ec','#e6e1d4','#bcb5a4'],spec:.5,stripes:1}},
+ {id:'newyear',name:'Star & moon',sea:'newyear',why:'New Year prize',b:{g:['#7a56c9','#38187f','#170645','#080220'],spec:.5,mk:'star'},w:{g:['#ffffff','#fff7fd','#f3dff0','#c9abc6'],spec:.5,mk:'moon'}},
+ {id:'newyear7',name:'Fireworks',sea:'newyear7',why:'New Year special prize',b:{g:['#4a48a8','#16144f','#060522','#010008'],spec:.5,mk:'burst'},w:{g:['#fffdf0','#fff0c2','#f0cf7c','#b58a35'],spec:.55,mk:'burstn'}},
  {id:'yunzi',name:'Yunzi',b:{g:['#58664f','#242d22','#0c110b','#050705'],spec:.2,rim:'rgba(130,180,110,.45)'},w:{g:['#fffbee','#f5ebd2','#e6d8b3','#c7b68a'],spec:.22}},
  {id:'glass',name:'Glass',b:{g:['#5d74ad','#1b2753','#070c20','#02040b'],spec:.9},w:{g:['#ffffff','#eef5fc','#cfdff0','#97aecb'],spec:.9}},
  {id:'ceramic',name:'Ceramic',b:{g:['#7d7d88','#2b2b34','#0e0e14','#000000'],spec:.65},w:{g:['#ffffff','#fbf8f1','#ece6d8','#c4bca9'],spec:.7}},
@@ -538,9 +540,10 @@ const STONES=[
  {id:'obsid',name:'Obsidian & gold',lv:7,b:{g:['#6e5390','#2b1b42','#0e0818','#040208'],spec:.6},w:{g:['#fff7d2','#ffe08a','#f0b23c','#a06a0c'],spec:.7}},
  {id:'ruby',name:'Ruby & pearl',lv:10,b:{g:['#e4566f','#8c1631','#4a0716','#1e0207'],spec:.7},w:{g:['#ffffff','#f7f1fb','#e6dcef','#bdb0cf'],spec:.6,pearl:1}},
  {id:'galaxy',name:'Galaxy & moon',lv:15,b:{g:['#6f52c4','#25155c','#0b0628','#03020c'],spec:.5,stars:1},w:{g:['#ffffff','#eef6ff','#cfe2f5','#92b2d4'],spec:.5,craters:1}}];
-const unlocked=it=>it.sea?!!(window.CTSeason&&CTSeason.owns('go','xmas')):it.badge?!!P.badges[it.badge]:!it.lv||lvInfo(P.xp).l>=it.lv;
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=STONES.length;i--;)if(/^newyear/.test(STONES[i].sea||STONES[i][2]))STONES.splice(i,1)} // not shown before its first season
+const unlocked=it=>it.sea?seaHas('go',it.sea):it.badge?!!P.badges[it.badge]:!it.lv||lvInfo(P.xp).l>=it.lv;
 const curBoard=()=>{const b=BOARDS.find(x=>x.id===P.board);return b&&unlocked(b)?b:BOARDS[0]};
-const curStones=()=>{if(G&&G.sea&&!$('home').classList.contains('on'))return STONES[0];const s=STONES.find(x=>x.id===P.stones);return s&&unlocked(s)?s:STONES[1]};
+const curStones=()=>{if(G&&G.sea&&!$('home').classList.contains('on'))return STONES.find(x=>x.id===seaLook(G.sea))||STONES[0];const s=STONES.find(x=>x.id===P.stones);return s&&unlocked(s)?s:STONES[1]};
 
 function hex2rgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function rgba(h,a){if(h.startsWith('rgba'))return h;return'rgba('+hex2rgb(h).join(',')+','+a+')'}
@@ -575,6 +578,8 @@ function seaMark(g,x,y,r,k){g.save();g.lineCap='round';g.lineJoin='round';g.tran
   if(k==='flake'){g.strokeStyle='rgba(86,140,205,.8)';g.lineWidth=r*.09;for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-r*.66);g.moveTo(-r*.17,-r*.58);g.lineTo(0,-r*.4);g.lineTo(r*.17,-r*.58);g.stroke();g.rotate(Math.PI/3)}}
   else if(k==='holly'){for(const s of [-1,1]){g.save();g.translate(0,r*.12);g.rotate(s*1.02);g.beginPath();g.moveTo(0,0);[[.24,-.16],[.13,-.3],[.27,-.44],[.12,-.56],[0,-.78],[-.12,-.56],[-.27,-.44],[-.13,-.3],[-.24,-.16]].forEach(q=>g.lineTo(q[0]*r,q[1]*r));g.closePath();const h=g.createLinearGradient(-r*.2,0,r*.2,0);h.addColorStop(0,'#5fdc98');h.addColorStop(1,'#1e8f55');g.fillStyle=h;g.fill();g.strokeStyle='rgba(5,45,25,.8)';g.lineWidth=r*.04;g.stroke();g.beginPath();g.moveTo(0,-r*.08);g.lineTo(0,-r*.62);g.stroke();g.restore()}
     for(const q of [[-.13,.16],[.13,.16],[0,.36]]){g.beginPath();g.arc(q[0]*r,q[1]*r,r*.13,0,7);g.fillStyle='#ff4a4a';g.fill();g.beginPath();g.arc(q[0]*r-r*.04,q[1]*r-r*.04,r*.04,0,7);g.fillStyle='#fff';g.fill()}}
+  else if(k==='moon'){g.beginPath();g.arc(0,0,r*.56,-1.95,1.2,true);g.arc(r*.3,-r*.12,r*.5,1.75,-2.35,false);g.closePath();const h=g.createLinearGradient(0,-r*.5,0,r*.5);h.addColorStop(0,'#8f63f5');h.addColorStop(1,'#4a2399');g.fillStyle=h;g.fill();for(const q of [[.26,-.2,.09],[.42,.12,.07],[.12,.1,.06]]){g.beginPath();g.arc(q[0]*r,q[1]*r,q[2]*r,0,7);g.fillStyle='#f0489a';g.fill()}}
+  else if(k==='burst'||k==='burstn'){const A=k==='burst'?['#fff0b0','#ffc83d']:['#c0357f','#4a35c0'];for(let i=0;i<12;i++){const q=i%2?.42:.66;g.strokeStyle=A[i%2];g.lineWidth=r*.085;g.beginPath();g.moveTo(0,-r*.15);g.lineTo(0,-r*q);g.stroke();g.beginPath();g.arc(0,-r*(q+.03),r*.055,0,7);g.fillStyle=k==='burst'?'#fff':'#c0357f';g.fill();g.rotate(Math.PI/6)}g.beginPath();g.arc(0,0,r*.09,0,7);g.fillStyle=A[0];g.fill()}
   else{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=(i%2?.28:.64)*r;g[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}g.closePath();const h=g.createLinearGradient(0,-r*.6,0,r*.6);h.addColorStop(0,'#fff0b0');h.addColorStop(1,'#e09a1c');g.fillStyle=h;g.fill();g.strokeStyle='rgba(90,50,0,.6)';g.lineWidth=r*.04;g.stroke()}
   g.restore()}
 function makeStone(set,col,r,dpr,variant){
@@ -908,7 +913,7 @@ function giveBadge(id){if(P.badges[id])return;P.badges[id]=today();saveP();const
 const PLV=['Beginner','Easy','Escape','Medium','Hard'],PXP=[15,25,30,40,60];
 const lvlOf=z=>z.k==='esc'?2:z.d>=4?4:z.d===1?0:z.d===2?1:3;
 // new positions for the seasonal challenges; each has one capturing move
-const SEAP=[{"k":"cap","g":".....................o..........xxo.....ooxo.....x..oo...xxoxxo...oxoox......xxx.","t":59,"d":1,"s":50},{"k":"cap","g":".............................o......xo........xoo......o.x.x.......xo....x..xo...","t":68,"d":2,"s":69},{"k":"cap","g":".....................o....x.......o....o.ooxo....xxxxo...x...x.....oox.......x...","t":44,"d":2,"s":35},{"k":"cap","g":".............................x.o......xo.o.o..o...x.o.....oxx......xoo....x.xx...","t":68,"d":2,"s":70},{"k":"cap","g":".........xo.x........xo.o..oox..xo...ox.......x..x........o......................","t":27,"d":3,"s":19},{"k":"cap","g":"...o......oxox.....oxo......xxxxo....oxoo....x.o.xxo.....xo.......x..............","t":3,"d":3,"s":2},{"k":"cap","g":".o.xx....ooxx.....xo.o.o.....xxoo....oox.......xx................................","t":37,"d":4,"s":28}].map((z,i)=>Object.assign({id:'x'+i,lv:z.d<3?z.d-1:3,no:i+1},z));
+const SEAP=[{"k":"cap","g":".....................o..........xxo.....ooxo.....x..oo...xxoxxo...oxoox......xxx.","t":59,"d":1,"s":50},{"k":"cap","g":".............................o......xo........xoo......o.x.x.......xo....x..xo...","t":68,"d":2,"s":69},{"k":"cap","g":".....................o....x.......o....o.ooxo....xxxxo...x...x.....oox.......x...","t":44,"d":2,"s":35},{"k":"cap","g":".............................x.o......xo.o.o..o...x.o.....oxx......xoo....x.xx...","t":68,"d":2,"s":70},{"k":"cap","g":".........xo.x........xo.o..oox..xo...ox.......x..x........o......................","t":27,"d":3,"s":19},{"k":"cap","g":"...o......oxox.....oxo......xxxxo....oxoo....x.o.xxo.....xo.......x..............","t":3,"d":3,"s":2},{"k":"cap","g":".o.xx....ooxx.....xo.o.o.....xxoo....oox.......xx................................","t":37,"d":4,"s":28},{"k":"cap","g":"...o..oxo......oxo...xxooxo....xoox.....x...........xx...........................","t":8,"d":1,"s":35},{"k":"cap","g":"........................x.o.....x.xo...o.ox.x....xooxx...o..x.........o..........","t":26,"d":2,"s":17},{"k":"cap","g":".........x........o.xx.o...ooxo.....oxxox....ox.xox....oo......xx.......o.x......","t":18,"d":2,"s":54}].map((z,i)=>Object.assign({id:'x'+i,lv:z.d<3?z.d-1:3,no:i+1},z));
 const PZ=PUZ.map((z,i)=>Object.assign({id:i},z)).sort((a,b)=>lvlOf(a)-lvlOf(b)||a.id-b.id);
 PZ.forEach((z,i)=>{z.no=i+1;z.lv=lvlOf(z)});
 const solvedN=()=>Object.keys(P.puz).length;
@@ -965,7 +970,7 @@ function lessonMove(p){const L=LESSONS[G.li],b=G.b,capd=playAnim(p,1);b.turn=1;l
 function lessonNext(){if(G.li<LESSONS.length-1)lessonStart(G.li+1);else{showHome();toast('All lessons done. Time to play!')}}
 function lpanelUI(){if(!G)return;
   if(G.mode==='lesson'){const L=LESSONS[G.li];$('lt').innerHTML=`<span class="pill">${G.li+1}/${LESSONS.length}</span>${L.t}`;$('ltx').textContent=L.x;$('lgoal').textContent=G.msg||L.goal}
-  else if(G.mode==='puz'){const z=G.z;$('lt').innerHTML=G.sea?`<span class="pill">🎄 Christmas</span>Puzzle ${z.no}`:G.daily?`<span class="pill">Daily</span>Daily puzzle`:`<span class="pill">${PLV[z.lv]}</span>Puzzle ${z.no}`;
+  else if(G.mode==='puz'){const z=G.z;$('lt').innerHTML=G.sea?`<span class="pill">${seaE(G.sea)} ${seaN(G.sea)}</span>Puzzle ${+G.sea.split(':')[1]+1}`:G.daily?`<span class="pill">Daily</span>Daily puzzle`:`<span class="pill">${PLV[z.lv]}</span>Puzzle ${z.no}`;
     $('ltx').textContent=z.k==='cap'?`Black to play. Capture the stones marked with a red triangle${z.d>1?', however White tries to escape':''}.`:'Black to play. The marked black stones are in danger. Find the one move that saves them.';
     $('lgoal').textContent=G.msg||(P.puz[z.id]?'Solved before: '+'★'.repeat(P.puz[z.id]):'')}layoutCheck()}
 
@@ -1078,7 +1083,15 @@ const _rd=resultDlg;resultDlg=function(r,o){_rd(r,o);const d=document.querySelec
 applyPrefs();xpUI();heroUI();homeUI();$('home').classList.add('on');requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.mode==='game')saveGame()});
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'go',home:'#home',after:'.tag',packs:{xmas:{
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'go',home:'#home',after:'.tag',packs:{newyear:{puzzles:[['Party crasher',7],['Catch the streamer',8],['Corner table',9],['Surrounded',3],['Follow the star',4],['Long way round',5],['Midnight net',6]].map(([n,q])=>({n,d:'Black to play. Capture the marked stones'+(SEAP[q].d>1?' in '+SEAP[q].d+' moves':''),go(k){closeDlg();sprC={};puzStart(q,false,null,k)}})),
+  prize:{n:'Star & moon stones',k:'stone set',pv(el){const d=document.createElement('div');d.style.cssText='display:flex;width:100%';const S0=STONES.find(x=>x.id==='newyear');[1,2].forEach(c=>{const m=makeStone(S0,c,30,2,1).cv;m.style.width='50%';d.appendChild(m)});el.appendChild(d)},use(){P.stones='newyear';saveP();sprC={};dirty=true;if(G)barsUI();heroUI()}},
+  grand:{n:'Firework stones',k:'stone set',pv(el){const d=document.createElement('div');d.style.cssText='display:flex;width:100%';const S0=STONES.find(x=>x.id==='newyear7');[1,2].forEach(c=>{const m=makeStone(S0,c,30,2,1).cv;m.style.width='50%';d.appendChild(m)});el.appendChild(d)},use(){P.stones='newyear7';saveP();sprC={};dirty=true;if(G)barsUI();heroUI()}}},xmas:{
   puzzles:['Holly corner','Snowed in','Round up the reindeer'].map((n,i)=>({n,d:'Black to play. Capture the marked stones'+(SEAP[i].d>1?' in '+SEAP[i].d+' moves':''),go(k){closeDlg();sprC={};puzStart(i,false,null,k)}})),
   prize:{n:'Holly & snow stones',k:'stone set',pv(el){const d=document.createElement('div');d.style.cssText='display:flex;width:100%';[1,2].forEach(c=>{const m=makeStone(STONES[0],c,30,2,1).cv;m.style.width='50%';d.appendChild(m)});el.appendChild(d)},
     use(){P.stones='xmas';saveP();sprC={};dirty=true;if(G)barsUI();heroUI()}}}}});

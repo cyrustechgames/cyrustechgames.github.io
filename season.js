@@ -4,7 +4,8 @@
    - "cyrustech.season.v1" = {done:{game:{xmas26:[1,0,1]}}, own:{game:{xmas:1}}}
    A game opts in at the end of its script:
      CTSeason.game({id, home:'#home', after:'.tag', packs:{xmas:{puzzles:[{n,d,go(key)}], prize:{n,k,pv,use}}}})
-   and calls CTSeason.win(key) when that challenge is finished. CTSeason.owns(id,'xmas') unlocks the prize. */
+   and calls CTSeason.win(key) when that challenge is finished. CTSeason.owns(id,'xmas') unlocks the prize.
+   A full pack has 7 puzzles and two prizes: prize (after 3, owned as 'newyear') and grand (after all 7, owned as 'newyear7'). */
 (function () {
   if (window.CTSeason) return;
   var PK = 'cyrustech.prefs.v1', SK = 'cyrustech.season.v1', D = document;
@@ -14,14 +15,20 @@
 
   /* When each season runs, as [first day, last day], both included. Add a line per season. */
   var SEASONS = {
-    xmas: { name: 'Christmas', title: 'Christmas challenges', ends: '26 December', back: 'next Christmas',
-      runs: function (y) { return [y * 10000 + (y === 2026 ? 1222 : 1211), y * 10000 + 1226]; } }
+    xmas: { name: 'Christmas', title: 'Christmas challenges', ends: '26 December', emoji: '🎄', hello: 'Christmas is here',
+      gifts: 'like new card backs, boards and pieces', per: 3, prizes: 1,
+      runs: function (y) { return [y * 10000 + (y === 2026 ? 1222 : 1211), y * 10000 + 1226]; } },
+    // runs over the turn of the year, so y is the year it starts in and the tag is the new year
+    newyear: { name: 'New Year', title: 'New Year challenges', ends: '3 January', emoji: '🎆', hello: 'Happy New Year', tag: function (y) { return y + 1; },
+      gifts: 'like firework card backs, boards and pieces', per: 7, prizes: 2,
+      runs: function (y) { return [y * 10000 + 1227, (y + 1) * 10000 + 103]; } }
   };
   function current() {
     var d = new Date(), t = ymd(d), y = d.getFullYear(), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     var force = local && (location.search.match(/[?&]season=(\w+)/) || [])[1];
     if (force === 'none') return null;
-    for (var id in SEASONS) { var r = SEASONS[id].runs(y); if (force ? force === id : t >= r[0] && t <= r[1]) return { id: id, yr: id + String(y).slice(2), s: SEASONS[id] }; }
+    for (var id in SEASONS) for (var b = 0; b < 2; b++) { var s = SEASONS[id], r = s.runs(y - b);
+      if (force ? force === id : t >= r[0] && t <= r[1]) return { id: id, yr: id + String(s.tag ? s.tag(y - b) : y - b).slice(2), s: s }; }
     return null;
   }
   var NOW = current();
@@ -61,12 +68,36 @@
     o += '<path d="M0 152Q220 126 480 154T960 146T1200 150V200H0Z" fill="' + near + '"/>';
     return enc('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200">' + o + '</svg>');
   }
+  /* New Year: fireworks, falling confetti, a lit city and bunting */
+  function rays(x, y, R, c, n, seed) { var s = seed || 7, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, o = '<circle cx="' + x + '" cy="' + y + '" r="' + (R * .9).toFixed(1) + '" fill="' + c + '" opacity=".1"/><g stroke="' + c + '" stroke-linecap="round" fill="none">', tip = '';
+    for (var i = 0; i < n; i++) { var a = (i + r() * .4) * 2 * Math.PI / n, q = R * (.78 + r() * .24), X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q + R * .1, f = function (v) { return v.toFixed(1); };
+      o += '<path d="M' + f(x + Math.cos(a) * R * .22) + ' ' + f(y + Math.sin(a) * R * .22) + 'Q' + f(x + Math.cos(a) * R * .65) + ' ' + f(y + Math.sin(a) * R * .62) + ' ' + f(X) + ' ' + f(Y) + '" stroke-width="' + f(Math.max(.8, R / 34)) + '" opacity=".8"/>';
+      tip += '<circle cx="' + f(X) + '" cy="' + f(Y) + '" r="' + f(Math.max(1, R / 24)) + '" fill="#fff" opacity=".95"/><circle cx="' + f(x + Math.cos(a + .2) * R * .5) + '" cy="' + f(y + Math.sin(a + .2) * R * .5) + '" r="' + f(R / 40 + .4) + '" fill="' + c + '"/>'; }
+    return o + '</g>' + tip; }
+  function confetti(size, n, big, seed) { var s = seed, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, o = '', C = ['#ffd24a', '#ff6fae', '#5fd0ff', '#b48cff', '#7ff0b8', '#ffffff'];
+    for (var i = 0; i < n; i++) { var x = (r() * (size - 20) + 10).toFixed(1), y = (r() * (size - 20) + 10).toFixed(1), c = C[i % 6], a = Math.round(r() * 180), k = big * (.7 + r() * .6);
+      o += '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')" opacity="' + (.45 + r() * .5).toFixed(2) + '">' + (i % 4 === 3 ? '<circle r="' + (k * .42).toFixed(1) + '" fill="' + c + '"/>' : i % 4 === 2 ? '<path d="M' + (-k) + ' 0q' + k / 2 + ' ' + (-k) + ' ' + k + ' 0t' + k + ' 0" fill="none" stroke="' + c + '" stroke-width="' + (k * .3).toFixed(1) + '"/>' : '<rect x="' + (-k / 2).toFixed(1) + '" y="' + (-k / 4).toFixed(1) + '" width="' + k.toFixed(1) + '" height="' + (k / 2).toFixed(1) + '" rx="1" fill="' + c + '"/>') + '</g>'; }
+    return enc('<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '">' + o + '</svg>'); }
+  function bunting() { var C = ['#ffd24a', '#ff6fae', '#5fd0ff', '#b48cff', '#7ff0b8'], o = '<path d="M0 2Q75 26 150 2M150 2Q225 26 300 2" fill="none" stroke="#d9b45a" stroke-width="2"/>';
+    for (var i = 0; i < 10; i++) { var x = 15 + i * 30, u = (x % 150) / 150, y = 2 + 48 * u * (1 - u), k = C[i % 5], a = (u - .5) * -18;
+      o += '<g transform="translate(' + x + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')"><path d="M-9 0H9L0 19Z" fill="' + k + '"/><path d="M-9 0H0V19Z" fill="#fff" opacity=".28"/><circle cy="6" r="2.2" fill="#fff" opacity=".85"/></g>'; }
+    return enc('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="38">' + o + '</svg>'); }
+  function city(lt) { var o = '', s = 77, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    [[lt ? '#cdd3f2' : '#241f5c', 40, 90, .25], [lt ? '#b3bce8' : '#191546', 24, 70, .6]].forEach(function (L, k) { for (var x = 0; x < 1200;) { var w = 38 + Math.round(r() * 44), h = L[1] + r() * L[2] + (k ? 0 : 30); if (x + w > 1200) w = 1200 - x;
+        o += '<path d="M' + x + ' 200V' + (200 - h).toFixed(0) + (r() < .3 ? 'L' + (x + w / 2) + ' ' + (200 - h - 16).toFixed(0) + 'L' + (x + w) + ' ' + (200 - h).toFixed(0) : 'H' + (x + w)) + 'V200Z" fill="' + L[0] + '"/>';
+        for (var yy = 200 - h + 9; yy < 192; yy += 12) for (var xx = x + 7; xx < x + w - 8; xx += 11) if (r() < L[3] * .6) o += '<rect x="' + xx + '" y="' + yy.toFixed(0) + '" width="5" height="6" rx="1" fill="' + (r() < .8 ? '#ffd98a' : '#9fd6ff') + '" opacity="' + (lt ? .95 : .85) + '"/>';
+        x += w + (k ? 6 : 0); } });
+    // the clock tower, a minute to twelve
+    o += '<path d="M572 200V74L600 30 628 74V200Z" fill="' + (lt ? '#97a2dc' : '#2c2570') + '"/><path d="M572 74 600 30 628 74Z" fill="' + (lt ? '#7d89cf' : '#3b3290') + '"/><circle cx="600" cy="98" r="20" fill="#fff6d8" stroke="#e0a93a" stroke-width="3"/><path d="M600 98V84M600 98 597 83" stroke="#23205a" stroke-width="2.6" stroke-linecap="round"/><circle cx="600" cy="98" r="2" fill="#23205a"/>';
+    return enc('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200">' + o + '</svg>'); }
+  function works(lt) { return enc('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><g opacity="' + (lt ? .55 : .8) + '">' + rays(110, 130, 74, '#ffc83d', 18, 3) + rays(530, 110, 88, lt ? '#e04f98' : '#ff6fae', 20, 5) + rays(610, 330, 46, '#a982ff', 14, 12) + rays(30, 330, 42, lt ? '#2fb87e' : '#7ff0b8', 14, 21) + '</g></svg>'); }
   var art = {};
   function css() {
-    var lt = light(), k = lt ? 'l' : 'd';
+    var lt = light(), ny = NOW && NOW.id === 'newyear', k = (ny ? 'n' : '') + (lt ? 'l' : 'd');
+    if (ny && !art[k]) art[k] = [confetti(260, 9, 11, 11), confetti(180, 9, 7, 29), city(lt), bunting(), works(lt)];
     if (!art[k]) { var c = lt ? '#7d9bd1' : '#ffffff'; art[k] = [flakes(260, 9, 1.6, 3.2, c, 11), flakes(180, 11, .8, 1.7, c, 29), hills(lt)]; }
-    art.g = art.g || garland();
-    var a = art[k];
+    if (!ny) art.g = art.g || garland();
+    var a = art[k], g = ny ? a[3] : art.g, T = ny ? (lt ? ['rgba(120,90,230,.18)', 'rgba(240,120,180,.16)'] : ['rgba(118,70,230,.42)', 'rgba(214,60,140,.3)']) : null;
     return '.cts-sc{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;place-self:stretch!important;overflow:hidden;pointer-events:none;z-index:-1;contain:strict}' +
       '.cts-sc.home{background:' + (lt ? 'radial-gradient(70% 45% at 0 0,rgba(214,48,49,.16),transparent 70%),radial-gradient(80% 50% at 100% 100%,rgba(30,140,90,.2),transparent 70%)' : 'radial-gradient(75% 50% at 0 0,rgba(196,30,48,.34),transparent 70%),radial-gradient(85% 55% at 100% 70%,rgba(20,130,82,.34),transparent 72%)') + '}' +
       '.cts-sc.play{background:' + (lt ? 'radial-gradient(70% 40% at 0 0,rgba(214,48,49,.1),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(30,140,90,.12),transparent 70%)' : 'radial-gradient(75% 45% at 0 0,rgba(196,30,48,.24),transparent 70%),radial-gradient(85% 50% at 100% 100%,rgba(20,130,82,.26),transparent 72%)') + '}' +
@@ -74,8 +105,9 @@
       '.cts-sc .cts-a{top:-260px;bottom:0;background:' + a[0] + ';animation:ctsF1 19s linear infinite;will-change:transform;opacity:.8}' +
       '.cts-sc .cts-b{top:-180px;bottom:0;background:' + a[1] + ';animation:ctsF2 23s linear infinite;will-change:transform;opacity:.6}' +
       '.cts-sc.play .cts-a{opacity:.55}.cts-sc.play .cts-b{opacity:.45}' +
-      '.cts-sc .cts-g{top:env(safe-area-inset-top);height:38px;background:' + art.g + ' 50% 0/300px 38px repeat-x}' +
-      '.cts-sc .cts-h{bottom:0;height:min(200px,24vh);background:' + a[2] + ' 50% 100%/auto 100% repeat-x;opacity:' + (lt ? .9 : .5) + '}' +
+      (ny ? '.cts-sc.home{background:' + a[4] + ' 50% 0/max(640px,70vw) auto no-repeat,radial-gradient(75% 50% at 0 0,' + T[0] + ',transparent 70%),radial-gradient(85% 55% at 100% 70%,' + T[1] + ',transparent 72%)}.cts-sc.play{background:radial-gradient(75% 45% at 0 0,' + T[0] + ',transparent 70%),radial-gradient(85% 50% at 100% 100%,' + T[1] + ',transparent 72%)}' : '') +
+      '.cts-sc .cts-g{top:env(safe-area-inset-top);height:38px;background:' + g + ' 50% 0/300px 38px repeat-x}' +
+      '.cts-sc .cts-h{bottom:0;height:min(200px,24vh);background:' + a[2] + ' 50% 100%/auto 100% repeat-x;opacity:' + (lt ? .9 : ny ? .75 : .5) + '}' +
       '.cts-on a.ct-home,.cts-on button.ct-back{-webkit-backdrop-filter:blur(7px) saturate(.7);backdrop-filter:blur(7px) saturate(.7)}' +
       '.cts-calm .cts-sc .cts-a,.cts-calm .cts-sc .cts-b{animation:none}' +
       '@keyframes ctsF1{to{transform:translateY(260px)}}@keyframes ctsF2{to{transform:translateY(180px)}}';
@@ -99,17 +131,22 @@
     '<circle cx="45" cy="12" r="15" fill="url(#h)"/><path d="m45 2 3 6.5 7 .8-5.2 4.8 1.4 7L45 17.6l-6.2 3.5 1.4-7L35 9.3l7-.8z" fill="#ffd95e" stroke="#c98a12" stroke-width=".8"/></svg>';
   var CAP = '<svg class="cap" viewBox="0 0 600 26" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0H600V9Q588 20 574 11Q556 26 536 12Q520 18 506 10Q486 25 462 11Q444 17 430 10Q404 28 380 11Q362 17 348 10Q326 23 304 11Q286 18 270 10Q246 27 222 11Q204 16 190 10Q168 24 146 11Q128 18 112 10Q90 26 66 11Q50 17 36 10Q18 22 0 11Z" fill="#fff"/><path d="M0 9Q18 20 36 8M66 9Q90 24 112 8M146 9Q168 22 190 8M222 9Q246 25 270 8M304 9Q326 21 348 8M380 9Q404 26 430 8M462 9Q486 23 506 8M536 10Q556 24 574 9" fill="none" stroke="#b9cdf0" stroke-width="2"/></svg>';
   var GIFT = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#a3121f"/></linearGradient><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#d9962a"/></linearGradient></defs><rect x="9" y="28" width="46" height="30" rx="4" fill="url(#a)"/><rect x="6" y="20" width="52" height="12" rx="3" fill="url(#a)" stroke="rgba(0,0,0,.2)"/><path d="M28 20h8v38h-8z" fill="url(#b)"/><path d="M32 20C22 2 8 12 20 20ZM32 20C42 2 56 12 44 20Z" fill="none" stroke="url(#b)" stroke-width="5" stroke-linejoin="round"/></svg>';
+  // New Year icon: a gold clock striking twelve in front of a firework
+  var CLOCK = '<svg viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".45" stop-color="#f5b942"/><stop offset="1" stop-color="#a5650c"/></linearGradient><radialGradient id="r" cx=".4" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9bd"/></radialGradient></defs>' + rays(45, 34, 33, '#ff8fc4', 14, 4) + rays(20, 26, 17, '#7fd8ff', 10, 6) + rays(72, 22, 16, '#ffe27a', 10, 8) +
+    '<ellipse cx="45" cy="95" rx="28" ry="4" fill="rgba(0,0,0,.28)"/><path d="m27 88-5 7M63 88l5 7" stroke="#a5650c" stroke-width="5" stroke-linecap="round"/><circle cx="29" cy="36" r="8" fill="url(#t)" stroke="#8a5208" stroke-width=".8"/><circle cx="61" cy="36" r="8" fill="url(#t)" stroke="#8a5208" stroke-width=".8"/><circle cx="45" cy="63" r="30" fill="url(#t)" stroke="#8a5208" stroke-width="1"/><circle cx="45" cy="63" r="23.500" fill="url(#r)" stroke="#a5650c" stroke-width="1"/><g stroke="#3a2a6a" stroke-linecap="round"><path d="M45 42.500v4M45 79.500v4M24.500 63h4M61.500 63h4" stroke-width="2.400"/><path d="M45 63V48" stroke-width="3.200"/><path d="m45 63-1.500-18" stroke-width="1.800"/></g><circle cx="45" cy="63" r="2.800" fill="#c0357f"/></svg>';
+  var FLAGS = '<svg class="cap" viewBox="0 0 600 26" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 1Q60 9 120 1T240 1T360 1T480 1T600 1" fill="none" stroke="#f5d489" stroke-width="2"/>' + Array.from({ length: 30 }, function (_, i) { var x = 10 + i * 20, y = 1 + 4 * Math.abs(Math.sin(x / 120 * Math.PI)); return '<path d="M' + (x - 7) + ' ' + y.toFixed(1) + 'h14l-7 15z" fill="' + ['#ffd24a', '#ff6fae', '#5fd0ff', '#b48cff', '#7ff0b8'][i % 5] + '"/><path d="M' + (x - 7) + ' ' + y.toFixed(1) + 'h7v15z" fill="#fff" opacity=".3"/>'; }).join('') + '</svg>';
+  var ICON = function () { return NOW && NOW.id === 'newyear' ? CLOCK : TREE; }, TRIM = function () { return NOW && NOW.id === 'newyear' ? FLAGS : CAP; };
   var CSS = ':host{all:initial;display:block;font-family:Outfit,system-ui,-apple-system,sans-serif}*{box-sizing:border-box}button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}' +
-    '.card{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:22px 14px 12px 12px;border-radius:20px;overflow:hidden;text-align:left;color:#fff;font-size:calc(15px*var(--z,1));background:radial-gradient(60% 120% at 100% 0,rgba(255,215,120,.28),transparent 60%),linear-gradient(120deg,#8f1420,#b3222c 42%,#0f5a3a);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,224,138,.65),inset 0 -14px 24px rgba(0,0,0,.22);transition:transform .12s}.card:active{transform:scale(.985)}' +
+    '.card{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:22px 14px 12px 12px;border-radius:20px;overflow:hidden;text-align:left;color:#fff;font-size:calc(15px*var(--z,1));background:radial-gradient(60% 120% at 100% 0,rgba(255,215,120,.28),transparent 60%),linear-gradient(120deg,var(--s1,#8f1420),var(--s2,#b3222c) 42%,var(--s3,#0f5a3a));box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,224,138,.65),inset 0 -14px 24px rgba(0,0,0,.22);transition:transform .12s}.card:active{transform:scale(.985)}' +
     '.cap{position:absolute;left:0;right:0;top:0;width:100%;height:20px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.card>.tr{flex:none;width:58px;height:64px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}.tr svg{width:100%;height:100%;display:block}.tx{flex:1;min-width:0;line-height:1.25}.tx b{display:block;font-size:1.2em;font-weight:800;letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.35)}.tx span{display:block;opacity:.95;margin-top:2px}' +
     '.dots,.tx .dots{display:flex;gap:6px;margin-top:7px}.dots i{width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.dots i.on{background:radial-gradient(circle at 35% 30%,#fff6cf,#f5b942 55%,#a8660c);box-shadow:0 0 8px rgba(255,214,102,.8)}.go{flex:none;padding:10px 16px;border-radius:99px;font-weight:800;color:#3a1603;background:linear-gradient(180deg,#fff1b8,#f5b942);box-shadow:0 3px 0 #a8660c}';
   var DCSS = 'dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:0;border-radius:24px;color:var(--ink);background:var(--bg);font-size:calc(16px*var(--z,1));line-height:1.4;box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(245,185,66,.55)}dialog::backdrop{background:rgba(3,8,20,.72)}dialog[open]{animation:pop .28s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:scale(.92);opacity:0}}' +
-    '.top{position:relative;padding:32px 20px 14px;color:#fff;text-align:center;background:radial-gradient(70% 120% at 50% 0,rgba(255,215,120,.3),transparent 65%),linear-gradient(120deg,#8f1420,#b3222c 45%,#0f5a3a)}.top .tr{width:84px;height:92px;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}h2{margin:6px 0 2px;font-size:1.5em;line-height:1.15;font-weight:800}.top p{margin:0;opacity:.95}.in{padding:14px 16px 18px}' +
-    '.pz{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 9px;padding:11px 12px;border-radius:16px;text-align:left;color:var(--ink);background:var(--row);box-shadow:inset 0 0 0 1px var(--line)}.pz b{display:block;font-weight:800}.pz span{display:block;color:var(--mut);font-size:.9em}.pz .n{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:800;color:#fff;background:radial-gradient(circle at 35% 28%,#ff9c90,#d62839 50%,#7d0d18)}.pz.ok .n{background:radial-gradient(circle at 35% 28%,#a9f0c6,#1fa063 50%,#0a5232)}.pz .m{flex:1;min-width:0}.pz em{flex:none;font-style:normal;font-weight:800;color:var(--acc)}' +
+    '.top{position:relative;padding:32px 20px 14px;color:#fff;text-align:center;background:radial-gradient(70% 120% at 50% 0,rgba(255,215,120,.3),transparent 65%),linear-gradient(120deg,var(--s1,#8f1420),var(--s2,#b3222c) 45%,var(--s3,#0f5a3a))}.top .tr{width:84px;height:92px;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}h2{margin:6px 0 2px;font-size:1.5em;line-height:1.15;font-weight:800}.top p{margin:0;opacity:.95}.in{padding:14px 16px 18px}' +
+    '.pz{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 9px;padding:11px 12px;border-radius:16px;text-align:left;color:var(--ink);background:var(--row);box-shadow:inset 0 0 0 1px var(--line)}.pz b{display:block;font-weight:800}.pz span{display:block;color:var(--mut);font-size:.9em}.pz .n{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:800;color:#fff;background:radial-gradient(circle at 35% 28%,var(--n1,#ff9c90),var(--n2,#d62839) 50%,var(--n3,#7d0d18))}.pz.ok .n{background:radial-gradient(circle at 35% 28%,#a9f0c6,#1fa063 50%,#0a5232)}.pz .m{flex:1;min-width:0}.pz em{flex:none;font-style:normal;font-weight:800;color:var(--acc)}' +
     '.prize{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(245,185,66,.22),rgba(245,185,66,.06));box-shadow:inset 0 0 0 1.5px rgba(245,185,66,.6)}.pv{flex:none;width:84px;height:84px;display:grid;place-items:center;border-radius:14px;overflow:hidden}.pv>*{max-width:100%;max-height:100%}.prize b{display:block;font-weight:800}.prize span{display:block;color:var(--mut);font-size:.92em}' +
     '.big{margin:4px auto 10px;width:150px;height:150px}.c{text-align:center}.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}.act button,.use{min-height:46px;padding:10px 20px;border-radius:99px;font-weight:800;color:var(--ink);background:var(--row);box-shadow:inset 0 0 0 1.5px var(--line)}.act .p,.use{color:#3a1603;background:linear-gradient(180deg,#fff1b8,#f5b942);box-shadow:0 3px 0 #a8660c}.use{margin-top:7px;min-height:40px;padding:7px 16px}' +
     '.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:10px;padding:10px 4px;background:none;color:var(--ink);text-align:left;font-weight:600}.sw i{flex:none;position:relative;width:50px;height:29px;border-radius:99px;background:rgba(128,140,170,.5)}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .2s}.sw[aria-checked=true] i{background:#1fa063}.sw[aria-checked=true] i::after{transform:translateX(21px)}.x{position:absolute;top:22px;right:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.28);font-size:20px;font-weight:700}';
-  function vars(e) { var lt = light(); e.style.cssText = 'display:block;--z:' + (big() ? 1.2 : 1) + ';' + (lt ? '--bg:#fbfcff;--ink:#17213f;--mut:#4a5578;--row:#eef2fb;--line:rgba(18,26,51,.16);--acc:#8a5a00' : '--bg:#111d3d;--ink:#f6f2ea;--mut:#b8c3dc;--row:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--acc:#ffd36b'); }
+  function vars(e) { var lt = light(); e.style.cssText = 'display:block;--z:' + (big() ? 1.2 : 1) + ';' + (NOW && NOW.id === 'newyear' ? '--s1:#2a1a78;--s2:#5a2aa6;--s3:#a82e78;--n1:#ff9fd0;--n2:#c0357f;--n3:#4a1a86;' : '') + (lt ? '--bg:#fbfcff;--ink:#17213f;--mut:#4a5578;--row:#eef2fb;--line:rgba(18,26,51,.16);--acc:#8a5a00' : '--bg:#111d3d;--ink:#f6f2ea;--mut:#b8c3dc;--row:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--acc:#ffd36b'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function host(html, cssText) { var h = D.createElement('div'); vars(h); h.className = 'cts-host'; h.attachShadow({ mode: 'open' }).innerHTML = '<style>' + CSS + (cssText || '') + '</style>' + html; return h; }
   function putPreview(el, p) { if (!el) return; var v = p.pv; try { if (typeof v === 'function') { var r = v(el); if (typeof r === 'string') el.innerHTML = r; } else el.innerHTML = v || GIFT; } catch (e) { el.innerHTML = GIFT; } if (!el.firstChild) el.innerHTML = GIFT; }
@@ -130,39 +167,40 @@
   function start(i) { var p = pack(); if (!p) return; closeD(); var key = NOW.yr + ':' + i; try { p.puzzles[i].go(key, i); } catch (e) { console.error(e); } }
   function nextOpen() { var p = pack(), d = doneOf(G.id); for (var i = 0; i < p.puzzles.length; i++) if (!d[i]) return i; return -1; }
   function openEvent() {
-    var p = pack(); if (!p) return; var d = doneOf(G.id), n = count(G.id), t = p.puzzles.length, own = owns(G.id, NOW.id);
-    var h = '<div class="top">' + CAP + '<div class="tr">' + TREE + '</div><h2>' + esc(NOW.s.title) + '</h2><p>' + n + ' of ' + t + ' done · until ' + NOW.s.ends + '</p><button class="x" aria-label="Close">✕</button></div><div class="in">' +
+    var p = pack(); if (!p) return; var d = doneOf(G.id), n = count(G.id), t = p.puzzles.length, Q = prizes(p, NOW.id);
+    var h = '<div class="top">' + TRIM() + '<div class="tr">' + ICON() + '</div><h2>' + esc(NOW.s.title) + '</h2><p>' + n + ' of ' + t + ' done · until ' + NOW.s.ends + '</p><button class="x" aria-label="Close">✕</button></div><div class="in">' +
       p.puzzles.map(function (z, i) { return '<button class="pz ' + (d[i] ? 'ok' : '') + '" data-i="' + i + '"><span class="n" style="color:#fff;font-size:1em;display:grid">' + (d[i] ? '✓' : i + 1) + '</span><span class="m" style="color:inherit;font-size:1em"><b>' + esc(z.n) + '</b><span>' + esc(z.d) + '</span></span><em>' + (d[i] ? 'Again' : 'Play') + '</em></button>'; }).join('') +
-      '<div class="prize"><div class="pv"></div><div><b>' + esc(p.prize.n) + '</b><span>' + (own ? 'Yours to keep, for good.' : 'Finish all ' + t + ' to win this ' + esc(p.prize.k) + '. You keep it for good.') + '</span>' + (own ? '<button class="use">Use it</button>' : '') + '</div></div>' +
+      Q.map(function (q) { var own = owns(G.id, q.own); return '<div class="prize"><div class="pv"></div><div><b>' + esc(q.p.n) + '</b><span>' + (own ? 'Yours to keep, for good.' : 'Finish ' + (q.at === t ? 'all ' + t : 'any ' + q.at) + ' to win this ' + esc(q.p.k) + '. You keep it for good.') + '</span>' + (own ? '<button class="use">Use it</button>' : '') + '</div></div>'; }).join('') +
       '<button class="sw" role="switch" aria-checked="' + lookOn() + '"><span>' + esc(NOW.s.name) + ' decorations in all games</span><i></i></button></div>';
     dlg(h, function (r, close) {
-      r.querySelector('.x').onclick = close; putPreview(r.querySelector('.pv'), p.prize);
+      r.querySelector('.x').onclick = close; r.querySelectorAll('.prize').forEach(function (e, i) { putPreview(e.querySelector('.pv'), Q[i].p); var u = e.querySelector('.use'); if (u) u.onclick = function () { useIt(Q[i]); r.querySelectorAll('.use').forEach(function (x) { x.textContent = 'Use it'; }); u.textContent = 'In use ✓'; }; });
       r.querySelectorAll('.pz').forEach(function (b) { b.onclick = function () { start(+b.dataset.i); }; });
-      var u = r.querySelector('.use'); if (u) u.onclick = function () { usePrize(); u.textContent = 'In use ✓'; };
       var s = r.querySelector('.sw'); s.onclick = function () { setLook(!lookOn()); s.setAttribute('aria-checked', lookOn()); };
     });
   }
-  function usePrize() { var p = pack(); try { p.prize.use(); } catch (e) { console.error(e); } }
+  /* the prizes of a pack: [{p, at, own}] = prize, how many challenges it takes, name it is owned under */
+  function prizes(P, sid) { return P.grand ? [{ p: P.prize, at: 3, own: sid }, { p: P.grand, at: P.puzzles.length, own: sid + '7' }] : [{ p: P.prize, at: P.puzzles.length, own: sid }]; }
+  function useIt(q) { try { q.p.use(); } catch (e) { console.error(e); } }
   /* A challenge was finished. key is what go() was given, e.g. "xmas26:1". */
   function win(key, wait) {
     if (!G || typeof key !== 'string') return; var m = key.match(/^([a-z]+)(\d+):(\d+)$/); if (!m || !G.packs[m[1]]) return;
     var sid = m[1], yr = m[1] + m[2], i = +m[3], P = G.packs[sid], s = rd(SK), first;
     s.done = s.done || {}; s.done[G.id] = s.done[G.id] || {}; var a = s.done[G.id][yr] = s.done[G.id][yr] || []; first = !a[i]; for (var q = 0; q < P.puzzles.length; q++) a[q] = a[q] ? 1 : 0; a[i] = 1;
-    var all = a.filter(Boolean).length >= P.puzzles.length, won = all && !((s.own || {})[G.id] || {})[sid];
-    if (won) { s.own = s.own || {}; s.own[G.id] = s.own[G.id] || {}; s.own[G.id][sid] = 1; }
+    var num = a.filter(Boolean).length, had = (s.own || {})[G.id] || {}, won = prizes(P, sid).filter(function (q) { return num >= q.at && !had[q.own]; }).pop();
+    if (won) { s.own = s.own || {}; s.own[G.id] = had; prizes(P, sid).forEach(function (q) { if (num >= q.at) had[q.own] = 1; }); }
     wr(SK, s); paint(); if (!first && !won) return;
-    setTimeout(function () { celebrate(i, a.filter(Boolean).length, P, won); }, wait == null ? 2300 : wait);
+    setTimeout(function () { celebrate(i, num, P, won, sid); }, wait == null ? 2300 : wait);
   }
-  function celebrate(i, n, P, won) {
+  function celebrate(i, n, P, won, sid) {
     var t = P.puzzles.length, nx = NOW ? nextOpen() : -1;
-    if (won) dlg('<div class="top">' + CAP + '<h2 style="margin-top:8px">You won the prize!</h2><p>All ' + t + ' ' + (NOW ? esc(NOW.s.name) : 'season') + ' challenges done.</p></div><div class="in c"><div class="pv big"></div><b style="font-size:1.25em;font-weight:800">' + esc(P.prize.n) + '</b><div style="color:var(--mut)">This ' + esc(P.prize.k) + ' is yours to keep.</div><div class="act"><button class="l">Later</button><button class="p">Use it now</button></div></div>', function (r, close) {
-      putPreview(r.querySelector('.pv'), P.prize); r.querySelector('.l').onclick = close; r.querySelector('.p').onclick = function () { try { P.prize.use(); } catch (e) { console.error(e); } close(); }; });
-    else dlg('<div class="top">' + CAP + '<div class="tr">' + TREE + '</div><h2>Challenge done!</h2><p>' + n + ' of ' + t + '. ' + (t - n === 1 ? 'One more' : t - n + ' more') + ' to win the prize.</p></div><div class="in c"><div class="dots" style="justify-content:center;margin:2px 0 0">' + P.puzzles.map(function (z, k) { return '<i class="' + (doneOf(G.id)[k] ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="act"><button class="l">Close</button>' + (nx >= 0 ? '<button class="p">Next challenge</button>' : '') + '</div></div>', function (r, close) {
+    if (won) dlg('<div class="top">' + TRIM() + '<h2 style="margin-top:8px">You won ' + (won.at < t ? 'a prize' : P.grand ? 'the special prize' : 'the prize') + '!</h2><p>' + (n >= t ? 'All ' + t : n + ' of ' + t) + ' ' + esc(SEASONS[sid].name) + ' challenges done.' + (n < t ? ' Finish all ' + t + ' for the special prize.' : '') + '</p></div><div class="in c"><div class="pv big"></div><b style="font-size:1.25em;font-weight:800">' + esc(won.p.n) + '</b><div style="color:var(--mut)">This ' + esc(won.p.k) + ' is yours to keep.</div><div class="act"><button class="l">Later</button><button class="p">Use it now</button></div></div>', function (r, close) {
+      putPreview(r.querySelector('.pv'), won.p); r.querySelector('.l').onclick = close; r.querySelector('.p').onclick = function () { useIt(won); close(); }; });
+    else dlg('<div class="top">' + TRIM() + '<div class="tr">' + ICON() + '</div><h2>Challenge done!</h2><p>' + n + ' of ' + t + '. ' + (function () { var q = prizes(P, sid).filter(function (q) { return q.at > n; })[0], m = q ? q.at - n : 0; return q ? (m === 1 ? 'One more' : m + ' more') + ' to win the ' + (P.grand && q.at === t ? 'special ' : '') + 'prize.' : ''; })() + '</p></div><div class="in c"><div class="dots" style="justify-content:center;margin:2px 0 0">' + P.puzzles.map(function (z, k) { return '<i class="' + (doneOf(G.id)[k] ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="act"><button class="l">Close</button>' + (nx >= 0 ? '<button class="p">Next challenge</button>' : '') + '</div></div>', function (r, close) {
       r.querySelector('.l').onclick = close; var p = r.querySelector('.p'); if (p) p.onclick = function () { start(nx); }; });
   }
   function drawCard() {
-    var p = pack(); if (!p) return null; var n = count(G.id), t = p.puzzles.length, own = owns(G.id, NOW.id), d = doneOf(G.id);
-    var html = '<button class="card">' + CAP + '<span class="tr">' + TREE + '</span><span class="tx"><b>' + esc(NOW.s.title) + '</b><span>' + (own ? 'Prize won: ' + esc(p.prize.n) : 'Finish ' + t + ' to win: ' + esc(p.prize.n)) + '</span><span class="dots">' + p.puzzles.map(function (z, i) { return '<i class="' + (d[i] ? 'on' : '') + '"></i>'; }).join('') + '</span></span><span class="go">' + (own ? 'View' : n ? 'Continue' : 'Play') + '</span></button>';
+    var p = pack(); if (!p) return null; var n = count(G.id), t = p.puzzles.length, Q = prizes(p, NOW.id), next = Q.filter(function (q) { return !owns(G.id, q.own); })[0], own = !next, d = doneOf(G.id);
+    var html = '<button class="card">' + TRIM() + '<span class="tr">' + ICON() + '</span><span class="tx"><b>' + esc(NOW.s.title) + '</b><span>' + (own ? (Q.length > 1 ? 'Both prizes won' : 'Prize won: ' + esc(p.prize.n)) : 'Finish ' + next.at + ' to win: ' + esc(next.p.n)) + '</span><span class="dots">' + p.puzzles.map(function (z, i) { return '<i class="' + (d[i] ? 'on' : '') + '"></i>'; }).join('') + '</span></span><span class="go">' + (own ? 'View' : n ? 'Continue' : 'Play') + '</span></button>';
     var h = host(html); h.style.cssText += ';width:100%;margin:10px 0 12px;grid-column:1/-1;flex:none;text-align:left'; h.shadowRoot.querySelector('.card').onclick = openEvent; return h;
   }
   function place(fresh) {
@@ -179,9 +217,10 @@
     new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; place(false); }); }).observe(D.querySelector(o.home) || D.body, { childList: true, subtree: true });
   }
   addEventListener('storage', function (e) { if (e.key === PK || e.key === SK || e.key === null) paint(); });
+  D.addEventListener('visibilitychange', function () { if (D.hidden) return; var n = current(); if ((n && n.yr) === (NOW && NOW.yr)) return; if (G && window.CTGame && !CTGame.inMenu()) return; location.reload(); });
   // prefs changed inside the page itself do not fire "storage", so look again now and then
   var last = ''; setInterval(function () { var p = rd(PK), s = [p.season, light(), calm(), p.big].join(); if (s !== last) { var f = last; last = s; if (f) paint(); } }, 1000);
-  window.CTSeason = { now: function () { return NOW && { id: NOW.id, yr: NOW.yr, name: NOW.s.name, title: NOW.s.title, ends: NOW.s.ends }; }, game: game, win: win, owns: owns, count: count, on: lookOn, setLook: setLook, open: openEvent, start: start, art: { tree: TREE, cap: CAP, gift: GIFT },
+  window.CTSeason = { now: function () { return NOW && { id: NOW.id, yr: NOW.yr, name: NOW.s.name, title: NOW.s.title, ends: NOW.s.ends, hello: NOW.s.hello, gifts: NOW.s.gifts, per: NOW.s.per, prizes: NOW.s.prizes }; }, name: function (k) { var m = SEASONS[String(k).match(/^[a-z]*/)[0]]; return m ? m.name : 'Season'; }, emoji: function (k) { var m = SEASONS[String(k).match(/^[a-z]*/)[0]]; return m ? m.emoji : '🏅'; }, game: game, win: win, owns: owns, count: count, on: lookOn, setLook: setLook, open: openEvent, start: start, art: { get tree() { return ICON(); }, get cap() { return TRIM(); }, gift: GIFT },
     homePage: function () { HOMEPAGE = true; dress(true); } };
   if (D.body) dress(HOMEPAGE); else D.addEventListener('DOMContentLoaded', function () { if (!G) dress(HOMEPAGE); });
 })();

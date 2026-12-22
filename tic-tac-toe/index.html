@@ -400,6 +400,8 @@ function toggleMusic(){setPR({music:!PR.music});applyPrefs()}
 const STYLES=[
  {id:'xmas',name:'Candy cane & wreath',lv:0,sea:'xmas',kind:'xmas',x:['#ffffff','#f4f4f8','#c9cfdd'],o:['#6fe0a0','#1f8f56','#0b4a2a']},
  {id:'gold',name:'Gold & ivory',lv:0,kind:'gloss',x:['#fff1b8','#f5b942','#b97a12'],o:['#ffffff','#d6e4ff','#7f93c4']},
+ {id:'newyear',name:'Party confetti',lv:0,sea:'newyear',kind:'party',x:['#ffb3d9','#f0489a','#8f1a5c'],o:['#a8ecff','#2a9fe8','#104a8f']},
+ {id:'newyear7',name:'Fireworks',lv:0,sea:'newyear7',kind:'spark',x:['#fff6d0','#ffc83d','#ff8a1f'],o:['#f3e0ff','#b06bff','#6a35ff']},
  {id:'classic',name:'Red & blue',lv:0,kind:'gloss',x:['#ffb3a6','#ea4335','#8c1a10'],o:['#b9dcff','#2f7ae5','#123a85']},
  {id:'neon',name:'Neon',lv:0,kind:'neon',x:['#ffd1f5','#ff4fd8','#ff4fd8'],o:['#c9fbff','#2ee6ff','#2ee6ff']},
  {id:'chalk',name:'Chalkboard',lv:0,kind:'chalk',x:['#fff8dc','#fff3c4','#fff3c4'],o:['#e3f3ff','#bfe2ff','#bfe2ff']},
@@ -410,6 +412,7 @@ const STYLES=[
  {id:'metal',name:'Gold & silver',lv:10,kind:'gem',x:['#fffbe0','#ffcc33','#8a5c00'],o:['#ffffff','#c3cad6','#5d6676']},
  {id:'galaxy',name:'Galaxy',lv:15,kind:'neon',x:['#fff2b0','#ffb347','#ff8a00'],o:['#e6d4ff','#a77bff','#8a5cff']}
 ];
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=STYLES.length;i--;)if(/^newyear/.test(STYLES[i].sea||STYLES[i][2]))STYLES.splice(i,1)} // not shown before its first season
 const styleById=id=>STYLES.find(s=>s.id===id)||STYLES[0];
 function buildDefs(){const gr=(id,c)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="80" y2="86"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`;
   let h='';for(const s of STYLES){const t=s.t||['#fff','#ddd','#999'];h+=gr('gx-'+s.id,s.x)+gr('go-'+s.id,s.o)+`<linearGradient id="gt-${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".7" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></linearGradient>`}
@@ -418,7 +421,7 @@ function buildDefs(){const gr=(id,c)=>`<linearGradient id="${id}" gradientUnits=
    <pattern id="woodp" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gt-wood)"/>${Array.from({length:9},(_,i)=>`<path d="M0 ${8+i*11} C30 ${4+i*11} 60 ${14+i*11} 100 ${7+i*11}" stroke="rgba(110,60,20,.18)" stroke-width="${1+(i%3)*.6}" fill="none"/>`).join('')}</pattern>`}
 /* one mark as SVG. m 'X'|'O', anim draws it in */
 const seaPlay=()=>!!(S&&S.pz&&S.pz.sea&&!inMenu());
-function markSvg(m,anim,sid){const s=styleById(sid||(seaPlay()?'xmas':P.style)),k=s.kind,id=(m==='X'?'gx-':'go-')+s.id,c=m==='X'?s.x:s.o;
+function markSvg(m,anim,sid){const s=styleById(sid||(seaPlay()?seaLook(S.pz.sea):P.style)),k=s.kind,id=(m==='X'?'gx-':'go-')+s.id,c=m==='X'?s.x:s.o;
   const paths=m==='X'?['M26 26 L74 74','M74 26 L26 74']:['M50 21 A29 29 0 1 1 49.99 21'];
   const sw=k==='chalk'?11:k==='ink'?12:k==='neon'?9:k==='tile'?11:14;
   const cl=i=>anim?` class="d" style="animation-delay:${i*.12}s"`:'';
@@ -433,6 +436,13 @@ function markSvg(m,anim,sid){const s=styleById(sid||(seaPlay()?'xmas':P.style)),
     h+=`<path d="${d}" pathLength="100" stroke="url(#${id})" stroke-width="${sw}"${filt}${cl(i)}/>`;
     if(k==='neon')h+=`<path d="${d}" pathLength="100" stroke="${c[0]}" stroke-width="${sw*.35}"${cl(i)}/>`});
   if(k==='gloss'||k==='gem'){const hl=m==='X'?['M31 29 L46 44','M69 29 L62 36']:['M30 37 A23 23 0 0 1 45 24.5'];hl.forEach(d=>h+=`<path class="hl" d="${d}" stroke="rgba(255,255,255,.75)" stroke-width="${sw*.26}"/>`)}
+  if(k==='party'){h='';paths.forEach(d=>h+=`<path d="${d}" pathLength="100" stroke="rgba(0,0,0,.38)" stroke-width="18" transform="translate(0 4)"${cl(0)}/>`);
+    paths.forEach((d,i)=>h+=`<path d="${d}" pathLength="100" stroke="${c[2]}" stroke-width="18"${cl(i)}/><path d="${d}" pathLength="100" stroke="url(#${id})" stroke-width="15"${cl(i)}/><path class="hl" d="${d}" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 14" stroke-dashoffset="-3" transform="translate(-2.5 -1.5)"/><path class="hl" d="${d}" stroke="#ffe27a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 14" stroke-dashoffset="-10" transform="translate(2.5 2)"/>`)}
+  if(k==='spark'){h='';const ray=(x,y,a,q,w,col)=>`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x+Math.cos(a)*q).toFixed(1)} ${(y+Math.sin(a)*q).toFixed(1)}" stroke="${col}" stroke-width="${w}"/><circle cx="${(x+Math.cos(a)*(q+3)).toFixed(1)}" cy="${(y+Math.sin(a)*(q+3)).toFixed(1)}" r="1.9" fill="#fff"/>`;
+    paths.forEach((d,i)=>h+=`<path d="${d}" pathLength="100" stroke="${c[2]}" stroke-width="22" opacity=".3"${cl(i)}/><path d="${d}" pathLength="100" stroke="url(#${id})" stroke-width="10"${cl(i)}/><path d="${d}" pathLength="100" stroke="#fff" stroke-width="3" opacity=".85"${cl(i)}/>`);h+='<g class="hl">';
+    if(m==='X'){for(const a of [0,1,2,3])h+=ray(50+Math.cos(a*Math.PI/2)*12,50+Math.sin(a*Math.PI/2)*12,a*Math.PI/2,13,2.6,c[1]);[[26,26],[74,26],[74,74],[26,74]].forEach(([x,y],i)=>{const b=Math.atan2(y-50,x-50);for(const t of[-.7,0,.7])h+=ray(x+Math.cos(b+t)*7,y+Math.sin(b+t)*7,b+t,6,2.2,c[t?1:0])})}
+    else for(let i=0;i<14;i++){const a=i*Math.PI/7;h+=ray(50+Math.cos(a)*35,50+Math.sin(a)*35,a,i%2?4:8,2.2,c[i%2])}
+    h+='</g>'}
   if(k==='xmas'){h='';const sh=(d,w)=>`<path d="${d}" pathLength="100" stroke="rgba(0,0,0,.38)" stroke-width="${w}" transform="translate(0 4)"${cl(0)}/>`;
     if(m==='X'){paths.forEach(d=>h+=sh(d,17));paths.forEach((d,i)=>{h+=`<path d="${d}" pathLength="100" stroke="#8d1022" stroke-width="17"${cl(i)}/><path d="${d}" pathLength="100" stroke="url(#${id})" stroke-width="14.5"${cl(i)}/><path class="hl" d="${d}" stroke="#e0283a" stroke-width="14.5" stroke-linecap="butt" stroke-dasharray="7 8" stroke-dashoffset="-3"/><path class="hl" d="${d}" stroke="#fff" stroke-width="3" opacity=".7" transform="translate(${i?-2.6:2.6} -2.600)"/>`})}
     else{h+=sh(paths[0],19)+`<path d="${paths[0]}" pathLength="100" stroke="#0a3f24" stroke-width="20"${cl(0)}/><path d="${paths[0]}" pathLength="100" stroke="url(#${id})" stroke-width="15"${cl(0)}/><g class="hl">`;
@@ -701,7 +711,7 @@ function vsUI(){if(!S)return;const g=S.g;
     c.querySelector('.dots').style.display=turn&&S.busy?'':'none'});
   $('vmid').innerHTML=S.mode==='pz'?`<b>${S.pz.used||0}/${S.pz.N}</b><small>your moves</small>`:`<b>${S.sc.d}</b><small>draw${S.sc.d===1?'':'s'}</small>`;
   let tag='';const z=sizeById(S.size);
-  if(S.mode==='pz')tag=(S.pz.sea?'🎄 Christmas puzzle':S.pz.daily!=null?`Daily puzzle ${S.pz.daily+1} of 3`:`Puzzle ${S.pz.idx+1}`)+` · win in ${S.pz.N}`;
+  if(S.mode==='pz')tag=(S.pz.sea?seaE(S.pz.sea)+' '+seaN(S.pz.sea)+' puzzle':S.pz.daily!=null?`Daily puzzle ${S.pz.daily+1} of 3`:`Puzzle ${S.pz.idx+1}`)+` · win in ${S.pz.N}`;
   else tag=`${z.name} · ${z.sub}`+(S.mode==='cpu'?` · vs ${BOTS[S.bot].name}`:'');
   if(!g.w){if(g.v==='ultimate'&&humanTurn()){tag=(g.nx<0||g.ub[g.nx]?'Play in any open board':'Play in the glowing board')}
     else if(S.mode==='duo')tag=`${S.names[g.p-1]}’s turn (${S.mk[g.p]})`}
@@ -899,7 +909,7 @@ function statsDlg(){const pl=P.played,lv=lvInfo(P.xp);
    <p style="margin:12px 0 0"><b>By robot</b></p>${botRows}<p style="margin:12px 0 0"><b>By board</b> <small>(won · drawn · lost)</small></p>${sizeRows}
    <div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 function styleDlg(){const lv=lvInfo(P.xp).l;
-  openDlg(`<h2>Styles</h2><p>Marks</p><div class="sty">${STYLES.map(s=>{const lock=s.sea?!(window.CTSeason&&CTSeason.owns('ttt','xmas')):lv<s.lv;return `<button data-s="${s.id}" class="${P.style===s.id?'on':''}" ${lock?'disabled':''}><div class="sw"><span>${markSvg('X',false,s.id)}</span><span>${markSvg('O',false,s.id)}</span></div>${s.name}${lock?`<small>${s.sea?'🎄 Christmas prize':'🔒 Level '+s.lv}</small>`:''}</button>`}).join('')}</div>
+  openDlg(`<h2>Styles</h2><p>Marks</p><div class="sty">${STYLES.map(s=>{const lock=s.sea?!seaHas('ttt',s.sea):lv<s.lv;return `<button data-s="${s.id}" class="${P.style===s.id?'on':''}" ${lock?'disabled':''}><div class="sw"><span>${markSvg('X',false,s.id)}</span><span>${markSvg('O',false,s.id)}</span></div>${s.name}${lock?`<small>${s.sea?seaE(s.sea)+' '+seaN(s.sea)+' prize':'🔒 Level '+s.lv}</small>`:''}</button>`}).join('')}</div>
    <p>Boards</p><div class="sty">${BOARDS.map(b=>{const lock=lv<b.lv;return `<button data-b="${b.id}" class="${P.board===b.id?'on':''}" ${lock?'disabled':''}><div class="bsw" style="background:${b.bg.replace(/"/g,'&quot;')};border-color:${b.edge}"></div>${b.name}${lock?`<small>🔒 Level ${b.lv}</small>`:''}</button>`}).join('')}</div>
    <div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   document.querySelectorAll('.sty [data-s]').forEach(b=>b.onclick=()=>{P.style=b.dataset.s;saveP();buildDefs();SFX.click();if(S&&!inMenu())render();homeUI();styleDlg()});
@@ -914,11 +924,12 @@ function duoDlg(){openDlg(`<h2>Two players</h2><p>Pass the device between turns.
 
 /* ---------------- puzzles + daily ---------------- */
 const DSPEC=[{n:3,k:3,N:2},{n:5,k:4,N:2},{n:7,k:5,N:3}];
+const NSPEC=[{n:3,k:3,N:2},{n:5,k:4,N:2},{n:7,k:5,N:2},{n:5,k:4,N:2},{n:5,k:4,N:3},{n:7,k:5,N:3},{n:7,k:5,N:3}]; // New Year
 const PSPEC=[{n:3,k:3,N:2},{n:5,k:4,N:2},{n:7,k:5,N:2},{n:5,k:4,N:3},{n:7,k:5,N:3}];
 const PZC={};
 function getPz(seed,spec){return PZC[seed]||(PZC[seed]=genPuzzle(seed,spec)||genPuzzle(seed+'b',{n:3,k:3,N:2}))}
 function startPz(meta){const seed=meta.sea?'cyrustech-ttt-'+meta.sea:meta.daily!=null?'cyrustech-ttt-daily-'+meta.ds+'-'+meta.daily:'cyrustech-ttt-pz-'+meta.idx;
-  const spec=meta.sea?DSPEC[meta.i]:meta.daily!=null?DSPEC[meta.daily]:PSPEC[meta.idx%PSPEC.length];const z=getPz(seed,spec);
+  const spec=meta.sea?(seaS(meta.sea)==='newyear'?NSPEC:DSPEC)[meta.i]:meta.daily!=null?DSPEC[meta.daily]:PSPEC[meta.idx%PSPEC.length];const z=getPz(seed,spec);
   newSession('pz','s'+z.n,{mark:P.mark,pz:Object.assign({b:z.b,n:z.n,k:z.k,N:z.N,sol:z.sol,used:0,tries:0},meta)});beginPlay()}
 function nextPuzzle(){const pz=S.pz;if(pz.daily!=null){const d=P.daily[pz.ds]||{s:[0,0,0]};const i=[0,1,2].find(j=>!d.s[j]);if(i==null){showHome();return}startPz({daily:i,ds:pz.ds})}else startPz({idx:P.pz})}
 function dailyDlg(){const ds=today(),d=P.daily[ds]||{s:[0,0,0]};
@@ -980,7 +991,15 @@ buildDefs();applyBoard();applyPrefs();headerUI();
 if(!loadGame())S=null;
 showHome();
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'ttt',home:'#home',after:'.tagl',packs:{xmas:{
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'ttt',home:'#home',after:'.tagl',packs:{newyear:{puzzles:['Three cheers','Paper streamers','Seven wishes','Party games','Long countdown','Skyline','Stroke of twelve'].map((n,i)=>({n,d:NSPEC[i].n+'×'+NSPEC[i].n+' board. Win in '+NSPEC[i].N+' moves',go(k){closeDlg();$('paused').classList.remove('on');startPz({sea:k,i})}})),
+  prize:{n:'Party confetti marks',k:'mark set',pv(el){buildDefs();const d=document.createElement('div');d.style.cssText='display:flex;gap:4%;width:100%';d.innerHTML=markSvg('X',false,'newyear')+markSvg('O',false,'newyear');d.querySelectorAll('svg').forEach(s=>{s.style.width='48%';s.innerHTML=s.innerHTML.replace(/url\(#gx-newyear\)/g,'#f0489a').replace(/url\(#go-newyear\)/g,'#2a9fe8')});el.appendChild(d)},use(){P.style='newyear';saveP();buildDefs();if(S&&!inMenu())render();homeUI()}},
+  grand:{n:'Firework marks',k:'mark set',pv(el){buildDefs();const d=document.createElement('div');d.style.cssText='display:flex;gap:4%;width:100%';d.innerHTML=markSvg('X',false,'newyear7')+markSvg('O',false,'newyear7');d.querySelectorAll('svg').forEach(s=>{s.style.width='48%';s.innerHTML=s.innerHTML.replace(/url\(#gx-newyear7\)/g,'#ffc83d').replace(/url\(#go-newyear7\)/g,'#b06bff')});el.appendChild(d)},use(){P.style='newyear7';saveP();buildDefs();if(S&&!inMenu())render();homeUI()}}},xmas:{
   puzzles:['Three in a row','Four little elves','Five gold rings'].map((n,i)=>({n,d:DSPEC[i].n+'×'+DSPEC[i].n+' board. Win in '+DSPEC[i].N+' moves',go(k){closeDlg();$('paused').classList.remove('on');startPz({sea:k,i})}})),
   prize:{n:'Candy cane & wreath marks',k:'mark set',pv(el){buildDefs();const d=document.createElement('div');d.style.cssText='display:flex;gap:4%;width:100%';d.innerHTML=markSvg('X',false,'xmas')+markSvg('O',false,'xmas');d.querySelectorAll('svg').forEach(s=>{s.style.width='48%';let x=s.innerHTML;x=x.replace('url(#gx-xmas)','#fafaff').replace('url(#go-xmas)','#23965b');s.innerHTML=x});el.appendChild(d)},
     use(){P.style='xmas';saveP();buildDefs();if(S&&!inMenu())render();homeUI()}}}}});

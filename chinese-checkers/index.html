@@ -448,6 +448,8 @@ const BOARDS=[
 const SETS=[
  {id:'xmas',name:'Baubles',kind:'bauble',sea:'xmas',why:'Christmas prize',c:['#d9222f','#4aa3f0','#f7c531','#1f9d57','#9a4be0','#eef2fa'],n:['Holly','Ice','Gold','Fir','Sugarplum','Snow']},
  {id:'classic',name:'Classic glass',kind:'glass',c:['#e53935','#1e88ff','#ffc91f','#22b35a','#9c5cff','#f4f1ea'],n:['Red','Blue','Yellow','Green','Purple','White']},
+ {id:'newyear',name:'Confetti',kind:'party',sea:'newyear',why:'New Year prize',c:['#ff4f8f','#2f9ff5','#ffc42e','#25b96b','#8f55f0','#fbf6ff'],n:['Pink','Blue','Gold','Green','Violet','Pearl']},
+ {id:'newyear7',name:'Fireworks',kind:'firework',sea:'newyear7',why:'New Year special prize',c:['#ff3d4f','#3f8bff','#ffc21f','#25cf78','#a45cff','#e8ecff'],n:['Red','Blue','Gold','Green','Violet','Silver']},
  {id:'gems',name:'Gemstones',kind:'gem',c:['#d81b60','#1565ff','#ffab00','#00a86b','#7c3aed','#18c3d6'],n:['Ruby','Sapphire','Amber','Emerald','Amethyst','Topaz']},
  {id:'pastel',name:'Pastel',kind:'solid',c:['#ff8a9a','#7ab8ff','#ffe066','#7fdc9b','#c3a2ff','#ffb27a'],n:['Pink','Sky','Lemon','Mint','Lilac','Peach']},
  {id:'candy',name:'Candy swirl',kind:'swirl',c:['#ff4d6d','#3a86ff','#ffbe0b','#38b000','#b14aed','#ff7b00'],n:['Cherry','Berry','Lemon','Lime','Grape','Orange']},
@@ -456,10 +458,11 @@ const SETS=[
  {id:'galaxy',name:'Galaxy',kind:'swirl',c:['#ff5e7e','#5aa9ff','#ffd36b','#4be3a6','#b98cff','#ffffff'],n:['Nova','Nebula','Sun','Aurora','Cosmos','Star'],lv:7},
  {id:'planet',name:'Planets',kind:'gem',c:['#d9534f','#2f7bd9','#e8b54d','#3fae6a','#8e6bd9','#9aa4b2'],n:['Mars','Earth','Venus','Gaia','Nebula','Moon'],lv:10},
  {id:'aurora',name:'Aurora',kind:'glass',c:['#ff4f81','#3d7bff','#ffd23d','#1fd39b','#a55bff','#e9f6ff'],n:['Rose','Ice','Gold','Jade','Iris','Frost'],lv:15}];
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=SETS.length;i--;)if(/^newyear/.test(SETS[i].sea||SETS[i][2]))SETS.splice(i,1)} // not shown before its first season
 const SYMS=['circle','tri','square','diamond','star','cross'];
 const boardOf=()=>BOARDS.find(b=>b.id===P.board)||BOARDS[0];
-const setOf=()=>{const k=S&&S.sea&&!isHome()?'xmas':P.set;return SETS.find(b=>b.id===k)||SETS[1]};
-function unlocked(o){if(o.sea)return !!(window.CTSeason&&CTSeason.owns('ccheckers','xmas'));if(o.badge)return !!P.badges[o.badge];return !o.lv||lvInfo(P.xp).l>=o.lv}
+const setOf=()=>{const k=S&&S.sea&&!isHome()?seaLook(S.sea):P.set;return SETS.find(b=>b.id===k)||SETS[1]};
+function unlocked(o){if(o.sea)return seaHas('ccheckers',o.sea);if(o.badge)return !!P.badges[o.badge];return !o.lv||lvInfo(P.xp).l>=o.lv}
 
 /* ---------------- bots ---------------- */
 const BOTS=[
@@ -499,6 +502,12 @@ function makeMarble(set,ci,r,sym){const col=set.c[ci],key=set.id+ci+'|'+Math.rou
     if(set.kind==='gem'){g.globalAlpha=.14;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2);g.lineTo(x+Math.cos(a+Math.PI/4)*r*1.2,y+Math.sin(a+Math.PI/4)*r*1.2);g.closePath();g.fillStyle=i%2?'#fff':'#000';g.fill()}}
     /* refraction glow at the bottom */
     g.globalAlpha=.55;const rg=g.createRadialGradient(x+r*.25,y+r*.55,0,x+r*.25,y+r*.55,r*.7);rg.addColorStop(0,lit(col,.7));rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r);
+  } else if(set.kind==='party'){
+    const C=lum(col)>.8?['#ff5fa8','#ffc21f','#2fb0f0','#8a5cff']:['#ffffff','#ffe27a','#ffffff','rgba(40,15,90,.55)'];[[-.55,-.1,.4],[-.1,.45,1.2],[.45,-.25,2.2],[.5,.45,.2],[-.5,.55,2.7],[.05,-.6,1.6],[.1,0,.9],[-.8,.25,1.1],[.8,.1,.5]].forEach(([a,b,q],i)=>{g.save();g.translate(x+a*r,y+b*r);g.rotate(q+ci);g.fillStyle=C[i%4];if(i%3===1){g.beginPath();g.arc(0,0,r*.1,0,7);g.fill()}else g.fillRect(-r*.17,-r*.07,r*.34,r*.14);g.restore()});
+  } else if(set.kind==='firework'){
+    const lt=lum(col)>.8;const v=g.createRadialGradient(x,y,r*.2,x,y,r);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(8,5,45,.6)');g.fillStyle=v;g.fillRect(x-r,y-r,2*r,2*r);g.lineCap='round';
+    for(let k=0;k<12;k++){const a=k*Math.PI/6+.2,q=r*(k%2?.5:.76);g.strokeStyle=lt?(k%2?'#5a4bd0':'#c0357f'):(k%2?'#ffe9a3':'#fff');g.lineWidth=r*.085;g.beginPath();g.moveTo(x+Math.cos(a)*r*.16,y+Math.sin(a)*r*.16);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);g.stroke()}
+    g.fillStyle=lt?'#c0357f':'#fff';g.beginPath();g.arc(x,y,r*.13,0,7);g.fill();
   } else if(set.kind==='bauble'){
     g.globalAlpha=.85;g.strokeStyle=lum(col)>.8?'#d8394a':'#fff';g.fillStyle=g.strokeStyle;g.lineWidth=r*.15;g.lineJoin='round';const o=ci%3;
     if(o===0){g.beginPath();for(let k=0;k<=8;k++)g.lineTo(x-r+k*r/4,y+(k%2?r*.32:0));g.stroke()}
@@ -704,7 +713,7 @@ function chipsUI(){if(!S)return;const sc=seatCols(S.np),G=E.geo(S.n);let h='';
     h+=`<div class="chip ${s===S.st.turn&&!S.over?'turn':''} ${fi>=0?'done':''}"><canvas data-s="${s}" width="60" height="60"></canvas><div><div class="nm">${esc(nm)}${S.kinds[s]==='c'&&S.np===2?' <small style="color:var(--mut);font-weight:600">'+BOTS[S.bot].lvl+'</small>':''}</div><div class="sub">${sub}</div></div></div>`});
   $('chips').innerHTML=h;$('chips').querySelectorAll('canvas').forEach(c=>{const s=+c.dataset.s,g=c.getContext('2d');const spr=makeMarble(setOf(),sc[s].idx,26,P.symbols);g.drawImage(spr,30-spr.width/2,30-spr.height/2)});
   const s=S.st.turn;let t='';
-  if(S.over)t='Game over';else if(S.mode==='daily')t=`Daily challenge · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.sea)t=`🎄 Christmas race · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.mode==='solo')t=`Solo race · <b>${S.st.mv[0]}</b> moves`+(P.solo[S.n]?' · best '+P.solo[S.n]:'');
+  if(S.over)t='Game over';else if(S.mode==='daily')t=`Daily challenge · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.sea)t=`${seaE(S.sea)} ${seaN(S.sea)} race · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.mode==='solo')t=`Solo race · <b>${S.st.mv[0]}</b> moves`+(P.solo[S.n]?' · best '+P.solo[S.n]:'');
   else t=S.kinds[s]==='h'?(S.opp==='pass'?`<b>${sc[s].name}</b> to move · hop to the opposite point`:'<b>Your turn</b> · move to the glowing point'):`<b>${esc(seatName(s))}</b> is thinking…`;
   $('stx').innerHTML=t;$('clk').classList.toggle('on',!!S.timer);if(S.timer)$('clk').textContent='⏱ '+fmtT(S.t)}
 function toolsUI(){if(!S)return;$('bUndo').disabled=!S.hist.length||S.over||busy;$('bHint').disabled=!canInput();$('bPause').style.display=S.timer&&!S.over?'':'none';
@@ -780,9 +789,9 @@ function dailyBoard(d){let seed=hashStr('cyrustech-cc-daily-'+d);const G=E.geo(4
   return{blockers:[],par:40}}
 function playDaily(){const d=today();P.dpar=P.dpar||{};let db=P.dpar[d];if(!db){db=dailyBoard(d);P.dpar={[d]:db};saveP()}
   newGame({mode:'daily',n:4,blockers:db.blockers,par:db.par,date:d,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
-const SEAR=[{n:3,b:[],p:23},{n:4,b:[79,15,56,31,47],p:41},{n:4,b:[77,17,16,105,56,39,104,71],p:43}]
+const SEAR={newyear:[{n:3,b:[],p:21},{n:4,b:[],p:43},{n:4,b:[90,64,37,70],p:37},{n:4,b:[48,37,38,28,43,92],p:41},{n:4,b:[31,79,37,104,81,92,42,56],p:34},{n:4,b:[56,83,71,68,62,39,40,78,82],p:42},{n:4,b:[83,82,79,102,93,77,43,49,51,103,81],p:40}],xmas:[{n:3,b:[],p:23},{n:4,b:[79,15,56,31,47],p:41},{n:4,b:[77,17,16,105,56,39,104,71],p:43}]}
 ;
-function seaRace(k,i){const r=SEAR[i];newGame({mode:'sea',n:r.n,blockers:r.b,par:r.p,sea:k,i,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
+function seaRace(k,i){const r=SEAR[seaS(k)][i];newGame({mode:'sea',n:r.n,blockers:r.b,par:r.p,sea:k,i,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
 function playSolo(){const n=P.opts.n;P.spar=P.spar||{};let par=P.spar[n];if(!par){par=soloPar(n,[],77);P.spar[n]=par;saveP()}
   newGame({mode:'solo',n,par,sup:false,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
 
@@ -923,8 +932,16 @@ function heroFrame(now){const c=$('heroCv');if(!isHome()||!c.clientWidth){heroOn
 
 /* ---------------- hub + init ---------------- */
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'ccheckers',home:'#home',after:'.tag',packs:{xmas:{
-  puzzles:['First sleigh run','Through the snowdrifts','Frozen forest'].map((n,i)=>({n,d:'Bring your '+[6,10,10][i]+' baubles home across the star. '+(i?SEAR[i].b.length+' rocks in the way':'Small board'),go(k){seaRace(k,i)}})),
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'ccheckers',home:'#home',after:'.tag',packs:{newyear:{puzzles:['Early arrivals','Conga line','Crowded hallway','Busy dance floor','Through the crowd','Last bus home','Race to midnight'].map((n,i)=>{const r=SEAR.newyear[i];return{n,d:'Bring your '+(r.n===3?6:10)+' marbles home across the star. '+(r.b.length?r.b.length+' rocks in the way':r.n===3?'Small board':'Open board'),go(k){seaRace(k,i)}}}),
+  prize:{n:'Confetti marbles',k:'marble set',pv(el){const s=SETS.find(x=>x.id==='newyear'),d=document.createElement('div');d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8%;width:100%';[0,1,2,4].forEach(i=>{const m=makeMarble(s,i,40,false),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);c.style.width='100%';d.appendChild(c)});el.appendChild(d)},use(){P.set='newyear';saveP();restyle();homeUI()}},
+  grand:{n:'Firework marbles',k:'marble set',pv(el){const s=SETS.find(x=>x.id==='newyear7'),d=document.createElement('div');d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8%;width:100%';[0,1,2,4].forEach(i=>{const m=makeMarble(s,i,40,false),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);c.style.width='100%';d.appendChild(c)});el.appendChild(d)},use(){P.set='newyear7';saveP();restyle();homeUI()}}},xmas:{
+  puzzles:['First sleigh run','Through the snowdrifts','Frozen forest'].map((n,i)=>({n,d:'Bring your '+[6,10,10][i]+' baubles home across the star. '+(i?SEAR.xmas[i].b.length+' rocks in the way':'Small board'),go(k){seaRace(k,i)}})),
   prize:{n:'Bauble marbles',k:'marble set',pv(el){const s=SETS.find(x=>x.id==='xmas'),d=document.createElement('div');d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8%;width:100%';[0,3,2,1].forEach(i=>{const m=makeMarble(s,i,40,false),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);c.style.width='100%';d.appendChild(c)});el.appendChild(d)},
     use(){P.set='xmas';saveP();restyle();homeUI()}}}}});
 window.CTGame={menu(){showHome()},inMenu(){return isHome()}};

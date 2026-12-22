@@ -275,7 +275,8 @@ const BADGES=[['spider','Win Spider','Sp'],['spider4','Win Spider with 4 suits',
   ['three','Three stars','★'],['fast','Win in under 3 minutes','3m'],['pure','Win with no undo or hint','✓'],['combo5','Combo x5','x5'],
   ['k1','Score 1,000 in a game','1k'],['daily1','First daily challenge','D'],['streak3','3-day daily streak','3d'],['streak7','7-day daily streak','7d'],
   ['lvl5','Reach level 5','L5'],['lvl10','Reach level 10','L10']];
-const BACKS=[['xmas','Christmas','xmas'],['coral','Navy gold',1],['wood','Wood inlay',1],['deco','Art deco',1],['floral','Floral',1],['celestial','Celestial',1],['coral2','Coral',2,'#ff7a59','#e6603e','#123f48'],['tide','Tide',3,'#1f6f7c','#2b8a99','#ff7a59'],['gold','Gold',5,'#c9962e','#e8b84a','#23356b'],['night','Night',8,'#1d2547','#33407a','#c9962e'],['ember','Ember','streak7','#c2185b','#ff7a59','#5a1030'],['royal','Royal',12,'#58309c','#6a3fb5','#c9962e'],['frost','Winter frost','season:winter'],['blossom','Spring blossom','season:spring'],['sunset','Summer sunset','season:summer'],['harvest','Autumn harvest','season:autumn']];
+const BACKS=[['xmas','Christmas','xmas'],['newyear','Fireworks','newyear'],['newyear7','Midnight clock','newyear7'],['coral','Navy gold',1],['wood','Wood inlay',1],['deco','Art deco',1],['floral','Floral',1],['celestial','Celestial',1],['coral2','Coral',2,'#ff7a59','#e6603e','#123f48'],['tide','Tide',3,'#1f6f7c','#2b8a99','#ff7a59'],['gold','Gold',5,'#c9962e','#e8b84a','#23356b'],['night','Night',8,'#1d2547','#33407a','#c9962e'],['ember','Ember','streak7','#c2185b','#ff7a59','#5a1030'],['royal','Royal',12,'#58309c','#6a3fb5','#c9962e'],['frost','Winter frost','season:winter'],['blossom','Spring blossom','season:spring'],['sunset','Summer sunset','season:summer'],['harvest','Autumn harvest','season:autumn']];
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=BACKS.length;i--;)if(/^newyear/.test(BACKS[i].sea||BACKS[i][2]))BACKS.splice(i,1)} // not shown before its first season
 const TABLES=[['teal','Navy',1,'#15254d'],['plum','Plum',2,'#4a2346'],['slate','Slate',4,'#3a434f'],['wine','Wine',6,'#581828'],['moss','Moss',9,'#304a21'],['midnight','Teal','hard','#123f48'],['ice','Winter ice','season:winter','#1d4a6c'],['sakura','Spring sakura','season:spring','#673552'],['sunset','Summer sunset','season:summer','#73331d'],['harvest','Autumn harvest','season:autumn','#5a3b13']];
 const SEAS={winter:['Winter','❄️','frost','ice'],spring:['Spring','🌸','blossom','sakura'],summer:['Summer','☀️','sunset','sunset'],autumn:['Autumn','🍂','harvest','harvest']},SEASON_WINS=5;
 function season(dt){const d=dt||new Date(),m=d.getMonth(),id=m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn';return{id,key:id+'-'+(m<2?d.getFullYear()-1:d.getFullYear())}}
@@ -302,7 +303,8 @@ function resetStats(){
 }
 function saveMe(){try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}}
 function lv(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,into:xp,need}}
-const unlocked=req=>req==='xmas'?!!(window.CTSeason&&CTSeason.owns('solitaire','xmas')):typeof req==='number'?lv(me.xp).l>=req:String(req).startsWith('season:')?(!!me.kept[req.slice(7)]||season().id===req.slice(7)):!!me.badges[req];
+const seaReq=req=>/^(xmas|newyear7?)$/.test(req);
+const unlocked=req=>seaReq(req)?seaHas('solitaire',req):typeof req==='number'?lv(me.xp).l>=req:String(req).startsWith('season:')?(!!me.kept[req.slice(7)]||season().id===req.slice(7)):!!me.badges[req];
 const gkey=()=>M()+(M()==='f'?0:S.diff);
 function stRec(k){return me.st[k]=me.st[k]||{p:0,w:0,bt:0,bs:0,cs:0,ls:0}}
 function ddAdd(i){const k=dayStr(0);(me.dd[k]=me.dd[k]||[0,0])[i]++;const cut=dayStr(-40);for(const d in me.dd)if(d<cut)delete me.dd[d]}
@@ -310,7 +312,7 @@ function applyLook(){if(!BACKS.some(b=>b[0]===me.back))me.back='coral';document.
   const i=lv(me.xp);$('lvt').textContent='Lv '+i.l;$('lvb').style.width=(i.into/i.need*100)+'%'}
 /* daily label always shows its date, so an unfinished older daily can't pass for today's */
 const dayLab=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-function gameLab(){return S.sea?'🎄 Christmas deal':S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (past)'):DC().lab}
+function gameLab(){return S.sea?seaE(S.sea)+' '+seaN(S.sea)+' deal':S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (past)'):DC().lab}
 function streakNow(){return me.daily.last===dayStr(0)||me.daily.last===dayStr(-1)?me.daily.streak:0}
 
 /* ---------- sound ---------- */
@@ -346,7 +348,7 @@ const sfx={
 };
 
 /* ---------- card back designs ---------- */
-const DESIGNS=['xmas','coral','wood','deco','floral','celestial','frost','blossom','sunset','harvest'];
+const DESIGNS=['xmas','newyear','newyear7','coral','wood','deco','floral','celestial','frost','blossom','sunset','harvest'];
 const backSym=id=>DESIGNS.includes(id)?'bk-'+id:'bk';
 function buildBacks(){
   const R=rng(7),f=n=>n.toFixed(1);
@@ -412,6 +414,21 @@ function buildSeasonBacks(){
   X+='<path d="m50 25 2.600 5.800 6.200.7-4.600 4.300 1.200 6.200L50 38.900l-5.400 3.100 1.200-6.200-4.600-4.300 6.200-.7z" fill="url(#xgd)" stroke="#8a5a0a" stroke-width=".4"/></g><rect x="9.500" y="9.500" width="81" height="123" rx="5" fill="none" stroke="url(#xgd)" stroke-width="1.800"/><rect x="12.500" y="12.500" width="75" height="117" rx="3.500" fill="none" stroke="#fff1b8" stroke-opacity=".5" stroke-width=".5"/>';
   for(const [x,y,r] of [[15,15,0],[85,15,90],[85,127,180],[15,127,270]])X+='<g transform="translate('+x+' '+y+') rotate('+r+')"><path d="M0 0Q7-4 13 1Q7 4 0 0ZM0 0Q-4 7 1 13Q4 7 0 0Z" fill="#2fae72" stroke="#06331f" stroke-width=".4"/><circle r="2.200" fill="#ff5a4d"/><circle cx="3.200" cy="2.200" r="1.900" fill="#ff5a4d"/></g>';
   X+=fr+' fill="url(#bsh)" opacity=".5"/></symbol>';
+  // New Year prizes: fireworks over a lit city, and a gold clock at midnight
+  const fw=(x,y,r,c,n)=>{let p='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity=".13"/><g stroke="'+c+'" stroke-width="'+f(Math.max(.5,r/15))+'" stroke-linecap="round" fill="none">',d='';for(let k=0;k<n;k++){const a=k*2*Math.PI/n+.1,q=r*(k%2?.74:1),X1=x+Math.cos(a)*q,Y1=y+Math.sin(a)*q+r*.06;p+='<path d="M'+f(x+Math.cos(a)*r*.2)+' '+f(y+Math.sin(a)*r*.2)+'L'+f(X1)+' '+f(Y1)+'"/>';d+='<circle cx="'+f(X1)+'" cy="'+f(Y1)+'" r="'+f(Math.max(.6,r/19))+'" fill="'+(k%2?'#fff6d0':'#fff')+'"/>'}return p+'</g>'+d+'<circle cx="'+x+'" cy="'+y+'" r="'+f(r/12)+'" fill="#fff"/>'};
+  const nyD=(k,c)=>'<defs><linearGradient id="'+k+'b" x1="0" y1="0" x2="0" y2="1">'+c+'</linearGradient><linearGradient id="'+k+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".5" stop-color="#f0b43c"/><stop offset="1" stop-color="#a0620c"/></linearGradient>'+cp(k+'c')+'</defs>'+fr+' fill="url(#'+k+'b)"/><g clip-path="url(#'+k+'c)">';
+  const nyF=k=>'<rect x="9.5" y="9.5" width="81" height="123" rx="5" fill="none" stroke="url(#'+k+'g)" stroke-width="1.8"/><rect x="12.5" y="12.5" width="75" height="117" rx="3.5" fill="none" stroke="#fff1b8" stroke-opacity=".5" stroke-width=".5"/>'+fr+' fill="url(#bsh)" opacity=".4"/></symbol>';
+  X+='<symbol id="bk-newyear" viewBox="0 0 100 142">'+nyD('nya','<stop offset="0" stop-color="#1a1250"/><stop offset=".55" stop-color="#4a2399"/><stop offset="1" stop-color="#c0407f"/>');
+  for(let i=0;i<26;i++)X+='<circle cx="'+f(8+R()*84)+'" cy="'+f(8+R()*80)+'" r="'+f(.3+R()*.6)+'" fill="#fff" opacity="'+f(.4+R()*.6)+'"/>';
+  X+=fw(50,48,27,'#ffc83d',20)+fw(26,28,13,'#ff8fc4',14)+fw(75,26,14,'#7fd8ff',14)+fw(24,76,11,'#7ff0b8',12)+fw(78,74,12,'#c9a5ff',12);
+  for(const [x,w,h] of [[4,13,24],[17,9,34],[26,14,19],[40,8,40],[48,13,28],[61,9,36],[70,13,22],[83,13,31]]){X+='<path d="M'+x+' 140V'+(134-h)+(w<10?'l'+w/2+'-6 '+w/2+' 6':'h'+w)+'V140z" fill="#120b38"/>';for(let yy=138-h;yy<130;yy+=4.5)for(let xx=x+2;xx<x+w-2;xx+=3.6)if(R()<.6)X+='<rect x="'+f(xx)+'" y="'+f(yy)+'" width="1.7" height="2.2" fill="'+(R()<.8?'#ffd98a':'#9fe0ff')+'"/>'}
+  X+='</g>'+nyF('nya');
+  X+='<symbol id="bk-newyear7" viewBox="0 0 100 142">'+nyD('nyb','<stop offset="0" stop-color="#0a0826"/><stop offset=".5" stop-color="#25206b"/><stop offset="1" stop-color="#0a0826"/>');
+  for(let k=0;k<36;k++){const a=k*Math.PI/18;X+='<path d="M50 71L'+f(50+Math.cos(a-.035)*95)+' '+f(71+Math.sin(a-.035)*95)+'L'+f(50+Math.cos(a+.035)*95)+' '+f(71+Math.sin(a+.035)*95)+'z" fill="#ffd24a" opacity="'+(k%2?.09:.2)+'"/>'}
+  for(const [x,y,c] of [[24,27,'#ff8fc4'],[76,27,'#7fd8ff'],[24,115,'#7fd8ff'],[76,115,'#ff8fc4']])X+=fw(x,y,11,c,14);
+  X+='<circle cx="50" cy="71" r="32" fill="url(#nybg)" stroke="#5a3606" stroke-width=".6"/><circle cx="50" cy="71" r="27" fill="#0f0c38" stroke="#fff3bf" stroke-width=".8"/><circle cx="50" cy="71" r="23.5" fill="none" stroke="#ffd24a" stroke-opacity=".5" stroke-width=".5"/>';
+  for(let k=0;k<12;k++)X+='<path d="M50 '+(k%3?48.5:46.5)+'V'+(k%3?51:53)+'" transform="rotate('+k*30+' 50 71)" stroke="#ffd24a" stroke-width="'+(k%3?1:2.2)+'" stroke-linecap="round"/>';
+  X+='<path d="M50 73 47.6 60 50 55 52.4 60z" fill="#ffe9a3"/><path d="M50 73 47.2 56 48.2 49.5 50.6 56z" fill="#fff" opacity=".95"/><circle cx="50" cy="71" r="3" fill="url(#nybg)" stroke="#5a3606" stroke-width=".4"/></g>'+nyF('nyb');
   // winter frost
   let w='<symbol id="bk-frost" viewBox="0 0 100 142"><defs><linearGradient id="sfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6fa8"/><stop offset=".6" stop-color="#1a4675"/><stop offset="1" stop-color="#0d2547"/></linearGradient>'+cp('sfc')+'</defs>'+fr+' fill="url(#sfg)"/><g clip-path="url(#sfc)">';
   for(let i=0;i<22;i++)w+=flake(8+R()*84,8+R()*126,1.5+R()*3.5,f(.35+R()*.45));
@@ -1133,7 +1150,7 @@ function dialog(html,btns,onOpen){
   p.querySelectorAll('.bar>button[data-i]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;const f=btns[+b.dataset.i].f;f&&f()});
   onOpen&&onOpen(p);
 }
-const unlockName=req=>req==='xmas'?'Christmas prize':typeof req==='number'?'Level '+req:String(req).startsWith('season:')?SEAS[req.slice(7)][0]+' event':'Badge: '+(BADGES.find(b=>b[0]===req)||['',''])[1];
+const unlockName=req=>seaReq(req)?seaN(req)+' prize':typeof req==='number'?'Level '+req:String(req).startsWith('season:')?SEAS[req.slice(7)][0]+' event':'Badge: '+(BADGES.find(b=>b[0]===req)||['',''])[1];
 function award(id,list){
   if(me.badges[id])return;
   me.badges[id]=dayStr(0);saveMe();
@@ -1409,8 +1426,16 @@ $('help').onclick=help;
 $('lvl').onclick=progress;
 $('menu').onclick=()=>{ac();home()};
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason){const X=[['Santa\u2019s Klondike','Classic, turn 1 card. This deal can be won',()=>deal(0,null,2501)],['Reindeer Spider','Spider with one suit',()=>dealMode('s',0,2512)],['Snowed-in FreeCell','FreeCell, every card face up',()=>dealMode('f',0,2526)]];
-CTSeason.game({id:'solitaire',home:'#home',after:'.fan',packs:{xmas:{
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason){const X=[['Santa\u2019s Klondike','Classic, turn 1 card. This deal can be won',()=>deal(0,null,2501)],['Reindeer Spider','Spider with one suit',()=>dealMode('s',0,2712)],['Snowed-in FreeCell','FreeCell, every card face up',()=>dealMode('f',0,2526)]];
+CTSeason.game({id:'solitaire',home:'#home',after:'.fan',packs:{newyear:{puzzles:[['First footing','Classic, turn 1 card. This deal can be won',()=>deal(0,null,2705)],['Party table','FreeCell, every card face up',()=>dealMode('f',0,2702)],['Streamers','Spider with one suit',()=>dealMode('s',0,2713)],['Good fortune','Classic, turn 1 card. This deal can be won',()=>deal(0,null,2717)],['Four empty seats','FreeCell, every card face up',()=>dealMode('f',0,2703)],['Tangled streamers','Spider with one suit',()=>dealMode('s',0,2714)],['Midnight deal','Classic, turn 3 cards. This deal can be won',()=>deal(1,null,2701)]].map(x=>({n:x[0],d:x[1],go(k){$('dlg').hidden=true;$('home').hidden=true;busy=false;const o={mode:me.mode,diff:me.diff,ds:me.ds,df:me.df};x[2]();Object.assign(me,o);saveMe();S.sea=k;INIT=JSON.stringify(S);save();render();stats()}})),
+  prize:{n:'Fireworks card back',k:'card back',pv(el){const s=document.querySelector('#bk-newyear'),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 100 142');v.style.height='100%';v.innerHTML='<rect width="100" height="142" rx="9" fill="#fffdf8"/>'+s.innerHTML.replace(/url\(#bsh\)/g,'none').replace(/ny([ab])([bgc])\b/g,'ny$1$2p');el.appendChild(v)},use(){me.back='newyear';saveMe();applyLook();if(!$('home').hidden)home()}},
+  grand:{n:'Midnight clock card back',k:'card back',pv(el){const s=document.querySelector('#bk-newyear7'),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 100 142');v.style.height='100%';v.innerHTML='<rect width="100" height="142" rx="9" fill="#fffdf8"/>'+s.innerHTML.replace(/url\(#bsh\)/g,'none').replace(/ny([ab])([bgc])\b/g,'ny$1$2p');el.appendChild(v)},use(){me.back='newyear7';saveMe();applyLook();if(!$('home').hidden)home()}}},xmas:{
   puzzles:X.map(x=>({n:x[0],d:x[1],go(k){$('dlg').hidden=true;$('home').hidden=true;busy=false;const o={mode:me.mode,diff:me.diff,ds:me.ds,df:me.df};x[2]();Object.assign(me,o);saveMe();S.sea=k;INIT=JSON.stringify(S);save();render();stats()}})),
   prize:{n:'Christmas card back',k:'card back',pv(el){const s=document.querySelector('#bk-xmas'),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 100 142');v.style.height='100%';v.innerHTML='<rect width="100" height="142" rx="9" fill="#fffdf8"/>'+s.innerHTML.replace(/url\(#bsh\)/g,'none');el.appendChild(v)},
     use(){me.back='xmas';saveMe();applyLook();if(!$('home').hidden)home()}}}}})}

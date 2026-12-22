@@ -310,6 +310,12 @@ body[data-th=neon] #grid .c.o[class*=" n"]{text-shadow:0 0 7px currentColor}
 body[data-th=xmas],.sty-xmas{--tA:#e2434c;--tB:#8d1022;--op:#f3faf5}
 body[data-th=xmas] #grid .c:not(.o),.sty-xmas .c:not(.o){background:linear-gradient(180deg,rgba(255,255,255,.96) 0 14%,rgba(255,255,255,.75) 20%,transparent 30%),radial-gradient(circle at 28% 70%,rgba(255,255,255,.4) 0 5%,transparent 7%),radial-gradient(circle at 72% 55%,rgba(255,255,255,.4) 0 5%,transparent 7%),linear-gradient(180deg,var(--tA),var(--tB))}
 body[data-th=xmas] #grid .c.o,.sty-xmas .c.o{background-color:#f3faf5}
+body[data-th=newyear],.sty-newyear{--tA:#a86bff;--tB:#5a2aa6;--op:#f6f0ff}
+body[data-th=newyear] #grid .c:not(.o),.sty-newyear .c:not(.o){background:radial-gradient(circle at 24% 30%,#ffd24a 0 5%,transparent 7%),radial-gradient(circle at 70% 24%,#5fd0ff 0 5%,transparent 7%),radial-gradient(circle at 46% 56%,#fff 0 5%,transparent 7%),radial-gradient(circle at 78% 68%,#ffb3d9 0 5%,transparent 7%),radial-gradient(circle at 22% 74%,#7ff0b8 0 5%,transparent 7%),linear-gradient(180deg,rgba(255,255,255,.45),transparent 38%),linear-gradient(180deg,var(--tA),var(--tB))}
+body[data-th=newyear] #grid .c.o,.sty-newyear .c.o{background-color:#f6f0ff}
+body[data-th=newyear7],.sty-newyear7{--tA:#2f2a7a;--tB:#0d0a35;--op:#fff6dc}
+body[data-th=newyear7] #grid .c:not(.o),.sty-newyear7 .c:not(.o){background:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cg%20stroke=%27%23ffd24a%27%20stroke-width=%274%27%20stroke-linecap=%27round%27%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%280%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%2830%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%2860%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%2890%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28120%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28150%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28180%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28210%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28240%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28270%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28300%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28330%2050%2050%29%27/%3E%3C/g%3E%3Ccircle%20cx=%2750%27%20cy=%2750%27%20r=%274%27%20fill=%27%23fff%27/%3E%3C/svg%3E) 50% 50%/78% 78% no-repeat,linear-gradient(180deg,rgba(255,255,255,.2),transparent 40%),linear-gradient(180deg,var(--tA),var(--tB))}
+body[data-th=newyear7] #grid .c.o,.sty-newyear7 .c.o{background-color:#fff6dc}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -350,7 +356,8 @@ body[data-th=xmas] #grid .c.o,.sty-xmas .c.o{background-color:#f3faf5}
 {
 const $=id=>document.getElementById(id);
 const LV=[{n:'Easy',w:9,h:9,m:10,base:100,par:45,k:2},{n:'Medium',w:16,h:16,m:40,base:400,par:180,k:3},{n:'Hard',w:30,h:16,m:99,base:1200,par:480,k:5}];
-const THEMES=[{id:'lagoon',n:'Navy',at:1,c:'#4466b8'},{id:'wood',n:'Wood',at:1,c:'linear-gradient(180deg,#c8915a,#8d5a2e)'},{id:'stone',n:'Stone',at:1,c:'linear-gradient(180deg,#a7afb8,#6c757f)'},{id:'candy',n:'Candy',at:1,c:'linear-gradient(180deg,#ff9ccf,#e2559d)'},{id:'neon',n:'Neon',at:1,c:'#141a3a'},{id:'xmas',n:'Christmas',at:1,sea:'xmas',c:'linear-gradient(180deg,#fff 18%,#e2434c 22%,#8d1022)'},{id:'coral',n:'Coral',at:3,c:'#ff9a7d'},{id:'midnight',n:'Lagoon',at:5,c:'#4a9aa8'},{id:'mint',n:'Mint',at:8,c:'#72c7a5'},{id:'gold',n:'Gold',at:12,c:'#f4c862'}];
+const THEMES=[{id:'lagoon',n:'Navy',at:1,c:'#4466b8'},{id:'wood',n:'Wood',at:1,c:'linear-gradient(180deg,#c8915a,#8d5a2e)'},{id:'stone',n:'Stone',at:1,c:'linear-gradient(180deg,#a7afb8,#6c757f)'},{id:'candy',n:'Candy',at:1,c:'linear-gradient(180deg,#ff9ccf,#e2559d)'},{id:'neon',n:'Neon',at:1,c:'#141a3a'},{id:'xmas',n:'Christmas',at:1,sea:'xmas',c:'linear-gradient(180deg,#fff 18%,#e2434c 22%,#8d1022)'},{id:'newyear',n:'Confetti',at:1,sea:'newyear',c:'linear-gradient(180deg,#a86bff,#5a2aa6)'},{id:'newyear7',n:'Midnight gold',at:1,sea:'newyear7',c:'linear-gradient(135deg,#2f2a7a 55%,#ffd24a 60%)'},{id:'coral',n:'Coral',at:3,c:'#ff9a7d'},{id:'midnight',n:'Lagoon',at:5,c:'#4a9aa8'},{id:'mint',n:'Mint',at:8,c:'#72c7a5'},{id:'gold',n:'Gold',at:12,c:'#f4c862'}];
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=THEMES.length;i--;)if(/^newyear/.test(THEMES[i].sea||THEMES[i][2]))THEMES.splice(i,1)} // not shown before its first season
 const BADGES=[
  {id:'first',n:'First clear',d:'Win any board'},
  {id:'med',n:'Getting serious',d:'Win a Medium board'},
@@ -432,9 +439,8 @@ function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1
 function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h}
 function idx(x,y){return y*W+x}
 function nb(i){const x=i%W,y=(i/W)|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H)r.push(idx(a,b))}return r}
-const XB=[{n:'Snowy garden',w:9,h:9,m:12},{n:'Frozen pond',w:12,h:12,m:24},{n:'North Pole',w:14,h:14,m:36}];let sea='';
-const seaOwn=()=>!!(window.CTSeason&&CTSeason.owns('mines','xmas'));
-function SEA(){const b=XB[+sea.split(':')[1]];return{...b,base:b.m*14,par:Math.round(b.w*b.h*.7),k:3}}
+const XB={newyear:[{n:'Coat room',w:9,h:9,m:10},{n:'Dance floor',w:10,h:10,m:15},{n:'Balloon drop',w:13,h:11,m:23},{n:'Rooftop party',w:14,h:12,m:28},{n:'Fireworks store',w:15,h:13,m:34},{n:'Town square',w:16,h:14,m:42},{n:'Stroke of midnight',w:18,h:14,m:48}],xmas:[{n:'Snowy garden',w:9,h:9,m:12},{n:'Frozen pond',w:12,h:12,m:24},{n:'North Pole',w:14,h:14,m:36}]};let sea='';
+function SEA(){const b=XB[seaS(sea)][+sea.split(':')[1]];return{...b,base:b.m*14,par:Math.round(b.w*b.h*.7),k:3}}
 function CUS(){const c=D.custom||{w:12,h:12,m:24},den=c.m/(c.w*c.h);return{n:'Custom',w:c.w,h:c.h,m:c.m,base:Math.round(c.m*10*(1+den*3)),par:Math.round(c.w*c.h*.7),k:3}}
 function cur(){return daily?LV[1]:custom?(sea?SEA():CUS()):LV[D.lv]}
 
@@ -449,9 +455,9 @@ function newGame(isDaily=false,isCustom=false){
   W=wide?L.w:L.h;H=wide?L.h:L.w;
   cells=Array.from({length:W*H},()=>({m:false,n:0,o:false,f:false}));
   state='ready';flags=0;opened=0;flagsUsed=0;maxCascade=0;clearInterval(timer);t0=0;
-  rng=daily?mulberry(hash('ct-mines-'+today())):sea?mulberry(hash('ct-mines-'+sea)):Math.random;document.body.dataset.th=sea?'xmas':D.th;
+  rng=daily?mulberry(hash('ct-mines-'+today())):sea?mulberry(hash('ct-mines-'+sea)):Math.random;document.body.dataset.th=sea?seaLook(sea):D.th;
   timed=D.timer!==false;hints=3;hintsUsed=0;$('hn').textContent=hints;$('hintbtn').disabled=false;
-  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`${sea?'🎄 '+L.n:'Custom board'} · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it'));
+  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`${sea?seaE(sea)+' '+L.n:'Custom board'} · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it'));
   build();stats();pauseUI();dailyDot();
 }
 function plant(safe){
@@ -593,7 +599,7 @@ function header(){
   $('tchip').hidden=D.timer===false;
   const L=lvlOf(PROF.xp);$('lvn').textContent=L.l;$('lvx').style.width=(100*L.cur/L.need)+'%';
   $('snd').innerHTML=D.snd?SON:SOFF;$('snd').setAttribute('aria-pressed',D.snd);$('snd').classList.toggle('off',!D.snd);$('snd').title=D.snd?'Mute sounds':'Sounds off. Tap to turn on';$('snd').setAttribute('aria-label',D.snd?'Mute sounds':'Turn sounds on');
-  document.body.dataset.th=sea&&state!=='over'?'xmas':D.th;dailyDot();
+  document.body.dataset.th=sea&&state!=='over'?seaLook(sea):D.th;dailyDot();
 }
 function dailyDot(){}
 function open(i){
@@ -826,7 +832,7 @@ function profile(){
 function styles(){
   const L=lvlOf(PROF.xp);
   const mini=`<div class="mini"><div class="c"></div><div class="c o n1">1</div><div class="c o alt n2">2</div><div class="c"></div><div class="c">${FLAG}</div><div class="c o n1">1</div><div class="c"></div><div class="c"></div><div class="c o alt"></div></div>`;
-  show(`<h2>Tile styles</h2><p class="small">The first five are free. More unlock as you level up.</p><div class="sty">${THEMES.map(t=>{const lk=t.sea?!seaOwn():L.l<t.at;return`<button class="sty-${t.id}${D.th===t.id?' sel':''}" data-th="${t.id}" ${lk?'disabled':''}>${mini}<span>${lk?t.n+' · '+(t.sea?'Christmas prize':'Level '+t.at):t.n}</span></button>`}).join('')}</div><div class="bar"><button class="pri" id="cl">Done</button></div>`);
+  show(`<h2>Tile styles</h2><p class="small">The first five are free. More unlock as you level up.</p><div class="sty">${THEMES.map(t=>{const lk=t.sea?!seaHas('mines',t.sea):L.l<t.at;return`<button class="sty-${t.id}${D.th===t.id?' sel':''}" data-th="${t.id}" ${lk?'disabled':''}>${mini}<span>${lk?t.n+' · '+(t.sea?seaN(t.sea)+' prize':'Level '+t.at):t.n}</span></button>`}).join('')}</div><div class="bar"><button class="pri" id="cl">Done</button></div>`);
   $('pan').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{D.th=b.dataset.th;save();header();const y=$('pan').scrollTop;styles();$('pan').scrollTop=y});
 }
 function customDlg(){
@@ -944,8 +950,16 @@ const ro=new ResizeObserver(()=>{
 ro.observe($('wrap'));
 // hub.js Back button: return to this game's own menu
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'mines',home:'#home',after:'.tag',packs:{xmas:{
-  puzzles:XB.map(b=>({n:b.n,d:b.w+'×'+b.h+' board, '+b.m+' mines. Clear it all',go(k){hide();sea=k;closeHome();newGame(false,true)}})),
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'mines',home:'#home',after:'.tag',packs:{newyear:{puzzles:XB.newyear.map(b=>({n:b.n,d:b.w+'×'+b.h+' board, '+b.m+' mines. Clear it all',go(k){hide();sea=k;closeHome();newGame(false,true)}})),
+  prize:{n:'Confetti tiles',k:'tile style',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#a86bff"/><stop offset="1" stop-color="#5a2aa6"/></linearGradient></defs>'+[[4,4],[47,4],[4,47],[47,47]].map((p,i)=>i===3?'<g transform="translate(47 47)"><rect width="39" height="39" rx="8" fill="#f6f0ff"/><text x="19.5" y="29" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="27" fill="#7a2aa6">2</text></g>':'<g transform="translate('+p+')"><rect y="2" width="39" height="39" rx="8" fill="#0a0626"/><rect width="39" height="38" rx="8" fill="url(#a)"/><g><circle cx="10" cy="12" r="2.6" fill="#ffd24a"/><circle cx="28" cy="10" r="2.6" fill="#5fd0ff"/><circle cx="19" cy="21" r="2.6" fill="#fff"/><circle cx="30" cy="27" r="2.6" fill="#ffb3d9"/><circle cx="9" cy="29" r="2.6" fill="#7ff0b8"/></g></g>').join('')+'</svg>',use(){D.th='newyear';save();header()}},
+  grand:{n:'Midnight gold tiles',k:'tile style',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#2f2a7a"/><stop offset="1" stop-color="#0d0a35"/></linearGradient></defs>'+[[4,4],[47,4],[4,47],[47,47]].map((p,i)=>i===3?'<g transform="translate(47 47)"><rect width="39" height="39" rx="8" fill="#fff6dc"/><text x="19.5" y="29" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="27" fill="#7a2aa6">7</text></g>':'<g transform="translate('+p+')"><rect y="2" width="39" height="39" rx="8" fill="#0a0626"/><rect width="39" height="38" rx="8" fill="url(#a)"/><g stroke="#ffd24a" stroke-width="2" stroke-linecap="round"><path d="M19.5 15V8" transform="rotate(0 19.5 19)"/><path d="M19.5 15V5" transform="rotate(30 19.5 19)"/><path d="M19.5 15V8" transform="rotate(60 19.5 19)"/><path d="M19.5 15V5" transform="rotate(90 19.5 19)"/><path d="M19.5 15V8" transform="rotate(120 19.5 19)"/><path d="M19.5 15V5" transform="rotate(150 19.5 19)"/><path d="M19.5 15V8" transform="rotate(180 19.5 19)"/><path d="M19.5 15V5" transform="rotate(210 19.5 19)"/><path d="M19.5 15V8" transform="rotate(240 19.5 19)"/><path d="M19.5 15V5" transform="rotate(270 19.5 19)"/><path d="M19.5 15V8" transform="rotate(300 19.5 19)"/><path d="M19.5 15V5" transform="rotate(330 19.5 19)"/></g></g>').join('')+'</svg>',use(){D.th='newyear7';save();header()}}},xmas:{
+  puzzles:XB.xmas.map(b=>({n:b.n,d:b.w+'×'+b.h+' board, '+b.m+' mines. Clear it all',go(k){hide();sea=k;closeHome();newGame(false,true)}})),
   prize:{n:'Snowy present tiles',k:'tile style',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ee5a60"/><stop offset="1" stop-color="#8d1022"/></linearGradient></defs>'+[[4,4],[47,4],[4,47],[47,47]].map((p,i)=>i===3?'<g transform="translate(47 47)"><rect width="39" height="39" rx="8" fill="#f3faf5"/><text x="19.500" y="29" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="27" fill="#12734a">3</text></g>':'<g transform="translate('+p+')"><rect y="2" width="39" height="39" rx="8" fill="#5e0815"/><rect width="39" height="38" rx="8" fill="url(#a)"/><path d="M0 9Q0 0 8 0H31Q39 0 39 9Q34 15 28 9Q22 16 16 9Q9 15 0 9Z" fill="#fff"/><circle cx="10" cy="25" r="2" fill="#fff" opacity=".5"/><circle cx="27" cy="21" r="2" fill="#fff" opacity=".5"/><circle cx="21" cy="31" r="2" fill="#fff" opacity=".5"/></g>').join('')+'</svg>',
     use(){D.th='xmas';save();header()}}}}});
 window.CTGame={menu(){pause();hide();home()},inMenu(){const h=$('home');return !h.hidden&&!h.classList.contains('out')}};

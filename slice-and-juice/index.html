@@ -664,6 +664,8 @@ const DUO_TOTAL=(()=>{let n=0;for(let i=0;i<FRUITS.length;i++)for(let j=i+1;j<FR
 const BLADES=[
  {id:'xmas',n:'Candy cane',sea:'xmas',why:'the Christmas prize',cane:1,c:['#ffffff','#e0283a']},
  {id:'gold',n:'Gold',lv:0,c:['#fff6d0','#f5b942']},
+ {id:'newyear',n:'Party streamer',sea:'newyear',why:'the New Year prize',c:['#fff0f8','#ff5fa8'],spark:['#ffd24a','#5fd0ff','#ff8fc4','#b48cff']},
+ {id:'newyear7',n:'Fireworks',sea:'newyear7',why:'the New Year special prize',rb:1,fw:1,spark:['#ffffff','#ffe27a','#ff8fc4','#7fd8ff','#7ff0b8']},
  {id:'ice',n:'Ice',lv:0,c:['#ffffff','#7fd8ff']},
  {id:'rose',n:'Rose',lv:0,c:['#fff0f6','#ff6fa8']},
  {id:'mint',n:'Mint',lv:0,c:['#f0fff8','#3ddc97']},
@@ -675,6 +677,7 @@ const BLADES=[
  {id:'juice',n:'Juice drip',lv:15,juice:1},
  {id:'royal',n:'Royal',badge:'streak7',why:'7-day daily streak',c:['#fff6d0','#b47cff'],spark:'#f5b942'}
 ];
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=BLADES.length;i--;)if(/^newyear/.test(BLADES[i].sea||BLADES[i][2]))BLADES.splice(i,1)} // not shown before its first season
 const BGS=[
  {id:'auto',n:'Match site look',lv:0},
  {id:'bar',n:'Juice bar',lv:0},
@@ -862,7 +865,7 @@ const fmt=n=>Math.round(n).toLocaleString();
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2700)}
 function buzz(ms){if(P.haptic&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const open=o=>o.sea?!!(window.CTSeason&&CTSeason.owns('juice','xmas')):o.badge?!!P.badges[o.badge]:lvInfo(P.xp).l>=(o.lv||0);
+const open=o=>o.sea?seaHas('juice',o.sea):o.badge?!!P.badges[o.badge]:lvInfo(P.xp).l>=(o.lv||0);
 
 /* ---------------- sound: soft musical tones ---------------- */
 let AC=null,MASTER=null,NOISE=null;
@@ -1079,7 +1082,7 @@ function step(rdt){const slow=G.slowT>0?.45:1;G.slowT=Math.max(0,G.slowT-rdt);co
  G.flash=Math.max(0,G.flash-rdt*2.5);G.shake=Math.max(0,G.shake-rdt*40);
  for(const s of G.stains)s.life+=rdt;G.stains=G.stains.filter(s=>s.life<5);
 }
-function bladeDef(){if(G&&G.sea)return BLADES[0];const b=BLADES.find(x=>x.id===P.blade);return b&&open(b)?b:BLADES[1]}
+function bladeDef(){if(G&&G.sea)return BLADES.find(b=>b.id===seaLook(G.sea))||BLADES[0];const b=BLADES.find(x=>x.id===P.blade);return b&&open(b)?b:BLADES[1]}
 function render(t){const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,fx.width,fx.height);
  let sxo=0,syo=0;if(G.shake>0){sxo=(Math.random()-.5)*G.shake;syo=(Math.random()-.5)*G.shake}
  c.setTransform(DPR,0,0,DPR,sxo*DPR,syo*DPR);
@@ -1128,7 +1131,7 @@ function drawTrail(c,t){const now=performance.now();const tr=G.trail.filter(p=>n
   let col;if(bd.rb){const g=c.createLinearGradient(tr[0].x,tr[0].y,tr[n-1].x,tr[n-1].y);['#ff5a5f','#ffb627','#a8e05f','#3aa0ff','#8a5cff'].forEach((x,i)=>g.addColorStop(i/4,x));col=pass?'#fff':g}
   else if(bd.juice){const lj=G.lastJ||'#f5b942';col=pass?'#fff':lj}else col=pass?bd.c[0]:bd.c[1];
   c.fillStyle=col;if(!pass){c.shadowColor=bd.rb?'#fff':(bd.juice?(G.lastJ||'#f5b942'):bd.c[1]);c.shadowBlur=18}c.fill();c.shadowBlur=0}
- if(bd.spark&&!RM()&&Math.random()<.6){const p=tr[n-1];G.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*120,r:1.5+Math.random()*2,col:bd.spark,life:0,max:.4})}}
+ if(bd.spark&&!RM()&&(bd.fw||Math.random()<.6))for(let q=bd.fw?3:1;q--;){const p=tr[n-1],v=bd.fw?300:120;G.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*v,vy:(Math.random()-.5)*v,r:1.5+Math.random()*2,col:Array.isArray(bd.spark)?bd.spark[Math.floor(Math.random()*bd.spark.length)]:bd.spark,life:0,max:bd.fw?.6:.4})}}
 </script>
 <script>
 /* ---------------- badges + xp ---------------- */
@@ -1165,7 +1168,7 @@ function endRun(quit){if(!G||G.over)return;G.over=true;down=false;endCombo();
  <div class="glist">${glist||'<p class="sub">No full glasses this time. Fill a glass with 6 slices to serve it.</p>'}</div>
  <div class="plv rew" style="margin-top:6px"><span class="lvb">Lv ${lv1.l}</span><div class="xpbar"><i id="rxp" style="width:${lv0.into/lv0.need*100}%"></i></div><small>+${xp} XP</small></div>
  ${G.badges.length&&REW()?`<p style="text-align:center">${G.badges.map(id=>{const b=BADGES.find(x=>x[0]===id);return b?b[1]+' '+b[2]:''}).join(' · ')}</p>`:''}
- <p class="sub">${G.sea?(ns>=G.need?'Christmas challenge complete!':'Christmas challenge: serve '+G.need+' glasses. You served '+ns+'.'):'Stars: '+M.stars.map((x,i)=>'★'.repeat(i+1)+' '+x+' glasses').join(' · ')}</p>
+ <p class="sub">${G.sea?(ns>=G.need?seaN(G.sea)+' challenge complete!':seaN(G.sea)+' challenge: serve '+G.need+' glasses. You served '+ns+'.'):'Stars: '+M.stars.map((x,i)=>'★'.repeat(i+1)+' '+x+' glasses').join(' · ')}</p>
  <div class="btnrow"><button class="acc" id="again">Play again</button><button id="tomenu">Menu</button><button id="tobook">📖 Juice Book</button></div>`);
   animStars(stars);countUp($('rsc'),G.score);setTimeout(()=>{const e=$('rxp');if(e)e.style.width=(lv1.l>lv0.l?100:lv1.into/lv1.need*100)+'%'},400);
   $('again').onclick=()=>{$('dlg').dataset.lock='';closeDlg();start(G.daily?'classic':G.mode,G.daily?P.diff:G.diff,G.sea&&ns<G.need?{k:G.sea,need:G.need}:null)};
@@ -1177,7 +1180,7 @@ function countUp(el,to){if(RM()){el.textContent=fmt(to);return}const t0=performa
 function confetti(){const cols=['#f5b942','#ff4f8a','#7fc0ff','#7ef0a8','#d3a6ff','#ffe08a'];for(let i=0;i<120;i++){const d=document.createElement('i');const s=6+Math.random()*8;d.style.cssText=`position:fixed;z-index:30;pointer-events:none;left:${Math.random()*100}vw;top:-20px;width:${s}px;height:${s*.5}px;background:${cols[i%6]};border-radius:2px;transform:rotate(${Math.random()*360}deg);transition:transform 2.6s cubic-bezier(.2,.6,.4,1),top 2.6s cubic-bezier(.3,.1,.6,1),opacity .6s 2.2s;`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.top=(60+Math.random()*50)+'vh';d.style.transform=`rotate(${Math.random()*900}deg) translateX(${(Math.random()-.5)*200}px)`;d.style.opacity=0}));setTimeout(()=>d.remove(),3000)}}
 
 /* ---------------- flow ---------------- */
-function start(mode,diff,sea){closeDlg();$('home').classList.remove('on');$('paused').classList.remove('on');newGame(mode,diff);G.waveT=1;if(sea){G.sea=sea.k;G.need=sea.need;setTimeout(()=>toast('🎄 Serve '+sea.need+' glasses to finish this challenge'),500)}
+function start(mode,diff,sea){closeDlg();$('home').classList.remove('on');$('paused').classList.remove('on');newGame(mode,diff);G.waveT=1;if(sea){G.sea=sea.k;G.need=sea.need;setTimeout(()=>toast(seaE(sea.k)+' Serve '+sea.need+' glasses to finish this challenge'),500)}
  if(mode==='daily')toast('Daily: serve 3+ glasses. Today’s special is worth double!');try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){if(G&&!G.over&&G.served.length+G.sliced>0){endRun(true);return}G=null;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height);$('paused').classList.remove('on');$('finish').classList.remove('on');$('timer').style.display='none';$('home').classList.add('on');hudUI();homeUI()}
 function pause(on){if(!G||G.over)return;G.paused=on;$('paused').classList.toggle('on',on);down=false;try{window.CTMusic&&(on?CTMusic.pause():CTMusic.resume())}catch(e){}}
@@ -1326,7 +1329,15 @@ function menuArt(){document.querySelectorAll('[data-ic]').forEach(i=>{i.innerHTM
 
 /* ---------------- boot ---------------- */
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
-if(window.CTSeason)CTSeason.game({id:'juice',home:'#home',after:'.tag',packs:{xmas:{
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
+if(window.CTSeason)CTSeason.game({id:'juice',home:'#home',after:'.tag',packs:{newyear:{puzzles:[['Welcome drinks','calm',0,5,'No hearts to lose. Serve 5 glasses'],['Doorbell rush','rush',0,4,'Serve 4 glasses in 90 seconds'],['House party','classic',0,6,'Serve 6 glasses before you run out of hearts'],['Fruit fountain','calm',1,8,'Faster fruit, no hearts to lose. Serve 8 glasses'],['Quick toast','rush',1,5,'Faster fruit. Serve 5 glasses in 90 seconds'],['Dance floor crowd','classic',1,7,'Faster fruit. Serve 7 glasses before you run out of hearts'],['Midnight rush','classic',0,10,'Serve 10 glasses before you run out of hearts']].map(x=>({n:x[0],d:x[4],go(k){start(x[1],x[2],{k,need:x[3]})}})),
+  prize:{n:'Party streamer blade',k:'blade trail',pv:'<svg viewBox="0 0 96 96"><defs><linearGradient id="cc" x1="0" y1="1" x2="1" y2="0"><stop offset="0.00" stop-color="#ff5fa8"/><stop offset="1.00" stop-color="#ff9fce"/></linearGradient></defs><path d="M8 80Q30 10 90 16Q40 26 14 84Z" fill="url(#cc)" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 72Q36 20 78 19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="30" cy="24" r="3" fill="#ffd24a"/><circle cx="48" cy="54" r="3" fill="#5fd0ff"/><circle cx="66" cy="38" r="2.5" fill="#b48cff"/><circle cx="20" cy="48" r="2.5" fill="#7ff0b8"/><circle cx="70" cy="60" r="3" fill="#ffd24a"/><circle cx="42" cy="74" r="2.5" fill="#ff8fc4"/></svg>',use(){P.blade='newyear';saveP()}},
+  grand:{n:'Firework blade',k:'blade trail',pv:'<svg viewBox="0 0 96 96"><defs><linearGradient id="cc" x1="0" y1="1" x2="1" y2="0"><stop offset="0.00" stop-color="#ff5a5f"/><stop offset="0.25" stop-color="#ffb627"/><stop offset="0.50" stop-color="#a8e05f"/><stop offset="0.75" stop-color="#3aa0ff"/><stop offset="1.00" stop-color="#8a5cff"/></linearGradient></defs><g stroke-width="2.4" stroke-linecap="round" transform="translate(60 58)"><path d="M0 -6V-17" stroke="#ffe27a" transform="rotate(0)"/><path d="M0 -6V-24" stroke="#ff8fc4" transform="rotate(30)"/><path d="M0 -6V-17" stroke="#7fd8ff" transform="rotate(60)"/><path d="M0 -6V-24" stroke="#ffe27a" transform="rotate(90)"/><path d="M0 -6V-17" stroke="#ff8fc4" transform="rotate(120)"/><path d="M0 -6V-24" stroke="#7fd8ff" transform="rotate(150)"/><path d="M0 -6V-17" stroke="#ffe27a" transform="rotate(180)"/><path d="M0 -6V-24" stroke="#ff8fc4" transform="rotate(210)"/><path d="M0 -6V-17" stroke="#7fd8ff" transform="rotate(240)"/><path d="M0 -6V-24" stroke="#ffe27a" transform="rotate(270)"/><path d="M0 -6V-17" stroke="#ff8fc4" transform="rotate(300)"/><path d="M0 -6V-24" stroke="#7fd8ff" transform="rotate(330)"/></g><path d="M8 80Q30 10 90 16Q40 26 14 84Z" fill="url(#cc)" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 72Q36 20 78 19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="30" cy="24" r="3" fill="#ffd24a"/><circle cx="48" cy="54" r="3" fill="#5fd0ff"/><circle cx="66" cy="38" r="2.5" fill="#b48cff"/><circle cx="20" cy="48" r="2.5" fill="#7ff0b8"/><circle cx="70" cy="60" r="3" fill="#ffd24a"/><circle cx="42" cy="74" r="2.5" fill="#ff8fc4"/></svg>',use(){P.blade='newyear7';saveP()}}},xmas:{
   puzzles:[['Warm-up punch','calm',0,4,'No hearts to lose. Serve 4 glasses'],['Party rush','rush',0,4,'Serve 4 glasses in 90 seconds'],['Christmas Eve crowd','classic',0,6,'Serve 6 glasses before you run out of hearts']].map(x=>({n:x[0],d:x[4],go(k){start(x[1],x[2],{k,need:x[3]})}})),
   prize:{n:'Candy cane blade',k:'blade trail',pv:'<svg viewBox="0 0 96 96"><defs><pattern id="cc" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="14" height="14" fill="#fff"/><rect width="7" height="14" fill="#e0283a"/></pattern></defs><path d="M8 80Q30 10 90 16Q40 26 14 84Z" fill="url(#cc)" stroke="#ffb3ba" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 72Q36 20 78 19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>',
     use(){P.blade='xmas';saveP()}}}}});

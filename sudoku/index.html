@@ -320,6 +320,8 @@ body.wide .tools button{min-height:64px}
 @media (max-height:700px){.pad button{min-height:50px}.tools button{min-height:48px}.tools button span.lb{display:none}}
 @media (prefers-reduced-motion:reduce){.c.pop,.c.flash,#grid.won .c,.panel,.ovl,.badge.new{animation:none}.cf{display:none}.stars span,.toast,.c{transition:none}}
 body[data-theme=xmas]{--glow:#ff5a4d;--gold2:#ffe08a;--felt0:#1f7a50;--felt:#0f4a31;--felt2:#4a0d18;--acc:#ff8175;--acc2:#d62f3e;--teal:#a81e30}
+body[data-theme=newyear]{--glow:#ff8fc4;--gold2:#ffe08a;--felt0:#5a35b0;--felt:#34197a;--felt2:#160a3a;--acc:#ff8fc4;--acc2:#e0408c;--teal:#7a3fd0}
+body[data-theme=newyear7]{--glow:#ffd24a;--gold2:#fff0b0;--felt0:#2c2a72;--felt:#14123f;--felt2:#050417;--acc:#ffd24a;--acc2:#e09a1c;--teal:#4a45b0}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -745,7 +747,8 @@ let S=null,hist=[],sel=-1,noteMode=false;
 /* ---------- rewards profile (kept on this device only) ---------- */
 const PKEY='cyrustech.sudoku.profile.v1';
 const BASE={easy:1000,medium:2000,hard:3500,expert:5000},PAR={easy:360,medium:600,hard:1080,expert:1800};
-const THEMES=[{k:'classic',n:'Navy & Gold',lv:1,c:'#15254d'},{k:'sunset',n:'Sunset',lv:1,c:'#4a1f3d'},{k:'forest',n:'Forest',lv:1,c:'#1f3d2b'},{k:'midnight',n:'Midnight',lv:1,c:'#141a33'},{k:'rose',n:'Rose',lv:1,c:'#3b2328'},{k:'xmas',n:'Christmas',lv:1,sea:'xmas',c:'linear-gradient(135deg,#0f6b45 50%,#b3222c 50%)'},{k:'teal',n:'Lagoon',lv:3,c:'#123f48'},{k:'royal',n:'Royal',lv:6,c:'#2a1458'},{k:'gold',n:'Gold',lv:10,c:'#1e1e1e'}];
+const THEMES=[{k:'classic',n:'Navy & Gold',lv:1,c:'#15254d'},{k:'sunset',n:'Sunset',lv:1,c:'#4a1f3d'},{k:'forest',n:'Forest',lv:1,c:'#1f3d2b'},{k:'midnight',n:'Midnight',lv:1,c:'#141a33'},{k:'rose',n:'Rose',lv:1,c:'#3b2328'},{k:'xmas',n:'Christmas',lv:1,sea:'xmas',c:'linear-gradient(135deg,#0f6b45 50%,#b3222c 50%)'},{k:'newyear',n:'Party night',lv:1,sea:'newyear',c:'linear-gradient(135deg,#5a2aa6 50%,#ff6fae 50%)'},{k:'newyear7',n:'Midnight gold',lv:1,sea:'newyear7',c:'linear-gradient(135deg,#14123f 60%,#ffd24a 60%)'},{k:'teal',n:'Lagoon',lv:3,c:'#123f48'},{k:'royal',n:'Royal',lv:6,c:'#2a1458'},{k:'gold',n:'Gold',lv:10,c:'#1e1e1e'}];
+if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=THEMES.length;i--;)if(/^newyear/.test(THEMES[i].sea||THEMES[i][2]))THEMES.splice(i,1)} // not shown before its first season
 const BADGES=[
   {k:'first',i:'🌱',n:'First solve',d:'Solve any puzzle'},
   {k:'easy',i:'🙂',n:'Easy done',d:'Solve an Easy puzzle'},
@@ -797,7 +800,7 @@ function liveStreak(){return P.lastDaily===today()||P.lastDaily===yesterday()?P.
 function header(){
   const L=lvInfo(P.xp);$('lvb').textContent='Lv '+L.l;$('xpi').style.width=Math.round(L.into/L.need*100)+'%';
   const st=liveStreak();$('streakc').textContent=st?'🔥'+st:'';
-  document.body.dataset.theme=seaEv()&&!S.won&&!document.body.classList.contains('inhome')?'xmas':P.theme;
+  document.body.dataset.theme=seaEv()&&!S.won&&!document.body.classList.contains('inhome')?seaLook(S.ev):P.theme;
   const dd=$('daily');dd.textContent=P.daily[today()]?'Daily ✓':'Daily';
 }
 let toastT=0;
@@ -885,7 +888,7 @@ function buildGrid(){
 function ensureGeo(v){v=v||'classic';if(VAR!==v||!cells.length){setGeo(v);buildGrid()}}
 const MODES={classic:'Classic',killer:'Killer',diagonal:'Diagonal',mini:'Mini 6×6'};
 const modeOf=x=>x?(x.killer?'killer':(x.var||'classic')):'classic';
-const seaEv=()=>!!(S&&S.ev&&/^[a-z]/.test(S.ev)),thLock=(th,l)=>th.sea?!(window.CTSeason&&CTSeason.owns('sudoku',th.sea)):l<th.lv;
+const seaEv=()=>!!(S&&S.ev&&/^[a-z]/.test(S.ev)),thLock=(th,l)=>th.sea?!seaHas('sudoku',th.sea):l<th.lv;
 const statKey=x=>{const m=modeOf(x);return m==='classic'?x.lv:m};
 
 function newGame(k,daily,o){
@@ -991,7 +994,7 @@ function render(){
   $('undo').disabled=!hist.length||S.won;
   stats();
 }
-function stats(){const t=S.t|0,m=modeOf(S);$('stats').textContent=(S.ev?(seaEv()?'🎄 ':'🏅 '):'')+(S.daily?'Daily ':'')+(S.zen?'🌿 ':'')+(m!=='classic'?MODES[m]+' ':'')+LV.find(l=>l.k===S.lv).name+(!S.zen&&AS().mist&&(S.mist||P.limit)?' · ✗'+(S.mist||0)+(P.limit?'/3':''):'')+(P.timer&&!S.zen?' · '+fmt(t):'')}
+function stats(){const t=S.t|0,m=modeOf(S);$('stats').textContent=(S.ev?(seaEv()?seaE(S.ev)+' ':'🏅 '):'')+(S.daily?'Daily ':'')+(S.zen?'🌿 ':'')+(m!=='classic'?MODES[m]+' ':'')+LV.find(l=>l.k===S.lv).name+(!S.zen&&AS().mist&&(S.mist||P.limit)?' · ✗'+(S.mist||0)+(P.limit?'/3':''):'')+(P.timer&&!S.zen?' · '+fmt(t):'')}
 
 function dialog(html,btns){
   const p=$('pan');p.innerHTML=html+(btns&&btns.length?'<div class="bar">'+btns.map((b,i)=>'<button data-i="'+i+'"'+(b.pri?' class="pri"':'')+'>'+b.t+'</button>').join('')+'</div>':'');
@@ -1172,7 +1175,7 @@ function progress(){
     '<div class="rows"><span>Puzzles solved</span><b>'+(P.total||0)+'</b><span>Stars earned</span><b>'+(P.stars||0)+' ★</b><span>Daily streak</span><b>🔥 '+st+' (best '+(P.bestStreak||0)+')</b>'+
     LV.map(l=>'<span>'+l.name+' best time</span><b>'+(P.best[l.k]!=null?fmt(P.best[l.k]):'–')+'</b>').join('')+'</div>'+
     dailyCard()+
-    '<h3>Themes</h3><div class="themes">'+THEMES.map(th=>'<button class="sw'+(P.theme===th.k?' cur':'')+'" data-th="'+th.k+'" style="background:'+th.c+'"'+(thLock(th,L.l)?' disabled aria-label="'+th.n+(th.sea?', Christmas prize':', unlocks at level '+th.lv)+'"':'')+'>'+(thLock(th,L.l)?'🔒 '+(th.sea?'🎄':th.lv):th.n)+'</button>').join('')+'</div>'+
+    '<h3>Themes</h3><div class="themes">'+THEMES.map(th=>'<button class="sw'+(P.theme===th.k?' cur':'')+'" data-th="'+th.k+'" style="background:'+th.c+'"'+(thLock(th,L.l)?' disabled aria-label="'+th.n+(th.sea?', '+seaN(th.sea)+' prize':', unlocks at level '+th.lv)+'"':'')+'>'+(thLock(th,L.l)?'🔒 '+(th.sea?seaE(th.sea):th.lv):th.n)+'</button>').join('')+'</div>'+
     (P.evb&&Object.keys(P.evb).length?'<h3>Event badges</h3><div class="badges">'+Object.keys(P.evb).sort().map(m=>'<div class="badge"><span class="ic">'+EVN[+m.slice(5)-1].split(' ').pop()+'</span>'+EVN[+m.slice(5)-1].replace(/ \S+$/,'')+'<br><span class="small">'+m+'</span></div>').join('')+'</div>':'')+'<h3>Badges · '+Object.keys(P.badges).filter(k=>BADGES.some(b=>b.k===k)).length+' of '+BADGES.length+'</h3><div class="badges">'+BADGES.map(b=>'<div class="badge'+(P.badges[b.k]?'':' off')+'" title="'+b.d+'"><span class="ic">'+b.i+'</span>'+b.n+'<br><span class="small">'+b.d+'</span></div>').join('')+'</div>'+
     '<h3>Settings</h3><button id="opset">⚙️ Sound, music, timer, look and text size</button>',[{t:'Close',pri:true}]);
   const pan=$('pan');
@@ -1227,8 +1230,16 @@ size();
 header();
 buildGrid();load();render();showHome();
 /* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+/* a season key looks like 'newyear27:4' (season, year, challenge). Challenges 4 to 7 show off the special prize */
+function seaS(k){return (/^[a-z]+/.exec(k||'')||[''])[0]}
+function seaLook(k){const s=seaS(k);return s==='newyear'&&+String(k).split(':')[1]>2?s+'7':s}
+function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
+function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
+function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
 if(window.CTSeason){const X=[['Stocking filler','A quick 6×6 puzzle','mini','medium'],['Light the candles','Classic Sudoku, Easy','classic','easy'],['Crossed candy canes','Easy Sudoku where both diagonals also hold 1 to 9','diagonal','easy']];
-CTSeason.game({id:'sudoku',home:'#home',after:'.hero',packs:{xmas:{
+CTSeason.game({id:'sudoku',home:'#home',after:'.hero',packs:{newyear:{puzzles:[['Warm-up','A quick 6×6 puzzle','mini','easy',false],['Ten, nine, eight','Classic Sudoku, Easy','classic','easy',false],['Crossed streamers','Easy, and both diagonals also hold 1 to 9','diagonal','easy',false],['Tiny but tricky','A harder 6×6 puzzle','mini','hard',false],['Add it all up','Killer Sudoku, Easy. Each cage adds up to its number','classic','easy',true],['Party of nine','Classic Sudoku, Medium','classic','medium',false],['Midnight puzzle','Classic Sudoku, Hard','classic','hard',false]].map(x=>({n:x[0],d:x[1],go(k){$('dlg').hidden=true;newGame(x[3],'',{var:x[2],killer:x[4],zen:false,event:k});showGame()}})),
+  prize:{n:'Party night theme',k:'board theme',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7a45d8"/><stop offset=".6" stop-color="#34197a"/><stop offset="1" stop-color="#c0357f"/></linearGradient></defs><rect width="90" height="90" rx="14" fill="url(#a)"/>'+[2,0,7,0,1,0,3,0,9].map((n,i)=>'<g transform="translate('+(9+i%3*25)+' '+(9+(i/3|0)*25)+')"><rect width="22" height="22" rx="5" fill="'+(n?'#fffaff':'#ffd3e8')+'"/>'+(n?'<text x="11" y="17" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#6a2aa6">'+n+'</text>':'')+'</g>').join('')+'</svg>',use(){P.theme='newyear';saveP();header()}},
+  grand:{n:'Midnight gold theme',k:'board theme',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2c2a72"/><stop offset=".7" stop-color="#090720"/><stop offset="1" stop-color="#a8700f"/></linearGradient></defs><rect width="90" height="90" rx="14" fill="url(#a)"/>'+[2,0,7,0,1,0,3,0,9].map((n,i)=>'<g transform="translate('+(9+i%3*25)+' '+(9+(i/3|0)*25)+')"><rect width="22" height="22" rx="5" fill="'+(n?'#fff8e0':'#ffd978')+'"/>'+(n?'<text x="11" y="17" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#14123f">'+n+'</text>':'')+'</g>').join('')+'</svg>',use(){P.theme='newyear7';saveP();header()}}},xmas:{
   puzzles:X.map(x=>({n:x[0],d:x[1],go(k){$('dlg').hidden=true;newGame(x[3],'',{var:x[2],killer:false,zen:false,event:k});showGame()}})),
   prize:{n:'Christmas theme',k:'board theme',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1f8a58"/><stop offset=".6" stop-color="#0f4a31"/><stop offset="1" stop-color="#7a1424"/></linearGradient></defs><rect width="90" height="90" rx="14" fill="url(#a)"/>'+[5,0,2,0,8,0,1,0,6].map((n,i)=>'<g transform="translate('+(9+i%3*25)+' '+(9+(i/3|0)*25)+')"><rect width="22" height="22" rx="5" fill="'+(n?'#fffdf8':'#ffd9d2')+'"/>'+(n?'<text x="11" y="17" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#a81e30">'+n+'</text>':'')+'</g>').join('')+'</svg>',
     use(){P.theme='xmas';saveP();header()}}}}})}

@@ -120,6 +120,7 @@ html.big .hero p{font-size:20px}
 .season .bar{height:9px;border-radius:9px;background:rgba(0,0,0,.35);margin:12px 0 6px;overflow:hidden;max-width:420px}.season .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffe08a,#f5b942)}
 .season small{font-size:13.5px;font-weight:600;color:#ffe9b0}
 .game .sea{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:99px;background:linear-gradient(135deg,#c32a38,#8d1022);color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,224,138,.6)}.game .sea svg{width:15px;height:18px;display:block}.game .sea.won{background:linear-gradient(135deg,#ffe08a,#f5b942);color:#4a2c00}
+.season[data-s=newyear]{background:radial-gradient(120% 160% at 0 0,#6a35c4,#3a1f96 46%,#2a1670 62%,#a02a74 100%)}.season[data-s=newyear]~* .sea:not(.won){background:linear-gradient(135deg,#6a35c4,#a02a74)}
 html.big .season p{font-size:18px}html.big .season small,html.big .game .sea{font-size:15px}
 @media (max-width:480px){.season{padding:22px 16px 16px;gap:12px}.season .tree{width:62px}}
 html.big .pstats,html.big .game p,html.big .note{font-size:16px}
@@ -315,14 +316,13 @@ function gameStats(g){
 function hub(){try{return JSON.parse(localStorage.getItem('cyrustech.hub.v1'))||{}}catch(e){return{}}}
 const pretty = s => s.replace(/[_-]/g,' ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
 /* seasonal event: banner above the games and a small counter on each card (season.js holds the dates) */
-const SEA_N=3; // challenges per game
 function seasonUI(){
   const n=window.CTSeason&&CTSeason.now(),el=document.getElementById('season');el.hidden=!n;if(!n)return null;
   let st={};try{st=JSON.parse(localStorage['cyrustech.season.v1'])||{}}catch(e){}
-  const live=GAMES.filter(g=>g.ready),cnt=id=>(((st.done||{})[id]||{})[n.yr]||[]).filter(Boolean).length,own=id=>!!((st.own||{})[id]||{})[n.id];
-  const done=live.reduce((a,g)=>a+cnt(g.id),0),prizes=live.filter(g=>own(g.id)).length;
-  el.innerHTML=`<div class="cap">${CTSeason.art.cap}</div><div class="tree">${CTSeason.art.tree}</div><div style="flex:1;min-width:0"><h2>Christmas is here</h2><p>Every game has ${SEA_N} Christmas challenges and a prize to win, like new card backs, boards and pieces. On until ${n.ends}.</p><div class="bar"><i style="width:${Math.round(done/(live.length*SEA_N)*100)}%"></i></div><small>${done} of ${live.length*SEA_N} challenges done · ${prizes} of ${live.length} prizes won</small></div>`;
-  return id=>own(id)?`<span class="sea won">Prize won</span>`:`<span class="sea" aria-label="${cnt(id)} of ${SEA_N} Christmas challenges done">${CTSeason.art.tree}${cnt(id)}/${SEA_N}</span>`;
+  const live=GAMES.filter(g=>g.ready),cnt=id=>(((st.done||{})[id]||{})[n.yr]||[]).filter(Boolean).length,N=n.per,PZ=n.prizes,has=(id,k)=>!!((st.own||{})[id]||{})[k],won=id=>(has(id,n.id)?1:0)+(PZ>1&&has(id,n.id+'7')?1:0),own=id=>won(id)===PZ;
+  const done=live.reduce((a,g)=>a+cnt(g.id),0),prizes=live.reduce((a,g)=>a+won(g.id),0);el.dataset.s=n.id;
+  el.innerHTML=`<div class="cap">${CTSeason.art.cap}</div><div class="tree">${CTSeason.art.tree}</div><div style="flex:1;min-width:0"><h2>${n.hello}</h2><p>Every game has ${N} ${n.name} challenges and ${PZ>1?'two prizes':'a prize'} to win, ${n.gifts}. On until ${n.ends}.</p><div class="bar"><i style="width:${Math.round(done/(live.length*N)*100)}%"></i></div><small>${done} of ${live.length*N} challenges done · ${prizes} of ${live.length*PZ} prizes won</small></div>`;
+  return id=>own(id)?`<span class="sea won">${PZ>1?'Both prizes won':'Prize won'}</span>`:`<span class="sea" aria-label="${cnt(id)} of ${N} ${n.name} challenges done">${CTSeason.art.tree}${cnt(id)}/${N}</span>`;
 }
 function render(){
   let total=0,badges=0,played=0,best=0,games=0,wins=0;const per={};
@@ -349,7 +349,7 @@ function render(){
   if(last){c.style.display='flex';document.getElementById('contBtn').href=last.slug+'/';document.getElementById('contBtn').textContent='\u25B6  Continue '+last.name}
   window._per=per;
 }
-if(window.CTSeason)CTSeason.homePage();
+if(window.CTSeason){CTSeason.homePage();document.addEventListener('ctseason',render)}
 render();
 addEventListener('pageshow',render);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
