@@ -24,6 +24,8 @@
   function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
   function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
 
+  // iPhone/iPad: let music play even when the ring/silent switch is on (Safari 16.4+), like a music app.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   function init() {
     if (ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -187,9 +189,14 @@
   function sync() {
     if (previewing) return;
     var on = wanted() && !userPaused && !document.hidden;
-    if (on && unlocked) { if (ctx && ctx.state === 'suspended') ctx.resume(); startTrack(trackId()); fade(true); }
+    if (on && unlocked) { init(); kick(); startTrack(trackId()); fade(true); }
     else if (cur) stopTrack(false);
   }
+  function kick() { // iOS needs the audio context resumed inside a tap
+    if (!ctx) return; if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
+    try { var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+  }
+  addEventListener('touchend', kick, true); addEventListener('pointerup', kick, true);
   function unlock() {
     if (unlocked) return; unlocked = true;
     if (wanted()) { init(); if (ctx.state === 'suspended') ctx.resume(); }
@@ -208,7 +215,7 @@
     playing: function () { return !!cur; },
     current: function () { return cur; },
     preview: function (id, secs) {
-      unlocked = true; if (!init()) return; if (ctx.state === 'suspended') ctx.resume();
+      unlocked = true; if (!init()) return; kick();
       previewing = true; clearTimeout(previewTimer);
       startTrack(id); fade(true, Math.max(volume(), 0.25));
       previewTimer = setTimeout(function () { CTMusic.stopPreview(); }, (secs || 10) * 1000);

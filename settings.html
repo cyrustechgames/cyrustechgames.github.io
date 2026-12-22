@@ -152,10 +152,14 @@ function paintTracks(){const p=CTPrefs.get(),cur=p.musicTrack||'piano',playing=C
 let prevId=null,prevT;
 $('#tracks').onclick=e=>{const pv=e.target.closest('[data-pv]');
   if(pv){const id=pv.dataset.pv;clearTimeout(prevT);if(prevId===id){prevId=null;CTMusic.stopPreview()}else{prevId=id;CTMusic.preview(id,12);prevT=setTimeout(()=>{prevId=null;paintTracks()},12000)}paintTracks();return}
-  const r=e.target.closest('.trk');if(r){CTPrefs.set({musicTrack:r.dataset.id});paintTracks();toast('Saved');if(!prevId)CTMusic.sync()}};
+  const r=e.target.closest('.trk');if(r){const id=r.dataset.id;CTPrefs.set({musicTrack:id});toast('Saved');
+    // Play the chosen style straight away. If music is on it simply keeps playing; if off, it's a 12-second taste.
+    clearTimeout(prevT);const p=CTPrefs.get();
+    if(p.music&&!p.mute){prevId=null;CTMusic.stopPreview();CTMusic.sync()}else{prevId=id;CTMusic.preview(id,12);prevT=setTimeout(()=>{prevId=null;paintTracks()},12000)}
+    paintTracks()}};
 $('#tracks').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('trk')){e.preventDefault();e.target.click()}};
 $('#vol').oninput=e=>{const v=e.target.value/100;CTPrefs.set({musicVolume:v});CTMusic.setVolumeLive(v)};
-$('#vol').onchange=()=>toast('Saved');
+$('#vol').onchange=()=>{toast('Saved');if(!CTMusic.playing()){const id=CTPrefs.get().musicTrack||'piano';prevId=id;CTMusic.preview(id,6);clearTimeout(prevT);prevT=setTimeout(()=>{prevId=null;paintTracks()},6000);paintTracks()}};
 paintTracks();
 
 
