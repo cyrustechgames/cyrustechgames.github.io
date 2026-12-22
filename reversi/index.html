@@ -206,10 +206,10 @@ body.light .tnote{color:#8a5a00}
 .tabs button.on{background:linear-gradient(180deg,var(--gold2),var(--acc));color:#2a1a00}
 #main{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;justify-content:center}
 #bars{order:0}
-@media (orientation:landscape) and (min-width:820px){
+@media (orientation:landscape) and (min-width:820px) and (min-height:501px){
  #main{display:grid;justify-content:stretch;grid-template-columns:320px 1fr;grid-template-rows:1fr 1fr auto;max-width:1150px;margin:0 auto;width:100%;flex:1;min-height:0;gap:10px 14px;padding:0 12px}
  header{max-width:1150px}
- #main #bars{grid-column:1;grid-row:1;align-self:end;padding:0}
+ #main #bars{z-index:5;grid-column:1;grid-row:1;align-self:end;padding:0}
  #main #bars1{grid-column:1;grid-row:2;align-self:start;padding:0}
  #main #stage{grid-column:2;grid-row:1/4}
  #main #tools{grid-column:1;grid-row:3;padding-bottom:16px}
@@ -220,8 +220,19 @@ body.light .tnote{color:#8a5a00}
 @keyframes fl{0%,40%{transform:scaleX(1)}50%{transform:scaleX(.05)}60%,100%{transform:scaleX(1)}}
 body.rm .hero .flip{animation:none}
 .prev{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px;color:var(--mut)}
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(260px,37vw,330px);--ll:env(safe-area-inset-left,0px)}
+ #ghead,#main{width:var(--lw);max-width:var(--lw);margin:0 0 0 var(--ll);align-self:flex-start}
+ #ghead{padding:6px 10px 2px;justify-content:space-between}#ghead h1,#ghead #xp,#ghead #music{display:none}
+ #main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:start;gap:6px;padding:4px 10px 8px;flex:1;min-height:0}
+ #main #tools{align-self:end;flex-wrap:wrap;gap:6px;padding:0}#main #tools button{padding:0 11px;font-size:14px}
+ #main #stage{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:4px;bottom:4px;width:auto;max-width:none;height:auto;margin:0}
+ #main .bars{padding:0}#main #bars{z-index:5}
+}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px){#ghead .xpbar,#ghead #music{display:none}#ghead .hr{gap:6px}}
+@media (max-width:345px){#ghead #xp{display:none}}
 #home .htop .brand{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:22}
-.hero{grid-template-rows:minmax(0,1fr)}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -516,7 +527,7 @@ function discSvg(col,s,ds){ds=ds||curDiscs();const d=col===1?ds.b:ds.w,id='dg'+d
 
 /* ---------------- canvas board ---------------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let LAY={dpr:1},texC=null,anims={},parts=[],hover=-1,pending=-1;
-const LANDQ=matchMedia('(orientation:landscape) and (min-width:820px)');
+const LANDQ=matchMedia('(orientation:landscape) and (min-width:820px), (orientation:landscape) and (max-height:500px)');
 function resize(){const st=$('stage');if(!G)return;let w=st.clientWidth,h=st.clientHeight;
   if(!LANDQ.matches){const m=$('main'),avail=m.clientHeight-$('bars').offsetHeight-$('bars1').offsetHeight-$('tools').offsetHeight-6;const sc0={S:.74,M:.87,L:1}[P.bsize]||1,side=Math.max(140,Math.min(w,avail));st.style.flex='0 0 auto';st.style.height=Math.round(side*sc0)+'px';h=st.clientHeight}else{st.style.flex='';st.style.height=''}
   if(!w||!h)return;const dpr=Math.min(3,devicePixelRatio||1);
@@ -589,7 +600,7 @@ const canInput=()=>!!G&&!isHome()&&!G.over&&!G.busy&&!G.paused&&!G.anim&&(G.mode
 function baseState(n,b,turn){const g=E.geo(n);return{n,g,b,turn,last:-1,hint:-1,wrongAt:-1,moves:[],hist:[],over:false,busy:false,thinking:false,paused:false,anim:false,legal:E.legalMoves(g,b,turn),undos:0,hints:0,minDiff:0,maxFlip:0,flips:0,passMsg:''}}
 function newGame(o){const n=o.n,human=o.bot<0?1:o.col==='w'?2:o.col==='r'?(Math.random()<.5?1:2):1;
   G=Object.assign(baseState(n,E.startBoard(n),1),{mode:'game',bot:o.bot,human,clock:o.clock||0,time:{1:(o.clock||0)*60000,2:(o.clock||0)*60000}});
-  if(G.bot>=0&&REW())setTimeout(()=>say(BOTS[G.bot].say[0]),600);
+  if(G.bot>=0&&REW())setTimeout(()=>{if(G.mode==='game'&&BOTS[G.bot])say(BOTS[G.bot].say[0])},600);
   beginPlay()}
 function beginPlay(){$('home').classList.remove('on');G.paused=false;$('paused').classList.remove('on');anims={};parts.length=0;hover=pending=-1;$('banner').classList.remove('on');
   lpanelUI();barsUI();toolsUI();resize();saveGame();dirty=true;try{window.CTMusic&&CTMusic.sync()}catch(e){}if(G.mode==='game')maybeBot();else if(G.mode==='puz')maybeBot()}

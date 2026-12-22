@@ -322,6 +322,22 @@ body.wide .tools button{min-height:64px}
 body[data-theme=xmas]{--glow:#ff5a4d;--gold2:#ffe08a;--felt0:#1f7a50;--felt:#0f4a31;--felt2:#4a0d18;--acc:#ff8175;--acc2:#d62f3e;--teal:#a81e30}
 body[data-theme=newyear]{--glow:#ff8fc4;--gold2:#ffe08a;--felt0:#5a35b0;--felt:#34197a;--felt2:#160a3a;--acc:#ff8fc4;--acc2:#e0408c;--teal:#7a3fd0}
 body[data-theme=newyear7]{--glow:#ffd24a;--gold2:#fff0b0;--felt0:#2c2a72;--felt:#14123f;--felt2:#050417;--acc:#ffd24a;--acc2:#e09a1c;--teal:#4a45b0}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px),(max-height:500px){header .logo,header #music,header .xpbar{display:none}.lvb{white-space:nowrap}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,37vw,330px);--ll:env(safe-area-inset-left,0px)}
+ header{width:var(--lw);max-width:none!important;margin:0 0 0 var(--ll);flex-flow:row wrap;padding:6px 10px 2px;gap:6px;align-items:center}
+ header .top,header .bar{display:contents}header h1,#prog,#new,#xp{display:none}header .right{flex-direction:row-reverse}.bar button{min-height:40px}#pause{margin:0;padding:0 11px}#pause span{display:none}
+ main{width:var(--lw);max-width:none;margin:0 0 0 var(--ll);flex-direction:column!important;padding:4px 10px 8px!important;justify-content:flex-end;gap:6px}
+ #wrap{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none!important}
+ .side{width:100%!important;gap:8px}.tools,.pad{width:100%}.tools button{min-height:40px!important}.tools button span.lb{display:none}
+ body.wide .pad,.pad{grid-template-columns:repeat(5,1fr);gap:7px}body.wide .pad button,.pad button{min-height:44px;font-size:23px;border-radius:12px}
+}
+@media (max-width:520px){header h1{display:none}}
+.toast:not(.show){visibility:hidden}
+@media (max-width:345px){.bar{gap:5px}.bar button{padding:0 11px}#pause{padding:0 10px 0 8px}}
+body.light .ib.snd.muted{color:#8a5a00}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -1191,7 +1207,8 @@ function size(){
   const m=document.querySelector('main'),bs=P.bsize||'medium',f=BS[bs]||1,W=innerWidth,H=innerHeight;
   const wide=W>=760&&W>H*1.15;document.body.classList.toggle('wide',wide);document.body.classList.toggle('bl',bs==='large');
   let s;
-  if(wide){const sw=Math.round(Math.min(380,Math.max(260,W*.3)));document.documentElement.style.setProperty('--sw',sw+'px');
+  if(H<=500&&W>H)s=Math.min(H-14,W-Math.min(330,Math.max(250,W*.37))-16)*f;
+  else if(wide){const sw=Math.round(Math.min(380,Math.max(260,W*.3)));document.documentElement.style.setProperty('--sw',sw+'px');
     s=Math.min(m.clientHeight-20,m.clientWidth-sw-60)*f;}
   else{const side=$('side').offsetHeight;s=Math.min(m.clientWidth-(bs==='large'?8:20),m.clientHeight-side-(bs==='large'?20:34))*f}
   s=Math.max(240,Math.floor(Math.min(s,900)));

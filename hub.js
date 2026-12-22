@@ -18,6 +18,12 @@
     '-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .15s,transform .1s;box-sizing:border-box}' +
     'button.ct-back{padding:0 16px 0 10px!important;cursor:pointer;appearance:none;-webkit-appearance:none;background:color-mix(in srgb,currentColor 14%,transparent)!important;border:1.5px solid color-mix(in srgb,currentColor 35%,transparent)!important;box-shadow:none!important;color:inherit!important;min-height:44px!important;height:auto!important;width:auto!important;border-radius:999px!important;margin:2px 0!important}button.ct-back[hidden]{display:none!important}' +
     'a.ct-home svg,button.ct-back svg{width:18px!important;height:18px!important;flex:none;margin:0!important}a.ct-home span,button.ct-back span{font:700 16px/1 Outfit,system-ui,-apple-system,sans-serif!important;color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor!important}' +
+    // phones: icon-only buttons in the game's top bar, so the score and tools have room
+    'header a.ct-home,header button.ct-back{flex:none}' +
+    '@media (max-width:520px),(max-height:500px){header .brand:has(.ct-home){gap:6px}header a.ct-home,header button.ct-back{width:44px!important;padding:0!important;justify-content:center;gap:0}header a.ct-home span,header button.ct-back span{display:none}header a.ct-home svg,header button.ct-back svg{width:21px!important;height:21px!important}}' +
+    // light mode: pale gold on white is too faint to read
+    (/^(bubble-pop|mallet-garden|water-sort)$/.test(slug) ? '' : // these keep dark scenery behind the buttons in light mode too
+    ':is(body,html):is(.light,[data-mode=light]) :is(a.ct-home,button.ct-back){color:#7a4a00!important}') +
     'a.ct-home:hover,button.ct-back:hover{background:color-mix(in srgb,currentColor 24%,transparent)}a.ct-home:active,button.ct-back:active{transform:scale(.95)}' +
     'a.ct-home:focus-visible,button.ct-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}';
   document.head.appendChild(css);

@@ -275,6 +275,16 @@ body.rm .tag{animation:fadeout 1.5s linear forwards!important}
 #pzv[hidden]{display:none}
 #pzv b{font-size:34px}
 #pzv button{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;font-size:19px}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(116px,14.5vw,130px);--ll:env(safe-area-inset-left,0px)}
+ body{flex-direction:row!important}
+ header{width:var(--lw);max-width:none;flex:none;margin:0 0 0 var(--ll);padding:6px}header h1,#lvl{display:none}header .bar{flex-wrap:wrap}header .bar button{min-width:44px;flex:1 1 auto}
+ body.land #main{grid-template-columns:auto minmax(150px,240px);column-gap:12px;padding:4px}
+}
+@media (max-width:520px){header h1{display:none}}
+@media (max-width:345px){header .bar{gap:4px}header .bar button{padding:0 8px;font-size:14px}header .bar .ic{width:34px}}
+#toast:not(.show){visibility:hidden}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -424,6 +434,9 @@ function evaluate(s){
   return sc*s.t;
 }
 const MATE=100000;let nodes=0,deadline=Infinity;
+let SEEN=null; // how often each position has already come up in this game
+// a third visit is a draw; when ahead, going back to any earlier position is treated as no better than a draw
+const rep=(n,v)=>{const c=SEEN&&SEEN[key(n)]||0;return c>1||c&&v>0?0:v};
 function order(s,ms,first){
   const b=s.b;
   for(const m of ms){const v=Math.abs(b[m.t]);m.o=(v?10000+10*VAL[v]-VAL[Math.abs(b[m.f])]:0)+(m.pr?8000+m.pr:0)+(m.fl===2?10000:0);
@@ -438,7 +451,7 @@ function qs(s,a,bt,ply){
   return a;
 }
 function ab(s,d,a,bt,ply){
-  tick();
+  tick();if(SEEN&&ply===2&&SEEN[key(s)]>1)return 0;
   const chk=inCheck(s,s.t);if(chk&&ply<24)d++;
   if(d<=0)return qs(s,a,bt,ply);
   if(s.h>=100)return 0;
@@ -450,14 +463,17 @@ function ab(s,d,a,bt,ply){
 }
 // level: 0 easy, 1 medium, 2 hard
 // levels: 3 beginner, 0 easy, 1 medium, 4 advanced, 2 hard, 5 expert
-function think(s,level){
+function think(s,level,seen){
+  SEEN=seen||null;try{return pickMove(s,level)}finally{SEEN=null}
+}
+function pickMove(s,level){
   const lm=legal(s);if(!lm.length)return null;
   nodes=0;
   if(level===3&&Math.random()<.3)return lm[Math.floor(Math.random()*lm.length)];
   if(level===0||level===1||level===3||level===4){
     deadline=Date.now()+4000;const depth={3:1,0:1,1:2,4:3}[level],noise={3:320,0:160,1:30,4:8}[level];
     let best=null,bs=-Infinity;
-    try{for(const m of order(s,lm.slice())){const v=-ab(make(s,m),depth-1,-MATE-1,MATE+1,1)+Math.random()*noise;if(v>bs){bs=v;best=m}}}catch(e){}
+    try{for(const m of order(s,lm.slice())){const n=make(s,m),v=rep(n,-ab(n,depth-1,-MATE-1,MATE+1,1))+Math.random()*noise;if(v>bs){bs=v;best=m}}}catch(e){}
     return best||lm[0];
   }
   const T=level===5?3500:1600;
@@ -465,7 +481,7 @@ function think(s,level){
   for(let depth=1;depth<=10;depth++){
     let a=-MATE-1,cand=null;
     try{
-      for(const m of order(s,lm.slice(),best)){const v=-ab(make(s,m),depth-1,-MATE-1,-a,1);if(v>a||!cand){a=v;cand=m}}
+      for(const m of order(s,lm.slice(),best)){const n=make(s,m),v=rep(n,-ab(n,depth-1,-MATE-1,-a,1));if(v>a||!cand){a=v;cand=m}}
     }catch(e){if(cand&&a>-MATE)best=cand;break}
     best=cand;if(a>MATE-100)break;
     if(Date.now()>deadline-T*.55)break;
@@ -820,8 +836,8 @@ for(let i=0;i<64;i++){const d=document.createElement('div');d.className='sq';d.s
 const BSZ={s:'Small',m:'Medium',l:'Large'};
 function layout(){
   const z=PR.bsize||'m';document.body.classList.toggle('bl',z==='l');
-  const m=$('main'),land=m.clientWidth>m.clientHeight+340&&m.clientWidth>=760;document.body.classList.toggle('land',land);
-  const W=land?m.clientWidth-340:m.clientWidth-(z==='l'?0:16),H=land?m.clientHeight-24:m.clientHeight-34*2-44-(z==='l'?16:34);
+  const m=$('main'),low=innerHeight<=500&&innerWidth>innerHeight,land=low||m.clientWidth>m.clientHeight+340&&m.clientWidth>=760;document.body.classList.toggle('land',land);
+  const W=low?m.clientWidth-(m.clientWidth>640?264:174):land?m.clientWidth-340:m.clientWidth-(z==='l'?0:16),H=land?m.clientHeight-24:m.clientHeight-34*2-44-(z==='l'?16:34);
   const fpk=z==='l'?.012:.028,cap=z==='s'?480:z==='m'?640:2000,base=Math.min(W,H,cap)*(z==='s'?.78:1);
   const s=Math.max(200,Math.floor(base/(1+2*fpk)/8)*8),r=document.documentElement.style;
   r.setProperty('--bsz',s+'px');r.setProperty('--fp',Math.max(4,Math.round(s*fpk))+'px');
@@ -944,12 +960,13 @@ let busy=false;
 // ---------- computer
 let W=null,aiStart=0,aiReq=null;
 const aiDone=(id,m)=>setTimeout(()=>gotAI(id,m),Math.max(0,450-(Date.now()-aiStart)));
-function mainThink(r){setTimeout(()=>aiDone(r.id,C.think(r.s,r.lv)),30)}
-try{W=new Worker(URL.createObjectURL(new Blob([$('eng').textContent+';onmessage=e=>{const d=e.data;postMessage({id:d.id,m:Chess.think(d.s,d.lv)})}'],{type:'text/javascript'})));
+function mainThink(r){setTimeout(()=>aiDone(r.id,C.think(r.s,r.lv,r.seen)),30)}
+try{W=new Worker(URL.createObjectURL(new Blob([$('eng').textContent+';onmessage=e=>{const d=e.data;postMessage({id:d.id,m:Chess.think(d.s,d.lv,d.seen)})}'],{type:'text/javascript'})));
   W.onmessage=e=>aiDone(e.data.id,e.data.m);
   W.onerror=e=>{e.preventDefault&&e.preventDefault();W=null;if(aiReq&&aiReq.id===aiTok)mainThink(aiReq)}}catch(e){W=null}
+function seenNow(){const o={};for(const x of G.states){const k=C.key(x);o[k]=(o[k]||0)+1}return o}
 function askAI(){
-  aiStart=Date.now();aiReq={id:++aiTok,s:cur,lv:G.lv};
+  aiStart=Date.now();aiReq={id:++aiTok,s:cur,lv:G.lv,seen:seenNow()};
   if(W){try{W.postMessage(aiReq)}catch(e){W=null;mainThink(aiReq)}}else mainThink(aiReq);
 }
 function gotAI(id,m){
@@ -1305,7 +1322,7 @@ $('hint').onclick=()=>{
   if(G&&G.over&&!pz()&&G.sans.length)return replay(true);
   if(!canAct())return;let m=null;
   if(G.mode==='puzzle'){const p=G.puz;m=lmv.find(x=>C.mates(C.make(cur,x),p.left));p.tries=Math.max(p.tries,1)}
-  else{m=C.think(cur,1);G.hints=(G.hints||0)+1;save()}
+  else{m=C.think(cur,1,seenNow());G.hints=(G.hints||0)+1;save()}
   if(m){sel=-1;render();arrow(m.f,m.t);snd('ach');toast('Hint',G.mode==='puzzle'?'Using a hint gives at most 2 stars.':'Hints and Undo cost stars and the bonus.')}
 };
 $('undo').onclick=()=>{

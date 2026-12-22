@@ -253,6 +253,18 @@ body.light .res .sc{color:#b37400}
 @media (max-height:700px){.sbox b{font-size:20px}#wordbar{height:46px}#cur{height:36px;font-size:20px}#found{height:56px}.hero{height:150px}}
 @media (max-height:600px){#found{height:34px}}
 .hero{grid-template-rows:minmax(0,1fr)}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px){#ghead .xpbar,#ghead #music{display:none}#ghead .hr{gap:6px}}
+@media (max-width:345px){#ghead #xp{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,36vw,320px);--ll:env(safe-area-inset-left,0px)}
+ #ghead,#hud,#info,#tools,#vs,#tray,#wordbar,#found,#main{width:var(--lw);max-width:var(--lw);margin:0 0 0 var(--ll);align-self:flex-start}
+ #ghead{padding:6px 10px 2px;justify-content:space-between}#ghead h1,#ghead #xp,#ghead #music{display:none}
+ #stage{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none;height:auto;min-height:0;margin:0;padding:6px 8px}
+ #tools{margin-top:auto;flex-wrap:wrap;padding:6px 10px 10px}
+ #found{flex:1;height:auto;min-height:0;overflow:auto}#tools{margin-top:0}
+}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -330,7 +342,9 @@ const $=id=>document.getElementById(id);
 const WORDS=[],COMMON=new Set();
 (function(){const s=WORDS_PACK;let w='',i=0;const L=s.length;
   while(i<L){const c=s.charCodeAt(i);let k,com=false;if(c>=48&&c<=57)k=c-48;else{k=c-65;com=true}i++;let j=i;while(j<L){const d=s.charCodeAt(j);if(d<97)break;j++}
-    w=w.slice(0,k)+s.slice(i,j);WORDS.push(w);if(com)COMMON.add(w);i=j}})();
+    w=w.slice(0,k)+s.slice(i,j);WORDS.push(w);if(com)COMMON.add(w);i=j}
+  /* everyday words the source list leaves out */
+  const have=new Set(WORDS);for(const x of 'app apps wifi zen vlog vlogs vlogger dvd dvds selfie selfies emoji emojis blog blogs blogger podcast podcasts hashtag hashtags'.split(' '))if(!have.has(x))WORDS.push(x);WORDS.sort()})();
 function lb(p){let lo=0,hi=WORDS.length;while(lo<hi){const m=(lo+hi)>>1;if(WORDS[m]<p)lo=m+1;else hi=m}return lo}
 function lookup(p){const i=lb(p);if(i>=WORDS.length)return 0;const w=WORDS[i];if(w===p)return 3;return w.startsWith(p)?1:0}/* 0 none,1 prefix,3 word(+maybe prefix) */
 function isWord(w){const i=lb(w);return WORDS[i]===w}

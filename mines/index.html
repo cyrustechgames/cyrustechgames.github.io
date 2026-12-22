@@ -316,6 +316,22 @@ body[data-th=newyear] #grid .c.o,.sty-newyear .c.o{background-color:#f6f0ff}
 body[data-th=newyear7],.sty-newyear7{--tA:#2f2a7a;--tB:#0d0a35;--op:#fff6dc}
 body[data-th=newyear7] #grid .c:not(.o),.sty-newyear7 .c:not(.o){background:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cg%20stroke=%27%23ffd24a%27%20stroke-width=%274%27%20stroke-linecap=%27round%27%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%280%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%2830%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%2860%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%2890%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28120%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28150%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28180%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28210%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28240%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28270%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V12%27%20transform=%27rotate%28300%2050%2050%29%27/%3E%3Cpath%20d=%27M50%2041%20V23%27%20transform=%27rotate%28330%2050%2050%29%27/%3E%3C/g%3E%3Ccircle%20cx=%2750%27%20cy=%2750%27%20r=%274%27%20fill=%27%23fff%27/%3E%3C/svg%3E) 50% 50%/78% 78% no-repeat,linear-gradient(180deg,rgba(255,255,255,.2),transparent 40%),linear-gradient(180deg,var(--tA),var(--tB))}
 body[data-th=newyear7] #grid .c.o,.sty-newyear7 .c.o{background-color:#fff6dc}
+.contb{display:block;width:100%;min-height:58px;margin:12px 0 0;font-size:18px;border-radius:16px}.contb small{display:block;font-size:13px;font-weight:600;opacity:.8}
+#grid .startc{box-shadow:0 0 0 3px #f5b942,0 0 16px 4px rgba(245,185,66,.8);animation:stc 1.2s ease-in-out infinite alternate;z-index:2;position:relative}@keyframes stc{to{box-shadow:0 0 0 4px #ffe08a,0 0 24px 8px rgba(245,185,66,.55)}}.rm #grid .startc{animation:none}
+#zm{position:static;flex:none;flex-direction:row;justify-content:center;gap:8px;padding:2px 0 6px}#zm button{width:56px;height:40px;min-height:40px}
+@media (max-width:520px),(max-height:500px){#wrap{padding:12px 10px}#grid{padding:6px;gap:2px;border-radius:14px}}
+@media (max-width:520px){header .logo,#lvl{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,35vw,310px);--ll:env(safe-area-inset-left,0px)}
+ header,#zm,#hint{width:var(--lw);max-width:none;margin:0 0 0 var(--ll);align-self:flex-start}header{padding:6px}
+ .hud{padding:8px;gap:8px}header .logo,header h1,#lvl{display:none}.bar{gap:6px}.bar button{padding:0 11px;font-size:14px}#snd,#help{width:40px;padding:0!important}
+ #zm{margin-top:auto}
+ #wrap{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto}
+}
+#toast:not(.show){visibility:hidden}
+@media (max-width:520px){header h1{display:none}}
+.light .brand2{color:#8a5a00}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -343,10 +359,9 @@ body[data-th=newyear7] #grid .c.o,.sty-newyear7 .c.o{background-color:#fff6dc}
   </div>
 </div></header>
 <div id="wrap"><div id="grid" role="grid" aria-label="Minefield"></div><div id="pz" hidden><div class="pzc"><b>Paused</b><span>The board is hidden while the clock is stopped.</span><button class="pri" id="resume">Resume</button></div></div></div>
-<div id="hint">Tap to dig · long-press to flag · tap a number to clear around it</div>
+<div id="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit board to screen">Fit</button></div><div id="hint">Tap to dig · long-press to flag · tap a number to clear around it</div>
 <div class="ovl" id="dlg" hidden><div class="panel" id="pan"></div></div>
 <div id="toast" role="status"></div>
-<div id="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit board to screen">Fit</button></div>
 <div class="orb a"></div><div class="orb b"></div>
 <canvas id="fx"></canvas>
 <div id="home" hidden></div>
@@ -434,7 +449,7 @@ const S={
 };
 
 // ---------- game ----------
-let custom=false,Z=1,undoUsed=false,snap=null,timed=true,hints=3,hintsUsed=0,W,H,M,cells,state,flags,opened,t0,timer,flagMode=false,wide=true,daily=false,flagsUsed=0,maxCascade=0,rng=Math.random;
+let custom=false,Z=1,undoUsed=false,snap=null,timed=true,hints=3,hintsUsed=0,W,H,M,cells,state,flags,opened,t0,timer,flagMode=false,wide=true,daily=false,flagsUsed=0,maxCascade=0,rng=Math.random,autoZ=true,start=-1,dDay='';
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h}
 function idx(x,y){return y*W+x}
@@ -447,7 +462,7 @@ function cur(){return daily?LV[1]:custom?(sea?SEA():CUS()):LV[D.lv]}
 function newGame(isDaily=false,isCustom=false){
   if(isDaily||!isCustom)sea='';
   armed=-1;
-  paused=false;Z=1;undoUsed=false;snap=null;
+  paused=false;autoZ=true;start=-1;undoUsed=false;snap=null;
   daily=isDaily;custom=!isDaily&&isCustom;
   const L=cur();M=L.m;
   const r=$('wrap').getBoundingClientRect();
@@ -455,23 +470,37 @@ function newGame(isDaily=false,isCustom=false){
   W=wide?L.w:L.h;H=wide?L.h:L.w;
   cells=Array.from({length:W*H},()=>({m:false,n:0,o:false,f:false}));
   state='ready';flags=0;opened=0;flagsUsed=0;maxCascade=0;clearInterval(timer);t0=0;
-  rng=daily?mulberry(hash('ct-mines-'+today())):sea?mulberry(hash('ct-mines-'+sea)):Math.random;document.body.dataset.th=sea?seaLook(sea):D.th;
+  dDay=daily?today():'';rng=daily?mulberry(hash('ct-mines-'+dDay)):sea?mulberry(hash('ct-mines-'+sea)):Math.random;document.body.dataset.th=sea?seaLook(sea):D.th;
   timed=D.timer!==false;hints=3;hintsUsed=0;$('hn').textContent=hints;$('hintbtn').disabled=false;
-  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`${sea?seaE(sea)+' '+L.n:'Custom board'} · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it'));
-  build();stats();pauseUI();dailyDot();
+  // daily and seasonal boards are laid out before the first tap, so they really are the same for everyone
+  if(daily||sea){start=idx(2+Math.floor(rng()*(W-4)),2+Math.floor(rng()*(H-4)));layMines(start,n=>n<600)}
+  build();hintText();stats();pauseUI();dailyDot();centre(start);
+}
+function hintText(){
+  const L=cur();$('hint').textContent=state==='ready'&&start>=0?'Start on the glowing tile. Everyone gets this same board'+(daily?' today.':'.'):
+    daily?'Daily board · same mines for everyone today · Medium size':custom?`${sea?seaE(sea)+' '+L.n:'Custom board'} · ${L.w}×${L.h} · ${L.m} mines`:flagMode?'Flag mode: tap to flag · long-press to dig':D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':Z>1.05&&SMALL.matches?'Drag to move the board · tap to dig · long-press to flag':'Tap to dig · long-press to flag · tap a number to clear around it';
+}
+// scroll a zoomed board so tile i (or the middle) is in view
+function centre(i){
+  const w=$('wrap');if(i<0){w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;w.scrollTop=(w.scrollHeight-w.clientHeight)/2;return}
+  const a=$('grid').children[i].getBoundingClientRect(),r=w.getBoundingClientRect();w.scrollLeft+=a.left+a.width/2-r.left-r.width/2;w.scrollTop+=a.top+a.height/2-r.top-r.height/2;
 }
 function plant(safe){
+  if(start<0){const t=performance.now(),budget=lvBudget();if(!layMines(safe,()=>performance.now()-t<budget))toast('Could not build a no-guess board in time. This one may need a guess.')}
+  state='play';t0=Date.now();timer=setInterval(stats,500);pauseUI();hintText();
+}
+// place the mines around a safe first tile, retrying for a no-guess board while more(tries) allows it
+function layMines(safe,more){
   const ban=new Set([safe,...nb(safe)]);
   const pool=[];for(let i=0;i<W*H;i++)if(!ban.has(i))pool.push(i);
-  const t=performance.now(),budget=lvBudget();let ok=false,tries=0;
+  let ok=false,tries=0;
   do{tries++;
     cells.forEach(c=>c.m=false);
     for(let k=0;k<M;k++){const j=k+Math.floor(rng()*(pool.length-k));[pool[k],pool[j]]=[pool[j],pool[k]];cells[pool[k]].m=true}
     cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length);
-    ok=!D.ng||solvable(safe);
-  }while(!ok&&performance.now()-t<budget);
-  if(!ok)toast('Could not build a no-guess board in time. This one may need a guess.');
-  state='play';t0=Date.now();timer=setInterval(stats,500);pauseUI();
+    ok=(start<0&&!D.ng)||solvable(safe);
+  }while(!ok&&more(tries));
+  return ok;
 }
 function lvBudget(){return M>80?3500:1500}
 // logic-only solver: can this board be cleared from the first tap without guessing?
@@ -515,12 +544,14 @@ function solvable(start){
 function build(){
   const g=$('grid');
   g.className=''; g.style.gridTemplateColumns=`repeat(${W},var(--cs))`;
-  g.innerHTML=cells.map((c,i)=>`<div class="c" data-i="${i}" role="gridcell" aria-label="hidden"></div>`).join('');
+  g.innerHTML=cells.map((c,i)=>`<div class="c${i===start&&state==='ready'?' startc':''}" data-i="${i}" role="gridcell" aria-label="hidden"></div>`).join('');
   size();
 }
+const SMALL=matchMedia('(max-width:520px),(max-height:500px)');
 function size(){
   const r=$('wrap').getBoundingClientRect();
-  const fit=Math.max(18,Math.min(48,Math.floor(Math.min((r.width-56)/W,(r.height-56)/H)-3)));
+  const sm=SMALL.matches,pad=sm?36:56,fit=Math.max(18,Math.min(48,Math.floor(Math.min((r.width-pad)/W,(r.height-pad)/H)-(sm?2:3))));
+  if(autoZ)Z=sm&&!D.fit?Math.max(1,32/fit):1; // phones start with tiles big enough for a finger
   const cs=Math.round(Math.max(14,Math.min(96,fit*Z)));
   $('grid').style.setProperty('--cs',cs+'px');
   $('zfit').hidden=Z===1;
@@ -538,7 +569,7 @@ function secs(){return t0?Math.floor(((paused?pausedAt:Date.now())-t0)/1000):0}
 function canPause(){return timed&&D.timer!==false&&state==='play'}
 function pauseUI(){$('grid').classList.toggle('paused',paused);$('pz').hidden=!paused;const t=$('tchip');t.classList.toggle('live',canPause()||paused);
   t.setAttribute('aria-label',paused?'Resume':'Pause');$('pzi').innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>'}
-function pause(){if(paused||!canPause())return;paused=true;pausedAt=Date.now();clearInterval(timer);pauseUI();stats();try{window.CTMusic&&CTMusic.pause()}catch(e){}}
+function pause(){if(paused||!canPause())return;paused=true;pausedAt=Date.now();clearInterval(timer);pauseUI();stats();keep();try{window.CTMusic&&CTMusic.pause()}catch(e){}}
 function resume(){if(!paused)return;t0+=Date.now()-pausedAt;paused=false;timer=setInterval(stats,500);pauseUI();stats();try{window.CTMusic&&CTMusic.resume()}catch(e){}}
 function stats(){
   $('left').textContent=M-flags;
@@ -616,9 +647,11 @@ function open(i){
   n>8?S.cascade(n):S.dig();
   if(opened===W*H-M)win();
 }
-function dig(i){
+function dig(i){digAt(i);keep()}
+function digAt(i){
   if(state==='over')return;
   const c=cells[i];
+  if(state==='ready'&&start>=0&&i!==start){toast('Start on the glowing tile');centre(start);return}
   if(state==='ready')plant(i);
   if(c.f)return;
   if(c.o){
@@ -634,7 +667,7 @@ function flag(i){
   if(state==='over')return;
   const c=cells[i];if(c.o)return;
   c.f=!c.f;flags+=c.f?1:-1;if(c.f)flagsUsed++;paint(i,c.f?'drop':false);stats();
-  c.f?S.flag():S.unflag();
+  c.f?S.flag():S.unflag();keep();
   try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
 }
 
@@ -684,6 +717,29 @@ function lose(k){
     finishFx(A,got);
   },1100);
 }
+// ---------- unfinished game: saved after every move ----------
+const SAVE='ct-mines-save';
+function keep(){
+  try{
+    if(state==='over')return localStorage.removeItem(SAVE);
+    if(state!=='play')return;
+    localStorage.setItem(SAVE,JSON.stringify({v:1,W,H,M,wide,daily,day:dDay,sea,start,cus:custom&&!sea?D.custom:null,lv:D.lv,b:cells.map(c=>(c.m?1:0)+(c.o?2:0)+(c.f?4:0)).join(''),ms:(paused?pausedAt:Date.now())-t0,timed,hints,hintsUsed,undoUsed,flagsUsed,maxCascade}));
+  }catch(e){}
+}
+function restore(){
+  let s;try{s=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
+  if(!s||s.v!==1||!s.b||s.b.length!==s.W*s.H||(s.sea&&!(XB[seaS(s.sea)]||[])[+s.sea.split(':')[1]]))return false;
+  if(s.cus)D.custom=s.cus;else if(!s.daily&&!s.sea)D.lv=s.lv;
+  sea=s.sea||'';daily=s.daily;custom=!daily&&!!(s.cus||sea);dDay=s.day;start=s.start;
+  W=s.W;H=s.H;M=s.M;wide=s.wide;autoZ=true;snap=null;armed=-1;
+  cells=[...s.b].map(x=>({m:!!(x&1),o:!!(x&2),f:!!(x&4),n:0}));cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length);
+  flags=cells.filter(c=>c.f).length;opened=cells.filter(c=>c.o).length;
+  ({timed,hints,hintsUsed,undoUsed,flagsUsed,maxCascade}=s);
+  $('hn').textContent=hints;$('hintbtn').disabled=!hints;
+  state='play';clearInterval(timer);paused=true;pausedAt=Date.now();t0=pausedAt-s.ms;
+  build();cells.forEach((c,i)=>{if(c.o||c.f)paint(i)});hintText();stats();pauseUI();header();centre(-1);return true;
+}
+addEventListener('pagehide',keep);
 function undoLoss(){
   if(!snap||undoUsed)return;const sn=snap;
   Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,JSON.parse(sn.D));PROF.xp=sn.xp;
@@ -692,7 +748,7 @@ function undoLoss(){
   undoUsed=true;snap=null;state='play';
   if(t0){t0+=Date.now()-sn.at;timer=setInterval(stats,500)}
   const G=$('grid');G.className='';cells.forEach((c,i)=>paint(i));
-  save();hide();stats();pauseUI();header();toast('Undone. That mine is now flagged.');
+  save();keep();hide();stats();pauseUI();header();toast('Undone. That mine is now flagged.');
 }
 function rec(won,s,score){
   const m=cur().n==='Medium'&&daily?'Daily':cur().n;
@@ -711,7 +767,8 @@ function win(){
   const recS=!D.hi[k]||score>D.hi[k];if(recS)D.hi[k]=score;
   if(!daily&&!custom)D.stars[L.n]=Math.max(D.stars[L.n]||0,stars);
   let dailyNote='';
-  if(daily&&D.dDate!==today()){
+  if(daily&&dDay!==today())dailyNote='<p class="sub">This was an earlier day\'s board, so it counts for score but not for your streak.</p>';
+  else if(daily&&D.dDate!==today()){
     D.dStreak=D.dDate===yesterday()?D.dStreak+1:1;D.dDate=today();
     dailyNote=`<p class="sub">Daily streak: <b>${D.dStreak} day${D.dStreak>1?'s':''}</b></p>`;
   }else if(daily)dailyNote='<p class="sub">You already cleared today\'s board. This run counts for score only.</p>';
@@ -772,11 +829,13 @@ function home(){
   h.innerHTML=`<div class="hm">${document.querySelector('.logo').outerHTML.replace('class="logo"','class="heroMine"')}
   <div class="brand hb">CyrusTech</div><div style="text-align:center"><div class="brand2">CyrusTech</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
   <div class="lvcard"><span class="badge">${L.l}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Level ${L.l}</span><span style="opacity:.75;font-weight:400">${L.need-L.cur} XP to next</span></div><div class="xb"><i style="width:${100*L.cur/L.need}%"></i></div></div></div>
+  ${state==='play'?`<button class="pri contb" id="hcont">Continue game<small>${daily?'Daily':cur().n} · ${Math.round(100*opened/(W*H-M))}% cleared${timed&&D.timer!==false?' · '+fmt(secs()):''}</small></button>`:''}
   <div class="modes">${LV.map(card).join('')}<button class="mode dly" data-m="d"><b>Daily</b><span>${today()}</span><span>${D.dDate===today()?'Cleared today':'New board waiting'}</span><span class="st">${ds?ds+' day streak':'Start a streak'}</span></button><button class="mode cus" data-m="c"><span><b>Custom</b><br><span>${CUS().w}×${CUS().h} · ${CUS().m} mines</span></span><span class="st" style="margin:0">Choose size ›</span></button></div>
   <div class="hrow"><button id="hs">Settings</button><button id="hst">Stats</button><button id="hty">Tile styles</button><button id="hp">Profile</button><button id="hh">How to play</button></div>
   <div class="foot">Free from CyrusTech. No ads, no payments, no tracking.</div></div>`;
   h.hidden=false;h.classList.remove('out');
   h.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(m==='c'){customDlg();return}if(m==='d')newGame(true);else{D.lv=+m;save();newGame(false)}closeHome();S.flag()});
+  if($('hcont'))$('hcont').onclick=()=>{ac();closeHome();resume()};
   $('hp').onclick=()=>{closeHome();profile()};
   $('hh').onclick=()=>{closeHome();help()};
   $('hs').onclick=()=>{closeHome();settings()};
@@ -787,6 +846,7 @@ function closeHome(){const h=$('home');h.classList.add('out');setTimeout(()=>h.h
 // ---------- hints ----------
 function hint(){
   if(state==='over'||!hints)return;
+  if(state==='ready'&&start>=0){toast('Start on the glowing tile. It is always safe.');return}
   if(state==='ready'){toast('Tap any tile to start. Your first tap is always safe.');return}
   const hid=cells.map((c,i)=>!c.o&&!c.m&&!c.f?i:-1).filter(i=>i>=0);
   if(!hid.length)return;
@@ -873,7 +933,7 @@ function statsDlg(){
   $('pan').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{stTab=b.dataset.t;statsDlg()});
 }
 function zoomTo(z,cx,cy){
-  const w=$('wrap'),r=w.getBoundingClientRect();z=Math.max(.6,Math.min(3,z));if(Math.abs(z-Z)<.001)return;
+  const w=$('wrap'),r=w.getBoundingClientRect();z=Math.max(.6,Math.min(3,z));if(Math.abs(z-Z)<.001)return;autoZ=false;
   if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}
   const old=parseFloat($('grid').style.getPropertyValue('--cs'))||30;
   const px=w.scrollLeft+cx-r.left,py=w.scrollTop+cy-r.top;
@@ -920,7 +980,7 @@ g.addEventListener('pointermove',e=>{
 const ptEnd=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)pan=null};
 g.addEventListener('pointerup',ptEnd);g.addEventListener('pointercancel',ptEnd);
 $('wrap').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoomTo(Z*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)},{passive:false});
-$('zin').onclick=()=>zoomTo(Z*1.25);$('zout').onclick=()=>zoomTo(Z/1.25);$('zfit').onclick=()=>{Z=1;size()};
+$('zin').onclick=()=>{D.fit=false;save();zoomTo(Z*1.25)};$('zout').onclick=()=>zoomTo(Z/1.25);$('zfit').onclick=()=>{autoZ=false;Z=1;D.fit=true;save();size()};
 g.addEventListener('pointerup',()=>{
   if(!press)return;const p=press;cancel();
   if(p.long)return;
@@ -932,7 +992,7 @@ g.addEventListener('contextmenu',e=>{e.preventDefault();const el=e.target.closes
 $('new').onclick=()=>newGame(daily,custom);
 $('menu').onclick=home;
 $('hintbtn').onclick=hint;
-$('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);if(!daily)$('hint').textContent=flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it')};
+$('flagbtn').onclick=()=>{flagMode=!flagMode;$('flagbtn').classList.toggle('on',flagMode);$('flagbtn').setAttribute('aria-pressed',flagMode);hintText()};
 $('snd').onclick=()=>{D.snd=!D.snd;setPref('mute',!D.snd);music();save();header();if(D.snd)S.flag();toast(D.snd?'Sound on':'Sound off')};
 $('lvl').onclick=profile;
 $('help').onclick=help;
@@ -963,7 +1023,7 @@ if(window.CTSeason)CTSeason.game({id:'mines',home:'#home',after:'.tag',packs:{ne
   prize:{n:'Snowy present tiles',k:'tile style',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ee5a60"/><stop offset="1" stop-color="#8d1022"/></linearGradient></defs>'+[[4,4],[47,4],[4,47],[47,47]].map((p,i)=>i===3?'<g transform="translate(47 47)"><rect width="39" height="39" rx="8" fill="#f3faf5"/><text x="19.500" y="29" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="27" fill="#12734a">3</text></g>':'<g transform="translate('+p+')"><rect y="2" width="39" height="39" rx="8" fill="#5e0815"/><rect width="39" height="38" rx="8" fill="url(#a)"/><path d="M0 9Q0 0 8 0H31Q39 0 39 9Q34 15 28 9Q22 16 16 9Q9 15 0 9Z" fill="#fff"/><circle cx="10" cy="25" r="2" fill="#fff" opacity=".5"/><circle cx="27" cy="21" r="2" fill="#fff" opacity=".5"/><circle cx="21" cy="31" r="2" fill="#fff" opacity=".5"/></g>').join('')+'</svg>',
     use(){D.th='xmas';save();header()}}}}});
 window.CTGame={menu(){pause();hide();home()},inMenu(){const h=$('home');return !h.hidden&&!h.classList.contains('out')}};
-applyLook();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyLook);header();newGame(false);home();
+applyLook();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyLook);header();newGame(false);restore();home();
 }
 </script>
 </body>

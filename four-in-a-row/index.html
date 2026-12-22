@@ -261,6 +261,18 @@ body.replaying #hit{pointer-events:none}body.replaying #wrap{padding-bottom:120p
 :root[data-rm] .d.drop,:root[data-rm] .d.hl,:root[data-rm] #ghost,:root[data-rm] #winsvg *,:root[data-rm] .panel,:root[data-rm] .stars b,:root[data-rm] .float{animation:none}
 :root[data-rm] #ghost,:root[data-rm] #toast,:root[data-rm] .xpb i,:root[data-rm] #lvl .fill{transition:none}
 :root[data-rm] .cf{display:none}
+@media (max-width:420px){header h1{font-size:20px}.top{gap:7px}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(270px,37vw,330px);--ll:env(safe-area-inset-left,0px)}
+ header,#vs,#sub{width:var(--lw);max-width:none;margin:0 0 0 var(--ll)}
+ header{flex-flow:row wrap;align-items:center}header .top,header .bar{display:contents}header h1,#lvl{display:none}.bar button,.top .ib{min-height:40px;padding:0 9px;font-size:14px}
+ #vs{grid-template-columns:1fr 1fr;padding:4px 10px}#status{grid-column:1/-1;grid-row:1}#s0{grid-row:2}#s1{grid-row:2}
+ #wrap{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none;padding:4px 10px}
+}
+@media (max-width:520px){header h1{display:none}}
+@media (max-width:345px){.side .av{display:none}.bar{gap:4px}.bar button{padding:0 7px}#snd{width:38px}}
+#toast:not(.show){visibility:hidden}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>

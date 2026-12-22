@@ -221,6 +221,17 @@ body.rm .hc,body.rm #home{animation:none}body.rm .card,body.rm .card.boom,body.r
 body.norew #lvl{display:none}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.hc,#home{animation:none}.card,.card.boom,.in{transition:none}.cf,.pop{display:none}.no .in,.stars svg.on,.toast,.panel,.hl{animation:none}}
 #home:has(.cts-host){place-items:safe center;padding-top:calc(env(safe-area-inset-top) + 64px)}
+@media (max-width:520px){header .top{gap:7px}header h1{display:none}header .top button{width:44px;padding:0;flex:none}header #lvl{width:auto;min-width:52px;padding:0 8px}}
+@media (max-width:360px){header #lvl{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(162px,20vw,180px);--ll:env(safe-area-inset-left,0px)}
+ body{flex-direction:row!important}
+ header{width:var(--lw);max-width:none;flex:none;margin:0 0 0 var(--ll);padding:6px 8px;gap:6px}header .top,header .bar{display:flex;flex-wrap:wrap;gap:6px}header h1,#lvl{display:none}.score{flex:1 0 100%;text-align:left}
+ .bar button .lb{display:none}.bar button,.top button{width:44px;padding:0;flex:none}#fin,#rst{width:auto;padding:0 10px}.stline{flex-wrap:wrap}#stats{white-space:normal;flex:1 0 100%}
+ #paused{left:calc(var(--lw) + var(--ll))}
+}
+@media (orientation:landscape) and (max-height:500px){header .top{gap:6px 5px}header .brand:has(.ct-home){gap:5px}header .top button{height:44px}.score{flex:1 1 40px}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -844,7 +855,7 @@ function buildSlots(){
   if(M()==='s'){add('stock',0,'');for(let f=0;f<8;f++)add('found',f,'');for(let c=0;c<10;c++)add('tab',c,'')}
 }
 function layout(){
-  document.documentElement.style.setProperty('--hh',document.querySelector('header').getBoundingClientRect().bottom+'px');
+  document.documentElement.style.setProperty('--hh',(innerHeight<=500&&innerWidth>innerHeight?0:document.querySelector('header').getBoundingClientRect().bottom)+'px');
   if(!S)return;
   buildSlots();
   const W=board.clientWidth,H=board.clientHeight,n=NC();

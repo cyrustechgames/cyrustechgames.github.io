@@ -216,6 +216,20 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .rm .pc{transition:opacity .2s}.rm .pc i,.rm .pc::before{transition:none}.rm .pc.sel i,.rm .pc.fly i{transform:none}.rm .cf,.rm .spark{display:none}.rm .sq.t::after,.rm .pc.sel::after,.rm .pc.must::after,.rm #board.won{animation:none}
 .norw #me,.norw #hProf,.norw .hlv,.norw #daily,.norw #hDaily{display:none}.norw .hrow.three{grid-template-columns:1fr 1fr}
+.top{align-items:center}#me .lv{white-space:nowrap}
+@media (max-width:420px){#me .xb{display:none}.top{gap:6px}h1{font-size:22px}.stats{font-size:13px}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(270px,37vw,330px);--ll:env(safe-area-inset-left,0px)}
+ header,.side header,main,.side main{width:var(--lw);max-width:none;margin:0 0 0 var(--ll)}
+ header{flex-flow:row wrap;align-items:center;padding:6px 10px 2px}header .top,header .bar{display:contents}header h1,.stats,#me,#daily{display:none}#sty{margin:0}.bar button{min-height:40px}
+ main,.side main{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:4px 10px 8px}
+ main .pl{width:100%}#msg{text-align:center}#tools{margin-top:auto}
+ #wrap{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none!important;height:auto!important;display:grid;place-items:center}
+}
+@media (max-width:520px){header h1{display:none}}
+@media (max-width:345px){.bar{gap:4px}.bar button{padding:0 8px;font-size:14px}#sty,#snd,#help{width:36px}#daily{display:none}main{gap:5px}}
+@media (orientation:portrait) and (max-height:600px){#daily,#tStats,#tPuz{display:none}main{gap:5px;padding:2px 10px 8px;position:relative}main .pl{padding-top:3px;padding-bottom:3px;min-height:42px}#msg{min-height:34px;display:flex;align-items:center}#tools{position:absolute;right:10px;bottom:8px}}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -345,6 +359,8 @@ function evalB(b,side){
   const tot=cm+wm;if(tot)s+=Math.round(s*200/tot*.15);
   return s*side;
 }
+const posKey=(b,side)=>b.join('')+(side>0?'+':'-');
+let seen=null; // positions already reached in this game, so the computer can avoid going round in circles
 let deadline=0,nodes=0;
 function nega(b,side,d,a,be,ply){
   if((++nodes&1023)===0&&deadline&&Date.now()>deadline)throw 0;
@@ -363,7 +379,7 @@ function rootSearch(b,side,depth,noise){
   for(let d=1;d<=depth;d++){
     try{
       let a=-1e9;const res=[];
-      for(const x of scored){const v=-nega(apply(b,x.m),-side,d-1,-1e9,-a+noise+1,1);res.push({m:x.m,v});if(v>a)a=v}
+      for(const x of scored){const nb=apply(b,x.m),was=seen&&seen[posKey(nb,-side)]||0;let v=-nega(nb,-side,d-1,-1e9,-a+noise+1,1);if(was>1||was&&v>0)v=0;res.push({m:x.m,v});if(v>a)a=v}
       res.sort((p,q)=>q.v-p.v);scored=res;
       if(Math.abs(scored[0].v)>9000)break;
     }catch(e){break}
@@ -536,6 +552,7 @@ function commit(m){
   if(G.log)G.log.push(m.k?{path:m.path,caps:m.caps,k:1}:{path:m.path,caps:m.caps});
   G.quiet=(m.caps.length||man)?0:G.quiet+1;
   G.last=[f,t];G.turn=-G.turn;G.moves++;busy=false;
+  if(!G.quiet||!G.rep)G.rep={};const pk=posKey(G.b,G.turn);G.rep[pk]=(G.rep[pk]||0)+1;
   after();
   if(promo){const ke=els[id];if(ke&&!rm()){const sv=ke.querySelector('svg');sv.animate([{transform:'scale(0) rotate(-30deg)',opacity:0},{transform:'scale(1.4) rotate(8deg)',opacity:1,offset:.6},{transform:'none'}],{duration:650,easing:'ease-out'})}burst(t,['#ffe066','#ffc533','#fff6c8','#fff'],18)}
 }
@@ -544,7 +561,7 @@ function after(){
   if(!G.over){
     const ms=gen(G.b,G.turn);
     if(!ms.length)finish(-G.turn);
-    else if(G.quiet>=(NB===10?50:80))finish(0);
+    else if(G.quiet>=(NB===10?50:80)||(mode==='cpu'||mode==='two')&&G.rep&&G.rep[posKey(G.b,G.turn)]>=3)finish(0);
   }
   save();render();
   if(!G.over&&G.turn===cpuSide()){busy=true;render();setTimeout(cpu,380)}
@@ -562,13 +579,13 @@ function tools(){const t=$('tools');if(!t)return;const inGame=mode==='cpu'||mode
   $('tPause').hidden=!TM;$('tPause').textContent=TM&&TM.paused?'Resume':'Pause';$('tMoves').hidden=!inGame||RP;$('tStats').hidden=!!RP}
 function cpu(){
   if(!G||G.over||G.turn!==cpuSide()){busy=false;render();return}
-  const m=aiMove(G.b,G.turn,str);busy=false;
+  seen=G.rep||null;const m=aiMove(G.b,G.turn,str);seen=null;busy=false;
   if(m)play(m,0);
 }
 function finish(w,timeout){
   let text;
   if(timeout)text=null;
-  if(w===0){text='Draw: '+(NB===10?25:40)+' moves each with no capture or man moved';score.d++}
+  if(w===0){text=G.quiet>=(NB===10?50:80)?'Draw: '+(NB===10?25:40)+' moves each with no capture or man moved':'Draw: the same position came up three times';score.d++}
   else if(mode==='cpu'){if(w===1){text='<b>You win!</b>';score.you++}else{text='The computer wins';score.cpu++}}
   else{text='<b>'+sideName(w)+'</b> wins!';w===1?score.c++:score.w++}
   if(timeout)text=(mode==='cpu'?(w===1?'The computer ran out of time':'You ran out of time'):sideName(-w)+' ran out of time')+' · '+text;
@@ -1072,13 +1089,13 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){
 
 function layout(){
   const m=document.querySelector('main'),w=$('wrap'),mw=m.clientWidth-20,mh=m.clientHeight-16;
-  const side=mw>=mh+300&&mw>760;document.body.classList.toggle('side',side);
-  let used=0;if(!side)for(const c of m.children)if(c!==w)used+=c.offsetHeight+8;
-  const sz=P.bsize||'m',W=side?mw-290:w.clientWidth,H=side?mh:m.clientHeight-used-(sz==='l'?6:16);
+  const low=innerHeight<=500&&innerWidth>innerHeight,side=!low&&mw>=mh+300&&mw>760;document.body.classList.toggle('side',side);
+  let used=0;if(!side)for(const c of m.children)if(c!==w&&c.offsetHeight&&getComputedStyle(c).position!=='absolute')used+=c.offsetHeight+8;
+  const sz=P.bsize||'m',W=side?mw-290:low?w.clientWidth-12:w.clientWidth,H=low?innerHeight-12:side?mh:m.clientHeight-used-(sz==='l'?6:16);
   const cap=sz==='s'?Math.min(480,W*.82,H*.82):sz==='l'?1e5:Math.min(820,W,H);
-  const bs=Math.max(200,Math.floor(Math.min(W,H,cap)));w.style.height=bs+'px';w.style.width=side?bs+'px':'';document.documentElement.style.setProperty('--hw',(bs+310)+'px');
+  const bs=Math.max(200,Math.floor(Math.min(W,H,cap)));w.style.height=low?'':bs+'px';w.style.width=side?bs+'px':'';document.documentElement.style.setProperty('--hw',(bs+310)+'px');
   const b=$('board');b.style.setProperty('--bs',bs+'px');b.style.setProperty('--pad',Math.round(bs*(sz==='l'?.028:.045))+'px');b.style.setProperty('--u',(bs/100).toFixed(2)+'px');
-  document.documentElement.style.setProperty('--plw',side?'270px':Math.max(bs,Math.min(W,340))+'px');document.body.classList.toggle('bl',sz==='l');
+  document.documentElement.style.setProperty('--plw',side?'270px':low?'100%':Math.max(bs,Math.min(W,340))+'px');document.body.classList.toggle('bl',sz==='l');
 }
 window.layoutNow=layout;const ro=new ResizeObserver(layout);ro.observe(document.querySelector('main'));
 applyTheme();layout();

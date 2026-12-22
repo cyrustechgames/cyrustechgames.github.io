@@ -209,6 +209,18 @@ body.light .res .sc{color:#b37400}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 @media (max-height:640px){.sbox b{font-size:22px}.hero{height:140px}}
 .hero{grid-template-rows:minmax(0,1fr)}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px){#ghead .xpbar,#ghead #music{display:none}#ghead .hr{gap:6px}}
+@media (max-width:345px){#ghead #xp{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,36vw,320px);--ll:env(safe-area-inset-left,0px)}
+ #ghead,#hud,#info,#tools,#vs,#tray,#wordbar,#found,#main{width:var(--lw);max-width:var(--lw);margin:0 0 0 var(--ll);align-self:flex-start}
+ #ghead{padding:6px 10px 2px;justify-content:space-between}#ghead h1,#ghead #xp,#ghead #music{display:none}
+ #stage{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none;height:auto;min-height:0;margin:0;padding:6px 8px}
+ #tools{margin-top:auto;flex-wrap:wrap;padding:6px 10px 10px}
+ 
+}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>

@@ -271,6 +271,18 @@ body.light .thm button,body.light .tcard{color:#fff;background:radial-gradient(1
 @media (max-height:700px){.hero{height:150px}}
 .sbox small.th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
 .hero{grid-template-rows:minmax(0,1fr)}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px){#ghead .xpbar,#ghead #music{display:none}#ghead .hr{gap:6px}}
+@media (max-width:345px){#ghead #xp{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,36vw,320px);--ll:env(safe-area-inset-left,0px)}
+ #ghead,#hud,#info,#tools,#vs,#tray,#wordbar,#found,#main{width:var(--lw);max-width:var(--lw);margin:0 0 0 var(--ll);align-self:flex-start}
+ #ghead{padding:6px 10px 2px;justify-content:space-between}#ghead h1,#ghead #xp,#ghead #music{display:none}
+ #stage{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none;height:auto;min-height:0;margin:0;padding:6px 8px}
+ #tools{margin-top:auto;flex-wrap:wrap;padding:6px 10px 10px}
+ #main{flex:1;min-height:0;display:block;overflow:auto;padding:0}#side{width:auto;max-width:none;padding:4px 10px}#tools{margin-top:0}#words .wd{font-size:13px}
+}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -536,6 +548,13 @@ function place(g,n,w,dirs,r,used){const L=w.length;
   return null}
 function countIn(g,n,w){let c=0;for(let r0=0;r0<n;r0++)for(let c0=0;c0<n;c0++){if(g[r0*n+c0]!==w[0])continue;for(const d of ALL8){const r1=r0+d[0]*(w.length-1),c1=c0+d[1]*(w.length-1);if(r1<0||r1>=n||c1<0||c1>=n)continue;let k=1;for(;k<w.length;k++)if(g[(r0+d[0]*k)*n+c0+d[1]*k]!==w[k])break;if(k===w.length)c++}}return c}
 function uniqueOK(g,n,list){for(const w of list){const pal=w===[...w].reverse().join('');if(countIn(g,n,w)!==(pal?2:1))return false}return true}
+/* words that must never appear by accident (rot13, so they are not spelled out here); fine inside a listed word, such as SPARSE */
+const RUDE='SHPX FUVG PHAG GJNG JNAX FYHG JUBER OVGPU CVFF PBPX QVPX GVGF NEFR ENCR ENCVFG NAHF CRAVF INTVAN AVTT SNTT SNTF XVXR PUVAX TBBX PBBA FCVP CNXV QLXR ANMV CBEA WVMM PYVG GHEQ OBYYBPX OHTTRE JBTF ARTEB FRZRA OBARE GVGGL CBBS'.split(' ').map(w=>w.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-52)%26+65)));
+function cleanOK(g,n,placed){const sets=placed.map(p=>new Set(p.cells));
+  for(const w of RUDE)for(let r0=0;r0<n;r0++)for(let c0=0;c0<n;c0++){if(g[r0*n+c0]!==w[0])continue;for(const d of ALL8){const r1=r0+d[0]*(w.length-1),c1=c0+d[1]*(w.length-1);if(r1<0||r1>=n||c1<0||c1>=n)continue;
+    const cs=[];for(let k=0;k<w.length;k++){const i=(r0+d[0]*k)*n+c0+d[1]*k;if(g[i]!==w[k])break;cs.push(i)}
+    if(cs.length===w.length&&!sets.some(s=>cs.every(i=>s.has(i))))return false}}
+  return true}
 function msgPool(th){const m=new Map();for(const s of th.f.concat(SAYINGS)){const L=lettersOf(s).length;if(!m.has(L))m.set(L,[]);m.get(L).push({s,fact:th.f.includes(s)})}return m}
 function gen(th,diff,seedStr){const C=CFG[diff],n=C.n,r=seedStr?rng(hashStr(seedStr)):Math.random;
   const pool=th.words.filter(w=>w.length>=3&&w.length<=n),MP=msgPool(th),maxM=Math.max(...MP.keys());let fallback=null;
@@ -556,11 +575,11 @@ function gen(th,diff,seedStr){const C=CFG[diff],n=C.n,r=seedStr?rng(hashStr(seed
     if(!MP.has(F)||F<6)continue;
     const opts=MP.get(F),facts=opts.filter(o=>o.fact),choice=(facts.length&&r()<.75?facts:opts)[Math.floor(r()*(facts.length&&r()<.75?facts.length:opts.length))]||opts[0];
     const L=lettersOf(choice.s);let k=0;const mc=[];for(let i=0;i<n*n;i++)if(!g[i]){g[i]=L[k++];mc.push(i)}
-    if(!uniqueOK(g,n,words.map(x=>x.w).concat(bonus.map(x=>x.w))))continue;
+    if(!uniqueOK(g,n,words.map(x=>x.w).concat(bonus.map(x=>x.w)))||!cleanOK(g,n,words.concat(bonus)))continue;
     return {n,g,words,bonus,msg:choice.s,mc}}
   /* very rare: no message fits, fill with random letters */
   for(let t=0;t<50;t++){const g=fallback.g.slice();for(let i=0;i<g.length;i++)if(!g[i])g[i]=LETFREQ[Math.floor(r()*LETFREQ.length)];
-    if(uniqueOK(g,n,fallback.words.map(x=>x.w).concat(fallback.bonus.map(x=>x.w))))return {n,g,words:fallback.words,bonus:fallback.bonus,msg:null,mc:[]}}
+    if(uniqueOK(g,n,fallback.words.map(x=>x.w).concat(fallback.bonus.map(x=>x.w)))&&(cleanOK(g,n,fallback.words.concat(fallback.bonus))||t>40))return {n,g,words:fallback.words,bonus:fallback.bonus,msg:null,mc:[]}}
   return gen(th,diff,null)}
 
 /* ---------------- game state ---------------- */
@@ -668,7 +687,7 @@ function hudUI(){if(!S)return;$('score').textContent=S.zen?'–':fmt(S.score);$(
 function toolsUI(){$('hintN').textContent=S.zen?'∞':S.hints;$('hint').disabled=S.ended||(!S.zen&&S.hints<=0);$('bonusC').textContent=S.bfound.length+'/'+S.bonus.length;
   $('newp').style.display=S.zen?'':'none';$('pause').style.display=S.time&&!S.zen?'':'none';$('fin').style.display=S.zen?'none':'';$('fin').disabled=S.ended}
 const WIDE=matchMedia('(min-width:760px) and (min-aspect-ratio:5/4)');
-function fitWords(){const el=$('words');if(!S)return;const W=el.clientWidth||$('side').clientWidth-20;if(WIDE.matches){el.style.setProperty('--wc',1);el.style.setProperty('--wf',(PR.big?17:15)+'px');[...el.children].forEach(c=>c.style.fontSize='');return}
+function fitWords(){const el=$('words');if(!S)return;const W=el.clientWidth||$('side').clientWidth-20;if(WIDE.matches){el.style.setProperty('--wc',innerHeight<=500?2:1);el.style.setProperty('--wf',(PR.big?17:15)+'px');[...el.children].forEach(c=>c.style.fontSize='');return}
   const ls=S.words.map(x=>x.w.length).sort((a,b)=>a-b),n=ls.length,L=ls[Math.min(n-1,Math.floor(n*.8))],fsz=(c,l)=>(W/c-6)/((l||L)*.78+.9),mx=PR.big?18:15.5,mn=PR.big?12:10.5;
   const tight=$('stage').clientHeight<W*.95;let cols=3,f=Math.min(mx,fsz(3)),bestH=1e9;
   for(const c of [2,3,4,5]){if(c>n)continue;const fc=Math.min(mx,fsz(c));if(fc<mn)continue;const hgt=Math.ceil(n/c)*(fc*1.2+9);if(hgt<bestH-(tight?0:20)){bestH=hgt;cols=c;f=fc}}

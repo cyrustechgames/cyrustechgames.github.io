@@ -153,6 +153,18 @@ body.light .res .sc{color:#b37400}
 #paused.on{display:grid}
 @media (max-height:640px){#score{font-size:36px}.hero{height:150px}}
 .hero{grid-template-rows:minmax(0,1fr)}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px){#ghead .xpbar,#ghead #music{display:none}#ghead .hr{gap:6px}}
+@media (max-width:345px){#ghead #xp{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,36vw,320px);--ll:env(safe-area-inset-left,0px)}
+ #ghead,#hud,#info,#tools,#vs,#tray,#wordbar,#found,#main{width:var(--lw);max-width:var(--lw);margin:0 0 0 var(--ll);align-self:flex-start}
+ #ghead{padding:6px 10px 2px;justify-content:space-between}#ghead h1,#ghead #xp,#ghead #music{display:none}
+ #stage{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none;height:auto;min-height:0;margin:0;padding:6px 8px}
+ #tools{margin-top:auto;flex-wrap:wrap;padding:6px 10px 10px}
+ 
+}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -189,7 +201,7 @@ body.light .res .sc{color:#b37400}
   <button class="acc big-play" id="cont" style="display:none">Continue game</button>
   <div class="card">
     <h3>Classic <span class="pill" id="hbest">Best 0</span></h3>
-    <p>Play for as long as the shapes fit. Clear lines back to back for big combos.</p>
+    <p>Play for as long as you like: when nothing fits, a free helper makes room. Clear lines back to back for big combos.</p>
     <div class="row"><div class="seg" id="diffSeg"><button data-d="relaxed">Relaxed</button><button data-d="classic">Default</button><button data-d="hard">Hard</button></div></div>
     <button class="acc big-play" id="playC">Play</button>
   </div>
@@ -661,6 +673,9 @@ const cv=$('cv'),ctx=cv.getContext('2d');let DPR=1,CW=0,CH=0,BX=0,BY=0,CELL=40,B
 const anims=[],parts=[];let pieceAnim=[{t0:0,from:0},{t0:0,from:0},{t0:0,from:0}],drag=null,shakeT=0,shakeA=0,kb=null;
 function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2.5);CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
   const pad=5;BS=Math.floor(Math.min(CW-pad*2,CH*.76,720));CELL=(BS-12)/N;BX=Math.round((CW-BS)/2);BY=Math.max(4,Math.round(Math.min(CH*.025,14)));
+  if(CW>CH*1.05&&CH<500){ // phone held sideways: full-height board, shapes in a column on its right
+    BS=Math.floor(Math.min(CH-10,CW*.7));CELL=(BS-12)/N;const tw=Math.min(170,CW-BS-16);BX=Math.round((CW-BS-tw-10)/2);BY=Math.round((CH-BS)/2);const sh=CH/3;
+    TRAY={y:0,h:CH,cell:Math.min(CELL*.6,(sh-10)/5,tw/5.4),slots:[0,1,2].map(i=>({cx:BX+BS+10+tw/2,cy:sh*(i+.5),w:tw,h:sh}))};bgDirty=true;dirty=true;return}
   const ty=BY+BS+8,th=CH-ty-4;const slotW=Math.min(CW/3,BS/3+20);const tc=Math.min(CELL*.6,th/5.4,slotW/6.3);
   TRAY={y:ty,h:th,cell:tc,slots:[0,1,2].map(i=>({cx:CW/2+(i-1)*slotW,cy:ty+th/2,w:slotW}))};bgDirty=true;dirty=true}
 addEventListener('resize',()=>{resize()});
@@ -742,7 +757,7 @@ function frame(t){
 requestAnimationFrame(frame);
 
 /* ---------------- input ---------------- */
-function trayHit(x,y){if(!S)return -1;for(let i=0;i<3;i++){const sl=TRAY.slots[i];if(!S.pieces[i])continue;if(Math.abs(x-sl.cx)<sl.w/2&&y>TRAY.y-10&&y<TRAY.y+TRAY.h+10)return i}return -1}
+function trayHit(x,y){if(!S)return -1;for(let i=0;i<3;i++){const sl=TRAY.slots[i];if(!S.pieces[i])continue;if(sl.h&&Math.abs(y-sl.cy)>sl.h/2)continue;if(Math.abs(x-sl.cx)<sl.w/2&&y>TRAY.y-10&&y<TRAY.y+TRAY.h+10)return i}return -1}
 cv.addEventListener('pointerdown',e=>{if(!S||S.over)return;ac();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const i=trayHit(x,y);if(i<0)return;
   e.preventDefault();cv.setPointerCapture(e.pointerId);kb=null;const touch=e.pointerType!=='mouse';drag={i,x,y,id:e.pointerId,t0:performance.now(),lift:touch&&P.lift?CELL*1.4+S.pieces[i].h*CELL*.5:CELL*.2};SFX.pick();dirty=true});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=cv.getBoundingClientRect();drag.x=e.clientX-r.left;drag.y=e.clientY-r.top;dirty=true});

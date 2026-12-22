@@ -76,6 +76,7 @@ body.light .sbox small{color:#a86e00}
 body.rm .hero g{animation:none!important}
 .title{text-align:center;margin:0 0 4px}
 .title h2{margin:2px 0 0;font-size:44px;font-weight:900;line-height:1;background:linear-gradient(180deg,#fff 20%,var(--gold2) 60%,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+body.light .title h2{background:linear-gradient(180deg,#2b3f7a,#15254d);-webkit-background-clip:text;background-clip:text;filter:none}
 .tagl{text-align:center;color:var(--mut);font-size:14px;margin:4px 0 14px}
 .card{background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:14px;margin:10px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 26px rgba(0,0,0,.35)}
 body.light .card{border-color:#d3dbee;box-shadow:0 6px 18px rgba(20,40,90,.1)}
@@ -129,6 +130,8 @@ body.light select{background:#fff;border-color:#c5d0e8}
 .toast{background:linear-gradient(180deg,#2b4688,#15254d);border:1px solid rgba(245,185,66,.5);color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .3s ease-out;white-space:nowrap}
 @keyframes tin{from{transform:translateY(-12px);opacity:0}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.hero{grid-template-rows:minmax(0,1fr)}
+
 /* ---------- Master Brain ---------- */
 :root{--brd:linear-gradient(180deg,#1b2d5e,#0a1430);--brdEdge:rgba(245,185,66,.45);--hole:#050a18;--rowOn:rgba(245,185,66,.16);--pg:40px}
 #ghead h1 small{font-size:12px;font-weight:700;color:var(--mut);margin-left:6px;letter-spacing:.04em}
@@ -247,7 +250,19 @@ body.light input.nm{background:#fff;border-color:#c5d0e8}
 .lb .grow .n{color:#6b5a44}.lb #secret .lab{color:#8a5a00}.lb .grow.cur{background:rgba(160,110,20,.16)}.lb #secret{border-bottom-color:rgba(90,60,20,.25)}
 @media (max-height:700px){.hero{height:150px}}
 @media (max-height:620px){#hud{display:none}}
-.hero{grid-template-rows:minmax(0,1fr)}
+/* phones: music and the level bar live on the menu screen, so the top bar fits */
+@media (max-width:520px){#ghead .xpbar,#ghead #music{display:none}#ghead .hr{gap:6px}}
+@media (max-width:345px){#ghead #xp{display:none}}
+/* phone held sideways: controls on the left, board uses the full height */
+@media (orientation:landscape) and (max-height:500px){
+ body{--lw:clamp(250px,36vw,320px);--ll:env(safe-area-inset-left,0px)}
+ #ghead,#hud,#info,#tools,#vs,#tray,#wordbar,#found,#main{width:var(--lw);max-width:var(--lw);margin:0 0 0 var(--ll);align-self:flex-start}
+ #ghead{padding:6px 10px 2px;justify-content:space-between}#ghead h1,#ghead #xp,#ghead #music{display:none}
+ #stage{position:fixed;left:calc(var(--lw) + var(--ll));right:env(safe-area-inset-right,0px);top:0;bottom:0;width:auto;max-width:none;height:auto;min-height:0;margin:0;padding:6px 8px}
+ #tools{margin-top:auto;flex-wrap:wrap;padding:6px 10px 10px}
+ #tray{margin-top:auto}#legend{gap:10px}#legend .lg{display:none}#legend .sh{display:inline}
+}
+body.light .title small,body.light .gsub{color:#8a5a00}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>

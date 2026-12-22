@@ -188,6 +188,17 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
 @keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
 .home>.cts-sc{position:fixed;width:auto;max-width:none;animation:none}
+/* phones: a two-line top bar and a smaller joystick, so the board fills the width */
+@media (orientation:portrait) and (max-width:520px){
+ header{flex-flow:row wrap;align-items:center;padding:6px 10px 2px;gap:6px}header .top,header .row,header .bar{display:contents}
+ header h1,#prof,#mus{display:none}.top>div:first-child{order:1}.stats{order:2}#mute,#help{order:3;width:44px;min-height:44px}header .bar>button{order:5;flex:1 1 28%}#fin{order:6}header::after{content:'';order:4;flex-basis:100%;height:0;margin-bottom:-6px}
+ .stats br{display:none}.stats #best{display:block;font-size:12px}
+ main{padding:4px 6px 8px;gap:6px}#pows{min-height:0;margin:0}
+ canvas{border-width:4px}
+ #joy{width:104px;height:104px}#knob{width:50px;height:50px;margin:-25px 0 0 -25px}
+ #joy .ju{transform:translate(-50%,-48px)}#joy .jd{transform:translate(-50%,34px)}#joy .jl{transform:translate(-48px,-50%)}#joy .jr{transform:translate(34px,-50%)}
+ #pad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,46px)}
+}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -224,7 +235,7 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='2026.12.22-2';//'2026.12.20-1';
+const VER='2026.12.22-3';//'2026.12.20-1';
 const cv=$('cv'),cx=cv.getContext('2d'),KEY='cyrustech.snake.v1';
 let N=17;const DX=[0,1,0,-1],DY=[-1,0,1,0],SIZES=[['Small',13],['Medium',17],['Large',21]];
 const DIFF=[{n:'Easy',ms:175,mult:1,rocks:0},{n:'Normal',ms:130,mult:2,rocks:0},{n:'Hard',ms:100,mult:3,rocks:7}];
@@ -781,8 +792,9 @@ function pause(){
 }
 
 const ZOOM=[['Fill screen',1],['Large',.85],['Medium',.7]];
+const SMALL=matchMedia('(max-width:520px)');
 function size(){
-  const w=$('wrap'),k=(ZOOM[P.zoom|0]||ZOOM[0])[1],s=Math.max(N,Math.floor((Math.min(w.clientWidth,w.clientHeight)-12)*k/N)*N);
+  const w=$('wrap'),k=(ZOOM[P.zoom|0]||ZOOM[0])[1],s=Math.max(N,Math.floor((Math.min(w.clientWidth,w.clientHeight)-(SMALL.matches?8:12))*k/N)*N);
   document.documentElement.style.setProperty('--bw',(s+10)+'px');
   const r=devicePixelRatio||1;px=s/N;
   cv.style.width=cv.style.height=s+'px';cv.width=cv.height=Math.round(s*r);
