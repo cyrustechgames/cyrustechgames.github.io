@@ -131,6 +131,8 @@ body.light select{background:#fff;border-color:#c5d0e8}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .hero{grid-template-rows:minmax(0,1fr)}
 
+.setrow.trk{display:block}.setrow.trk .seg{flex-wrap:wrap;border-radius:20px;margin-top:8px}.setrow.trk .seg button{flex:1 0 30%}
+
 /* ---------- Water Sort ---------- */
 #bg,#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#bg{z-index:0}#cv{z-index:2}
 body::before{z-index:1}
@@ -267,7 +269,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------------- sound ---------------- */
 let AC=null,MASTER=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const dl=AC.createDelay();dl.delayTime.value=.19;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.26;MASTER=AC.createGain();MASTER.gain.value=.5;MASTER.connect(lp);lp.connect(AC.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination)}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const dl=AC.createDelay();dl.delayTime.value=.19;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.26;MASTER=AC.createGain();MASTER.gain.value=.5;MASTER.connect(lp);lp.connect(AC.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination)}catch(e){}}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
+/* iPhone and iPad only let sound start when a finger lifts, and can interrupt it later (a call, another app): wake it on every tap */
+['touchend','pointerup','click'].forEach(e=>addEventListener(e,()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},true));
 function tone(f,t0,dur,vol,type){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0;[1,2,3].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':(type||'sine');o.frequency.value=f*m;const v=vol*[1,.28,.1][i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.25));o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.05)})}
 function swish(t0,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0,len=.22,buf=a.createBuffer(1,a.sampleRate*len|0,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(2600,t+len);f.Q.value=1.2;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(MASTER);s.start(t)}
@@ -275,6 +279,8 @@ function swish(t0,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime
    Three voices: running water, bubbly glugs, or soft chimes */
 let NOISE=null;function noiseBuf(a){if(NOISE&&NOISE.sampleRate===a.sampleRate)return NOISE;const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NOISE=b}
 function glug(n,fill,dur,rise){const a=ac();if(!a||!P.sound)return;pourVoice(a,MASTER,a.currentTime+.02,P.snd||'water',fill,dur,rise==null?n*.25:rise)}
+/* choosing a sound always plays it, even with sound effects off */
+function samplePour(){const a=ac();if(a)pourVoice(a,MASTER,a.currentTime+.03,P.snd,.1,.8,.7)}
 function pourVoice(a,out,t,kind,fill,dur,rise){
   const env=(g,v,at,rel)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+Math.max(at,dur-rel));g.gain.linearRampToValueAtTime(0,t+dur)};
   const band=(f0,f1,q,v)=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf(a);s.loop=true;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.linearRampToValueAtTime(f1,t+dur);env(g,v,.05,.12);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+dur+.05);return g};
@@ -834,7 +840,7 @@ function closeDlg(){const d=$('dlg');if(d.open)d.close()}
 $('dlg').addEventListener('cancel',e=>{if($('dlg').dataset.modal)e.preventDefault()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!$('dlg').dataset.modal)closeDlg()});
 function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
-  const tr=has&&CTMusic.tracks?`<div class="setrow"><span>Music track</span><select id="sTrack">${CTMusic.tracks.map(x=>`<option value="${x.id}" ${PR.musicTrack===x.id?'selected':''}>${x.name}</option>`).join('')}</select></div>`:'';
+  const tr=has&&CTMusic.tracks?`<div class="setrow trk"><span>Music track<small>Tap one to hear it</small></span><div class="seg" id="sTrack">${CTMusic.tracks.map(x=>`<button data-v="${x.id}" class="${(PR.musicTrack||'piano')===x.id?'on':''}">${x.name}</button>`).join('')}</div></div>`:'';
   const look=PR.theme||'auto';
   openDlg(`<h2>Settings</h2>
    <div class="setrow"><span>Sound effects</span>${t('sSnd',P.sound)}</div>
@@ -855,11 +861,11 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
    <div class="setrow"><span>Reset ${GAME_NAME} stats<small>Clears scores, XP and badges for this game only</small></span><button id="sReset">Reset</button></div>
    <div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   $('sSnd').onclick=()=>{toggleMute();settingsDlg(1)};
-  if(has){$('sMus').onclick=()=>{toggleMusic();settingsDlg(1)};$('sTrack')&&($('sTrack').onchange=e=>{setPR({musicTrack:e.target.value});try{CTMusic.sync();if(!P.music)CTMusic.preview(e.target.value,8)}catch(er){}})}
+  if(has){$('sMus').onclick=()=>{toggleMusic();settingsDlg(1)};document.querySelectorAll('#sTrack button').forEach(b=>b.onclick=()=>{const id=b.dataset.v;setPR({musicTrack:id});try{CTMusic.sync();if(CTMusic.current()!==id)CTMusic.preview(id,8)}catch(er){}settingsDlg(1)})}
   document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});applyPrefs();settingsDlg(1)});
   $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg(1)};
   $('sTim').onclick=()=>{setPR({timer:!PR.timer});applyPrefs();settingsDlg(1)};
-  document.querySelectorAll('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k,v=b.dataset.v;P[k]=k==='flat'?v==='true':v;saveP();if(k==='snd')SFX.pour(3,.1,.75,.7);if(S&&!inMenu())layout();settingsDlg(1)});
+  document.querySelectorAll('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k,v=b.dataset.v;P[k]=k==='flat'?v==='true':v;saveP();if(k==='snd')samplePour();if(S&&!inMenu())layout();settingsDlg(1)});
   document.querySelectorAll('#sBs button').forEach(b=>b.onclick=()=>{P.bsize=b.dataset.b;saveP();if(S&&!inMenu())layout();settingsDlg(1)});
   [['sSym','sym'],['sTar','targets'],['sFast','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();SP.clear();wake();settingsDlg(1)});
   $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg(1)};

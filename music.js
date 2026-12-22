@@ -207,6 +207,28 @@
   addEventListener('storage', function (e) { if (e.key === KEY) sync(); });
   document.addEventListener('visibilitychange', sync);
 
+  // Any page that saves a new music choice hears it straight away (one tap, so iOS allows it).
+  var lastP = prefs();
+  function onPrefsWrite() {
+    var p = prefs(), o = lastP; lastP = p;
+    var trk = p.musicTrack !== o.musicTrack, on = (p.music && !o.music) || (o.mute && !p.mute && p.music);
+    if (trk || on) {
+      if (wanted() && !userPaused) { unlocked = true; previewing = false; clearTimeout(previewTimer); if (!init()) return; kick(); startTrack(trackId(p)); fade(true); }
+      else if (trk) window.CTMusic.preview(trackId(p), 10);
+    } else if (p.musicVolume !== o.musicVolume && cur) fade(true);
+  }
+  if (!window.__ctPrefHook) {
+    window.__ctPrefHook = true;
+    try {
+      var setI = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        var r = setI.apply(this, arguments);
+        if (k === KEY && this === window.localStorage) { try { onPrefsWrite(); } catch (e) {} }
+        return r;
+      };
+    } catch (e) {}
+  }
+
   window.CTMusic = {
     tracks: TRACKS,
     sync: sync,
