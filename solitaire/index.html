@@ -41,7 +41,12 @@ header{width:100%;max-width:780px;margin:0 auto;padding:8px 10px 4px;display:fle
 h1{font-size:24px;line-height:1.05;margin:0;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .score{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;line-height:1.15}
 .score b{font-size:22px;font-weight:800;display:block}
-#rst{flex:none;min-height:0;height:28px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:4px;border-radius:14px}#rst .ic{width:15px;height:15px}#rst[disabled]{opacity:.4}
+#rst,#show{flex:none;min-height:0;height:28px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:4px;border-radius:14px}#rst .ic,#show .ic{width:15px;height:15px}#rst[disabled],#show[disabled]{opacity:.4}
+#show{color:var(--gold);border-color:rgba(245,185,66,.5)}
+#dst{min-height:28px}#dbar #d-play{flex:1.5 1 0}#d-say{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#d-say b{color:var(--gold);margin-right:6px;font-variant-numeric:tabular-nums}
+body:not(.demo) #dbar,body:not(.demo) #dst{display:none!important}
+body.demo header .bar:not(#dbar),body.demo header .stline:not(#dst),body.demo #pause,body.demo #lvl{display:none!important}
+body.demo #board{box-shadow:inset 0 0 0 2px rgba(245,185,66,.55);border-radius:10px}body.demo .card{cursor:default}
 .stline{display:flex;align-items:center;gap:8px;justify-content:space-between}
 #stats{flex:1;min-width:0;font-size:13px;opacity:.8;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
 .score{min-width:0;flex:1}
@@ -228,7 +233,7 @@ body.norew #lvl{display:none}
  body{--lw:clamp(162px,20vw,180px);--ll:env(safe-area-inset-left,0px)}
  body{flex-direction:row!important}
  header{width:var(--lw);max-width:none;flex:none;margin:0 0 0 var(--ll);padding:6px 8px;gap:6px}header .top,header .bar{display:flex;flex-wrap:wrap;gap:6px}header h1,#lvl{display:none}.score{flex:1 0 100%;text-align:left}
- .bar button .lb{display:none}.bar button,.top button{width:44px;padding:0;flex:none}#fin,#rst{width:auto;padding:0 10px}.stline{flex-wrap:wrap}#stats{white-space:normal;flex:1 0 100%}
+ .bar button .lb{display:none}.bar button,.top button{width:44px;padding:0;flex:none}#fin,#rst,#show,#d-spd,#d-stop{width:auto;padding:0 10px}#d-say{white-space:normal}.stline{flex-wrap:wrap}#stats{white-space:normal;flex:1 0 100%}
  #paused{left:calc(var(--lw) + var(--ll))}
 }
 @media (orientation:landscape) and (max-height:500px){header .top{gap:6px 5px}header .brand:has(.ct-home){gap:5px}header .top button{height:44px}.score{flex:1 1 40px}}
@@ -253,7 +258,15 @@ body.norew #lvl{display:none}
     <button id="fin" class="pri" hidden>Finish</button>
     <button id="help" aria-label="Help">?</button>
   </div>
-  <div class="stline"><span id="stats">0 moves</span><button id="rst" aria-label="Restart this deal"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/></svg>Restart</button></div>
+  <div class="stline"><span id="stats">0 moves</span><button id="rst" aria-label="Restart this deal"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/></svg>Restart</button><button id="show" aria-label="Show me how to win"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>Show me</button></div>
+  <div class="bar" id="dbar">
+    <button id="d-back" aria-label="Back one move"><svg class="ic" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5v14" fill="currentColor"/></svg></button>
+    <button id="d-play" class="pri"></button>
+    <button id="d-next" aria-label="Next move"><svg class="ic" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14" fill="currentColor"/></svg></button>
+    <button id="d-spd" aria-label="Speed">Normal</button>
+    <button id="d-stop">Stop</button>
+  </div>
+  <div class="stline" id="dst"><span id="d-say" aria-live="polite"></span></div>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -553,6 +566,146 @@ function findWinnable(k,seedBase,done,relax){
   setTimeout(step,30);
 }
 
+/* ---------- "Show me how to win" solver ----------
+   Best-first search over the real position (every card known). Runs in a worker, so nothing here may use the page.
+   Cards are faces 0-51. Columns are strings, one character per card, so states share memory and compare fast. */
+function winSolver(q,budget,cap){
+  const t0=Date.now(),C=f=>String.fromCharCode(48+f),O=(s,i)=>s.charCodeAt(i)-48,su=f=>f/13|0,ra=f=>f%13+1,rd=f=>{const s=f/13|0;return s===1||s===2};
+  const m=q.mode,k=q.draw,maxP=q.passes||0;
+  const str=a=>a.map(C).join('');
+  const last=s=>s.charCodeAt(s.length-1)-48;
+  const root={t:q.tab.map(c=>str(c.map(x=>x[0]))),hd:q.tab.map(c=>c.filter(x=>!x[1]).length),F:m==='s'?[q.runs]:q.found.slice(),T:'',w:0,p:q.used||0,c:'',g:0,par:null,mv:null};
+  if(m==='k'){root.T=str(q.waste)+str(q.stock.slice().reverse());root.w=q.waste.length}
+  if(m==='s')root.T=str(q.stock);           // dealt from the end
+  if(m==='f')root.c=str(q.cells);
+  function hash(s){
+    const a=[];for(let i=0;i<s.t.length;i++)a.push(s.t[i]+String.fromCharCode(200+s.hd[i]));a.sort();
+    const x=a.join('')+'|'+s.F.join()+'|'+(m==='s'?s.T.length:m==='k'?s.T+s.w+(maxP?'p'+s.p:''):s.c.split('').sort().join(''));
+    let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<x.length;i++){const ch=x.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+    h1=Math.imul(h1^h1>>>16,2246822507)^Math.imul(h2^h2>>>13,3266489909);h2=Math.imul(h2^h2>>>16,2246822507)^Math.imul(h1^h1>>>13,3266489909);
+    return 4294967296*(2097151&h2)+(h1>>>0)}
+  const child=(s,mv,cost)=>({t:s.t,hd:s.hd,F:s.F,T:s.T,w:s.w,p:s.p,c:s.c,g:s.g+cost,par:s,mv});
+  const setT=(n,i,v)=>{if(n.t===n.par.t)n.t=n.t.slice();n.t[i]=v;if(v.length&&n.hd[i]>=v.length){if(n.hd===n.par.hd)n.hd=n.hd.slice();n.hd[i]=v.length-1}};
+  const up=(n,f)=>{n.F=n.F.slice();n.F[su(f)]++};
+  const fits=(a,b)=>rd(a)!==rd(b)&&ra(b)===ra(a)+1;
+  const won=s=>m==='s'?s.F[0]===8:s.F[0]+s.F[1]+s.F[2]+s.F[3]===52;
+  const safe=(f,F)=>{const r=ra(f);if(r<=2)return true;const o=rd(f)?[0,3]:[1,2];return F[o[0]]>=r-1&&F[o[1]]>=r-1};
+
+  function klondike(s,out){
+    const {t,hd,F,T,w}=s;
+    for(let c=0;c<7;c++){if(!t[c])continue;const f=last(t[c]);if(F[su(f)]===ra(f)-1){const n=child(s,['tf',c],1);setT(n,c,t[c].slice(0,-1));up(n,f);if(safe(f,F)){out.length=0;out.push(n);return}out.push(n)}}
+    // every deck card that can be turned up, with how many taps it takes
+    const P=new Map();if(w>0)P.set(w-1,[0,0]);
+    for(let p=w,n=0;p<T.length;){p=Math.min(p+k,T.length);n++;P.set(p-1,[n,0])}
+    if(!maxP||s.p<maxP-1){const n0=Math.ceil((T.length-w)/k)+1;for(let p=0,n=0;p<T.length;){p=Math.min(p+k,T.length);n++;if(!P.has(p-1))P.set(p-1,[n0+n,1])}}
+    for(const [p,[n,r]] of P){const f=O(T,p),rest=()=>T.slice(0,p)+T.slice(p+1);
+      if(F[su(f)]===ra(f)-1){const x=child(s,['wf',p],1+n*.5);x.T=rest();x.w=p;x.p+=r;up(x,f);out.push(x)}
+      for(let d=0;d<7;d++){if(t[d]?fits(f,last(t[d])):ra(f)===13){const x=child(s,['wt',p,d],1+n*.5);x.T=rest();x.w=p;x.p+=r;setT(x,d,t[d]+T[p]);out.push(x);if(!t[d])break}}}
+    for(let c=0;c<7;c++){const col=t[c];for(let i=hd[c];i<col.length;i++){
+      if(i>hd[c]){const u=O(col,i-1);if(F[su(u)]!==ra(u)-1)continue}
+      const f=O(col,i);
+      for(let d=0;d<7;d++){if(d===c||!(t[d]?fits(f,last(t[d])):ra(f)===13&&i>0))continue;
+        const x=child(s,['tt',c,i,d],1);setT(x,c,col.slice(0,i));setT(x,d,t[d]+col.slice(i));out.push(x);if(!t[d])break}}}
+    for(let u=0;u<4;u++){if(F[u]<3)continue;const f=u*13+F[u]-1;for(let d=0;d<7;d++)if(t[d]&&fits(f,last(t[d]))){const x=child(s,['ft',u,d],4);x.F=F.slice();x.F[u]--;setT(x,d,t[d]+C(f));out.push(x)}}
+  }
+  function hK(s){let h=0;for(let c=0;c<7;c++){const col=s.t[c],n=s.hd[c];h+=n*5;
+      for(let i=0;i<n;i++){const f=O(col,i);for(let j=i+1;j<col.length;j++){const o=O(col,j);if(su(o)===su(f)&&ra(o)>ra(f)){h+=1.5;break}}}}
+    return h+(52-s.F[0]-s.F[1]-s.F[2]-s.F[3])*2+s.T.length*.7+(maxP?s.p*4:0)}
+
+  function freecell(s,out){
+    const {t,F,c}=s;let ec=0;for(const x of t)if(!x)ec++;const fc=4-c.length;
+    for(let i=0;i<8;i++){if(!t[i])continue;const f=last(t[i]);if(F[su(f)]===ra(f)-1){const n=child(s,['tf',i],1);setT(n,i,t[i].slice(0,-1));up(n,f);if(safe(f,F)){out.length=0;out.push(n);return}out.push(n)}}
+    for(let i=0;i<c.length;i++){const f=O(c,i);if(F[su(f)]===ra(f)-1){const n=child(s,['cf',f],1);n.c=c.slice(0,i)+c.slice(i+1);up(n,f);if(safe(f,F)){out.length=0;out.push(n);return}out.push(n)}
+      let e=0;for(let d=0;d<8;d++){if(t[d]?fits(f,last(t[d])):!e++){const n=child(s,['ct',f,d],1);n.c=c.slice(0,i)+c.slice(i+1);setT(n,d,t[d]+c[i]);out.push(n)}}}
+    for(let i=0;i<8;i++){const col=t[i];if(!col)continue;
+      for(let j=col.length-1;j>=0;j--){if(j<col.length-1&&!fits(O(col,j+1),O(col,j)))break;const len=col.length-j,f=O(col,j);let e=0;
+        for(let d=0;d<8;d++){if(d===i)continue;if(t[d]){if(len>(fc+1)*2**ec||!fits(f,last(t[d])))continue}else{if(j===0||e++||len>(fc+1)*2**(ec-1))continue}
+          const n=child(s,['tt',i,j,d],1);setT(n,i,col.slice(0,j));setT(n,d,t[d]+col.slice(j));out.push(n)}}
+      if(fc){const n=child(s,['tc',i],1);n.c=c+col[col.length-1];setT(n,i,col.slice(0,-1));out.push(n)}}
+  }
+  function hF(s){let h=(52-s.F[0]-s.F[1]-s.F[2]-s.F[3])*2+s.c.length*1.5;
+    for(const col of s.t){if(!col){h-=1.5;continue}let mn=99;for(let j=0;j<col.length;j++){const f=O(col,j);if(j&&!fits(f,O(col,j-1)))h+=.6;if(ra(f)>mn)h+=1.2;if(ra(f)<mn)mn=ra(f);if(s.F[su(f)]===ra(f)-1)h+=(col.length-1-j)*1.6}}
+    return h}
+
+  const run1=(n,d)=>{ // a finished King-to-Ace run leaves the table
+    const col=n.t[d];if(col.length-n.hd[d]<13)return;const f=last(col);if(ra(f)!==1)return;
+    for(let i=1;i<13;i++)if(O(col,col.length-1-i)!==f+i)return;
+    setT(n,d,col.slice(0,-13));n.F=[n.F[0]+1]};
+  function spider(s,out){
+    const {t,hd,T}=s;let empty=0;for(const x of t)if(!x)empty++;
+    for(let i=0;i<10;i++){const col=t[i];if(!col)continue;
+      for(let j=col.length-1;j>=hd[i];j--){const f=O(col,j);if(j<col.length-1&&O(col,j+1)!==f-1)break;if(j<col.length-1&&su(O(col,j+1))!==su(f))break;
+        const joined=j>hd[i]&&O(col,j-1)===f+1&&ra(f)<13;let e=0;
+        for(let d=0;d<10;d++){if(d===i)continue;
+          if(t[d]){const o=last(t[d]);if(ra(o)!==ra(f)+1)continue;if(joined&&su(o)!==su(f))continue}
+          else{if(j===0||e++)continue}
+          const n=child(s,['tt',i,j,d],1);setT(n,i,col.slice(0,j));setT(n,d,t[d]+col.slice(j));run1(n,d);out.push(n)}}}
+    if(T.length&&!empty){const n=child(s,['deal'],1);n.t=t.slice();n.T=T.slice(0,-10);for(let c=0;c<10;c++)n.t[c]+=T[T.length-1-c];for(let c=0;c<10;c++)run1(n,c);out.push(n)}
+  }
+  // stock card, face-down card, empty column, same-rank-order join, wrong join, blocked join, long run
+  const WS=[[3,5,8,2.2,4.5,5.5,.12],[3,5,8,3.4,4.6,5.4,.05],[3,6,10,3,5,6,.12],[3.5,8,12,2.2,4.5,5.5,.12]];let W=WS[0];
+  function hS(s){let h=(8-s.F[0])*30+s.T.length*W[0];
+    for(let i=0;i<10;i++){const col=s.t[i],n=s.hd[i];if(!col){h-=W[2];continue}h+=n*W[1];let run=1;
+      for(let j=n+1;j<=col.length;j++){const a=O(col,j-1);if(j<col.length&&O(col,j)===a-1&&ra(a)>1){run++;continue}
+        if(j<col.length){h+=ra(O(col,j))===ra(a)-1?W[3]:ra(O(col,j))>ra(a)?W[5]:W[4]}
+        h-=run*run*W[6];run=1}}
+    return h}
+
+  const exp=m==='k'?klondike:m==='f'?freecell:spider,H=m==='k'?hK:m==='f'?hF:hS;
+  const DO={tf:0,wf:1,tt:2,wt:3,ft:4,cf:1,ct:2,tc:5};
+  function search(wg,cap,until){
+    const deep=wg==='deep',seen=new Set([hash(root)]),B=[];let lo=0,n=0,open=1;       // bucket queue, last in first out
+    B[0]=[root];const h0=H(root)*4;
+    while(open){
+      while(!B[lo]||!B[lo].length)lo++;
+      const s=B[lo].pop();open--;
+      if(won(s))return{s};
+      if(deep&&n){const key=hash(s);if(seen.has(key))continue;seen.add(key)}   // depth first: marked when visited, not when queued
+      if((++n&255)===0&&Date.now()>until)return{};
+      const out=[];exp(s,out);if(deep)out.reverse().sort((a,b)=>DO[b.mv[0]]-DO[a.mv[0]]);
+      for(const c of out){if(!deep){const key=hash(c);if(seen.has(key))continue;seen.add(key)}
+        if(won(c))return{s:c};
+        if(seen.size>cap)return{};
+        const b=deep?0:Math.max(0,Math.round((H(c)+c.g*wg)*4-h0+2000));(B[b]||(B[b]=[])).push(c);open++;if(b<lo)lo=b}
+    }
+    return{none:true};
+  }
+  // Spider: play each deal of the stock out well, keep the best few hundred tables, deal onto all of them, repeat
+  function stages(K,N,until){
+    let F=[root];const deals=root.T.length/10|0;
+    for(let r=0;r<=deals;r++){
+      const lastR=r===deals,seen=new Set(),B=[],pool=[];let lo=1e9,open=0,n=0;const wg=lastR?.05:.25;
+      const add=c=>{const key=hash(c);if(seen.has(key))return null;seen.add(key);if(won(c))return c;const h=H(c);c.h=h;const b=Math.max(0,Math.round((h+(c.g-(c.g0||0))*wg)*2)+400);(B[b]||(B[b]=[])).push(c);open++;if(b<lo)lo=b;return null};
+      for(const s of F){s.g0=s.g;const x=add(s);if(x)return{s:x}}
+      while(open&&n<(lastR?1e9:N)){
+        while(!B[lo]||!B[lo].length)lo++;
+        const s=B[lo].pop();open--;if((++n&127)===0&&(Date.now()>until||seen.size>(cap||250000)))break;
+        if(!lastR&&!s.t.some(x=>!x))pool.push(s);
+        const out=[];spider(s,out);
+        for(const c of out){if(c.mv[0]==='deal')continue;c.g0=s.g0;const x=add(c);if(x)return{s:x}}
+      }
+      if(lastR||Date.now()>until)return{};
+      pool.sort((a,b)=>a.h-b.h);F=[];
+      for(const s of pool.slice(0,K)){const out=[];spider(s,out);const d=out.find(c=>c.mv[0]==='deal');if(d){if(won(d))return{s:d};F.push(d)}}
+      if(!F.length)return{};
+    }
+    return{};
+  }
+  let best=null,none=false;const tries=q.tries||{k:[.8,.3,'deep',.05,1.5,0,3],f:[1,.4,.1,1.5],s:[[300,6000,1],[300,6000,0],[1000,25000,2],[1000,25000,1],[2500,40000,0],[2500,60000,3]]}[m];
+  for(const w of tries){const left=budget-(Date.now()-t0);if(left<50)break;
+    if(m==='s')W=WS[w[2]];const r=m==='s'?stages(w[0],w[1],Date.now()+left):search(w,cap||250000,Date.now()+left);
+    if(r.none){none=true;break}
+    if(r.s){best={s:r.s,w};break}}
+  if(!best)return{none,ms:Date.now()-t0};
+  // turn the path into single table actions
+  const path=[];for(let s=best.s;s.par;s=s.par)path.unshift(s);
+  const mv=[];
+  for(const s of path){const v=s.mv,b=s.par;
+    if(v[0]==='wf'||v[0]==='wt'){let w=b.w;for(let g=0;w!==v[1]+1&&g<99;g++){w=w>=b.T.length?0:Math.min(w+k,b.T.length);mv.push(['stock'])}mv.push(v[0]==='wf'?['wf']:['wt',v[2]])}
+    else mv.push(v[0]==='deal'?['stock']:v)}
+  return{mv,w:best.w,ms:Date.now()-t0};
+}
+
 /* ---------- prefs (shared across CyrusTech games) ---------- */
 const PREF='cyrustech.prefs.v1';
 function getPrefs(){try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return{}}}
@@ -782,7 +935,7 @@ function shuffle(a,seed){
   const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function abandon(){
   if(S&&S.started&&!S.won&&!S.lost){S.lost=1;stRec(gkey()).cs=0;me.ws=0;saveMe()}
-  if(S&&S.started&&!S.won){const n=S.found.reduce((a,f)=>a+f.length,0);if(n){me.xp+=n;saveMe();applyLook();me.rewards&&toast('+'+n+' XP for '+n+' card'+(n>1?'s':'')+' home')}}
+  if(S&&S.started&&!S.won){const n=S.found.reduce((a,f)=>a+f.length,0);if(n&&!S.shown){me.xp+=n;saveMe();applyLook();me.rewards&&toast('+'+n+' XP for '+n+' card'+(n>1?'s':'')+' home')}}
 }
 const rseed=()=>1+(crypto.getRandomValues(new Uint32Array(1))[0]%998999);
 function dealMode(mode,diff,seed){
@@ -919,7 +1072,7 @@ function render(){
   stats();
 }
 function stats(){
-  $('sc').textContent=S.score;$('rst').disabled=!(INIT&&S.started&&!S.won);
+  $('sc').textContent=S.score;$('rst').disabled=!(INIT&&S.started&&!S.won);$('show').disabled=S.won;
   const extra=M()==='s'?' · '+Math.ceil(S.stock.length/10)+' deals left':DC().pass?' · '+Math.max(0,passesLeft())+' passes':'';
   $('stats').textContent=gameLab()+' · '+S.moves+' moves'+(S.untimed?'':' · '+mmss(S.t|0))+extra+(S.dealNo?' · #'+S.dealNo:'');
 }
@@ -964,12 +1117,12 @@ function legal(s,d){
   if(!t.up||rank(t.id)!==rank(id)+1)return false;
   return m==='s'?true:red(t.id)!==red(id);
 }
-function snap(){hist.push(JSON.stringify(S));if(hist.length>400)hist.shift()}
+function snap(){hist.push(JSON.stringify(S));if(!demo&&hist.length>400)hist.shift()}
 function lift(ids){lifted=new Set(ids);clearTimeout(liftT);liftT=setTimeout(()=>{lifted.clear();render()},240)}
-function start(){if(!S.started&&!autoing){S.started=true;me.played++;stRec(gkey()).p++;ddAdd(0);saveMe()}}
+function start(){if(!demo&&!S.started&&!autoing){S.started=true;me.played++;stRec(gkey()).p++;ddAdd(0);saveMe()}}
 function pop(txt,x,y){const p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.left=(x+L.cw/2)+'px';p.style.top=(y+L.ch*.2)+'px';board.appendChild(p);setTimeout(()=>p.remove(),1000)}
-function addScore(n,x,y,label){S.score=Math.max(0,S.score+n);if(n&&x!=null)pop((n>0?'+':'')+n+(label?' '+label:''),x,y)}
-function bumpCombo(){const now=Date.now();S.combo=now-S.lastF<5000?S.combo+1:1;S.lastF=now;if(S.combo>me.maxCombo){me.maxCombo=S.combo;saveMe()}if(S.combo>=5)award('combo5')}
+function addScore(n,x,y,label){if(demo)return;S.score=Math.max(0,S.score+n);if(n&&x!=null)pop((n>0?'+':'')+n+(label?' '+label:''),x,y)}
+function bumpCombo(){if(demo)return;const now=Date.now();S.combo=now-S.lastF<5000?S.combo+1:1;S.lastF=now;if(S.combo>me.maxCombo){me.maxCombo=S.combo;saveMe()}if(S.combo>=5)award('combo5')}
 function flipTop(c){const col=S.tab[c];if(col.length&&!col.at(-1).up){col.at(-1).up=true;addScore(5,X(c),(cur[col.at(-1).id]||[0,L.ty])[1]);setTimeout(sfx.flip,80);return true}return false}
 function spiderRuns(){
   for(let c=0;c<S.tab.length;c++){const col=S.tab[c];if(col.length<13)continue;const st=col.length-13;
@@ -1072,7 +1225,7 @@ function findHint(){
 function hint(){
   if(busy||S.won)return;
   const h=findHint();
-  if(!h){sfx.no();dialog('<h2>No moves left</h2><p>There are no more useful moves in this deal. Start a fresh one?</p>',[{t:'Undo',f:()=>$('undo').click()},...(INIT?[{t:'Restart this deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}]);return}
+  if(!h){sfx.no();dialog('<h2>No moves left</h2><p>There are no more useful moves in this deal. Start a fresh one?</p>',[{t:'Undo',f:()=>$('undo').click()},{t:'Show me how to win',f:showMe},...(INIT?[{t:'Restart this deal',f:restart}]:[]),{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}]);return}
   if(S.diff>0||M()!=='k'){S.hints++;addScore(-10,null);}else S.hints++;
   save();stats();sfx.hint();
   const g=[];
@@ -1112,19 +1265,19 @@ function stockUseful(){
 function isStuck(){if(S.won||M()==='s'&&S.stock.length)return false;const h=findHint();if(!h)return true;if(h.stock)return !stockUseful();return false}
 let stuckT=0;
 function checkStuck(){clearTimeout(stuckT);stuckT=setTimeout(()=>{
-  if(!S||S.won||busy||!$('dlg').hidden||!$('home').hidden||S.stuckAt===S.moves||!S.started)return;
+  if(!S||demo||S.won||busy||!$('dlg').hidden||!$('home').hidden||S.stuckAt===S.moves||!S.started)return;
   if(!isStuck())return;S.stuckAt=S.moves;save();sfx.no();
   dialog('<h2>No more moves</h2><p>There are no moves left that can help in this deal.'+(S.winnable||S.daily?' <b>This deal can be won</b> (a computer solved it), so try Restart this deal or a few Undos and take a different path.':' You can try the same cards again, step back, or start a new deal.')+'</p>',
-    [{t:'Undo',f:()=>$('undo').click()},{t:'Restart this deal',f:restart},{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}]);
+    [{t:'Undo',f:()=>$('undo').click()},{t:'Show me how to win',f:showMe},{t:'Restart this deal',f:restart},{t:'New deal',pri:1,f:()=>M()==='k'?deal(S.daily?me.diff:S.diff):dealMode(M(),S.diff)}]);
 },900)}
 function isWon(){return M()==='s'?S.found.length===8:S.found.every(f=>f.length===13)}
-function after(){save();render();if(!S.won&&isWon()){S.won=true;save();busy=true;setTimeout(win,400);return}checkStuck();
+function after(){if(demo)return render();save();render();if(!S.won&&isWon()){S.won=true;save();busy=true;setTimeout(win,400);return}checkStuck();
   if(me.auto&&!busy&&M()!=='s'){clearTimeout(autoT);autoT=setTimeout(autoMove,me.autoMs)}}
 let autoT=0,autoing=0;
 function safe(id){const r=rank(id);if(r<=2)return true;const opp=red(id)?[0,3]:[1,2];
   return opp.every(su=>S.found.some(f=>f.length&&suit(f[0])===su&&f.length>=r-1))}
 function autoMove(){
-  if(!me.auto||busy||D||S.won||!$('dlg').hidden||M()==='s')return;
+  if(!me.auto||demo||busy||D||S.won||!$('dlg').hidden||M()==='s')return;
   const srcs=[];if(M()==='k'&&S.waste.length)srcs.push({from:'waste'});
   if(M()==='f')S.cells.forEach((x,i)=>{if(x!=null)srcs.push({from:'cell',i})});
   for(const c of cols())if(S.tab[c].length)srcs.push({from:'tab',i:c,idx:S.tab[c].length-1});
@@ -1140,7 +1293,7 @@ function sparkle(x,y,n){
 }
 
 let INIT=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-150),init:INIT}))}catch(e){}}
+function save(){if(demo)return;try{localStorage.setItem(KEY,JSON.stringify({S,hist:hist.slice(-150),init:INIT}))}catch(e){}}
 function restart(){
   if(!INIT||busy)return;
   $('dlg').hidden=true;$('home').hidden=true;
@@ -1152,6 +1305,162 @@ function restart(){
 }
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tab){
   S=Object.assign({score:0,diff:o.draw3?1:0,daily:null,hints:0,undos:0,passes:0,combo:0,lastF:0},o.S);hist=o.hist||[];INIT=o.init||null;setFID();return true}}catch(e){}return false}
+
+/* ---------- "Show me how to win" ----------
+   Finds a winning line from the cards on the table and plays it as a demo. The player's own game is kept aside and put back untouched. */
+let demo=null,WK=null,showRun=0;
+const DSPD=[['Slow',1700],['Normal',950],['Fast',380]];
+function solveQ(X){
+  const f=id=>X.fid?X.fid[id]:id%52,m=X.mode||'k',q={mode:m,tab:X.tab.map(c=>c.map(x=>[f(x.id),!!x.up]))};
+  if(m==='s'){q.stock=X.stock.map(f);q.runs=X.found.length;return q}
+  q.found=[0,0,0,0];X.found.forEach(p=>{if(p.length)q.found[fs(f(p[0]))]=p.length});
+  if(m==='f')q.cells=X.cells.filter(x=>x!=null).map(f);
+  else{q.stock=X.stock.map(f);q.waste=X.waste.map(f);q.draw=DIFF[X.diff].draw;q.passes=DIFF[X.diff].pass;q.used=X.passes||0}
+  return q;
+}
+function solveFrom(json,budget,cb){
+  const q=solveQ(JSON.parse(json)),slow=()=>setTimeout(()=>cb(winSolver(q,Math.min(budget,2500),60000)),30);
+  try{
+    if(!WK)WK=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>postMessage(('+winSolver+')(e.data[0],e.data[1]))'],{type:'text/javascript'})));
+    WK.onmessage=e=>cb(e.data);WK.onerror=e=>{e.preventDefault&&e.preventDefault();WK=null;slow()};WK.postMessage([q,budget]);
+  }catch(e){WK=null;slow()}
+}
+function showCancel(){showRun++;if(WK){WK.terminate();WK=null}}
+function showMe(){
+  if(busy||demo||!S||S.won)return;
+  clearTimeout(autoT);clearTimeout(stuckT);showCancel();$('home').hidden=true;
+  const run=showRun,ok=()=>run===showRun,now=JSON.stringify(S);
+  dialog('<div style="text-align:center"><div class="spin"></div><h2>Finding a way to win</h2><p id="shw">Trying the cards from where you are now.</p></div>',[{t:'Cancel',f:showCancel}]);
+  solveFrom(now,20000,r=>{
+    if(!ok())return;
+    if(r.mv)return showOffer(now,r,0);
+    // not from here: look back for the last point where the game could still be won
+    const w=$('shw');if(w)w.textContent='Not from here, so checking your earlier moves.';
+    let a=hist.length;while(a>0&&JSON.parse(hist[a-1]).moves>0)a--;
+    const past=hist.slice(Math.max(0,a-1)),at=past.map((_,i)=>past.length-i);
+    if(INIT&&(!past.length||JSON.parse(past[0]).moves>0)){past.unshift(INIT);at.unshift(-1)}   // -1: only by restarting
+    if(!past.length)return showNone(r.none);
+    const t0=Date.now();let lo=-1,hi=past.length,best=null;
+    const next=()=>{
+      if(!ok())return;
+      if(lo>=0&&hi-lo<2||best&&Date.now()-t0>25000)return showOffer(past[lo],best,at[lo]);
+      const i=lo<0?0:(lo+hi)>>1;
+      solveFrom(past[i],lo<0?20000:5000,x=>{if(!ok())return;if(x.mv){lo=i;best=x}else if(lo<0)return showNone(r.none);else hi=i;next()});
+    };next();
+  });
+}
+function showNone(sure){
+  dialog('<h2>No win found</h2><p>'+(sure?'This game can\u2019t be won from here, and I couldn\u2019t find':'I looked hard but couldn\u2019t find')+' a way to win this deal from the start either.'+(M()==='s'&&S.diff>0?' Spider with more suits is very tricky, so it may still be possible.':'')+' A new deal might be kinder.</p>',
+    [{t:'Keep playing'},{t:'New deal',pri:1,f:()=>newDlg()}]);
+}
+const nMoves=n=>n+(n===1?' move':' moves');
+function showOffer(from,r,back){
+  const start=back<0||back&&!JSON.parse(from).moves;
+  const note='<p class="small">Your own game waits exactly as it is. Watching counts as using a hint.</p>';
+  if(!back)return dialog('<h2>Yes, you can win this</h2><p>There is a way to win from here in <b>'+nMoves(r.mv.length)+'</b>. Watch it at your own speed, and stop whenever you like to play on yourself.</p>'+note,
+    [{t:'Not now'},{t:'Show me',pri:1,f:()=>demoStart(from,r.mv,0)}]);
+  dialog(start?'<h2>Not from here</h2><p>I couldn\u2019t find a win from these cards, but this deal can be won from the start in <b>'+nMoves(r.mv.length)+'</b>.</p>'+note:
+      '<h2>Not from here</h2><p>I couldn\u2019t find a win from these cards, but you could still win <b>'+nMoves(back)+' ago</b>. I can show you how from there.</p>'+note,
+    [{t:'Not now'},start?{t:'Restart this deal',f:restart}:{t:'Take me back there',f:()=>goBack(back)},{t:'Show me',pri:1,f:()=>demoStart(from,r.mv,back)}]);
+}
+function goBack(n){
+  const u=S.undos+n,h=S.hints,sh=S.shown;let j=null;for(let i=0;i<n&&hist.length;i++)j=hist.pop();
+  if(!j)return;S=JSON.parse(j);S.undos=u;S.hints=h;if(sh)S.shown=1;setFID();save();layout();sfx.draw();toast('Back '+nMoves(n)+'. You can win from here');
+}
+function demoStart(from,mv,back){
+  S.hints++;save();
+  demo={own:JSON.stringify(S),hist,from,mv,back,i:0,play:true,t:0,glow:[]};
+  demoReset();
+}
+function demoReset(){
+  demoCalm();S=JSON.parse(demo.from);S.combo=1;hist=[];demo.i=0;demo.play=true;lifted.clear();
+  document.body.classList.add('demo');els.forEach(e=>e.classList.remove('boom'));setFID();layout();demoUI();demoNext(700);
+}
+function demoCalm(){clearTimeout(demo.t);demo.glow.forEach(e=>e.classList.remove('glow'));demo.glow=[]}
+function demoEnd(){ // back to the player's own game
+  if(!demo)return;demoCalm();S=JSON.parse(demo.own);hist=demo.hist;demo=null;lifted.clear();
+  document.body.classList.remove('demo');setFID();save();layout();
+}
+function demoTake(){ // play on from the cards shown
+  demoCalm();const o=JSON.parse(demo.own),b=demo.back,base=b<0?[]:b?demo.hist.slice(0,-b):demo.hist;
+  hist=base.concat(hist);S.shown=1;S.hints=o.hints;S.undos=o.undos;S.t=o.t;S.untimed=o.untimed;S.started=o.started;S.lost=o.lost;S.combo=0;delete S.stuckAt;demo=null;
+  document.body.classList.remove('demo');save();layout();toast('Your turn. Good luck!');
+}
+function demoMove(v){
+  const top=c=>({from:'tab',i:c,idx:S.tab[c].length-1}),home=s=>{for(let f=0;f<4;f++)if(legal(s,{to:'found',i:f}))return{to:'found',i:f}},cell=f=>({from:'cell',i:S.cells.findIndex(x=>x!=null&&FID[x]===f),ok:true});
+  let s,d;
+  switch(v[0]){
+    case'stock':return{stock:1};
+    case'tf':s=top(v[1]);d=home(s);break;
+    case'wf':s={from:'waste'};d=home(s);break;
+    case'wt':s={from:'waste'};d={to:'tab',i:v[1]};break;
+    case'tt':s={from:'tab',i:v[1],idx:v[2]};d={to:'tab',i:v[3]};break;
+    case'ft':s={from:'found',i:S.found.findIndex(p=>p.length&&suit(p[0])===v[1])};d={to:'tab',i:v[2]};break;
+    case'cf':s=cell(v[1]);d=home(s);break;
+    case'ct':s=cell(v[1]);d={to:'tab',i:v[2]};break;
+    case'tc':s=top(v[1]);d={to:'cell',i:S.cells.findIndex(x=>x==null)};break;
+  }
+  return{s,d};
+}
+const cName=id=>RK[rank(id)]+SU[suit(id)];
+function demoSay(h){
+  if(h.stock)return M()==='s'?'Deal a new row':S.stock.length?'Turn over the deck':'Go through the deck again';
+  const ids=cardsOf(h.s),n=cName(ids[0])+(ids.length>1?' and '+(ids.length-1)+' more':'');
+  if(h.d.to==='found')return n+' to its suit pile';
+  if(h.d.to==='cell')return n+' to a free cell';
+  const c=S.tab[h.d.i];return n+(c.length?' onto '+cName(c.at(-1).id):' to the empty column');
+}
+function demoGlow(h){
+  const g=[];
+  if(h.stock)g.push(S.stock.length?els[S.stock.at(-1)]:slotEl('stock',0));
+  else{cardsOf(h.s).forEach(id=>g.push(els[id]));
+    if(h.d.to==='found'){const f=S.found[h.d.i];g.push(f.length?els[f.at(-1)]:slotEl('found',h.d.i))}
+    else if(h.d.to==='cell')g.push(slotEl('cell',h.d.i));
+    else{const c=S.tab[h.d.i];g.push(c.length?els[c.at(-1).id]:slotEl('tab',h.d.i))}}
+  demo.glow=g.filter(Boolean);demo.glow.forEach(e=>e.classList.add('glow'));
+}
+function demoNext(wait){ // point at the next move, then make it
+  clearTimeout(demo.t);
+  if(demo.i>=demo.mv.length)return;
+  const ms=DSPD[me.demoSpd??1][1];
+  demo.t=setTimeout(()=>{
+    if(!demo||!demo.play)return;
+    if(document.hidden||!$('dlg').hidden)return demoNext(400);
+    const h=demoMove(demo.mv[demo.i]);demoCalm();demoGlow(h);demoUI(h);
+    demo.t=setTimeout(()=>{if(demo&&demo.play)demoStep(h)},h.stock&&M()==='k'?ms*.35:ms*.6);
+  },wait??ms*.4);
+}
+function demoStep(h){
+  h=h||demoMove(demo.mv[demo.i]);demoCalm();const say=demoSay(h);
+  h.stock?drawStock():doMove(h.s,h.d);demo.i++;demoUI(null,say);
+  if(demo.i>=demo.mv.length){demo.play=false;demoUI(null,say);demo.t=setTimeout(demoDone,900);return}
+  if(demo.play)demoNext();
+}
+function demoDone(){
+  if(!demo)return;sfx.win();const b=demo.back;
+  dialog('<h2>And that\u2019s a win!</h2><p>'+(b>0?'You can go back '+nMoves(b)+', to where this started, and try it yourself.':b<0?'Restart the deal to try it yourself, or go back to your game.':'Your own game is waiting, exactly as you left it. Now you try.')+'</p>',
+    [{t:'Watch again',f:demoReset},...(b>0?[{t:'Take me back there',f:()=>{demoEnd();goBack(b)}}]:b<0?[{t:'Restart this deal',f:()=>{demoEnd();restart()}}]:[]),{t:'Back to my game',pri:1,f:demoEnd}]);
+}
+function demoStop(){
+  demoPlay(false);
+  dialog('<h2>Stop here?</h2><p>Go back to your own game, or carry on from the cards you see now.</p><p class="small">If you carry on from here and win, it\u2019s a practice win, so it won\u2019t add XP, stars or streaks.</p>',
+    [{t:'Keep watching',f:()=>demoPlay(true)},{t:'Play from here',f:demoTake},{t:'Back to my game',pri:1,f:demoEnd}]);
+}
+function demoPlay(on){if(!demo)return;demo.play=on;demoCalm();demoUI();if(on){if(demo.i>=demo.mv.length)return demoReset();demoNext(150)}}
+function demoUI(h,say){
+  const p=demo.play;
+  $('d-play').innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="'+(p?'M8 5v14M16 5v14':'M7 5l12 7-12 7z')+'"'+(p?'':' fill="currentColor"')+'/></svg><span class="lb">'+(p?'Pause':'Play')+'</span>';
+  $('d-play').setAttribute('aria-label',p?'Pause':'Play');
+  $('d-back').disabled=demo.i<1;$('d-next').disabled=demo.i>=demo.mv.length;
+  $('d-spd').textContent=DSPD[me.demoSpd??1][0];
+  $('d-say').innerHTML='<b>'+Math.min(demo.i+(h?1:0),demo.mv.length)+' of '+demo.mv.length+'</b> '+(h?demoSay(h):say||(demo.i?'Paused':'Watch how to win'));
+}
+$('show').onclick=()=>{ac();showMe()};
+$('d-play').onclick=()=>{if(demo)demoPlay(!demo.play)};
+$('d-next').onclick=()=>{if(!demo||demo.i>=demo.mv.length)return;demo.play=false;demoStep()};
+$('d-back').onclick=()=>{if(!demo||!hist.length)return;clearTimeout(demo.t);demo.play=false;demoCalm();S=JSON.parse(hist.pop());demo.i--;setFID();render();demoUI(null,'Back one move');sfx.draw()};
+$('d-spd').onclick=()=>{if(!demo)return;me.demoSpd=((me.demoSpd??1)+1)%3;saveMe();demoUI();if(demo.play){demoCalm();demoNext()}};
+$('d-stop').onclick=()=>{if(demo)demoStop()};
 
 /* ---------- UI ---------- */
 function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3100)}
@@ -1171,6 +1480,7 @@ function award(id,list){
 }
 
 function win(){
+  if(S.shown){busy=false;sfx.win();return dialog('<h2>You finished it!</h2><p>That was a practice win, because it began partway through \u201cShow me how to win\u201d. It doesn\u2019t add XP, stars or streaks. Play the same deal from the start to win it for real.</p>',winBtns())}
   if(S.sea&&window.CTSeason)CTSeason.win(S.sea,me.rewards?5200:2600);
   const t=S.t|0,dd=DC();
   const tb=S.untimed?0:Math.max(0,dd.tgt-t)*2,base=dd.base,raw=S.score;
@@ -1291,10 +1601,11 @@ function settings(){
     });
 }
 function home(){
+  demoEnd();
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'"><div class="face">'+faceSVG(id)+'</div></div>').join('');
   $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
-    '<div class="hm">'+(S&&S.won&&S.wv?'<button class="pri" data-h="win">View win screen<small>'+gameLab()+' · '+S.wv.final+' points</small></button>':'')+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+gameLab()+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
+    '<div class="hm">'+(S&&S.won&&S.wv?'<button class="pri" data-h="win">View win screen<small>'+gameLab()+' · '+S.wv.final+' points</small></button>':'')+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+gameLab()+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(inProg?'<button data-h="show">Show me how to win<small>Watch a winning way to play these cards</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
     '<button'+(inProg||(S&&S.won&&S.wv)?'':' class="pri"')+' data-h="new">New game<small>Classic (Klondike), Spider or FreeCell</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
     '<div class="hr"><button data-h="prog">Level '+i.l+'</button><button data-h="stats">Statistics</button></div><div class="hr"><button data-h="style">Card style</button><button data-h="set">Settings</button></div><div class="hr"><button data-h="help">How to play</button><button data-h="seas">'+SEAS[season().id][1]+' Event</button></div></div>'+
@@ -1302,7 +1613,7 @@ function home(){
   $('home').hidden=false;
   $('home').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ac();const h=b.dataset.h;if(h==='new'){$('home').hidden=true;return newDlg()}
     if(h==='cont'||h==='new'||h==='daily'||h==='win')$('home').hidden=true;
-    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style,stats:statsPage,seas:seasDlg,rst:restart,win:()=>showWin(false)})[h]()});
+    ({cont:()=>{},new:newDlg,daily:daily,prog:progress,help:help,set:settings,style:style,stats:statsPage,seas:seasDlg,rst:restart,show:showMe,win:()=>showWin(false)})[h]()});
   const sb=$('home').querySelector('.sban');if(sb)sb.onclick=seasDlg;
 }
 function seasBan(){
@@ -1378,6 +1689,7 @@ function help(){
   '<p>Tap a card to send it to the best place, or drag it. Tap the deck to turn cards over.</p>'+
   '<h3>Spider</h3><p>Two decks in ten columns. Build down in rank, any suit, but only a run of one suit moves together. A full King-to-Ace run in one suit clears away. Clear all eight to win. Tap the deck to deal one card onto every column (no column may be empty).</p>'+
   '<h3>FreeCell</h3><p>All cards face up in eight columns. Build down in alternating colours. Each of the four free cells holds one card. You can move several cards at once when you have free cells or empty columns to help.</p>'+
+  '<h3>Show me how to win</h3><p>Stuck, or curious? Tap Show me and the game finds a winning way to play the cards in front of you, then plays it move by move. You can pause, step back and forward, or change the speed. If you can no longer win from where you are, it finds the last point where you still could. Your own game is kept safe. It counts as using a hint, with no points taken off.</p>'+
   '<h3>Scoring</h3><div class="rows"><span>Card to a suit pile</span><span>+10</span><span>Quick follow-ups (combo)</span><span>+5 each</span><span>Turn over a card</span><span>+5</span><span>Deck card to a column</span><span>+5</span><span>Card back off a suit pile</span><span>−15</span><span>Recycle the deck (Medium, Hard)</span><span>−20</span><span>Hint (Medium, Hard)</span><span>−10</span></div>'+
   '<p>Winning adds a bonus for the difficulty, plus a speed bonus when the timer is on. You can turn the timer off in Settings. You earn up to 3 stars: one for winning, one for beating the target time (or for winning in few moves with the timer off), one for no hints and 3 undos or fewer.</p>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
@@ -1388,6 +1700,7 @@ function help(){
 document.addEventListener('pointerdown',()=>{if(!CTM()&&musicOn()&&!musT){ac();musicSync()}},{passive:true});
 board.addEventListener('pointerdown',e=>{
   ac();
+  if(demo)return void $('d-play').click();
   if(busy||!S||D)return;
   const ce=e.target.closest('.card');
   if(!ce){if(e.target.closest('.slot')?.dataset.k==='stock')drawStock();return}
@@ -1428,7 +1741,7 @@ window.addEventListener('pointerup',e=>end(e,false));
 window.addEventListener('pointercancel',e=>end(e,true));
 
 $('new').onclick=()=>{ac();newDlg()};
-$('undo').onclick=()=>{if(busy||!hist.length||S.won)return;const u=S.undos+1,h=S.hints;S=JSON.parse(hist.pop());S.undos=u;S.hints=h;setFID();save();render();sfx.draw()};
+$('undo').onclick=()=>{if(demo||busy||!hist.length||S.won)return;const u=S.undos+1,h=S.hints,sh=S.shown;S=JSON.parse(hist.pop());S.undos=u;S.hints=h;if(sh)S.shown=1;setFID();save();render();sfx.draw()};
 $('hint').onclick=()=>{ac();hint()};
 $('daily').onclick=()=>{ac();daily()};
 $('fin').onclick=finish;
@@ -1450,7 +1763,7 @@ CTSeason.game({id:'solitaire',home:'#home',after:'.fan',packs:{newyear:{puzzles:
   puzzles:X.map(x=>({n:x[0],d:x[1],go(k){$('dlg').hidden=true;$('home').hidden=true;busy=false;const o={mode:me.mode,diff:me.diff,ds:me.ds,df:me.df};x[2]();Object.assign(me,o);saveMe();S.sea=k;INIT=JSON.stringify(S);save();render();stats()}})),
   prize:{n:'Christmas card back',k:'card back',pv(el){const s=document.querySelector('#bk-xmas'),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 100 142');v.style.height='100%';v.innerHTML='<rect width="100" height="142" rx="9" fill="#fffdf8"/>'+s.innerHTML.replace(/url\(#bsh\)/g,'none');el.appendChild(v)},
     use(){me.back='xmas';saveMe();applyLook();if(!$('home').hidden)home()}}}}})}
-window.CTGame={menu:()=>{$('dlg').hidden=true;if(paused)setPause(false);save();home()},inMenu:()=>!$('home').hidden};
+window.CTGame={menu:()=>{$('dlg').hidden=true;showCancel();demoEnd();if(paused)setPause(false);save();home()},inMenu:()=>!$('home').hidden};
 let paused=false;
 function setPause(v){paused=v;if(CTM())v?CTM().pause():CTM().resume();$('paused').hidden=!v;document.body.classList.toggle('isp',v);if(v)sfx.draw();}
 $('pause').onclick=()=>setPause(true);$('resume').onclick=()=>{setPause(false);ac()};
@@ -1458,7 +1771,7 @@ function muteIcon(){const b=$('mute');b.innerHTML='<svg class="ic" viewBox="0 0 
 $('mute').onclick=()=>{setPrefs({mute:me.sound});muteIcon();musicSync();if(me.sound){ac();sfx.badge()}toast(me.sound?'Sound on':'Sound off')};
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
 
-setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){if(S.untimed)return;if(paused)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&S.started&&!S.won&&!document.hidden&&$('dlg').hidden&&$('home').hidden){if(S.untimed||paused||demo)return;S.t=(S.t||0)+1;stats();if(S.t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',save);
 loadMe();{const p=getPrefs(),o={};if(p.mute==null&&me.sound===false)o.mute=true;if(p.music==null&&me.music)o.music=true;if(Object.keys(o).length)setPrefs(o)}applyLook();applyPrefs();muteIcon();repaintFaces();setTimeout(home,0);
 const ro=new ResizeObserver(layout);ro.observe(board);
