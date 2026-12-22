@@ -204,7 +204,7 @@ dialog h3{margin:14px 0 4px;font-size:17px}
   <button class="acc big-play" id="cont" style="display:none">Continue</button>
   <div class="card"><h3>Journey <span class="pill" id="jpill"></span></h3><p id="jtext"></p><div class="jb"><i id="jbar"></i></div><div class="two"><button class="acc" id="playJ">Play</button><button id="levels">All levels</button></div></div>
   <div class="card"><h3>Daily puzzle <span class="pill" id="dpill"></span></h3><p id="dtext"></p><div class="two"><button class="acc" id="playD">Play today</button><button id="dcal">Calendar</button></div></div>
-  <div class="card"><h3>Quick play</h3><p>A fresh puzzle whenever you like.</p><div class="dfs" id="diffs"></div><div class="seg"><button id="mOff">See every colour</button><button id="mOn">Mystery colours</button></div><div class="two"><button class="acc" id="playQ">Play</button></div></div>
+  <div class="card"><h3>Quick play</h3><p>A fresh puzzle whenever you like.</p><div class="dfs" id="diffs"></div><div class="seg"><button id="mOff">See every colour</button><button id="mOn">Mystery colours</button></div><div class="seg" style="margin-top:8px"><button id="cOff">Bottles only</button><button id="cOn">Big centre bottle</button></div><div class="two"><button class="acc" id="playQ">Play</button></div></div>
   <div class="grid4">
     <button id="bStyle"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4 5v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6l-4-5V3M6 15h12"/></svg>Styles</button>
     <button id="bStats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
@@ -227,10 +227,10 @@ const $=id=>document.getElementById(id);
 /* ---------------- storage + prefs ---------------- */
 const PKEY='cyrustech.colourpour.profile.v1',SKEY='cyrustech.colourpour.save.v1',PREF='cyrustech.prefs.v1';
 let P={xp:0,played:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},lv:{},diff:'easy',myst:false,q:{},pours:0,bottles:0,mystW:0,cleanRow:0,
-  days:{},water:'fresh',shape:'tube',bsize:'m',look:0,scene:'midnight',sym:false,targets:true,fast:false,haptic:true,sound:true,music:false};
+  days:{},water:'fresh',shape:'mini',bsize:'m',look:0,flat:true,big:'some',qbig:false,centre:'mix',bigW:0,snd:'water',scene:'midnight',sym:false,targets:true,fast:false,haptic:true,sound:true,music:false};
 try{const o=JSON.parse(localStorage.getItem(PKEY));if(o)Object.assign(P,o)}catch(e){}
-/* the first look used wide milk bottles by default: move anyone still on it to the slim tubes, once */
-if(!P.look){if(P.shape==='milk')P.shape='tube';P.look=2}
+/* earlier default bottles were the wide milk bottle, then the plain tube: move anyone still on those to the new little bottle, once */
+if((P.look|0)<3){if(P.shape==='milk'||P.shape==='tube')P.shape='mini';P.look=3}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
 let PR=readPR();
@@ -271,18 +271,29 @@ function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext
 function tone(f,t0,dur,vol,type){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0;[1,2,3].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':(type||'sine');o.frequency.value=f*m;const v=vol*[1,.28,.1][i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.25));o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.05)})}
 function swish(t0,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0,len=.22,buf=a.createBuffer(1,a.sampleRate*len|0,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(2600,t+len);f.Q.value=1.2;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(MASTER);s.start(t)}
-/* running water: soft filtered noise that rises in pitch as the bottle fills, with little bubble notes on top */
-function glug(n,fill,dur){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+.02,buf=a.createBuffer(1,a.sampleRate*dur|0,a.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l+=((Math.random()*2-1)-l)*.35;d[i]=l}
-  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='bandpass';f.Q.value=2.2;f.frequency.setValueAtTime(420+fill*520,t);f.frequency.linearRampToValueAtTime(420+(fill+n*.25)*620,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34,t+.06);g.gain.setValueAtTime(.34,t+dur-.09);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(MASTER);s.start(t);
-  for(let x=.05;x<dur-.05;x+=.055+Math.random()*.05){const o=a.createOscillator(),q=a.createGain(),b=330+(fill+n*.25*x/dur)*420+Math.random()*120;o.frequency.setValueAtTime(b,t+x);o.frequency.exponentialRampToValueAtTime(b*1.6,t+x+.05);q.gain.setValueAtTime(0,t+x);q.gain.linearRampToValueAtTime(.045,t+x+.008);q.gain.exponentialRampToValueAtTime(.0001,t+x+.07);o.connect(q);q.connect(MASTER);o.start(t+x);o.stop(t+x+.09)}}
+/* pouring. n units, fill = how full the bottle is at the start (0-1), dur seconds, rise = how much fuller it gets.
+   Three voices: running water, bubbly glugs, or soft chimes */
+let NOISE=null;function noiseBuf(a){if(NOISE&&NOISE.sampleRate===a.sampleRate)return NOISE;const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NOISE=b}
+function glug(n,fill,dur,rise){const a=ac();if(!a||!P.sound)return;pourVoice(a,MASTER,a.currentTime+.02,P.snd||'water',fill,dur,rise==null?n*.25:rise)}
+function pourVoice(a,out,t,kind,fill,dur,rise){
+  const env=(g,v,at,rel)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+Math.max(at,dur-rel));g.gain.linearRampToValueAtTime(0,t+dur)};
+  const band=(f0,f1,q,v)=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf(a);s.loop=true;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.linearRampToValueAtTime(f1,t+dur);env(g,v,.05,.12);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+dur+.05);return g};
+  // a bubble: a short note that slides up as it reaches the surface
+  const bubble=(x,f,v,len)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t+x);o.frequency.exponentialRampToValueAtTime(f*1.75,t+x+len);g.gain.setValueAtTime(0,t+x);g.gain.linearRampToValueAtTime(v,t+x+.006);g.gain.exponentialRampToValueAtTime(.0001,t+x+len);o.connect(g);g.connect(out);o.start(t+x);o.stop(t+x+len+.02)};
+  const pitch=x=>380+(fill+rise*x/dur)*620;
+  if(kind==='chime'){band(900,1500,.8,.05);const N=Math.max(3,Math.round(dur/.085)),st=Math.round(fill*4);for(let i=0;i<N;i++){const s=PENTA[Math.min(PENTA.length-1,st+i)],x=i*dur/N,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=523.25*Math.pow(2,s/12);g.gain.setValueAtTime(0,t+x);g.gain.linearRampToValueAtTime(.12,t+x+.01);g.gain.exponentialRampToValueAtTime(.0001,t+x+.5);o.connect(g);g.connect(out);o.start(t+x);o.stop(t+x+.55)}return}
+  const wet=kind==='water';
+  const low=band(pitch(0)*.9,pitch(dur)*1.05,wet?1.6:3,wet?.85:.3);band(1500+fill*500,2100+(fill+rise)*600,.7,wet?.06:.03);
+  const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.setValueAtTime(8,t);lfo.frequency.linearRampToValueAtTime(12,t+dur);lg.gain.value=wet?.3:.18;lfo.connect(lg);lg.connect(low.gain);lfo.start(t);lfo.stop(t+dur);   // the glug-glug wobble
+  for(let x=.03;x<dur-.05;x+=wet?.028+Math.random()*.045:.07+Math.random()*.035)bubble(x,pitch(x)*(.75+Math.random()*(wet?1.3:.5)),wet?.06+Math.random()*.07:.22,wet?.04+Math.random()*.04:.09);
+  bubble(dur-.03,pitch(dur)*1.25,.17,.12);bubble(dur+.05,pitch(dur)*1.6,.11,.1)}   // last two drips
 const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
 const nf=s=>261.63*Math.pow(2,s/12);
 const SFX={
   lift(){tone(nf(12),0,.12,.035);tone(nf(19),.03,.14,.03)},
   drop(){tone(nf(7),0,.12,.035)},
   bad(){tone(196,0,.12,.07,'triangle');tone(165,.07,.16,.06,'triangle')},
-  pour(n,fill,dur){glug(n,fill,dur)},
+  pour(n,fill,dur,rise){glug(n,fill,dur,rise)},
   full(k){[0,4,7,12].forEach((s,i)=>tone(nf(s+12+PENTA[(k||0)%5]),.05+i*.07,.6,.07))},
   cork(){tone(330,0,.07,.12,'triangle');tone(520,.03,.06,.07,'triangle')},
   hint(){[12,16,19,24].forEach((s,i)=>tone(nf(s+7),i*.06,.5,.06))},
@@ -301,17 +312,24 @@ function toggleMusic(){setPR({music:!PR.music});applyPrefs()}
 
 /* per journey level: deal try number + best known move count, two base-36 digits each (made by gen.js) */
 const LT="00040007000c000e000d000e000e000h000g020j000h000f000h000i000i000i000g000g010j000k000k000m000d000l000g010k000f000j010k000p000j010m000d000l000g000q000k000o000p000v000j000n000i010n000l000o000i000q000m000s000k040n000i000q000k080t000n000u000p010u010r080s000k040t010p000s000k020u020t020v000n010t000l000s000o010t000n010r040t010y000o010u000m000s010q030w000n000v050u020x010s020u000m040v010q030u000n010y010x0011000o000s000o030u020t010v010o000v000u020y000r030v000o000w000t000x000o000x020x000x000u030u000n000v000p000t000q000v000v000z040v040z000r0211000u000y000r020y040y000y020w020w000r000x020s060y000s001000100010000w020z000s040y010y000y000s0111000y0514000v010x000t0d0z000u010v000t030z05100512000x070v020s020y000v050x000s010z010x0d14000s010y000s0210000w010x000t040u000x0111000w030y000s010y010v060x000t0011050y071201100712020t081105100610020v0215080z0011030z0g13010s0210060x0m0y010w0214080z0012030y0011010r040z030y0212010t06170g100212000x010z000w0a11010y0010030t0213040y0613050x0510000w0f0y020v0510000v0c120b11041401100b14010u0114090z0d13000w0313010v0014090z0312000r0t13010x0a12030x0113020z001100100311020s0210020y0311000v0c1306110011010z0312000t0d0x010v0511010v0015031104140h10030z040w041302100010000w071606120711010z0112010x0d10000z0212010s0c15040y0012030z0110010v040z01100612030v031401120112060y0512010x0312020y0a12000v0717031202120e0z0713020w0a10010z0n13010x07160f100113020z0211010v0811040y00100a0v0c15000z0111000x020z000x0210020z0913020x021601140011030v0111010u0010020w0013020w0d1208100313010y0a11000w0q10000y000y010v03110n120113010x0412030u0812000v0010000u02140a1104120b0z0512010u0210020y0011010v0715040z0013000x0f10010u1012010z0413010v011301120815010z0012000t0911010z0511000t001609130010000x0213020v0012000w0912000y001406130010030x0112000v030w050v0212000t04160c140011000y0912010u041105110d0z000w03140912070y030y0e15000u0011000x0311030w0b1405130112000z0110000v0b10010y0211000v001201120312020z0o10010p000z040x0n12020v04130913041309100111000v0311040x0k12000v0d10010y0113040x080x010x000x040y0g10000w04120h120q13";
+/* centre-bottle version of each level: try number, spare bottles, best known move count, in base 36 (made by genbig.js) */
+const BT="02000200020b020f020b020d020d020g020e010j010f010e010h010i010j010k010g010g010k010k010k010k020e010m010h010l020d020j010j200p010j010m020e010n010g010q010j010n400q200v010k400n010k010o010l100p010k010p000m100s010k000o010i010p020k010u010p010t000n000v100o010s010l010v010q000t010m010v300t010x000n010v010l010t000m200u010o010r200u300w000p010u010n010s300q010w000o200w000t500y100s000u100m100w200r300u000n200x100x3012500p500r000p300u010v010w100n100v000v500y000q200v400n300x010t010z000o200x010w010y200v100v100p000v000o000u010r100v010x200y010v010z400r0113100v010z000r010z000z010z100w010w100r010y010t300x000r0111000y0112110x200x100s300z010y000y200s0111000x5014100w200y000s0111100v010x010u100z20100012010w010w500s010x010w010z100v010z200x2013010s500y000t0110000w200y000u100u010z0113010w100x200s400z100x100w000r200y010y011201122012100u01110110000z010v0113500z011200100114200s0010000x400x010y0114400z0112010z0112400t200z200x1013010v011710104013200x200z200v1012300z0111010t1015010z011500100111010w100y100x1111010v10120010011400100115200v1115200y0114010w5013010x011401104013400u3013100y0113010y20122010301100102012000t20125011200z500w01140011011101100114010t100y300w0113500t201620120116500z100z010x001301110112000w01184012011301125012100w011201100111100s0116500z1011500z0112100u300x200y0113000v011601144010010x0113010v0113000x4013200t111901131013100x0114010u5012200z0114010z0116000y111400105012010v1011400y400y200v011501102011010x300z500y500z10100114010y011701142012010w0112300u0010200x2013300x101250100115010z2011400v0111100z100w100u011201134015400x0112300v1011010w2011000v30141011010z010x1013010v5010010y0012300w0117400y1011300y0112000u501100100115200w201200130115010x5011200u101101100112010t011801130113010y0113400v2010400x0113100x101201151011000y0113100t010y000w3013200s301401130113010z0111100u100y01121010010y30141011500y400x2014100w0112000x3010000w00150115011101120112010w0112000z3113000w101201110112010z5012000q0011400w0113000u01120012011611100112010v1011000x0113110w1012300w0013500x010y400w100y400y5011010y201420120114";
 
 /* ================= rules + solver =================
    A state is an array of bottles; each bottle is an array of colour numbers, bottom first. */
 const topRun=b=>{let n=b.length,i=n-1;while(i>0&&b[i-1]===b[n-1])i--;return n?n-i:0};
-const isDone=(b,cap)=>b.length===cap&&topRun(b)===cap;
-const solvedSt=(st,cap)=>st.every(b=>!b.length||isDone(b,cap));
-const canPour=(st,a,b,cap)=>a!==b&&st[a].length>0&&st[b].length<cap&&!isDone(st[a],cap)&&(!st[b].length||st[b][st[b].length-1]===st[a][st[a].length-1]);
+/* cap is a number, or {cap, big, bc, c}: bottle number `big` is the centre bottle, holds bc units, takes only colour c and never pours out */
+const capAt=(C,i)=>typeof C==='number'?C:i===C.big?C.bc:C.cap;
+const isDone=(b,C,i)=>b.length===capAt(C,i)&&topRun(b)===b.length&&(typeof C==='number'||i===C.big||b[0]!==C.c);
+const solvedSt=(st,C)=>st.every((b,i)=>!b.length||isDone(b,C,i));
+const canPour=(st,a,b,C)=>{if(a===b||!st[a].length||st[b].length>=capAt(C,b)||isDone(st[a],C,a))return false;const c=st[a][st[a].length-1];
+  if(typeof C!=='number'){if(a===C.big)return false;if(b===C.big)return c===C.c}
+  return !st[b].length||st[b][st[b].length-1]===c};
 /* moves worth making: skips moving a one-colour bottle to an empty one, and duplicate empties */
-function goodMoves(st,cap){const out=[],E=st.findIndex(b=>!b.length);
-  for(let a=0;a<st.length;a++){const A=st[a];if(!A.length||isDone(A,cap))continue;const r=topRun(A),c=A[A.length-1];
-    for(let b=0;b<st.length;b++){if(a===b)continue;const B=st[b];
+function goodMoves(st,C){const out=[],big=typeof C==='number'?-1:C.big,E=st.findIndex((b,i)=>!b.length&&i!==big);
+  if(big>=0)for(let a=0;a<st.length;a++)if(a!==big&&st[a].length&&st[a][st[a].length-1]===C.c)return[[a,big,topRun(st[a])]];   // filling the centre bottle is always right
+  for(let a=0;a<st.length;a++){const A=st[a];if(a===big||!A.length||isDone(A,C,a))continue;const r=topRun(A),c=A[A.length-1];
+    for(let b=0;b<st.length;b++){if(a===b||b===big)continue;const B=st[b],cap=capAt(C,b);
       if(!B.length){if(b!==E||r===A.length)continue;out.push([a,b,r])}
       else if(B[B.length-1]===c&&B.length<cap){const k=Math.min(r,cap-B.length);if(r===A.length&&topRun(B)===B.length&&A.length>B.length&&k===r)continue;out.push([a,b,k])}}}
   return out}
@@ -359,6 +377,17 @@ function deal(seed,sp,fix){if(DEALS[seed])return DEALS[seed];
   const alt=beam(best.st,sp.cap,200);if(alt&&alt.length<best.sol.length)best.sol=alt;
   best.par=best.sol.length;return DEALS[seed]=best}
 
+/* turn a deal into a centre-bottle puzzle: two colours become one, and all of it belongs in the big bottle.
+   fix = [try number, spares, par] from the table; otherwise work it out here */
+function makeBig(seed,d,sp,fix){let best=null;
+  for(let t=fix?fix[0]:0;t<36;t++){const R=rng(hashStr(seed+'/big'+t)),cs=[...new Set(d.st.flat())].sort((a,b)=>a-b);for(let i=cs.length-1;i>0;i--){const j=R()*(i+1)|0;[cs[i],cs[j]]=[cs[j],cs[i]]}
+    const k=2,X=cs.find(c=>c<10),grp=[X,...cs.filter(c=>c!==X)].slice(0,k),full=d.st.filter(b=>b.length).map(b=>b.map(c=>grp.includes(c)?X:c));
+    const mk=e=>{const st=full.concat(Array.from({length:e},()=>[]),[[]]);return{st,C:{cap:sp.cap,big:st.length-1,bc:k*sp.cap,c:X},e,t}};
+    if(fix)return Object.assign(mk(fix[1]),{par:fix[2]});
+    for(let e=sp.n>=8?0:sp.n>=6?1:2;e<=2;e++){if(best&&e>=best.e)break;const o=mk(e),w=winRate(o.st,o.C,hashStr(seed),24);if(e<2&&w<(sp.lo||.04))continue;const sol=beam(o.st,o.C,60);if(!sol)continue;Object.assign(o,{par:sol.length,wr:w,sol});if(e===0||sp.n<8)return o;best=o}
+    if(best&&t>=5)break}
+  return best}
+
 /* ================= level plan ================= */
 const JMAX=500;
 function levelSpec(n){
@@ -370,6 +399,8 @@ function levelSpec(n){
   const ease=Math.max(.1,.6-n*.004);
   return{n:c,cap:tall?5:4,sp:2,lo:boss?.04:ease*.6,hi:boss?.35:1,myst,boss,tall}}
 const lvlFix=n=>({t:parseInt(LT.substr(n*4-4,2),36),par:parseInt(LT.substr(n*4-2,2),36)});
+const bigFix=n=>[parseInt(BT[n*4-4],36),+BT[n*4-3],parseInt(BT.substr(n*4-2,2),36)];
+const hasBig=n=>n>=7&&n%4===3;   // centre-bottle levels when the setting is 'some'
 const DIFFS=[
  {id:'easy',name:'Easy',sub:'5 colours',mult:1,sp:{n:5,cap:4,sp:2,lo:.55,hi:1}},
  {id:'normal',name:'Normal',sub:'8 colours',mult:1.5,sp:{n:8,cap:4,sp:2,lo:.2,hi:1}},
@@ -380,7 +411,7 @@ function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,6,7,7,8
 
 /* ================= looks: waters, bottles, scenes ================= */
 // 12 colours: red orange yellow lime green teal sky blue purple pink berry white
-const HUES=[[351,100,55],[27,100,51],[49,100,51],[86,95,46],[147,100,31],[173,100,43],[199,100,58],[226,100,57],[271,95,59],[321,100,67],[335,92,31],[214,70,95]];
+const HUES=[[350,100,56],[23,100,54],[54,100,52],[92,100,50],[146,100,34],[173,95,50],[195,100,55],[229,100,58],[272,100,60],[315,100,65],[334,94,37],[210,60,97]];
 const CNAME=['red','orange','yellow','lime','green','teal','sky blue','blue','purple','pink','berry','white'];
 const WATERS=[
  {id:'fresh',name:'Fresh water',lv:0,f:c=>c},
@@ -395,11 +426,16 @@ const WATERS=[
  {id:'stardust',name:'Stardust',lv:14,f:([h,s,l],i)=>[h,s,i===11?90:l],glit:1,glow:1}];
 if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=WATERS.length;i--;)if(/^newyear/.test(WATERS[i].sea||WATERS[i][2]))WATERS.splice(i,1)} // not shown before its first season
 const waterById=id=>WATERS.find(s=>s.id===id)||WATERS[0];
-const hsl=(c,dl,a)=>`hsla(${c[0]},${c[1]}%,${Math.max(0,Math.min(100,c[2]+(dl||0)))}%,${a==null?1:a})`;
+/* wide-colour screens (iPhone, iPad, Mac) can show stronger colours than normal web colours: use them when the browser can */
+const WIDE=(()=>{try{return matchMedia('(color-gamut: p3)').matches&&CSS.supports('color','color(display-p3 1 0 0)')&&(document.createElement('canvas').getContext('2d',{colorSpace:'display-p3'}).getContextAttributes()||{}).colorSpace==='display-p3'}catch(e){return false}})();
+const c2d=c=>c.getContext('2d',WIDE?{colorSpace:'display-p3'}:undefined);
+const hsl=(c,dl,a)=>{const h=c[0],s=c[1]/100,l=Math.max(0,Math.min(1,(c[2]+(dl||0))/100)),A=a==null?1:a;if(!WIDE)return`hsla(${h},${c[1]}%,${l*100}%,${A})`;
+  const f=n=>{const k=(n+h/30)%12;return(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))).toFixed(4)};return`color(display-p3 ${f(0)} ${f(8)} ${f(4)} / ${A})`};
 let COL=[];function setWater(){const w=waterById(P.water);COL=HUES.map((c,i)=>w.f(c,i))}
 /* half width of the inside of each bottle at height y (0 = floor, 1 = mouth). Widths are in bottle-width units */
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const SHAPES=[
+ {id:'mini',name:'Little bottle',lv:0,H:2.7,fill:.8,r:.13,w:y=>.44-.17*sm(.79,.885,y)},
  {id:'milk',name:'Milk bottle',lv:0,H:2.75,fill:.74,r:.17,w:y=>.46-.2*sm(.62,.84,y)+.012*sm(.9,1,y)},
  {id:'tube',name:'Test tube',lv:0,H:3.25,fill:.88,r:.42,w:y=>.42+.03*sm(.93,1,y)},
  {id:'jar',name:'Jam jar',lv:0,H:2.3,fill:.83,r:.15,w:y=>.47-.08*sm(.84,.92,y)},
@@ -431,7 +467,7 @@ function pourA(g,vol){const k='a'+vol;if(g[k]!=null)return g[k];const area=Math.
 
 const SCENES=[
  {id:'xmas',name:'Snowy village',sea:'xmas',lv:0,top:'#27458f',bot:'#0a1433',glow:'#8fb6ff',dots:'#ffffff',shelf:['#ffffff','#a9793f','#4b2c12']},
- {id:'midnight',name:'Midnight',lv:0,top:'#2747b8',bot:'#0b1240',glow:'#4f86ff',dots:'#ffe08a',shelf:['#e8c46a','#8a6420','#3a2808']},
+ {id:'midnight',name:'Midnight',lv:0,top:'#160d4d',bot:'#2c4fae',glow:'#6a3cff',night:1,dots:'#ffe08a',shelf:['#e8c46a','#8a6420','#3a2808']},
  {id:'newyear',name:'City fireworks',sea:'newyear',lv:0,top:'#3a2391',bot:'#0a0626',glow:'#ff7fc0',dots:'#ffe08a',shelf:['#ffe9a3','#c08a24','#4a2f06']},
  {id:'apoth',name:'Old apothecary',lv:0,top:'#6b3d1c',bot:'#240f05',glow:'#ffb155',dots:'#ffcf8a',shelf:['#b97b45','#6d3f1c','#2f1808'],wood:1},
  {id:'lagoon',name:'Lagoon',lv:0,top:'#0b86a3',bot:'#05264a',glow:'#5fe6ff',dots:'#b8fff4',shelf:['#d7f6ff','#5aa3bb','#174456']},
@@ -457,6 +493,10 @@ function paintScene(cv,W,H,id,shelves,small){const s=sceneById(id),light=false,d
     const burst=(X,Y,r,c,n)=>{const g=x.createRadialGradient(X,Y,0,X,Y,r*1.2);g.addColorStop(0,c+'66');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(X-r*1.2,Y-r*1.2,r*2.4,r*2.4);x.lineCap='round';for(let k=0;k<n;k++){const a=k*2*Math.PI/n+.1,z=r*(k%2?.72:1),px=X+Math.cos(a)*z,py=Y+Math.sin(a)*z+r*.08;x.strokeStyle=c;x.globalAlpha=.85;x.lineWidth=Math.max(1,r*.035);x.beginPath();x.moveTo(X+Math.cos(a)*r*.2,Y+Math.sin(a)*r*.2);x.quadraticCurveTo(X+Math.cos(a)*z*.7,Y+Math.sin(a)*z*.66,px,py);x.stroke();x.globalAlpha=1;x.fillStyle=light?c:'#fff';x.beginPath();x.arc(px,py,Math.max(.8,r*.035),0,7);x.fill()}};
     burst(W*.22,H*.16,m*.15,light?'#e0408c':'#ff8fc4',18);burst(W*.74,H*.13,m*.18,light?'#e09a1c':'#ffd24a',20);burst(W*.5,H*.44,m*.11,light?'#2f8fe0':'#7fd8ff',16);burst(W*.9,H*.42,m*.1,'#a982ff',14);burst(W*.08,H*.46,m*.09,light?'#22a86a':'#7ff0b8',14);
     [[light?'#b9b4ea':'#2a2070',.26,.1],[light?'#9d97dc':'#150f45',.15,.16]].forEach((L,k)=>{for(let X=0;X<W;){const w=m*(.07+q()*.08),h=H*(L[1]-(k?0:.05)+q()*L[2]);x.fillStyle=L[0];x.fillRect(X,H-h,w+1,h);if(q()<.3){x.beginPath();x.moveTo(X,H-h);x.lineTo(X+w/2,H-h-w*.45);x.lineTo(X+w,H-h);x.fill()}const st=Math.max(3,m*.026);for(let yy=H-h+st;yy<H;yy+=st*1.5)for(let xx=X+st*.6;xx<X+w-st;xx+=st*1.3)if(q()<(k?.32:.2)){x.globalAlpha=light?.8:.5;x.fillStyle=q()<.8?'#ffd98a':'#a8e6ff';x.fillRect(xx,yy,st*.45,st*.6);x.globalAlpha=1}X+=w}})}
+  if(s.night){const q=rng(5),m=Math.min(W,H);for(let i=0;i<(small?14:80);i++){x.fillStyle='rgba(255,255,255,'+(.25+q()*.65)+')';x.beginPath();x.arc(q()*W,q()*H*.72,(small?.4:.5)+q()*(small?.5:1.3),0,7);x.fill()}
+    x.fillStyle='rgba(255,240,200,.9)';x.beginPath();x.arc(W*.68,H*.16,m*.035,0,7);x.fill();x.fillStyle='rgba(255,240,200,.12)';x.beginPath();x.arc(W*.68,H*.16,m*.075,0,7);x.fill();
+    [['#23287f',.79,.05],['#191b62',.87,.035],['#0f1045',.94,.02]].forEach((L,k)=>{const y=H*L[1],a=H*L[2];x.fillStyle=L[0];x.beginPath();x.moveTo(0,H);x.lineTo(0,y);x.bezierCurveTo(W*.2,y-a*(k%2?-1:2),W*.38,y+a,W*.55,y-a*.4);x.bezierCurveTo(W*.7,y-a*(k%2?2:1),W*.85,y+a*.8,W,y-a);x.lineTo(W,H);x.fill();
+      if(k)for(let i=0;i<(small?5:16);i++){const X=q()*W,h=m*(.035+q()*.045),Y=y+a*.6;x.beginPath();x.moveTo(X,Y-h);x.lineTo(X+h*.26,Y);x.lineTo(X-h*.26,Y);x.fill();x.fillRect(X-h*.26,Y-1,h*.52,H-Y)}})}
   if(s.id==='xmas'){const u=Math.min(W,H*1.3),q=rng(12);
     x.fillStyle=light?'rgba(255,255,255,.95)':'#fdf6d8';x.beginPath();x.arc(W*.8,H*.2,u*.055,0,7);x.fill();
     for(let i=0;i<(small?16:70);i++){x.fillStyle='rgba(255,255,255,'+(.35+q()*.6)+')';x.beginPath();x.arc(q()*W,q()*H*.8,(small?.6:.8)+q()*(small?.9:2),0,7);x.fill()}
@@ -481,9 +521,68 @@ const SYM=[x=>x.arc(0,0,.8,0,7),x=>{x.moveTo(0,-.9);x.lineTo(.9,.7);x.lineTo(-.9
  x=>{for(let i=0;i<6;i++){const a=i*Math.PI/3;x[i?'lineTo':'moveTo'](Math.cos(a)*.9,Math.sin(a)*.9)}x.closePath()},x=>{x.arc(0,0,.9,0,7);x.moveTo(.48,0);x.arc(0,0,.48,0,7,true)},
  x=>{const a=.28;x.save();x.rotate(Math.PI/4);x.rect(-.95,-a,1.9,2*a);x.rect(-a,-.95,2*a,.95-a);x.rect(-a,a,2*a,.95-a);x.restore()}];
 
+/* bubbles and glitter inside the water, up to height `top` */
+function waterFx(x,o,wt,W,y0){if(wt.bub||wt.glit){const R=rng((o.seed||1)*97+3),n=wt.bub?9:0,top=y0;for(let i=0;i<n;i++){const sp=.12+R()*.2,ph=R(),yy=((o.t||0)*sp+ph)%1,X=(R()-.5)*.6*W+Math.sin((o.t||0)*2+i)*W*.02,Y=yy*top;x.globalAlpha=.5*(1-yy*.5);x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.arc(X,-Y*W,W*(.012+R()*.022),0,7);x.stroke();x.fillStyle='rgba(255,255,255,.25)';x.fill()}
+      if(wt.glit)for(let i=0;i<22;i++){const X=(R()-.5)*.86*W,Y=R()*top,tw=Math.sin((o.t||0)*(1.4+R()*2)+R()*6);if(tw<0)continue;x.globalAlpha=tw*.95;x.fillStyle=wt.fw?['#fff','#ffe27a','#ffb3d9','#a8e6ff'][i%4]:i%3?'#fff':'#ffe9a0';const z=W*(.01+R()*.018)*(wt.fw?1.8:1);x.beginPath();x.moveTo(X,-Y*W-z*2);x.lineTo(X+z*.6,-Y*W);x.lineTo(X,-Y*W+z*2);x.lineTo(X-z*.6,-Y*W);x.fill();x.beginPath();x.moveTo(X-z*2,-Y*W);x.lineTo(X,-Y*W-z*.6);x.lineTo(X+z*2,-Y*W);x.lineTo(X,-Y*W+z*.6);x.fill()}x.globalAlpha=1}}
+/* question marks, colour symbols and glow */
+function waterLabels(x,o,wt,W,runs,cols,a){if(!a)for(const r of runs){const my=-(r.y0+r.y1)/2*W+W*.03;if(r.h){x.fillStyle='rgba(255,255,255,.72)';x.font=`800 ${W*.34}px Outfit,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('?',0,my)}
+      else if(o.sym&&r.v>.6){x.save();x.translate(0,my);const z=W*.13;x.scale(z,z);x.beginPath();SYM[r.c](x);x.fillStyle=cols[r.c][2]>70||r.c===2?'rgba(20,25,50,.72)':'rgba(255,255,255,.92)';x.fill();x.restore()}}
+    if(wt.glow&&!a){x.globalCompositeOperation='lighter';for(const r of runs){if(r.h)continue;const m=(r.y0+r.y1)/2;const q=x.createRadialGradient(0,-m*W,0,0,-m*W,W*.62);q.addColorStop(0,hsl(cols[r.c],6,.34));q.addColorStop(1,hsl(cols[r.c],0,0));x.fillStyle=q;x.fillRect(-W*.7,-m*W-W*.62,W*1.4,W*1.24)}x.globalCompositeOperation='source-over'}}
+const runsOf=u=>{const runs=[];for(const q of u){const l=runs[runs.length-1];if(l&&!l.h&&!q.h&&l.c===q.c)l.v+=q.v;else runs.push({c:q.c,h:q.h,v:q.v})}return runs};
+const trace=(x,pts,s)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*s,-p[1]*s));x.closePath()};
+
+/* ---------------- the flat 2D look: clean outline, solid bright colour, one highlight ---------------- */
+function drawFlat(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(P.water),cols=o.cols||COL,light=o.light,line=light?'#33498c':'#e4ecff',lw=Math.max(1.4,W*.058);
+  x.save();x.translate(o.x,o.y);
+  if(o.glow>0){x.save();x.globalAlpha=o.glow;x.rotate(a);trace(x,G.poly,W);x.shadowColor='#ffe27a';x.shadowBlur=W*.5;x.strokeStyle='#ffe27a';x.lineWidth=lw*2.4;x.stroke();x.restore()}
+  x.save();x.rotate(a);trace(x,G.poly,W);x.fillStyle=light?'rgba(120,145,205,.22)':'rgba(5,6,32,.62)';x.fill();x.restore();
+  if(o.u.length){x.save();x.rotate(sl);const P2=a-sl?rotPoly(G.poly,-(a-sl)):G.poly;x.save();trace(x,P2,W);x.clip();const runs=runsOf(o.u),still=!a&&!sl;let vol=0,y0=still?0:levelFor(P2,0);
+    for(const r of runs){vol+=r.v;const y1=still&&Number.isInteger(vol)?G.lev[vol]:levelFor(P2,vol*G.unit);x.fillStyle=r.h?(light?'#7583ad':'#262c52'):hsl(cols[r.c],wt.deep?-4:0);x.fillRect(-W*4,-y1*W,W*8,(y1-y0)*W+.8);if(r.h&&y0>0){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(-W*4,-y0*W-1,W*8,1)}r.y0=y0;r.y1=y1;y0=y1}
+    waterFx(x,o,wt,W,y0);const l=runs[runs.length-1];if(!l.h){x.fillStyle=hsl(cols[l.c],l.c===11?3:15,.85);x.fillRect(-W*4,-y0*W,W*8,Math.max(1.5,W*.07))}
+    x.restore();waterLabels(x,o,wt,W,runs,cols,a);x.restore()}
+  x.rotate(a);x.lineCap='round';x.lineJoin='round';
+  // highlight: one long stroke and a dot, following the side of the bottle
+  x.strokeStyle=light?'rgba(255,255,255,.85)':'rgba(255,255,255,.62)';x.lineWidth=W*.085;x.beginPath();for(let k=0;k<=12;k++){const y=G.H*(.3+.42*k/12);x.lineTo(-(G.half(y)-.13)*W,-y*W)}x.stroke();x.beginPath();x.moveTo(-(G.half(G.H*.2)-.13)*W,-G.H*.21*W);x.lineTo(-(G.half(G.H*.2)-.13)*W,-G.H*.2*W);x.stroke();
+  if(G.s.facet){x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1;for(const f of[-.35,.35]){x.beginPath();for(const y of G.ys)x.lineTo(G.half(y)*f*W,-y*W);x.stroke()}}
+  trace(x,G.poly,W);x.strokeStyle=line;x.lineWidth=lw;x.stroke();
+  const m=G.mouth*W+lw*1.1,my=-G.H*W,rh=W*.13;x.fillStyle=light?'#c9d5f2':'#141a45';x.beginPath();rr(x,-m,my-rh*.55,m*2,rh,rh*.45);x.fill();x.lineWidth=lw*.9;x.stroke();
+  if(o.cork>0)flatStopper(x,G.mouth*W,my-rh*.5,W,o.cork);
+  x.restore()}
+function flatStopper(x,m,y,W,k){x.save();x.globalAlpha=Math.min(1,k*2);x.translate(0,y-(1-k)*W*.9);const g=x.createLinearGradient(0,-W*.26,0,0);g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#f0a21e');x.fillStyle=g;x.strokeStyle='#7a4a00';x.lineWidth=Math.max(1,W*.03);x.beginPath();rr(x,-m*1.06,-W*.24,m*2.12,W*.24,W*.07);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();rr(x,-m*.8,-W*.19,m*.5,W*.06,W*.03);x.fill();x.restore()}
+
+/* ---------------- big centre bottles (our own drawings) ----------------
+   r: right-hand outline from the middle of the base up to the mouth, 1 = full width; round = how soft the corners are; top = height the water reaches when full */
+const eye=(x,X,Y,r)=>{x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
+const BIGS=[
+ {id:'heart',name:'Heart',lv:0,round:3,top:.83,r:[[0,0],[.2,.13],[.4,.34],[.5,.56],[.49,.76],[.37,.88],[.2,.88],[.1,.8],[.1,.9],[.1,1.02]],deco(x,W){x.lineWidth=W*.028;x.beginPath();x.arc(-W*.3,-W*.66,W*.1,2.9,4.5);x.stroke()}},
+ {id:'star',name:'Star',lv:0,drop:.63,round:2,top:.83,r:[[0,.17],[.3,0],[.36,.05],[.26,.36],[.5,.58],[.47,.65],[.2,.68],[.1,.84],[.1,1]],deco(x,W){x.lineWidth=W*.028;x.beginPath();x.moveTo(-W*.36,-W*.58);x.lineTo(-W*.22,-W*.6);x.stroke();eye(x,-W*.13,-W*.44,W*.024);eye(x,W*.13,-W*.44,W*.024);x.beginPath();x.arc(0,-W*.4,W*.08,.35,2.8);x.stroke()}},
+ {id:'gem',name:'Diamond',lv:0,round:1,top:.8,r:[[0,0],[.5,.54],[.34,.8],[.1,.8],[.1,.98]],deco(x,W){x.lineWidth=W*.014;x.beginPath();for(const p of[[-.46,.54,.46,.54],[0,0,-.18,.54],[0,0,.18,.54],[-.18,.54,-.3,.79],[-.18,.54,0,.79],[.18,.54,0,.79],[.18,.54,.3,.79]]){x.moveTo(p[0]*W,-p[1]*W);x.lineTo(p[2]*W,-p[3]*W)}x.stroke()}},
+ {id:'tower',name:'Tall tower',lv:0,round:3,top:3.55,thin:1,r:[[0,0],[.4,0],[.48,.1],[.48,3.5],[.46,3.7],[.3,3.86],[.3,4.1]],deco(x,W){x.lineWidth=W*.05;for(let i=1;i<8;i++){x.beginPath();x.moveTo(W*.48,-i*W*.444);x.lineTo(W*.3,-i*W*.444);x.stroke()}x.lineWidth=W*.08;x.beginPath();x.moveTo(-W*.32,-W*1);x.lineTo(-W*.32,-W*3.1);x.stroke()}},
+ {id:'snowman',name:'Snowman',lv:0,drop:.28,round:3,top:.93,r:[[0,0],[.3,0],[.46,.2],[.41,.42],[.24,.5],[.35,.64],[.31,.84],[.16,.94],[.1,.95],[.1,1.1]],deco(x,W){eye(x,-W*.1,-W*.76,W*.026);eye(x,W*.1,-W*.76,W*.026);eye(x,0,-W*.35,W*.026);eye(x,0,-W*.22,W*.026);x.save();x.fillStyle='#ff8a1e';x.beginPath();x.moveTo(-W*.01,-W*.73);x.lineTo(W*.17,-W*.67);x.lineTo(-W*.01,-W*.655);x.fill();x.restore()}},
+ {id:'cat',name:'Cat',lv:5,drop:.62,round:2,top:.74,r:[[0,.02],[.34,.02],[.48,.24],[.47,.56],[.45,.94],[.4,.95],[.23,.77],[.1,.76],[.1,.98]],deco(x,W){eye(x,-W*.19,-W*.46,W*.042);eye(x,W*.19,-W*.46,W*.042);x.lineWidth=W*.02;x.beginPath();x.moveTo(-W*.035,-W*.36);x.lineTo(W*.035,-W*.36);x.lineTo(0,-W*.325);x.closePath();x.fill();for(const s of[-1,1]){x.moveTo(0,-W*.325);x.quadraticCurveTo(s*W*.03,-W*.26,s*W*.09,-W*.29);for(const k of[0,1]){x.moveTo(s*W*.27,-W*(.35-k*.07));x.lineTo(s*W*.42,-W*(.37-k*.1))}}x.stroke()}},
+ {id:'apple',name:'Apple',lv:9,round:3,top:.75,r:[[0,.06],[.16,-.01],[.38,.06],[.5,.36],[.46,.66],[.3,.8],[.13,.73],[.1,.78],[.1,1]],deco(x,W){x.save();x.fillStyle='#5dff3a';x.beginPath();x.moveTo(W*.13,-W*.86);x.quadraticCurveTo(W*.2,-W*1.04,W*.4,-W*1);x.quadraticCurveTo(W*.34,-W*.84,W*.13,-W*.86);x.fill();x.restore();x.lineWidth=W*.03;x.beginPath();x.arc(-W*.27,-W*.46,W*.13,2.8,4.1);x.stroke()}}];
+const BGEO={};
+function geoBig(id,units){const k=id+units;if(BGEO[k])return BGEO[k];const s=BIGS.find(b=>b.id===id)||BIGS[0];let p=s.r.concat(s.r.slice().reverse().map(q=>[-q[0],q[1]])).filter((q,i,A)=>!i||q[0]!==A[i-1][0]||q[1]!==A[i-1][1]);const H=Math.max(...p.map(q=>q[1]));
+  for(let t=0;t<s.round;t++){const n=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(a[1]===H&&b[1]===H){n.push(a,b);continue}
+      if(a[1]!==H)n.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(b[1]!==H)n.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}p=n}
+  const lo=Math.min(...p.map(q=>q[1]));p=p.map(q=>[q[0],q[1]-lo]);const g={s,poly:p,H:H-lo,mouth:s.r[s.r.length-1][0]};g.full=areaBelow(p,s.top-lo);g.unit=g.full/units;g.units=units;return BGEO[k]=g}
+/* o: {x,y,w,u,c (the colour it wants),cork,t,pulse} */
+function drawBig(x,B,o){const W=o.w,wt=o.water||waterById(P.water),cols=o.cols||COL,c=cols[o.c],light=o.light,lw=Math.max(1.8,o.lw||W*.022),vol=o.u.reduce((s,q)=>s+q.v,0),y1=vol?levelFor(B.poly,vol*B.unit):0;
+  x.save();x.translate(o.x,o.y);trace(x,B.poly,W);x.save();x.shadowColor=hsl(c,5);x.shadowBlur=14+(o.pulse||0)*16;x.strokeStyle=hsl(c,0,.9);x.lineWidth=lw*2.6;x.lineJoin='round';x.stroke();x.restore();
+  x.fillStyle=light?'#dbe4f8':'#0a0d33';x.fill();x.save();trace(x,B.poly,W);x.clip();
+  if(vol){x.save();x.rotate(o.g||0);x.fillStyle=hsl(c,wt.deep?-4:0);x.fillRect(-W*2,-y1*W,W*4,y1*W+W);x.fillStyle=hsl(c,15,.85);x.fillRect(-W*2,-y1*W,W*4,Math.max(2,W*.022));x.restore();waterFx(x,{seed:7,t:o.t},wt,W,y1);
+    if(wt.glow){x.globalCompositeOperation='lighter';x.fillStyle=hsl(c,0,.18);x.fillRect(-W,-y1*W,W*2,y1*W);x.globalCompositeOperation='source-over'}}
+  x.restore();
+  x.save();x.strokeStyle=x.fillStyle='rgba(255,255,255,.8)';x.lineCap='round';x.lineJoin='round';B.s.deco(x,W);x.restore();
+  // a drop shows which colour belongs here
+  if(vol<B.units*.45){const z=B.s.thin?W*.24:W*(B.s.drop?.08:.105),dy=B.s.drop||B.H*(B.s.thin?.62:.55);x.save();x.translate(0,-dy*W);x.scale(z,z);x.beginPath();x.moveTo(0,-1.25);x.bezierCurveTo(1.2,.1,.85,1,0,1);x.bezierCurveTo(-.85,1,-1.2,.1,0,-1.25);x.fillStyle=hsl(c);x.fill();x.lineWidth=.13;x.strokeStyle='#fff';x.stroke();if(o.sym){x.translate(0,.25);x.scale(.5,.5);x.beginPath();SYM[o.c](x);x.fillStyle=c[2]>70||o.c===2?'#141932':'#fff';x.fill()}x.restore()}
+  trace(x,B.poly,W);x.strokeStyle=light?'#33498c':'#eaf1ff';x.lineWidth=lw;x.lineJoin='round';x.stroke();
+  const m=B.mouth*W+lw,my=-B.H*W,rh=Math.max(5,B.mouth*W*.36);x.fillStyle=light?'#c9d5f2':'#141a45';x.beginPath();rr(x,-m,my-rh*.6,m*2,rh,rh*.45);x.fill();x.stroke();
+  if(o.cork>0)flatStopper(x,B.mouth*W,my-rh*.55,B.mouth*W*3.2,o.cork);x.restore()}
+
 /* ---------------- one bottle ----------------
    o: {x,y (floor centre on screen), w (bottle width px), a (tilt), g (slosh), u:[{c,h,v}], glow, cork 0..1, t, seed} */
-function drawBottle(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(P.water),cols=o.cols||COL,light=o.light;
+function drawBottle(x,G,o){if(P.flat!==false&&!o.glass)return drawFlat(x,G,o);const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(P.water),cols=o.cols||COL,light=o.light;
   const path=(pts,s)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*s,-p[1]*s))};
   x.save();x.translate(o.x,o.y);
   if(o.px!=null){x.translate(o.px,o.py)}                       // px,py: pivot shift so the lip stays put
@@ -505,15 +604,12 @@ function drawBottle(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(
       x.fillStyle=g;x.beginPath();x.rect(-W*4,-y1*W-1,W*8,(y1-y0)*W+1);if(y0>G.lev[0]+.001&&last)x.ellipse(cx,-y0*W,rx,ry,0,0,Math.PI);x.fill();
       if(last){x.strokeStyle=hsl(c,16,.55);x.lineWidth=Math.max(1,W*.018);x.beginPath();x.ellipse(cx,-y0*W+W*.012,rx,ry,0,0.05,Math.PI-.05);x.stroke()}
       r.y0=y0;r.y1=y1;last=r;y0=y1}
-    if(wt.bub||wt.glit){const R=rng((o.seed||1)*97+3),n=wt.bub?9:0,top=y0;for(let i=0;i<n;i++){const sp=.12+R()*.2,ph=R(),yy=((o.t||0)*sp+ph)%1,X=(R()-.5)*.6*W+Math.sin((o.t||0)*2+i)*W*.02,Y=yy*top;x.globalAlpha=.5*(1-yy*.5);x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.arc(X,-Y*W,W*(.012+R()*.022),0,7);x.stroke();x.fillStyle='rgba(255,255,255,.25)';x.fill()}
-      if(wt.glit)for(let i=0;i<22;i++){const X=(R()-.5)*.86*W,Y=R()*top,tw=Math.sin((o.t||0)*(1.4+R()*2)+R()*6);if(tw<0)continue;x.globalAlpha=tw*.95;x.fillStyle=wt.fw?['#fff','#ffe27a','#ffb3d9','#a8e6ff'][i%4]:i%3?'#fff':'#ffe9a0';const z=W*(.01+R()*.018)*(wt.fw?1.8:1);x.beginPath();x.moveTo(X,-Y*W-z*2);x.lineTo(X+z*.6,-Y*W);x.lineTo(X,-Y*W+z*2);x.lineTo(X-z*.6,-Y*W);x.fill();x.beginPath();x.moveTo(X-z*2,-Y*W);x.lineTo(X,-Y*W-z*.6);x.lineTo(X+z*2,-Y*W);x.lineTo(X,-Y*W+z*.6);x.fill()}x.globalAlpha=1}
+    waterFx(x,o,wt,W,y0);
     // surface
     const cc=last.h?[224,24,o.light?58:32]:cols[last.c],sc=chord(P2,y0);if(sc&&y0<1e6){const X=(sc[0]+sc[1])/2*W,rx=(sc[1]-sc[0])/2*W,ry=Math.min(W*.085,rx*.2);g=x.createLinearGradient(X-rx,0,X+rx,0);g.addColorStop(0,hsl(cc,8));g.addColorStop(.45,hsl(cc,26));g.addColorStop(1,hsl(cc,12));x.fillStyle=g;x.beginPath();x.ellipse(X,-y0*W,rx,ry,0,0,7);x.fill();x.strokeStyle=hsl(cc,34,.7);x.lineWidth=Math.max(1,W*.014);x.stroke()}
     x.restore();
     // labels sit on top of the water
-    if(!a)for(const r of runs){const my=-(r.y0+r.y1)/2*W+W*.03;if(r.h){x.fillStyle='rgba(255,255,255,.72)';x.font=`800 ${W*.34}px Outfit,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('?',0,my)}
-      else if(o.sym&&r.v>.6){x.save();x.translate(0,my);const z=W*.13;x.scale(z,z);x.beginPath();SYM[r.c](x);x.fillStyle=cols[r.c][2]>70||r.c===2?'rgba(20,25,50,.72)':'rgba(255,255,255,.92)';x.fill();x.restore()}}
-    if(wt.glow&&!a){x.globalCompositeOperation='lighter';for(const r of runs){if(r.h)continue;const m=(r.y0+r.y1)/2;const q=x.createRadialGradient(0,-m*W,0,0,-m*W,W*.62);q.addColorStop(0,hsl(cols[r.c],6,.34));q.addColorStop(1,hsl(cols[r.c],0,0));x.fillStyle=q;x.fillRect(-W*.7,-m*W-W*.62,W*1.4,W*1.24)}x.globalCompositeOperation='source-over'}
+    waterLabels(x,o,wt,W,runs,cols,a);
     x.restore()}
   // front of the glass turns with the bottle
   x.rotate(a);x.save();path(G.poly,W);x.clip();
@@ -533,6 +629,7 @@ function drawBottle(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(
   x.restore()}
 
 /* ================= the game on screen ================= */
+const CC=()=>S.big?{cap:S.cap,big:S.big.i,bc:S.big.bc,c:S.big.c}:S.cap,done=i=>isDone(S.b[i],CC(),i);
 let S=null,V=[],sel=-1,Q=[],hintB=-1,shown='';
 const inMenu=()=>$('home').classList.contains('on');
 const busy=()=>Q.length>0;
@@ -540,17 +637,20 @@ const cap=()=>S.cap;
 /* S: {mode j|q|d, lvl, diff, ds, myst, cap, b:[[colour]], h:[[hidden 0/1]], init:{b,h}, hist:[[a,b,k]], par, hints, extra, undos, t, over} */
 function newGame(o){const sp=o.mode==='j'?levelSpec(o.lvl):o.mode==='d'?dailySpec(o.ds):DIFFS.find(d=>d.id===o.diff).sp;
   const seed=o.mode==='j'?'cp-L'+o.lvl:o.mode==='d'?'cp-D'+o.ds:'q'+o.diff+o.seed;const d=deal(seed,sp,o.mode==='j'?lvlFix(o.lvl):null);
+  let st=d.st,par=d.par,big=null;if(o.big&&sp.n>=4){const q=makeBig(seed,d,sp,o.mode==='j'?bigFix(o.lvl):null);if(q){st=q.st;par=q.par;big={i:q.C.big,c:q.C.c,bc:q.C.bc,shape:centreFor(seed)}}}
   const myst=o.mode==='q'?!!o.myst:!!sp.myst;
-  const b=d.st.map(x=>x.slice()),h=b.map(x=>x.map((_,i)=>myst&&i<x.length-1?1:0));
-  S=Object.assign({},o,{myst,cap:sp.cap,n:sp.n,boss:!!sp.boss,b,h,init:JSON.stringify([b,h]),hist:[],par:d.par,hints:0,extra:0,undos:0,t:0,over:false});sel=-1;hintB=-1;Q=[];shown='';syncV()}
+  const b=st.map(x=>x.slice()),h=b.map(x=>x.map((_,i)=>myst&&i<x.length-1?1:0));
+  S=Object.assign({},o,{myst,cap:sp.cap,n:sp.n,boss:!!sp.boss,big,b,h,init:JSON.stringify([b,h]),hist:[],par,hints:0,extra:0,undos:0,t:0,over:false});sel=-1;hintB=-1;Q=[];shown='';syncV()}
+/* which centre bottle to show: the one picked, or a different one each puzzle */
+function centreFor(seed){if(P.centre&&P.centre!=='mix')return P.centre;let l=BIGS.filter(b=>unlocked(b)&&b.id!=='snowman');const xm=window.CTSeason&&(CTSeason.now()||{}).id==='xmas';if(xm)l=l.concat(BIGS.filter(b=>b.id==='snowman'));return l[hashStr(seed+'?c')%l.length].id}
 function restart(){const [b,h]=JSON.parse(S.init);S.b=b;S.h=h;S.hist=[];S.hints=0;S.extra=0;S.undos=0;S.t=0;S.over=false;sel=-1;hintB=-1;Q=[];shown='';syncV();layout();saveGame();wobble(.10)}
-function syncV(){V=S.b.map((b,i)=>Object.assign(V[i]||{lift:0,g:0,gv:0,sh:0,x:0,y:0,seed:i+1},{u:b.map((c,j)=>({c,h:S.h[i][j],v:1})),cork:isDone(b,S.cap)?1:0}))}
+function syncV(){V=S.b.map((b,i)=>Object.assign(V[i]||{lift:0,g:0,gv:0,sh:0,x:0,y:0,seed:i+1},{u:b.map((c,j)=>({c,h:S.h[i][j],v:1})),cork:done(i)?1:0}))}
 function saveGame(){try{if(S&&!S.over)localStorage.setItem(SKEY,JSON.stringify(S));else localStorage.removeItem(SKEY)}catch(e){}}
 function loadGame(){try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.b&&o.h&&!o.over&&o.b.length===o.h.length){S=o;syncV();return true}}catch(e){}return false}
 /* how many units can be poured: only colours you can see move together */
 function runOf(i){const b=S.b[i],h=S.h[i];let n=0;for(let j=b.length-1;j>=0&&b[j]===b[b.length-1]&&(!h[j]||j===b.length-1);j--)n++;return n}
-const canGo=(a,b)=>canPour(S.b,a,b,S.cap);
-function tap(i){if(!S||S.over||$('paused').classList.contains('on'))return;ac();const b=S.b[i],can=b.length&&!isDone(b,S.cap);
+const canGo=(a,b)=>canPour(S.b,a,b,CC());
+function tap(i){if(!S||S.over||$('paused').classList.contains('on'))return;ac();const b=S.b[i],can=b.length&&!done(i)&&!(S.big&&S.big.i===i);
   if(sel<0){if(can){sel=i;SFX.lift();buzz(6);slosh(i,.5)}else if(b.length){V[i].sh=1;SFX.bad()}}
   else if(sel===i){sel=-1;SFX.drop();slosh(i,-.5)}
   else if(canGo(sel,i)){const a=sel;sel=-1;move(a,i)}
@@ -558,12 +658,12 @@ function tap(i){if(!S||S.over||$('paused').classList.contains('on'))return;ac();
   else{V[i].sh=1;SFX.bad();buzz(20);sel=-1}
   if(sel!==hintA)hintB=-1;labels();wake()}
 let hintA=-1;
-function move(a,b){const k=Math.min(runOf(a),S.cap-S.b[b].length),c=S.b[a][S.b[a].length-1];
+function move(a,b){const k=Math.min(runOf(a),capAt(CC(),b)-S.b[b].length),c=S.b[a][S.b[a].length-1];
   S.b[a].splice(-k);S.h[a].splice(-k);for(let i=0;i<k;i++){S.b[b].push(c);S.h[b].push(0)}
   const L=S.b[a].length;const rev=L&&S.h[a][L-1];if(rev)S.h[a][L-1]=0;
   S.hist.push([a,b,k]);P.pours++;hintB=-1;shown='';Q.push({a,b,k,c,rev,ph:0,t:0});
-  const done=isDone(S.b[b],S.cap);Q[Q.length-1].done=done;if(done)P.bottles++;
-  if(solvedSt(S.b,S.cap)){S.over=true;win()}else saveGame();
+  const full=done(b);Q[Q.length-1].done=full;if(full)P.bottles++;
+  if(solvedSt(S.b,CC())){S.over=true;win()}else saveGame();
   hud();wake()}
 function undo(){if(!S||S.over||!S.hist.length)return;flush();const[a,b,k]=S.hist.pop(),c=S.b[b][S.b[b].length-1];S.b[b].splice(-k);S.h[b].splice(-k);for(let i=0;i<k;i++){S.b[a].push(c);S.h[a].push(0)}S.undos++;sel=-1;hintB=-1;shown='';syncV();slosh(a,.9);slosh(b,-.9);SFX.drop();saveGame();hud();labels();wake()}
 function addBottle(){if(!S||S.over||S.extra>=2)return;flush();S.extra++;S.b.push([]);S.h.push([]);sel=-1;shown='';syncV();layout();SFX.cork();SFX.small();toast(S.extra===1?'Spare bottle added':'One more spare bottle added');saveGame();hud()}
@@ -571,25 +671,36 @@ function addBottle(){if(!S||S.over||S.extra>=2)return;flush();S.extra++;S.b.push
 function flush(){if(!Q.length)return;Q=[];syncV()}
 
 /* ---------------- hints and dead ends ---------------- */
-function hint(){if(!S||S.over)return;flush();labels();const s=solve(S.b,S.cap);if(!s||!s.length){stuckDlg(true);return}
+function hint(){if(!S||S.over)return;flush();labels();const s=solve(S.b,CC());if(!s||!s.length){stuckDlg(true);return}
   if(hintB<0){S.hints++}const[a,b]=s[0];sel=hintA=a;hintB=b;SFX.hint();slosh(a,.5);saveGame();hud();labels();wake()}
-function isDead(st){return !!dfs(st,S.cap,1500).dead}
+function isDead(st){return !!dfs(st,CC(),1500).dead}
 function checkStuck(){if(!S||S.over||busy()||inMenu()||$('dlg').open)return;const k=stKey(S.b);if(shown===k)return;shown=k;if(isDead(S.b))setTimeout(()=>{if(S&&!S.over&&!inMenu()&&!busy()&&!$('dlg').open&&stKey(S.b)===k)stuckDlg()},350)}
-function backSteps(){const st=S.b.map(b=>b.slice());for(let i=S.hist.length-1,n=1;i>=0;i--,n++){const[a,b,k]=S.hist[i],c=st[b][st[b].length-1];st[b].splice(-k);for(let j=0;j<k;j++)st[a].push(c);const r=dfs(st,S.cap,3000);if(r.sol||(!r.dead&&beam(st,S.cap,60)))return n}return S.hist.length}
+function backSteps(){const st=S.b.map(b=>b.slice());for(let i=S.hist.length-1,n=1;i>=0;i--,n++){const[a,b,k]=S.hist[i],c=st[b][st[b].length-1];st[b].splice(-k);for(let j=0;j<k;j++)st[a].push(c);const r=dfs(st,CC(),3000);if(r.sol||(!r.dead&&beam(st,CC(),60)))return n}return S.hist.length}
 function goBack(){const n=backSteps();closeDlg();for(let i=0;i<n;i++)undo();toast(n===1?'Went back 1 pour':'Went back '+n+' pours')}
 
 /* ---------------- layout ---------------- */
-let W=60,G=null,VW=0,VH=0;const cv=$('cv'),ctx=cv.getContext('2d'),SP=new Map();
-/* always two shelves or more; bottles stay slim, with air around them. P.bsize: s | m | l */
-function rowsFor(N,w,h,G){const k={s:.84,m:1,l:1.24}[P.bsize]||1,want=Math.max(40,Math.min(70,Math.min(w,h)*.116))*k;let best=null;
-  for(let r=N<3?1:2;r<=4;r++){const per=Math.ceil(N/r);if(r>2&&per<3)break;const b=Math.min(w/per/1.32,h/r/(G.H+.95),want),wide=per>(w>h?9:w<500?5:6)?.93:1;if(!best||b*wide>best.b*best.wide+.5)best={b,r,per,wide}}return best}
+let W=60,G=null,VW=0,VH=0;const cv=$('cv'),ctx=c2d(cv),SP=new Map();
+/* small bottles on two to four shelves. P.bsize: s | m | l */
+const sizeWant=(w,h)=>Math.max(34,Math.min(58,Math.min(w,h)*.096))*({s:.84,m:1,l:1.26}[P.bsize]||1);
+function rowsFor(N,w,h,G){const want=sizeWant(w,h),pref=w>h*1.1?2:N<=6?2:N<=12?3:4;let best=null;
+  for(let r=N<3?1:2;r<=4;r++){const per=Math.ceil(N/r);if(r>2&&per<3)break;const b=Math.min(w/per/1.32,h/r/(G.H+.95),want),sc=b-Math.abs(r-pref)*want*.1;if(!best||sc>best.sc)best={b,r,per,sc}}return best}
+let BG=null,BW=0;const isBig=v=>!!(S.big&&V[S.big.i]===v),topY=v=>isBig(v)?v.y-BG.H*BW:v.y-G.H*W;
 function layout(){if(!S)return;flush();const st=$('stage').getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*dp;cv.height=VH*dp;ctx.setTransform(dp,0,0,dp,0,0);SP.clear();
-  G=geo(P.shape,S.cap);const N=S.b.length,f=rowsFor(N,st.width-12,st.height,G);W=f.b;const rh=Math.min(st.height/f.r,(G.H+1.75)*W),y0=st.top+(st.height-rh*f.r)*.42,shelves=[];let i=0;const box=$('taps');box.innerHTML='';
-  for(let r=0;r<f.r;r++){const left=N-i,cnt=Math.min(Math.ceil(left/(f.r-r)),f.per);const gap=Math.min(W*2.05,(st.width-12)/f.per),y=y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1,x0=st.left+st.width/2-gap*(cnt-1)/2;
-    const sw=Math.min(st.width-8,gap*(f.per-1)+W*2.3);shelves.push({x:st.left+st.width/2-sw/2,y:y+W*.07,w:sw,h:Math.max(7,W*.15)});
-    for(let c=0;c<cnt;c++,i++){const v=V[i];v.x=x0+gap*c;v.y=y;v.gap=gap;const b=document.createElement('button');b.className='tapb';b.style.cssText=`left:${v.x-gap/2-st.left}px;top:${y-(G.H+.45)*W-st.top}px;width:${gap}px;height:${(G.H+.75)*W}px`;const n=i;b.onpointerdown=e=>{e.preventDefault();b._p=performance.now();tap(n)};b.onclick=()=>{if(!b._p||performance.now()-b._p>900)tap(n)};box.appendChild(b)}}
+  G=geo(P.shape,S.cap);const shelves=[],box=$('taps'),mid=st.left+st.width/2,btn=[];box.innerHTML='';
+  const place=(i,x,y,gap)=>{V[i].x=x;V[i].y=y;btn[i]=[x-gap/2,y-(G.H+.45)*W,gap,(G.H+.75)*W]},shelf=(x0,x1,y)=>shelves.push({x:x0,y:y+W*.07,w:x1-x0,h:Math.max(6,W*.15)});
+  if(!S.big){const N=S.b.length,f=rowsFor(N,st.width-12,st.height,G);W=f.b;const rh=Math.min(st.height/f.r,(G.H+1.7)*W),y0=st.top+(st.height-rh*f.r)*.42,gap=Math.min(Math.max(W*2,46),(st.width-12)/f.per);let i=0;
+    for(let r=0;r<f.r;r++){const cnt=Math.min(Math.ceil((N-i)/(f.r-r)),f.per),y=y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1,sw=Math.min(st.width-8,gap*(f.per-1)+W*2.2);shelf(mid-sw/2,mid+sw/2,y);for(let c=0;c<cnt;c++,i++)place(i,mid+gap*(c-(cnt-1)/2),y,gap)}}
+  else{ // bottles stand either side of the big one; any left over go on a shelf below
+    const L=S.b.map((_,i)=>i).filter(i=>i!==S.big.i),N=L.length,land=st.width>st.height*1.05;let k=N<=6?1:land?Math.min(4,Math.ceil(N/4)):2;while(k>1&&N<4*k)k--;const fr=Math.min(land?2:3,Math.floor(N/(2*k))),rem=N-2*k*fr,rows=fr+(rem?1:0);
+    W=Math.min(sizeWant(st.width,st.height),st.height/rows/(G.H+.95),st.width*.3/k/1.2,rem?(st.width-12)/rem/1.25:99);const gap=Math.min(Math.max(W*1.6,46),st.width*.3/k),rh=Math.min(st.height/rows,(G.H+1.7)*W),y0=st.top+(st.height-rh*rows)*.42,yr=r=>y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1;
+    BG=geoBig(S.big.shape,S.big.bc);const yb=yr(fr-1),room=st.width-2*k*gap-W*.9;BW=Math.min(room*(BG.s.thin?.52:.98),(yb-y0-W*.75)/BG.H,st.width*.62);const half=BG.s.thin?Math.max(BW/2+W*.5,Math.min(room/2,W*1.5)):Math.min(room/2+W*.2,BW/2+W*.45);let i=0;
+    for(let r=0;r<fr;r++){const y=yr(r),a=half+gap*(k-.5)+W*.95;if(r<fr-1){shelf(mid-a,mid-half-gap/2+W*.75,y);shelf(mid+half+gap/2-W*.75,mid+a,y)}else shelf(mid-a,mid+a,y);
+      for(let c=0;c<k;c++)place(L[i++],mid-half-gap*(k-c-.5),y,gap);for(let c=0;c<k;c++)place(L[i++],mid+half+gap*(c+.5),y,gap)}
+    if(rem){const y=yr(fr),g2=Math.min(Math.max(W*2,46),(st.width-12)/rem),a=g2*(rem-1)/2+W*1.1;shelf(mid-a,mid+a,y);for(let c=0;c<rem;c++)place(L[i++],mid+g2*(c-(rem-1)/2),y,g2)}
+    const v=V[S.big.i];v.x=mid;v.y=yb;const tw=Math.min(half*2,Math.max(BW,60));btn[S.big.i]=[mid-tw/2,yb-BG.H*BW-W*.4,tw,BG.H*BW+W*.7]}
+  btn.forEach((q,n)=>{const b=document.createElement('button');b.className='tapb';b.style.cssText=`left:${q[0]-st.left}px;top:${q[1]-st.top}px;width:${q[2]}px;height:${q[3]}px`;b.onpointerdown=e=>{e.preventDefault();b._p=performance.now();tap(n)};b.onclick=()=>{if(!b._p||performance.now()-b._p>900)tap(n)};box.appendChild(b)});
   paintScene($('bg'),VW,VH,S.sea?seaS(S.sea):P.scene,shelves);labels();wake()}
-function labels(){if(!S)return;const bs=$('taps').children;for(let i=0;i<bs.length;i++){const b=S.b[i];if(!b)continue;const t=b.map((c,j)=>S.h[i][j]?'hidden':CNAME[c]).reverse();bs[i].setAttribute('aria-label',`Bottle ${i+1}: ${!b.length?'empty':isDone(b,S.cap)?'finished, '+CNAME[b[0]]:t.join(', ')+' from the top'}${sel===i?', picked up':''}`);bs[i].setAttribute('aria-pressed',String(sel===i))}}
+function labels(){if(!S)return;const bs=$('taps').children;for(let i=0;i<bs.length;i++){const b=S.b[i];if(!b)continue;const t=b.map((c,j)=>S.h[i][j]?'hidden':CNAME[c]).reverse();bs[i].setAttribute('aria-label',`${S.big&&S.big.i===i?`Big centre bottle for ${CNAME[S.big.c]}, ${b.length} of ${S.big.bc} filled`:`Bottle ${i+1}`}: ${!b.length?'empty':done(i)?'finished, '+CNAME[b[0]]:t.join(', ')+' from the top'}${sel===i?', picked up':''}`);bs[i].setAttribute('aria-pressed',String(sel===i))}}
 function themeChanged(){if(S&&!inMenu()){toolsUI();layout()}else heroDraw()}
 
 /* ---------------- animation ---------------- */
@@ -607,7 +718,7 @@ function step(dt){let live=false;const sp=(P.fast?1.7:1)*(RM()?1.6:1)*(Q.length>
     if(v.hop>0){v.hop=Math.max(0,v.hop-dt*1.7);live=true}else if(v.hop<0){v.hop+=dt;if(v.hop>=0)v.hop=1;live=true}});
   const used=new Set();for(const q of Q.slice()){if(q.ph===0){if(used.has(q.a)||used.has(q.b)){used.add(q.a);used.add(q.b);continue}begin(q)}used.add(q.a);used.add(q.b);q.t+=dt*sp;live=true;
     const A=V[q.a],B=V[q.b];
-    if(q.ph===1&&q.t>=q.mv){q.ph=2;q.t=0;SFX.pour(q.k,q.d0/S.cap,q.pr/sp+.1)}
+    if(q.ph===1&&q.t>=q.mv){q.ph=2;q.t=0;SFX.pour(q.k,q.d0/capAt(CC(),q.b),q.pr/sp+.12,q.k/capAt(CC(),q.b))}
     if(q.ph===2){const e=Math.min(1,q.t/q.pr),amt=q.k*e;setTop(A,q.s0,amt,q.c,-1);setTop(B,q.d0,Math.max(0,q.k*Math.min(1,(q.t-.05)/(q.pr-.05))),q.c,1);
       if(!RM()&&Math.random()<dt*46&&e<.95)splash(q);
       if(e>=1){q.ph=3;q.t=0;A.u=A.u.filter(z=>z.v>.01);A.u.forEach(z=>z.v=1);B.u.forEach(z=>z.v=1);slosh(q.b,q.dir*.55);if(q.rev&&A.u.length){A.u[A.u.length-1].h=0;SFX.small()}if(q.done){B.cork=.01;SFX.full(q.c)}}}
@@ -616,13 +727,13 @@ function step(dt){let live=false;const sp=(P.fast?1.7:1)*(RM()?1.6:1)*(Q.length>
   return live}
 function begin(q){const A=V[q.a],B=V[q.b];q.ph=1;q.t=0;q.s0=A.u.length;q.d0=B.u.length;q.dir=B.x<VW/2-1?-1:B.x>VW/2+1?1:(A.x>B.x?-1:1);   // -1 = body on the right, tips left
   if(Math.abs(B.x-VW/2)<VW*.12&&V.length>3)q.dir=A.x>B.x?-1:1;
-  q.L0=[A.x+q.dir*G.mouth*W,A.y-A.lift*W*.34-G.H*W];q.L1=[B.x-q.dir*G.mouth*W*.4,B.y-G.H*W-W*.2];
-  const D=Math.hypot(q.L1[0]-q.L0[0],q.L1[1]-q.L0[1]);q.mv=.2+Math.min(.2,D/2600);q.pr=.16+.15*q.k;q.bk=q.mv*.85}
+  q.L0=[A.x+q.dir*G.mouth*W,A.y-A.lift*W*.34-G.H*W];q.L1=[B.x-q.dir*G.mouth*W*.4,topY(B)-W*.24];
+  const D=Math.hypot(q.L1[0]-q.L0[0],q.L1[1]-q.L0[1]);q.mv=.2+Math.min(.2,D/2600);q.pr=.24+.17*q.k;q.bk=q.mv*.85}
 function setTop(v,base,amt,c,sg){if(sg>0){v.u.length=base;let r=amt;while(r>.0001){v.u.push({c,h:0,v:Math.min(1,r)});r-=1}}else{let left=base-amt;for(let i=0;i<base;i++){if(v.u[i])v.u[i].v=Math.max(0,Math.min(1,left-i))}}}
 const volOf=v=>v.u.reduce((s,z)=>s+z.v,0);
-function surfY(v){return v.y-levelFor(G.poly,Math.max(.03,volOf(v))*G.unit)*W}
+function surfY(v){if(isBig(v))return v.y-(volOf(v)>.02?levelFor(BG.poly,volOf(v)*BG.unit):0)*BW;return v.y-levelFor(G.poly,Math.max(.03,volOf(v))*G.unit)*W}
 function splash(q){const B=V[q.b],y=surfY(B),x=B.x;drops.push({x:x+(Math.random()-.5)*W*.2,y,vx:(Math.random()-.5)*W*1.1,vy:-W*(.9+Math.random()*1.1),gr:W*9,l:.22,r:W*(.02+Math.random()*.025),c:hsl(COL[q.c],14)})}
-function burst(i){if(RM())return;const v=V[i],c=COL[v.u[0]?v.u[0].c:0];for(let k=0;k<22;k++){const a=Math.random()*6.28,s=W*(1+Math.random()*2.4);drops.push({x:v.x,y:v.y-G.H*W,vx:Math.cos(a)*s,vy:Math.sin(a)*s-W,gr:W*3,l:.5+Math.random()*.35,r:W*(.025+Math.random()*.035),c:k%3?hsl(c,18):'#ffe08a',st:k%2})}}
+function burst(i){if(RM())return;const v=V[i],c=COL[v.u[0]?v.u[0].c:0];for(let k=0;k<22;k++){const a=Math.random()*6.28,s=W*(1+Math.random()*2.4);drops.push({x:v.x,y:topY(v),vx:Math.cos(a)*s,vy:Math.sin(a)*s-W,gr:W*3,l:.5+Math.random()*.35,r:W*(.025+Math.random()*.035),c:k%3?hsl(c,18):'#ffe08a',st:k%2})}}
 function pose(q){const pa=n=>pourAngle(G,n),a0=pa(q.s0),a1=pa(q.s0-q.k);let L,a;
   if(q.ph===1){const e=ease(Math.min(1,q.t/q.mv));L=[q.L0[0]+(q.L1[0]-q.L0[0])*e,q.L0[1]+(q.L1[1]-q.L0[1])*e-Math.sin(Math.PI*e)*W*.3];a=a0*.985*Math.pow(e,1.5)}
   else if(q.ph===2){L=q.L1;a=pa(q.s0-q.k*Math.min(1,q.t/q.pr))+.012}
@@ -632,14 +743,16 @@ function stream(q,L){const B=V[q.b],e=q.t/q.pr,y1=surfY(B)+W*.02,x0=L[0]+q.dir*W
   const yh=y0+(y1-y0)*head,yt=y0+(y1-y0)*tail*tail;if(yh<=yt)return;const w=W*(.075+.02*Math.min(q.k,3)),c=COL[q.c];ctx.save();ctx.beginPath();ctx.rect(0,yt,VW,yh-yt);ctx.clip();
   const g=ctx.createLinearGradient(xm-w,0,xm+w,0);g.addColorStop(0,hsl(c,-8));g.addColorStop(.35,hsl(c,20));g.addColorStop(1,hsl(c,-4));ctx.fillStyle=g;const wob=Math.sin(clock*38)*W*.008;
   ctx.beginPath();ctx.moveTo(x0-q.dir*w*.3,y0-w*.25);ctx.quadraticCurveTo(xm+q.dir*w*.9,y0-w*.1,xm+q.dir*w*.8+wob,y0+W*.36);ctx.lineTo(xm+q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.6+wob,y0+W*.4);ctx.quadraticCurveTo(xm-q.dir*w*.5,y0+w*.8,x0-q.dir*w*.5,y0+w*.7);ctx.closePath();ctx.fill();ctx.restore()}
-function sprite(v,i,light){const w=waterById(P.water);if(w.bub||w.glit)return null;const k=v.u.map(z=>z.c+(z.h?'?':'')).join()+'|'+(v.cork===1?1:0)+'|'+(v.cork===1?i:0);let s=SP.get(k);if(s)return s;const dp=Math.min(2,devicePixelRatio||1),cw=W*1.7,ch=(G.H+1)*W;s=document.createElement('canvas');s.width=cw*dp;s.height=ch*dp;const x=s.getContext('2d');x.setTransform(dp,0,0,dp,0,0);drawBottle(x,G,{x:cw/2,y:ch-W*.3,w:W,u:v.u,cork:v.cork===1?1:0,noShadow:1,sym:P.sym,light,seed:v.seed});s.cw=cw;s.ch=ch;if(SP.size>90)SP.clear();SP.set(k,s);return s}
+function sprite(v,i,light){const w=waterById(P.water);if(w.bub||w.glit)return null;const k=v.u.map(z=>z.c+(z.h?'?':'')).join()+'|'+(v.cork===1?1:0)+'|'+(v.cork===1?i:0);let s=SP.get(k);if(s)return s;const dp=Math.min(2,devicePixelRatio||1),cw=W*1.7,ch=(G.H+1)*W;s=document.createElement('canvas');s.width=cw*dp;s.height=ch*dp;const x=c2d(s);x.setTransform(dp,0,0,dp,0,0);drawBottle(x,G,{x:cw/2,y:ch-W*.3,w:W,u:v.u,cork:v.cork===1?1:0,noShadow:1,sym:P.sym,light,seed:v.seed});s.cw=cw;s.ch=ch;if(SP.size>90)SP.clear();SP.set(k,s);return s}
 function draw(){ctx.clearRect(0,0,VW,VH);const light=false;const act=new Map();for(const q of Q)if(q.ph>0)act.set(q.a,q);
-  const one=(v,i)=>{const hop=v.hop>0?Math.sin(Math.PI*v.hop)*W*.35:0,up=v.lift*W*.34+hop,x=v.x+Math.sin(v.sh*22)*v.sh*W*.07,y=v.y-up;
+  const arrow=(X,yy)=>{ctx.save();ctx.translate(X,yy+Math.sin(clock*5)*W*.08);ctx.fillStyle='#ffd76a';ctx.strokeStyle='rgba(60,35,0,.7)';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(0,W*.2);ctx.lineTo(W*.22,-W*.06);ctx.lineTo(W*.09,-W*.06);ctx.lineTo(W*.09,-W*.3);ctx.lineTo(-W*.09,-W*.3);ctx.lineTo(-W*.09,-W*.06);ctx.lineTo(-W*.22,-W*.06);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()};
+  const one=(v,i)=>{if(isBig(v)){const hop=v.hop>0?Math.sin(Math.PI*v.hop)*W*.35:0,go=P.targets&&sel>=0&&!S.over&&canGo(sel,i);drawBig(ctx,BG,{x:v.x+Math.sin(v.sh*22)*v.sh*W*.07,y:v.y-hop,w:BW,u:v.u.filter(z=>z.v>.005),c:S.big.c,cork:v.cork,g:v.g*.35,t:clock,lw:W*.062,sym:P.sym,pulse:go?1+.5*Math.sin(clock*5):0});if(hintB===i)arrow(v.x,topY(v)-W*.36);return}
+    const hop=v.hop>0?Math.sin(Math.PI*v.hop)*W*.35:0,up=v.lift*W*.34+hop,x=v.x+Math.sin(v.sh*22)*v.sh*W*.07,y=v.y-up;
     ctx.save();ctx.translate(v.x,v.y);ctx.scale(1,.2);const g=ctx.createRadialGradient(0,0,W*.1,0,0,W*.64);g.addColorStop(0,`rgba(0,0,0,${(light?.28:.55)*(1-.5*v.lift)})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,W*.64,0,7);ctx.fill();ctx.restore();
     if(P.targets&&sel>=0&&sel!==i&&!S.over&&canGo(sel,i)){const p=.5+.2*Math.sin(clock*4);ctx.save();ctx.translate(v.x,v.y);ctx.scale(1,.26);const q=ctx.createRadialGradient(0,0,W*.2,0,0,W*.75);q.addColorStop(0,`rgba(255,215,106,${p+.25})`);q.addColorStop(1,'rgba(255,215,106,0)');ctx.fillStyle=q;ctx.beginPath();ctx.arc(0,0,W*.75,0,7);ctx.fill();ctx.restore()}
     const calm=!v.g&&(v.cork===0||v.cork===1)&&v.u.every(z=>z.v===1)&&v.lift<.02,s=calm&&sprite(v,i,light);
     if(s)ctx.drawImage(s,x-s.cw/2,y-s.ch+W*.3,s.cw,s.ch);else drawBottle(ctx,G,{x,y,w:W,g:v.g,u:v.u.filter(z=>z.v>.005),cork:v.cork,noShadow:1,sym:P.sym,light,seed:v.seed,t:clock,glow:v.lift*.9});
-    if(hintB===i){const b=Math.sin(clock*5)*W*.08,yy=v.y-G.H*W-W*.34+b;ctx.save();ctx.translate(v.x,yy);ctx.fillStyle='#ffd76a';ctx.strokeStyle='rgba(60,35,0,.7)';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(0,W*.2);ctx.lineTo(W*.22,-W*.06);ctx.lineTo(W*.09,-W*.06);ctx.lineTo(W*.09,-W*.3);ctx.lineTo(-W*.09,-W*.3);ctx.lineTo(-W*.09,-W*.06);ctx.lineTo(-W*.22,-W*.06);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}};
+    if(hintB===i)arrow(v.x,v.y-G.H*W-W*.36)};
   const dst=new Set();for(const q of act.values())if(q.ph===2)dst.add(q.b);
   V.forEach((v,i)=>{if(!act.has(i)&&!dst.has(i)&&sel!==i)one(v,i)});
   const poses=[];for(const q of act.values()){const p=pose(q);poses.push([q,p]);if(q.ph===2)stream(q,p.L)}
@@ -658,14 +771,14 @@ const BADGES=[
  ['j25','🏞️','Chapter one','Finish journey level 25'],['j100','⛲','One hundred','Finish journey level 100'],['j250','🌊','Halfway down river','Finish journey level 250'],['j500','🌈','End of the rainbow','Finish all 500 journey levels'],
  ['s50','⭐','Star collector','Earn 50 journey stars'],['s300','🌟','Star sea','Earn 300 journey stars'],['three5','✨','Sparkling run','Earn 3 stars five times in a row'],
  ['match','🎯','On the mark','Match the target number of pours'],['beat','🧠','Sharper than the target','Finish in fewer pours than the target'],['noundo','💎','Steady hand','Finish 8 colours or more with no undo or help'],
- ['boss','🌀','Big wave','Finish a Big wave level'],['tall','🗼','Tall order','Finish a puzzle with tall bottles'],['myst1','❓','Mystery solved','Finish a mystery puzzle'],['myst25','🔮','Fortune teller','Finish 25 mystery puzzles'],
+ ['boss','🌀','Big wave','Finish a Big wave level'],['tall','🗼','Tall order','Finish a puzzle with tall bottles'],['myst1','❓','Mystery solved','Finish a mystery puzzle'],['cen1','💗','Centrepiece','Fill a big centre bottle'],['cen25','🏺','Grand collection','Fill 25 big centre bottles'],['myst25','🔮','Fortune teller','Finish 25 mystery puzzles'],
  ['hard','🏔️','Hard water','Finish a Hard quick game'],['expert','👑','Master pourer','Finish an Expert quick game'],['p1000','🚰','Tap running','Make 1,000 pours'],['b500','🍾','Bottling plant','Fill 500 bottles'],
  ['daily1','📅','Daily drop','Finish a daily puzzle'],['st3','🔆','On a roll','3-day daily streak'],['st7','🔥','Week of water','7-day daily streak'],['st30','🏆','Month of water','30-day daily streak'],
  ['lv5','🎖️','Level 5','Reach level 5'],['lv10','🏅','Level 10','Reach level 10'],['lv20','💫','Level 20','Reach level 20']
 ];
 let pendingLv=0;
 function addXP(n){if(n<=0)return;const before=lvInfo(P.xp).l;P.xp+=n;const after=lvInfo(P.xp).l;if(after>before){pendingLv=after;
-  const un=[...WATERS.map(s=>[s,'water']),...SHAPES.map(s=>[s,'bottle']),...SCENES.map(s=>[s,'scene'])].filter(([s])=>s.lv>before&&s.lv<=after).map(([s,k])=>s.name+' '+k);
+  const un=[...WATERS.map(s=>[s,'water']),...SHAPES.map(s=>[s,'bottle']),...BIGS.map(s=>[s,'centre bottle']),...SCENES.map(s=>[s,'scene'])].filter(([s])=>s.lv>before&&s.lv<=after).map(([s,k])=>s.name+' '+k);
   setTimeout(()=>{if(REW()){toast('Level up! Lv '+after);un.forEach((u,i)=>setTimeout(()=>toast('Unlocked: '+u),900*(i+1)))}SFX.badge()},1400)}
   [5,10,20].forEach(l=>{if(after>=l)award('lv'+l)})}
 function award(id){if(P.badges[id])return;P.badges[id]=today();const b=BADGES.find(x=>x[0]===id);P.xp+=50;if(REW()&&b)setTimeout(()=>{toast(b[1]+' Badge: '+b[2]+' (+50 XP)');SFX.badge()},1900+Math.random()*700)}
@@ -692,7 +805,7 @@ function openDlg(h,modal){$('dlgBody').innerHTML=h;const d=$('dlg');d.scrollTop=
 function closeDlg(){const d=$('dlg');if(d.open)d.close()}
 $('dlg').addEventListener('cancel',e=>{if($('dlg').dataset.modal)e.preventDefault()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!$('dlg').dataset.modal)closeDlg()});
-function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
+function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
   const tr=has&&CTMusic.tracks?`<div class="setrow"><span>Music track</span><select id="sTrack">${CTMusic.tracks.map(x=>`<option value="${x.id}" ${PR.musicTrack===x.id?'selected':''}>${x.name}</option>`).join('')}</select></div>`:'';
   const look=PR.theme||'auto';
   openDlg(`<h2>Settings</h2>
@@ -703,6 +816,9 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
    <div class="setrow"><span>Timer<small>Off means no clock and no rush. On adds a speed bonus.</small></span>${t('sTim',!!PR.timer)}</div>
    <div class="setrow"><span>Symbols on the water<small>A shape for every colour, for easier telling apart</small></span>${t('sSym',!!P.sym)}</div>
    <div class="setrow"><span>Show where I can pour<small>A soft glow under matching bottles</small></span>${t('sTar',!!P.targets)}</div>
+   <div class="setrow"><span>Bottle look</span><div class="seg" data-k="flat">${[['true','Flat 2D'],['false','3D glass']].map(x=>`<button data-v="${x[0]}" class="${String(P.flat==null?'true':P.flat)===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
+   <div class="setrow"><span>Big centre bottle<small>Journey levels. Starts with your next puzzle</small></span><div class="seg" data-k="big">${[['off','Off'],['some','Some'],['all','All']].map(x=>`<button data-v="${x[0]}" class="${String(P.big==null?'some':P.big)===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
+   <div class="setrow"><span>Pouring sound</span><div class="seg" data-k="snd">${[['water','Water'],['bubbly','Bubbly'],['chime','Chimes']].map(x=>`<button data-v="${x[0]}" class="${String(P.snd==null?'water':P.snd)===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
    <div class="setrow"><span>Bottle size</span><div class="seg" id="sBs">${[['s','Small'],['m','Medium'],['l','Large']].map(x=>`<button data-b="${x[0]}" class="${(P.bsize||'m')===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
    <div class="setrow"><span>Faster pouring</span>${t('sFast',!!P.fast)}</div>
    <div class="setrow"><span>Show rewards<small>XP, stars and badge pop-ups</small></span>${t('sRew',REW())}</div>
@@ -710,19 +826,20 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
    <div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div>
    <div class="setrow"><span>Reset ${GAME_NAME} stats<small>Clears scores, XP and badges for this game only</small></span><button id="sReset">Reset</button></div>
    <div class="dact"><button class="acc" id="dClose">Done</button></div>`);
-  $('sSnd').onclick=()=>{toggleMute();settingsDlg()};
-  if(has){$('sMus').onclick=()=>{toggleMusic();settingsDlg()};$('sTrack')&&($('sTrack').onchange=e=>{setPR({musicTrack:e.target.value});try{CTMusic.sync();if(!P.music)CTMusic.preview(e.target.value,8)}catch(er){}})}
-  document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});applyPrefs();settingsDlg()});
-  $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg()};
-  $('sTim').onclick=()=>{setPR({timer:!PR.timer});applyPrefs();settingsDlg()};
-  document.querySelectorAll('#sBs button').forEach(b=>b.onclick=()=>{P.bsize=b.dataset.b;saveP();if(S&&!inMenu())layout();settingsDlg()});
-  [['sSym','sym'],['sTar','targets'],['sFast','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();SP.clear();wake();settingsDlg()});
-  $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg()};
-  $('sRm').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg()};
-  $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();settingsDlg()};
+  $('sSnd').onclick=()=>{toggleMute();settingsDlg(1)};
+  if(has){$('sMus').onclick=()=>{toggleMusic();settingsDlg(1)};$('sTrack')&&($('sTrack').onchange=e=>{setPR({musicTrack:e.target.value});try{CTMusic.sync();if(!P.music)CTMusic.preview(e.target.value,8)}catch(er){}})}
+  document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});applyPrefs();settingsDlg(1)});
+  $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg(1)};
+  $('sTim').onclick=()=>{setPR({timer:!PR.timer});applyPrefs();settingsDlg(1)};
+  document.querySelectorAll('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k,v=b.dataset.v;P[k]=k==='flat'?v==='true':v;saveP();if(k==='snd')SFX.pour(3,.1,.75,.7);if(S&&!inMenu())layout();settingsDlg(1)});
+  document.querySelectorAll('#sBs button').forEach(b=>b.onclick=()=>{P.bsize=b.dataset.b;saveP();if(S&&!inMenu())layout();settingsDlg(1)});
+  [['sSym','sym'],['sTar','targets'],['sFast','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();SP.clear();wake();settingsDlg(1)});
+  $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg(1)};
+  $('sRm').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg(1)};
+  $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();settingsDlg(1)};
   $('sReset').onclick=()=>{openDlg(`<h2>Reset ${GAME_NAME}?</h2><p>This clears your scores, XP, badges, streak and saved game for ${GAME_NAME} on this device. Other games and settings stay as they are.</p><div class="dact"><button id="rNo">Cancel</button><button class="acc" id="rYes">Reset</button></div>`);
     $('rNo').onclick=settingsDlg;$('rYes').onclick=()=>{localStorage.removeItem(PKEY);localStorage.removeItem(SKEY);location.reload()}};
-  $('dClose').onclick=closeDlg}
+  if(keep)$('dlg').scrollTop=top;$('dClose').onclick=closeDlg}
 function badgesDlg(){const n=Object.keys(P.badges).length;const lv=lvInfo(P.xp);
   openDlg(`<h2>Badges <span class="pill">${n}/${BADGES.length}</span></h2><p class="rew">Level ${lv.l} · ${fmt(lv.into)}/${fmt(lv.need)} XP to next level</p><div class="bdg">${BADGES.map(b=>`<div class="${P.badges[b[0]]?'got':''}"><span class="e">${b[1]}</span><b>${b[2]}</b>${b[3]}</div>`).join('')}</div><div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 const jNext=()=>{for(let i=1;i<=JMAX;i++)if(!P.lv[i])return i;return JMAX};
@@ -730,7 +847,7 @@ const jStars=()=>Object.values(P.lv).reduce((a,b)=>a+b,0);
 const unlocked=x=>x.sea?seaHas('pour',x.sea):x.streak?P.bestStreak>=x.streak:lvInfo(P.xp).l>=x.lv;
 const lvlName=()=>S.sea?seaE(S.sea)+' '+seaN(S.sea):S.mode==='j'?'Level '+S.lvl:S.mode==='d'?'Daily '+niceD(S.ds):DIFFS.find(d=>d.id===S.diff).name;
 const niceD=ds=>new Date(ds+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-const kind=()=>[S.boss?'Big wave':'',S.myst?'Mystery':'',S.cap>4?'Tall bottles':''].filter(Boolean).join(' · ');
+const kind=()=>[S.big?'Big centre bottle':'',S.boss?'Big wave':'',S.myst?'Mystery':'',S.cap>4?'Tall bottles':''].filter(Boolean).join(' · ');
 const goal3=()=>Math.ceil(S.par*(S.myst?1.45:1.2))+1,goal2=()=>Math.ceil(S.par*(S.myst?1.9:1.6))+2;
 function starsNow(){const m=S.hist.length;let s=m<=goal3()?3:m<=goal2()?2:1;if((S.hints||S.extra)&&s>2)s=2;return s}
 
@@ -750,7 +867,7 @@ function finish(){try{localStorage.removeItem(SKEY)}catch(e){}
   P.cleanRow=r.stars===3?P.cleanRow+1:0;if(P.cleanRow>=5)award('three5');
   award('w1');if(P.wins>=10)award('w10');if(P.wins>=50)award('w50');if(P.wins>=200)award('w200');
   if(m<=S.par)award('match');if(m<S.par)award('beat');if(S.n>=8&&!S.undos&&!S.hints&&!S.extra)award('noundo');
-  if(S.boss)award('boss');if(S.cap>4)award('tall');if(S.myst){P.mystW++;award('myst1');if(P.mystW>=25)award('myst25')}
+  if(S.big){P.bigW++;award('cen1');if(P.bigW>=25)award('cen25')}if(S.boss)award('boss');if(S.cap>4)award('tall');if(S.myst){P.mystW++;award('myst1');if(P.mystW>=25)award('myst25')}
   if(P.pours>=1000)award('p1000');if(P.bottles>=500)award('b500');
   const d=today();P.days[d]=(P.days[d]||0)+1;r.xp=xp;addXP(xp);saveP();headerUI();hud();setTimeout(()=>{if(S&&S.over&&!inMenu())resultDlg(r)},RM()?300:1150)}
 function resultDlg(r){const lv=lvInfo(P.xp),j=S.mode==='j',last=j&&S.lvl>=JMAX;
@@ -764,7 +881,7 @@ function resultDlg(r){const lv=lvInfo(P.xp),j=S.mode==='j',last=j&&S.lvl>=JMAX;
   document.querySelectorAll('.stars svg').forEach((s,i)=>setTimeout(()=>s.classList.add('on'),300+i*220));
   countUp($('rPts'),r.pts,900);setTimeout(()=>{const e=$('rXp');if(e)e.style.width=Math.round(lv.into/lv.need*100)+'%'},250);
   $('rMenu').onclick=()=>{closeDlg();showHome()};$('rAgain').onclick=()=>{closeDlg();restart();hud()};
-  if(!last)$('rNext').onclick=()=>{closeDlg();if(S.mode==='q')playQuick(S.diff,S.myst);else playJ(j?S.lvl+1:jNext())}}
+  if(!last)$('rNext').onclick=()=>{closeDlg();if(S.mode==='q')playQuick(S.diff,S.myst,!!S.big);else playJ(j?S.lvl+1:jNext())}}
 function stuckDlg(asked){const n=S.hist.length;
   openDlg(`<h2>No way to finish from here</h2><p>${asked?'There is no way to win from this position.':'Every line from this position gets stuck.'} It happens to everyone, and nothing is lost.</p><div style="display:grid;gap:8px">
    ${n?'<button class="acc" id="kBack">Go back to where I can win</button>':''}${S.extra<2?'<button id="kAdd">Add a spare bottle</button>':''}<button id="kRe">Restart this puzzle</button><button id="kNo">Keep looking</button></div>
@@ -773,12 +890,15 @@ function stuckDlg(asked){const n=S.hist.length;
 function menuDlg(){if(!S){showHome();return}
   openDlg(`<h2>${lvlName()}</h2>${kind()?`<p>${kind()}</p>`:''}<div style="display:grid;gap:8px"><button class="acc" id="mRes">Resume</button><button id="mRe">Restart puzzle</button>${S.mode==='q'?'<button id="mNew">New puzzle</button>':''}
    <button id="mSt">Bottles, water and scenes</button><button id="mHelp">How to play</button><button id="mSet">Settings</button><button id="mHome">Main menu</button></div>`);
-  $('mRes').onclick=closeDlg;$('mRe').onclick=()=>{closeDlg();restart();hud()};$('mNew')&&($('mNew').onclick=()=>{closeDlg();playQuick(S.diff,S.myst)});
+  $('mRes').onclick=closeDlg;$('mRe').onclick=()=>{closeDlg();restart();hud()};$('mNew')&&($('mNew').onclick=()=>{closeDlg();playQuick(S.diff,S.myst,!!S.big)});
   $('mSt').onclick=()=>styleDlg();$('mHelp').onclick=helpDlg;$('mSet').onclick=settingsDlg;$('mHome').onclick=()=>{closeDlg();showHome()}}
 
 /* small pictures drawn with the real bottle code */
-function pic(w,h,list,opt){const c=document.createElement('canvas'),dp=2;c.width=w*dp;c.height=h*dp;c.style.cssText=`width:${w}px;height:${h}px`;const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);opt=opt||{};
+function pic(w,h,list,opt){const c=document.createElement('canvas'),dp=2;c.width=w*dp;c.height=h*dp;c.style.cssText=`width:${w}px;height:${h}px`;const x=c2d(c);x.setTransform(dp,0,0,dp,0,0);opt=opt||{};
   for(const b of list)drawBottle(x,geo(b.shape||P.shape,b.cap||4),Object.assign({w:opt.w||34,y:h-7,light:document.body.classList.contains('light'),t:1.3},b,{u:b.u.map(c=>c<0?{c:0,h:1,v:1}:{c,h:0,v:1})}));return c}
+function bigPic(w,h,id,fillTo){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;c.style.cssText=`width:${w}px;height:${h}px`;const x=c2d(c);x.setTransform(2,0,0,2,0,0);const light=document.body.classList.contains('light');
+  const put=(id,X,sc,col)=>{const B=geoBig(id,8);drawBig(x,B,{x:X,y:h-8,w:Math.min(sc,(h-26)/B.H),u:Array.from({length:fillTo||5},()=>({c:col,h:0,v:1})),c:col,light,t:1.3,face:1})};
+  if(id==='mix'){put('heart',w*.27,w*.44,9);put('star',w*.74,w*.44,2)}else put(id,w/2,w*.82,{heart:0,star:2,gem:6,tower:7,snowman:6,cat:9,apple:3}[id]||0);return c}
 function helpDlg(){
   openDlg(`<h2>How to play</h2><p>Sort the coloured water so that every bottle holds <b>just one colour</b>.</p><div class="pics" id="hp1"></div>
    <p><b>Tap a bottle</b> to pick it up, then <b>tap another</b> to pour into it.</p>
@@ -787,20 +907,23 @@ function helpDlg(){
    <h3>Help, always free</h3><p><b>Undo</b> as often as you like. <b>Hint</b> shows a pour that leads to a win. <b>Bottle</b> adds a spare empty bottle, up to two. If a puzzle can no longer be won, the game tells you and can take you back to where it can.</p>
    <h3>Puzzles</h3><p><b>Journey</b> has 500 levels in 20 chapters. Every tenth is a <b>Big wave</b>, a tougher one. <b>Tall bottles</b> hold five layers instead of four.</p>
    <div class="pics" id="hp3"></div><p>In a <b>Mystery</b> puzzle, only the top layer shows. The rest is a <b>?</b> until you pour down to it.</p>
+   <div class="pics" id="hp4"></div><p>A <b>big centre bottle</b> collects one colour only, shown by the drop inside it. Pour every bit of that colour in, whenever it comes to the top. You can’t pour it back out. Turn these on or off in Settings.</p>
    <p><b>Daily puzzle:</b> one new puzzle a day, the same for everyone. Earlier days stay open in the calendar.</p>
    <h3 class="rew">Rewards</h3><p class="rew">Fewer pours earn more stars. A pour you undo doesn’t count. For 3 stars, finish close to the target with no hints or spare bottles. Points give XP, and levels unlock new bottles, waters and scenes.</p>
    <p><small>Hard to tell colours apart? Turn on <b>Symbols on the water</b> in Settings. Keys: Tab and Enter, U undo, H hint, M mute, Esc menu.</small></p>
    <div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg;
   $('hp1').append(pic(76,104,[{x:20,u:[0,6,0,6],w:32},{x:57,u:[6,0,6,0],w:32}]),Object.assign(document.createElement('b'),{textContent:'→'}),pic(76,104,[{x:20,u:[0,0,0,0],w:32,cork:1},{x:57,u:[6,6,6,6],w:32,cork:1}]));
   $('hp2').append(pic(150,126,[{x:104,u:[4,2],w:36,y:116},{x:40,u:[8,6,2],w:36,y:98,a:.62,g:0}]));
+  $('hp4').append(bigPic(110,112,'heart',3),bigPic(110,112,'star',7));
   $('hp3').append(pic(112,104,[{x:20,u:[-1,-1,-1,2],w:32},{x:57,u:[-1,-1,-1,8],w:32},{x:94,u:[-1,-1,4],w:32}]))}
-function styleDlg(tab){tab=tab||'shape';const T={shape:['Bottles',SHAPES],water:['Water',WATERS],scene:['Scenes',SCENES]},top=$('dlg').open&&$('dlg').querySelector('.sty')?$('dlg').scrollTop:0;
-  openDlg(`<h2>Your style</h2><div class="seg" id="stT">${Object.keys(T).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${T[k][0]}</button>`).join('')}</div><div class="sty">${T[tab][1].map(s=>{const ok=unlocked(s);return `<button data-s="${s.id}" class="${P[tab]===s.id?'on':''}" ${ok?'':'disabled'}><span class="pv"></span>${s.name}${ok?'':`<small>${s.sea?seaE(s.sea)+' '+seaN(s.sea)+' prize':'🔒 '+(s.streak?s.streak+'-day streak':'Level '+s.lv)}</small>`}</button>`}).join('')}</div><div class="dact"><button class="acc" id="dClose">Done</button></div>`);
+function styleDlg(tab){tab=tab||'shape';const T={shape:['Bottles',SHAPES],water:['Water',WATERS],centre:['Centre',[{id:'mix',name:'Surprise me',lv:0},...BIGS]],scene:['Scenes',SCENES]},top=$('dlg').open&&$('dlg').querySelector('.sty')?$('dlg').scrollTop:0;
+  openDlg(`<h2>Your style</h2><div class="seg" id="stT">${Object.keys(T).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${T[k][0]}</button>`).join('')}</div><div class="sty">${T[tab][1].map(s=>{const ok=unlocked(s);return `<button data-s="${s.id}" class="${(P[tab]||'mix')===s.id?'on':''}" ${ok?'':'disabled'}><span class="pv"></span>${s.name}${ok?'':`<small>${s.sea?seaE(s.sea)+' '+seaN(s.sea)+' prize':'🔒 '+(s.streak?s.streak+'-day streak':'Level '+s.lv)}</small>`}</button>`}).join('')}</div><div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   $('dlg').scrollTop=top;document.querySelectorAll('.sty button').forEach((b,i)=>{const s=T[tab][1][i],pv=b.querySelector('.pv');
     if(tab==='shape')pv.append(pic(60,112,[{shape:s.id,x:30,u:[6,2,0],w:34}]));
     else if(tab==='water'){const c=HUES.map((q,k)=>s.f(q,k));pv.append(pic(92,108,[{x:25,u:[7,2,9],w:33,water:s,cols:c,seed:4},{x:66,u:[4,0,6],w:33,water:s,cols:c,seed:9}]))}
+    else if(tab==='centre')pv.append(bigPic(100,104,s.id));
     else{const c=document.createElement('canvas');paintScene(c,104,70,s.id,[{x:10,y:52,w:84,h:6}],1);c.style.cssText='width:104px;height:70px;border-radius:12px';pv.append(c)}
-    b.onclick=()=>{P[tab]=s.id;saveP();setWater();SFX.click();if(S&&!inMenu())layout();else homeUI();styleDlg(tab)}});
+    b.onclick=()=>{P[tab]=s.id;saveP();setWater();SFX.click();if(tab==='centre'&&S&&S.big&&s.id!=='mix')S.big.shape=s.id;if(S&&!inMenu())layout();else homeUI();styleDlg(tab)}});
   document.querySelectorAll('#stT button').forEach(b=>b.onclick=()=>styleDlg(b.dataset.t));$('dClose').onclick=closeDlg}
 function statsDlg(){const lv=lvInfo(P.xp),done=Object.keys(P.lv).length,threes=Object.values(P.lv).filter(x=>x===3).length;const mx=Math.max(1,...Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return P.days[today(d)]||0}));
   const bars=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const n=P.days[today(d)]||0;bars.push(`<div title="${today(d)}: ${n}"><i style="height:${n?8+n/mx*46:2}px"></i><small>${d.getDate()}</small></div>`)}
@@ -811,10 +934,10 @@ function statsDlg(){const lv=lvInfo(P.xp),done=Object.keys(P.lv).length,threes=O
    <p style="margin:12px 0 0"><b>Quick play</b></p>${DIFFS.map(d=>{const a=P.q[d.id]||{w:0,best:0},b=P.q[d.id+'?']||{w:0,best:0};return `<div class="setrow"><span>${d.name}<small>${d.sub}</small></span><span class="wdl"><b class="w">${a.w+b.w}</b> done${b.w?` (${b.w} mystery)`:''}<span class="rew"> · best ${fmt(Math.max(a.best,b.best))}</span></span></div>`}).join('')}
    <div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 function levelsDlg(c){const nx=jNext();if(c==null)c=Math.floor((nx-1)/PER);
-  const cells=[];for(let i=c*PER+1;i<=(c+1)*PER;i++){const s=P.lv[i],open=s||i<=nx,q=levelSpec(i);cells.push(`<button class="lvl ${i===nx?'now':''} ${q.boss?'boss':''}" data-n="${i}" ${open?'':'disabled'} aria-label="Level ${i}${s?', '+s+' stars':open?'':', locked'}"><b>${i}</b><small class="rew">${s?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':q.boss?'🌀':q.myst?'?':q.tall?'↕':'&nbsp;'}</small></button>`)}
+  const cells=[];for(let i=c*PER+1;i<=(c+1)*PER;i++){const s=P.lv[i],open=s||i<=nx,q=levelSpec(i);cells.push(`<button class="lvl ${i===nx?'now':''} ${q.boss?'boss':''}" data-n="${i}" ${open?'':'disabled'} aria-label="Level ${i}${s?', '+s+' stars':open?'':', locked'}"><b>${i}</b><small class="rew">${s?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':q.boss?'🌀':wantBig(i)?'♥':q.myst?'?':q.tall?'↕':'&nbsp;'}</small></button>`)}
   const got=Array.from({length:PER},(_,i)=>P.lv[c*PER+1+i]||0);
   openDlg(`<div class="cal"><button class="ib" id="cP" aria-label="Previous chapter" ${c?'':'disabled'}>‹</button><div><small>Chapter ${c+1} of ${CH.length}</small><h2>${CH[c]}</h2><small class="rew">★ ${got.reduce((a,b)=>a+b,0)} / ${PER*3}</small></div><button class="ib" id="cN" aria-label="Next chapter" ${c<CH.length-1?'':'disabled'}>›</button></div>
-   <div class="lvls">${cells.join('')}</div><p style="margin-bottom:0"><small>🌀 Big wave · ? Mystery · ↕ Tall bottles</small></p><div class="dact"><button class="acc" id="dClose">Close</button></div>`);
+   <div class="lvls">${cells.join('')}</div><p style="margin-bottom:0"><small>🌀 Big wave · ♥ Big centre bottle · ? Mystery · ↕ Tall bottles</small></p><div class="dact"><button class="acc" id="dClose">Close</button></div>`);
   $('cP').onclick=()=>levelsDlg(c-1);$('cN').onclick=()=>levelsDlg(c+1);document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{closeDlg();playJ(+b.dataset.n)});$('dClose').onclick=closeDlg}
 function dailyDlg(ym){const now=today();ym=ym||now.slice(0,7);const[y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),lead=(new Date(y,m-1,1).getDay()+6)%7;const sh=k=>{const d=new Date(y,m-1+k,1);return today(d).slice(0,7)};
   const cells=Array(lead).fill('<span></span>');for(let i=1;i<=n;i++){const ds=ym+'-'+String(i).padStart(2,'0'),r=P.daily[ds],open=ds>=DAILY0&&ds<=now;cells.push(`<button class="day ${ds===now?'now':''} ${r?'done':''}" data-d="${ds}" ${open?'':'disabled'} aria-label="${niceD(ds)}${r?', done':''}">${i}<small>${r?'💧':'&nbsp;'}</small></button>`)}
@@ -826,25 +949,26 @@ function dailyDlg(ym){const now=today();ym=ym||now.slice(0,7);const[y,m]=ym.spli
 /* ---------------- play + menu ---------------- */
 function begin2(o){newGame(o);beginPlay();wobble(.12);SFX.small()}
 const same=o=>S&&!S.over&&S.hist.length&&S.mode===o.mode&&(o.mode==='j'?S.lvl===o.lvl:o.mode==='d'?S.ds===o.ds:false);
-function playJ(n){const o={mode:'j',lvl:n};same(o)?beginPlay():begin2(o)}
-function playD(ds){const o={mode:'d',ds};same(o)?beginPlay():begin2(o)}
-function playQuick(diff,myst){begin2({mode:'q',diff,myst:!!myst,seed:Math.random().toString(36).slice(2,8)})}
+const wantBig=n=>P.big==='all'?n>=3:P.big!=='off'&&hasBig(n);
+function playJ(n){const o={mode:'j',lvl:n,big:wantBig(n)};same(o)?beginPlay():begin2(o)}
+function playD(ds){const o={mode:'d',ds,big:P.big==='all'};same(o)?beginPlay():begin2(o)}
+function playQuick(diff,myst,big){begin2({mode:'q',diff,myst:!!myst,big:!!big,seed:Math.random().toString(36).slice(2,8)})}
 function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');hud();layout();requestAnimationFrame(layout);saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){if(S&&!S.over){flush();saveGame()}sel=-1;hintB=-1;$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function toolsUI(){$('undo').disabled=!S.hist.length||S.over;$('hint').disabled=S.over;$('addb').disabled=S.over||S.extra>=2;$('pause').style.display=PR.timer?'':'none';$('clock').textContent=PR.timer?'⏱ '+fmtT(S.t|0):''}
-function hud(){if(!S)return;$('lname').textContent=lvlName();$('lkind').textContent=kind()||(S.mode==='j'?CH[Math.floor((S.lvl-1)/PER)]:S.n+' colours');const m=S.hist.length,g=m<=goal3()?goal3():goal2(),s=starsNow();
+function hud(){if(!S)return;$('lname').textContent=lvlName();$('lkind').textContent=kind()||(S.mode==='j'?CH[Math.floor((S.lvl-1)/PER)]:(S.big?S.n-1:S.n)+' colours');const m=S.hist.length,g=m<=goal3()?goal3():goal2(),s=starsNow();
   $('mv').textContent=m+(m===1?' pour':' pours');$('mvt').textContent=s>1?'★'.repeat(s)+' up to '+(s===3?goal3():goal2()):'★ finish to earn a star';$('mvt').classList.toggle('rew',true);toolsUI()}
 function homeUI(){headerUI();const n=jNext(),done=Object.keys(P.lv).length,ch=Math.floor((n-1)/PER);
   $('cont').style.display=S&&!S.over&&S.hist.length?'':'none';if(S&&!S.over)$('cont').textContent='Continue: '+lvlName();
   $('jpill').textContent=done+'/'+JMAX;$('jtext').innerHTML=`Chapter ${ch+1}: <b>${CH[ch]}</b><span class="rew"> · ★ ${jStars()}</span>`;$('jbar').style.width=((n-1)%PER)/PER*100+'%';$('playJ').textContent=done>=JMAX?'Replay a level':'Play level '+n;
   $('diffs').innerHTML=DIFFS.map(d=>`<button class="df ${P.diff===d.id?'on':''}" data-d="${d.id}"><b>${d.name}</b><small>${d.sub}</small></button>`).join('');
   document.querySelectorAll('.df').forEach(b=>b.onclick=()=>{P.diff=b.dataset.d;saveP();SFX.click();homeUI()});
-  $('mOff').classList.toggle('on',!P.myst);$('mOn').classList.toggle('on',!!P.myst);
+  $('mOff').classList.toggle('on',!P.myst);$('mOn').classList.toggle('on',!!P.myst);$('cOff').classList.toggle('on',!P.qbig);$('cOn').classList.toggle('on',!!P.qbig);
   const t=today(),r=P.daily[t];$('dpill').textContent=r?'Done ✓':niceD(t);$('dpill').classList.toggle('ok',!!r);$('dtext').textContent=r?'Sorted! A new puzzle arrives tomorrow.':'One new puzzle every day.'+(liveStreak()?' 🔥 '+liveStreak()+' day streak.':'');$('playD').textContent=r?'Replay today':'Play today';
   heroDraw()}
 /* the menu picture: a bottle that keeps pouring */
 let hr=0,ht0=0;function heroDraw(){if(!hr&&inMenu()){ht0=ht0||performance.now();hr=requestAnimationFrame(heroLoop)}}
-function heroLoop(t){hr=0;if(!inMenu())return;const c=$('heroC'),w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);
+function heroLoop(t){hr=0;if(!inMenu())return;const c=$('heroC'),w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}const x=c2d(c);x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);
   const T=RM()?1.55:((t-ht0)/1000)%6.4,B=Math.min(54,h*.225),GG=geo(P.shape,4),light=document.body.classList.contains('light'),by=h-12,cx=w/2,k=(a,b)=>ease(Math.max(0,Math.min(1,(T-a)/(b-a))));
   const pour=Math.max(0,Math.min(1,(T-1.1)/1)),back=k(2.3,3),away=k(5.4,6.2);const U=(l)=>l.filter(z=>z[1]>.01).map(([c,v])=>({c,h:0,v}));
   let g=x.createRadialGradient(cx,h*.55,0,cx,h*.55,Math.min(w,h)*.52);g.addColorStop(0,'rgba(90,140,255,.35)');g.addColorStop(1,'rgba(90,140,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -862,7 +986,8 @@ $('menu').onclick=menuDlg;$('xp').onclick=badgesDlg;$('hxp').onclick=badgesDlg;
 $('undo').onclick=undo;$('hint').onclick=hint;$('addb').onclick=addBottle;$('restart').onclick=()=>{if(S){restart();hud()}};$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 $('cont').onclick=beginPlay;$('playJ').onclick=()=>Object.keys(P.lv).length>=JMAX?levelsDlg():playJ(jNext());$('levels').onclick=()=>levelsDlg();
 $('mOff').onclick=()=>{P.myst=false;saveP();SFX.click();homeUI()};$('mOn').onclick=()=>{P.myst=true;saveP();SFX.click();homeUI()};
-$('playQ').onclick=()=>playQuick(P.diff,P.myst);$('playD').onclick=()=>playD(today());$('dcal').onclick=()=>dailyDlg();
+$('cOff').onclick=()=>{P.qbig=false;saveP();SFX.click();homeUI()};$('cOn').onclick=()=>{P.qbig=true;saveP();SFX.click();homeUI()};
+$('playQ').onclick=()=>playQuick(P.diff,P.myst,P.qbig);$('playD').onclick=()=>playD(today());$('dcal').onclick=()=>dailyDlg();
 $('bStyle').onclick=()=>styleDlg();$('bStats').onclick=statsDlg;$('bBadges').onclick=badgesDlg;$('bHelp').onclick=helpDlg;$('bSet').onclick=settingsDlg;
 addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='m'){toggleMute();return}if(inMenu()||!S)return;
   if(k==='escape')menuDlg();else if(k==='u')undo();else if(k==='h')hint();else if(k==='p'&&PR.timer)pause(!$('paused').classList.contains('on'));
@@ -890,7 +1015,7 @@ if(window.CTSeason)CTSeason.game({id:'pour',home:'#home',after:'.tagl',packs:{ne
   prize:{n:'Snowy village scene',k:'scene',pv(el){const c=document.createElement('canvas');paintScene(c,120,120,'xmas',[],1);c.style.cssText='width:100%;border-radius:14%;display:block';el.appendChild(c)},
     use(){P.scene='xmas';saveP();homeUI()}}}}});
 window.CTGame={menu:function(){closeDlg();showHome()},inMenu:function(){return inMenu()}};
-window.__cp={get S(){return S},get V(){return V},get Q(){return Q},P,tap,solve,flush,playJ,playD,playQuick,hint,undo,step,draw,layout,stuck:stuckDlg,dfs};
+window.__cp={get S(){return S},get V(){return V},get Q(){return Q},P,tap,solve:(b,c)=>solve(b,typeof c==='number'&&S.big?CC():c),flush,playJ,playD,playQuick,hint,undo,step,draw,layout,stuck:stuckDlg,dfs};
 
 </script>
 </body>
