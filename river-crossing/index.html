@@ -258,7 +258,7 @@ body.rm .bod,body.rm .go.pulse{animation:none!important}body.rm .go.pulse{outlin
   <div class="card"><h3>Journey <span class="pill" id="jpill"></span></h3><p id="jtext"></p><div class="jb"><i id="jbar"></i></div><div class="two"><button class="acc" id="playJ">Play</button><button id="levels">All levels</button></div></div>
   <div class="card"><h3>Daily puzzle <span class="pill" id="dpill"></span></h3><p id="dtext"></p><div class="two"><button class="acc" id="playD">Play today</button><button id="dcal">Calendar</button></div></div>
   <div class="card"><h3>The classics <span class="pill" id="cpill"></span></h3><p>The fox, the chicken and the grain, and nine more famous old puzzles.</p><div class="two"><button class="acc" id="playC">Choose a classic</button></div></div>
-  <div class="card"><h3>Quick play</h3><p>Pick a kind of puzzle and how hard.</p><div class="dfs" id="kinds"></div><div class="dfs" id="diffs"></div><div class="two"><button class="acc" id="playQ">Play</button></div></div>
+  <div class="card"><h3>Quick play</h3><p>Choose how hard, then <b>tap a puzzle to start</b>.</p><div class="dfs" id="diffs"></div><div class="dfs" id="kinds"></div></div>
   <div class="grid4">
     <button id="bStyle"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z"/><path d="M12 15V3l7 9h-7"/></svg>Boats</button>
     <button id="bStats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
@@ -660,8 +660,8 @@ const kindOf=k=>KINDS.find(x=>x.id===k);
 function newGame(o){let code;
   if(o.mode==='j')code=LV[o.lvl-1];else if(o.mode==='d')code=dailyCode(o.ds);else if(o.mode==='c')code=CLASSIC[o.n];
   else if(o.sea){const q=o.sea.match(/^([a-z]+)\d+:(\d+)/);code=SEA[q[1]][+q[2]]}
-  else{const k=o.kind==='any'?'ewncbisf'[Math.random()*8|0]:o.kind,l=QK[k+o.tier],key=k+o.tier,seen=P.seen[key]||(P.seen[key]=[]);let i,t=0;do i=Math.random()*l.length|0;while(seen.includes(i)&&t++<200);seen.push(i);if(seen.length>l.length*.6)seen.shift();code=l[i]}
-  clearTimeout(demoT);L=decode(code);S=Object.assign({},o,{code,k:kindOfCode(code),best:solve(L,startState(L)).cost});fresh()}
+  else{const k=o.kind==='any'?'ewncbisf'[Math.random()*8|0]:o.kind,l=QK[k+(o.tier==='l'?'h':o.tier)],key=k+o.tier,seen=P.seen[key]||(P.seen[key]=[]);let i,t=0;do i=Math.random()*l.length|0;while(seen.includes(i)&&t++<200);seen.push(i);if(seen.length>l.length*.6)seen.shift();code=l[i]}
+  clearTimeout(demoT);L=decode(code);S=Object.assign({},o,{code,k:o.mode==='q'&&!o.sea&&o.kind!=='any'?o.kind:kindOfCode(code),best:solve(L,startState(L)).cost});fresh()}
 function fresh(){Object.assign(S,{xy:null,face:0,pos:L.who.map(q=>q.from),at:0,ab:[],trips:0,min:0,hist:[],hints:0,slips:0,undos:0,over:false,demo:false});if(L.who.filter(q=>q.row).length===1&&!L.bridge)S.ab=[L.who.findIndex(q=>q.row)];S.t=0;busy=false;wakes=[]}
 function restart(){if(!S)return;clearTimeout(demoT);fresh();hideBub();saveGame();hud();layout();SFX.small()}
 function saveGame(){try{if(S&&!S.over&&!S.demo)localStorage.setItem(SKEY,JSON.stringify(Object.assign({},S,{hist:S.hist.slice(-60),xy:null,face:0})));else if(S&&S.over)localStorage.removeItem(SKEY)}catch(e){}}
@@ -1013,9 +1013,9 @@ function hud(){if(!S)return;const m=cost(),s=starsNow();$('lname').textContent=l
 function homeUI(){headerUI();const n=jNext(),done=Object.keys(P.lv).length,ch=Math.floor((n-1)/PER);
   $('cont').style.display=S&&!S.over&&S.hist.length?'':'none';if(S&&!S.over)$('cont').textContent='Continue: '+lvlName();
   $('jpill').textContent=done+'/'+JMAX;$('jtext').innerHTML=`Chapter ${ch+1}: <b>${CH[ch]}</b><span class="rew"> · ★ ${jStars()}</span>`;$('jbar').style.width=((n-1)%PER)/PER*100+'%';$('playJ').textContent=done>=JMAX?'Replay a level':'Play level '+n;
-  $('kinds').innerHTML=KINDS.map(d=>`<button class="df ${P.kind===d.id?'on':''}" data-k="${d.id}" title="${d.sub}">${pic(...d.p)}<b>${d.name}</b></button>`).join('');
+  $('kinds').innerHTML=KINDS.map(d=>`<button class="df" data-k="${d.id}" title="${d.sub}">${pic(...d.p)}<b>${d.name}</b></button>`).join('');
   $('diffs').innerHTML=TIERS.map(d=>`<button class="df ${P.tier===d.id?'on':''}" data-d="${d.id}"><b>${d.name}</b><small>${d.sub}</small></button>`).join('');
-  document.querySelectorAll('#kinds .df').forEach(b=>b.onclick=()=>{P.kind=b.dataset.k;saveP();SFX.click();homeUI()});document.querySelectorAll('#diffs .df').forEach(b=>b.onclick=()=>{P.tier=b.dataset.d;saveP();SFX.click();homeUI()});
+  document.querySelectorAll('#kinds .df').forEach(b=>b.onclick=()=>{P.kind=b.dataset.k;playQuick(P.kind,P.tier)});document.querySelectorAll('#diffs .df').forEach(b=>b.onclick=()=>{P.tier=b.dataset.d;saveP();SFX.click();homeUI()});
   $('cpill').textContent=Object.keys(P.classic).length+'/10';
   const t=today(),r=P.daily[t],k=kindOf(kindOfCode(dailyCode(t))).name;$('dpill').textContent=r?'Done ✓':niceD(t);$('dpill').classList.toggle('ok',!!r);$('dtext').textContent=r?'Everyone’s across! A new puzzle arrives tomorrow.':'Today: '+k+'.'+(liveStreak()?' 🔥 '+liveStreak()+' day streak.':'');$('playD').textContent=r?'Replay today':'Play today';
   heroDraw()}
@@ -1027,7 +1027,7 @@ $('mute').onclick=toggleMute;$('hmute').onclick=toggleMute;$('music').onclick=to
 $('menu').onclick=menuDlg;$('xp').onclick=badgesDlg;$('hxp').onclick=badgesDlg;$('rules').onclick=rulesDlg;
 $('undo').onclick=undo;$('hint').onclick=hint;$('restart').onclick=restart;$('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);
 $('cont').onclick=beginPlay;$('playJ').onclick=()=>Object.keys(P.lv).length>=JMAX?levelsDlg():playJ(jNext());$('levels').onclick=()=>levelsDlg();
-$('playQ').onclick=()=>playQuick(P.kind,P.tier);$('playC').onclick=classicDlg;$('playD').onclick=()=>playD(today());$('dcal').onclick=()=>dailyDlg();
+$('playC').onclick=classicDlg;$('playD').onclick=()=>playD(today());$('dcal').onclick=()=>dailyDlg();
 $('bStyle').onclick=()=>styleDlg();$('bStats').onclick=statsDlg;$('bBadges').onclick=badgesDlg;$('bHelp').onclick=helpDlg;$('bSet').onclick=()=>settingsDlg();
 addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='m'){toggleMute();return}if(inMenu()||!S)return;
   if(k==='escape')menuDlg();else if(k==='u')undo();else if(k==='h')hint();else if(k==='r')rulesDlg();else if(k==='p'&&PR.timer)pause(!$('paused').classList.contains('on'));
