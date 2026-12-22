@@ -129,13 +129,15 @@ body.light select{background:#fff;border-color:#c5d0e8}
 .toast{background:linear-gradient(180deg,#2b4688,#15254d);border:1px solid rgba(245,185,66,.5);color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .3s ease-out;white-space:nowrap}
 @keyframes tin{from{transform:translateY(-12px);opacity:0}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.hero{grid-template-rows:minmax(0,1fr)}
+
 /* ---------- Water Sort ---------- */
 #bg,#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#bg{z-index:0}#cv{z-index:2}
 body::before{z-index:1}
 #info{position:relative;z-index:3;width:100%;max-width:680px;margin:0 auto;padding:4px 16px 0;display:flex;align-items:center;gap:12px}
 #info>div{flex:1}#info b{display:block;font-size:19px;font-weight:900;line-height:1.1}#info small{color:var(--mut);font-size:12.5px;font-weight:700}
 #info .r{text-align:right}#info .r b{font-variant-numeric:tabular-nums}
-body:not(.light) #info{text-shadow:0 1px 3px rgba(0,0,0,.6)}body:not(.light) #info small{color:#d5def5}
+#info{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}#info small{color:#dbe4fb}#ghead .brand{color:#ffd36b}
 #clock{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
 #stage{position:relative;z-index:3;flex:1;min-height:0;width:100%;max-width:1000px;margin:0 auto}
 #taps{position:absolute;inset:0}
@@ -144,7 +146,7 @@ body.light .tapb,body .tapb:active{background:none;transform:none;box-shadow:non
 .tapb:focus-visible{outline:3px solid #7fd6ff;outline-offset:-6px}
 #tools{z-index:4;gap:8px;padding-top:6px}#tools button{padding:0 14px;background-color:rgba(12,22,50,.55)}body.light #tools button{background-color:#fff}
 @media (max-width:430px){#tools button{padding:0 11px;font-size:14px;gap:5px}}
-#ghead h1{display:none}body.light .brand{color:#8a5a00}
+#ghead h1{display:none}body.light #home .brand{color:#8a5a00}
 #tools .ib{padding:0;justify-content:center;flex:none}
 .hr .ib{flex:none}
 @media (max-width:480px){#ghead #music,#ghead .xpbar{display:none}}
@@ -166,7 +168,6 @@ dialog h3{margin:14px 0 4px;font-size:17px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.days>small{color:var(--mut)}.day{padding:3px 0 0;border-radius:13px;min-height:46px;font-size:15px;line-height:1.1}.day small{display:block;font-size:12px}.day.now,body.light .day.now{box-shadow:inset 0 0 0 2px var(--acc)}.day.done,body.light .day.done{background:linear-gradient(180deg,rgba(80,170,255,.45),rgba(60,120,230,.22))}
 .dact.c{flex-wrap:nowrap}.dact.c button{padding:0 14px}
 @media (max-height:560px){header{padding-top:4px}#info{padding-top:0}.hero{height:150px}}
-.hero{grid-template-rows:minmax(0,1fr)}
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -226,8 +227,10 @@ const $=id=>document.getElementById(id);
 /* ---------------- storage + prefs ---------------- */
 const PKEY='cyrustech.colourpour.profile.v1',SKEY='cyrustech.colourpour.save.v1',PREF='cyrustech.prefs.v1';
 let P={xp:0,played:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},lv:{},diff:'easy',myst:false,q:{},pours:0,bottles:0,mystW:0,cleanRow:0,
-  days:{},water:'fresh',shape:'milk',scene:'midnight',sym:false,targets:true,fast:false,haptic:true,sound:true,music:false};
+  days:{},water:'fresh',shape:'tube',bsize:'m',look:0,scene:'midnight',sym:false,targets:true,fast:false,haptic:true,sound:true,music:false};
 try{const o=JSON.parse(localStorage.getItem(PKEY));if(o)Object.assign(P,o)}catch(e){}
+/* the first look used wide milk bottles by default: move anyone still on it to the slim tubes, once */
+if(!P.look){if(P.shape==='milk')P.shape='tube';P.look=2}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
 let PR=readPR();
@@ -376,9 +379,9 @@ const DAILY0='2026-12-01';
 function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,6,7,7,8,8,9][w];return{n,cap:4,sp:2,lo:.25,hi:1,myst:w===0}}
 
 /* ================= looks: waters, bottles, scenes ================= */
-// 12 colours: red orange yellow lime green teal sky blue purple pink brown cream
-const HUES=[[354,84,52],[25,96,54],[48,98,55],[82,72,46],[145,76,30],[176,80,42],[199,96,62],[224,84,46],[272,66,48],[322,88,68],[22,52,29],[210,24,88]];
-const CNAME=['red','orange','yellow','lime','green','teal','sky blue','blue','purple','pink','brown','white'];
+// 12 colours: red orange yellow lime green teal sky blue purple pink berry white
+const HUES=[[351,100,55],[27,100,51],[49,100,51],[86,95,46],[147,100,31],[173,100,43],[199,100,58],[226,100,57],[271,95,59],[321,100,67],[335,92,31],[214,70,95]];
+const CNAME=['red','orange','yellow','lime','green','teal','sky blue','blue','purple','pink','berry','white'];
 const WATERS=[
  {id:'fresh',name:'Fresh water',lv:0,f:c=>c},
  {id:'fizz',name:'Fizzy pop',lv:0,f:([h,s,l])=>[h,Math.min(100,s+6),l+2],bub:1},
@@ -398,7 +401,7 @@ let COL=[];function setWater(){const w=waterById(P.water);COL=HUES.map((c,i)=>w.
 const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const SHAPES=[
  {id:'milk',name:'Milk bottle',lv:0,H:2.75,fill:.74,r:.17,w:y=>.46-.2*sm(.62,.84,y)+.012*sm(.9,1,y)},
- {id:'tube',name:'Test tube',lv:0,H:3.05,fill:.86,r:.4,w:y=>.4},
+ {id:'tube',name:'Test tube',lv:0,H:3.25,fill:.88,r:.42,w:y=>.42+.03*sm(.93,1,y)},
  {id:'jar',name:'Jam jar',lv:0,H:2.3,fill:.83,r:.15,w:y=>.47-.08*sm(.84,.92,y)},
  {id:'flask',name:'Flask',lv:0,H:2.6,fill:.72,r:.13,w:y=>.49-.27*sm(-.12,.86,y)},
  {id:'round',name:'Potion bottle',lv:0,H:2.55,fill:.75,r:.3,w:y=>y<.72?.31+.18*Math.sin(Math.PI*Math.min(1,(y+.16)/.92)):.235+.12*(1-sm(.66,.82,y))*.76},
@@ -428,25 +431,26 @@ function pourA(g,vol){const k='a'+vol;if(g[k]!=null)return g[k];const area=Math.
 
 const SCENES=[
  {id:'xmas',name:'Snowy village',sea:'xmas',lv:0,top:'#27458f',bot:'#0a1433',glow:'#8fb6ff',dots:'#ffffff',shelf:['#ffffff','#a9793f','#4b2c12']},
- {id:'midnight',name:'Midnight',lv:0,top:'#1c3370',bot:'#060b1a',glow:'#3b6cff',dots:'#ffe08a',shelf:['#e8c46a','#8a6420','#3a2808']},
+ {id:'midnight',name:'Midnight',lv:0,top:'#2747b8',bot:'#0b1240',glow:'#4f86ff',dots:'#ffe08a',shelf:['#e8c46a','#8a6420','#3a2808']},
  {id:'newyear',name:'City fireworks',sea:'newyear',lv:0,top:'#3a2391',bot:'#0a0626',glow:'#ff7fc0',dots:'#ffe08a',shelf:['#ffe9a3','#c08a24','#4a2f06']},
- {id:'apoth',name:'Old apothecary',lv:0,top:'#4a2d18',bot:'#170b04',glow:'#ffb155',dots:'#ffcf8a',shelf:['#b97b45','#6d3f1c','#2f1808'],wood:1},
- {id:'lagoon',name:'Lagoon',lv:0,top:'#0e6a80',bot:'#04182c',glow:'#5fe6ff',dots:'#b8fff4',shelf:['#d7f6ff','#5aa3bb','#174456']},
- {id:'forest',name:'Forest glade',lv:0,top:'#23563a',bot:'#06170f',glow:'#c8f27a',dots:'#e8ffb0',shelf:['#a5814e','#5e4322','#291a0a'],wood:1},
- {id:'lab',name:'Quiet lab',lv:0,top:'#4b5871',bot:'#141a27',glow:'#dfeaff',dots:'#ffffff',shelf:['#ffffff','#9fb0cc','#46546f']},
- {id:'sunset',name:'Sunset',lv:2,top:'#8a3566',bot:'#1c0d33',glow:'#ff9d5c',dots:'#ffd7a0',shelf:['#ffd0a8','#b0606a','#4a1f3c']},
+ {id:'apoth',name:'Old apothecary',lv:0,top:'#6b3d1c',bot:'#240f05',glow:'#ffb155',dots:'#ffcf8a',shelf:['#b97b45','#6d3f1c','#2f1808'],wood:1},
+ {id:'lagoon',name:'Lagoon',lv:0,top:'#0b86a3',bot:'#05264a',glow:'#5fe6ff',dots:'#b8fff4',shelf:['#d7f6ff','#5aa3bb','#174456']},
+ {id:'forest',name:'Forest glade',lv:0,top:'#1f7046',bot:'#07271a',glow:'#c8f27a',dots:'#e8ffb0',shelf:['#a5814e','#5e4322','#291a0a'],wood:1},
+ {id:'lab',name:'Quiet lab',lv:0,top:'#5a6fa0',bot:'#1a2444',glow:'#dfeaff',dots:'#ffffff',shelf:['#ffffff','#9fb0cc','#46546f']},
+ {id:'sunset',name:'Sunset',lv:2,top:'#b03a78',bot:'#2a1050',glow:'#ff9d5c',dots:'#ffd7a0',shelf:['#ffd0a8','#b0606a','#4a1f3c']},
  {id:'aurora',name:'Aurora',lv:7,top:'#17566a',bot:'#0c0a2c',glow:'#7dffcf',dots:'#d9b8ff',shelf:['#d8fff2','#5b8fb0','#2a2560']},
  {id:'rose',name:'Rose parlour',lv:11,top:'#7a2f4c',bot:'#22091a',glow:'#ffc2d6',dots:'#ffe3ea',shelf:['#ffe6c4','#b98a52','#543317']},
  {id:'gold',name:'Golden hall',lv:0,streak:7,top:'#7a5410',bot:'#1a1003',glow:'#ffe08a',dots:'#fff3c4',shelf:['#fff0b8','#d79b26','#5e3c06']}];
 if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=SCENES.length;i--;)if(/^newyear/.test(SCENES[i].sea||SCENES[i][2]))SCENES.splice(i,1)} // not shown before its first season
 const sceneById=id=>SCENES.find(s=>s.id===id)||SCENES[1];
 const mixW=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.round(v+(255-v)*k);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
-function paintScene(cv,W,H,id,shelves,small){const s=sceneById(id),light=!small&&document.body.classList.contains('light'),dp=small?2:Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);
+/* scenes stay rich in light mode too: pale walls washed the water out */
+function paintScene(cv,W,H,id,shelves,small){const s=sceneById(id),light=false,dp=small?2:Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);
   const C=(h,k)=>light?mixW(h,k):h;let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,C(s.top,.82));g.addColorStop(1,light?mixW(s.top,.58):s.bot);x.fillStyle=g;x.fillRect(0,0,W,H);
   if(s.wood&&!light){const n=Math.ceil(W/(small?22:86));for(let i=0;i<n;i++){const w=W/n,X=i*w;g=x.createLinearGradient(X,0,X+w,0);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(.05,'rgba(255,220,170,.07)');g.addColorStop(.6,'rgba(255,220,170,.02)');g.addColorStop(1,'rgba(0,0,0,.2)');x.fillStyle=g;x.fillRect(X,0,w,H);const R=rng(i*77+5);x.strokeStyle='rgba(0,0,0,.10)';for(let k=0;k<5;k++){const a=X+R()*w;x.lineWidth=.6+R()*1.4;x.beginPath();x.moveTo(a,0);x.bezierCurveTo(a+R()*10-5,H*.3,a+R()*14-7,H*.6,a+R()*8-4,H);x.stroke()}}}
   g=x.createRadialGradient(W*.5,H*.3,0,W*.5,H*.3,Math.max(W,H)*.62);g.addColorStop(0,s.glow+(light?'66':'55'));g.addColorStop(1,s.glow+'00');x.fillStyle=g;x.fillRect(0,0,W,H);
   if(s.id==='aurora'&&!light)for(let k=0;k<3;k++){x.save();x.globalAlpha=.2;g=x.createLinearGradient(0,H*.05,0,H*.55);g.addColorStop(0,'transparent');g.addColorStop(.5,['#7dffcf','#7ab8ff','#d9b8ff'][k]);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.moveTo(0,H*(.12+k*.07));x.bezierCurveTo(W*.3,H*(-.05+k*.1),W*.6,H*(.4-k*.05),W,H*(.08+k*.06));x.lineTo(W,H*(.4+k*.06));x.bezierCurveTo(W*.6,H*(.75-k*.05),W*.3,H*.3,0,H*(.5+k*.05));x.fill();x.restore()}
-  const R=rng(hashStr(s.id)),nb=small?7:26;for(let i=0;i<nb;i++){const r=(small?.05:.02+R()*.05)*Math.min(W,H)*(1+R()),X=R()*W,Y=R()*H*.95;g=x.createRadialGradient(X,Y,0,X,Y,r);const a=light?'55':['14','22','1c'][i%3];g.addColorStop(0,(light?'#ffffff':s.dots)+a);g.addColorStop(.75,(light?'#ffffff':s.dots)+a);g.addColorStop(1,s.dots+'00');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill()}
+  const R=rng(hashStr(s.id)),nb=small?7:26;for(let i=0;i<nb;i++){const r=(small?.05:.02+R()*.05)*Math.min(W,H)*(1+R()),X=R()*W,Y=R()*H*.95;g=x.createRadialGradient(X,Y,0,X,Y,r);const a=light?'55':['0c','14','10'][i%3];g.addColorStop(0,(light?'#ffffff':s.dots)+a);g.addColorStop(.75,(light?'#ffffff':s.dots)+a);g.addColorStop(1,s.dots+'00');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill()}
   if(!light){g=x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=g;x.fillRect(0,0,W,H)}
   if(s.id==='newyear'){const q=rng(27),m=Math.min(W,H);
     for(let i=0;i<(small?14:60);i++){x.fillStyle='rgba(255,255,255,'+(.3+q()*.6)+')';x.beginPath();x.arc(q()*W,q()*H*.7,(small?.4:.6)+q()*(small?.5:1.2),0,7);x.fill()}
@@ -497,7 +501,7 @@ function drawBottle(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(
     let vol=0;const still=a===sl&&!sl;const lev=v=>still&&Number.isInteger(v)?G.lev[v]:levelFor(P2,v*G.unit);let y0=lev(0),last;
     for(const r of runs){vol+=r.v;const y1=lev(vol),c=r.h?[224,28,o.light?46:22]:cols[r.c],ch=chord(P2,y0+1e-4),cx=ch?(ch[0]+ch[1])/2*W:0,rx=ch?(ch[1]-ch[0])/2*W:0,ry=Math.min(W*.085,rx*.2);
       g=x.createLinearGradient(0,-y1*W,0,-y0*W);
-      if(wt.flat){g.addColorStop(0,hsl(c,4));g.addColorStop(1,hsl(c,-4))}else if(wt.deep){g.addColorStop(0,hsl(c,12));g.addColorStop(.5,hsl(c,0));g.addColorStop(1,hsl(c,-15))}else{g.addColorStop(0,hsl(c,9));g.addColorStop(1,hsl(c,-9))}
+      if(wt.flat){g.addColorStop(0,hsl(c,4));g.addColorStop(1,hsl(c,-4))}else if(wt.deep){g.addColorStop(0,hsl(c,10));g.addColorStop(.5,hsl(c,0));g.addColorStop(1,hsl(c,-11))}else{g.addColorStop(0,hsl(c,5));g.addColorStop(.35,hsl(c,0));g.addColorStop(1,hsl(c,-3))}
       x.fillStyle=g;x.beginPath();x.rect(-W*4,-y1*W-1,W*8,(y1-y0)*W+1);if(y0>G.lev[0]+.001&&last)x.ellipse(cx,-y0*W,rx,ry,0,0,Math.PI);x.fill();
       if(last){x.strokeStyle=hsl(c,16,.55);x.lineWidth=Math.max(1,W*.018);x.beginPath();x.ellipse(cx,-y0*W+W*.012,rx,ry,0,0.05,Math.PI-.05);x.stroke()}
       r.y0=y0;r.y1=y1;last=r;y0=y1}
@@ -513,8 +517,8 @@ function drawBottle(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(
     x.restore()}
   // front of the glass turns with the bottle
   x.rotate(a);x.save();path(G.poly,W);x.clip();
-  g=x.createLinearGradient(-W*.5,0,W*.5,0);g.addColorStop(0,'rgba(0,0,20,.42)');g.addColorStop(.14,'rgba(0,0,20,.08)');g.addColorStop(.3,'rgba(255,255,255,.10)');g.addColorStop(.6,'rgba(255,255,255,0)');g.addColorStop(.86,'rgba(0,0,20,.12)');g.addColorStop(1,'rgba(0,0,20,.44)');x.fillStyle=g;x.fillRect(-W,-G.H*W,W*2,G.H*W);
-  g=x.createLinearGradient(0,-W*.3,0,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.12)');x.fillStyle=g;x.fillRect(-W,-W*.3,W*2,W*.3);
+  g=x.createLinearGradient(-W*.5,0,W*.5,0);g.addColorStop(0,'rgba(0,0,30,.2)');g.addColorStop(.12,'rgba(0,0,30,0)');g.addColorStop(.3,'rgba(255,255,255,.1)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(.88,'rgba(0,0,30,.02)');g.addColorStop(1,'rgba(0,0,30,.22)');x.fillStyle=g;x.fillRect(-W,-G.H*W,W*2,G.H*W);
+  g=x.createLinearGradient(0,-W*.3,0,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.05)');x.fillStyle=g;x.fillRect(-W,-W*.3,W*2,W*.3);
   if(G.s.facet){x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=1;for(let i=-2;i<=2;i++){x.beginPath();for(const y of G.ys)x.lineTo(G.half(y)*i/2.6*W,-y*W);x.stroke()}x.fillStyle='rgba(255,255,255,.07)';for(let i=-2;i<2;i+=2){x.beginPath();for(const y of G.ys)x.lineTo(G.half(y)*i/2.6*W,-y*W);for(let k=G.ys.length-1;k>=0;k--)x.lineTo(G.half(G.ys[k])*(i+1)/2.6*W,-G.ys[k]*W);x.fill()}}
   x.restore();
   const band=(f0,f1,ya,yb,al)=>{x.beginPath();const S=[];for(let i=0;i<=22;i++)S.push(G.H*(ya+(yb-ya)*i/22));S.forEach((y,i)=>{const k=Math.sin(Math.PI*i/22);x.lineTo(G.half(y)*((f0+f1)/2+(f0-f1)/2*k)*W,-y*W)});S.reverse().forEach((y,i)=>{const k=Math.sin(Math.PI*i/22);x.lineTo(G.half(y)*((f0+f1)/2-(f0-f1)/2*k)*W,-y*W)});x.closePath();x.fillStyle=`rgba(255,255,255,${al})`;x.fill()};
@@ -576,11 +580,13 @@ function goBack(){const n=backSteps();closeDlg();for(let i=0;i<n;i++)undo();toas
 
 /* ---------------- layout ---------------- */
 let W=60,G=null,VW=0,VH=0;const cv=$('cv'),ctx=cv.getContext('2d'),SP=new Map();
-function rowsFor(N,w,h,G){let best=null;for(let r=1;r<=4;r++){const per=Math.ceil(N/r),b=Math.min(w/per/1.26,h/r/(G.H+1.02),96);if(!best||b>best.b+.5)best={b,r,per}}return best}
+/* always two shelves or more; bottles stay slim, with air around them. P.bsize: s | m | l */
+function rowsFor(N,w,h,G){const k={s:.84,m:1,l:1.24}[P.bsize]||1,want=Math.max(40,Math.min(70,Math.min(w,h)*.116))*k;let best=null;
+  for(let r=N<3?1:2;r<=4;r++){const per=Math.ceil(N/r);if(r>2&&per<3)break;const b=Math.min(w/per/1.32,h/r/(G.H+.95),want),wide=per>(w>h?9:w<500?5:6)?.93:1;if(!best||b*wide>best.b*best.wide+.5)best={b,r,per,wide}}return best}
 function layout(){if(!S)return;flush();const st=$('stage').getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*dp;cv.height=VH*dp;ctx.setTransform(dp,0,0,dp,0,0);SP.clear();
-  G=geo(P.shape,S.cap);const N=S.b.length,f=rowsFor(N,st.width-12,st.height,G);W=f.b;const rh=st.height/f.r,shelves=[];let i=0;const box=$('taps');box.innerHTML='';
-  for(let r=0;r<f.r;r++){const left=N-i,cnt=Math.min(Math.ceil(left/(f.r-r)),f.per);const gap=Math.min(W*1.62,(st.width-12)/Math.max(cnt,1)),y=st.top+rh*r+(rh+(G.H+.75)*W)/2-W*.1,x0=st.left+st.width/2-gap*(cnt-1)/2;
-    const sw=Math.min(st.width-8,gap*(f.per-1)+W*1.5);shelves.push({x:st.left+st.width/2-sw/2,y:y+W*.07,w:sw,h:Math.max(7,W*.15)});
+  G=geo(P.shape,S.cap);const N=S.b.length,f=rowsFor(N,st.width-12,st.height,G);W=f.b;const rh=Math.min(st.height/f.r,(G.H+1.75)*W),y0=st.top+(st.height-rh*f.r)*.42,shelves=[];let i=0;const box=$('taps');box.innerHTML='';
+  for(let r=0;r<f.r;r++){const left=N-i,cnt=Math.min(Math.ceil(left/(f.r-r)),f.per);const gap=Math.min(W*2.05,(st.width-12)/f.per),y=y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1,x0=st.left+st.width/2-gap*(cnt-1)/2;
+    const sw=Math.min(st.width-8,gap*(f.per-1)+W*2.3);shelves.push({x:st.left+st.width/2-sw/2,y:y+W*.07,w:sw,h:Math.max(7,W*.15)});
     for(let c=0;c<cnt;c++,i++){const v=V[i];v.x=x0+gap*c;v.y=y;v.gap=gap;const b=document.createElement('button');b.className='tapb';b.style.cssText=`left:${v.x-gap/2-st.left}px;top:${y-(G.H+.45)*W-st.top}px;width:${gap}px;height:${(G.H+.75)*W}px`;const n=i;b.onpointerdown=e=>{e.preventDefault();b._p=performance.now();tap(n)};b.onclick=()=>{if(!b._p||performance.now()-b._p>900)tap(n)};box.appendChild(b)}}
   paintScene($('bg'),VW,VH,S.sea?seaS(S.sea):P.scene,shelves);labels();wake()}
 function labels(){if(!S)return;const bs=$('taps').children;for(let i=0;i<bs.length;i++){const b=S.b[i];if(!b)continue;const t=b.map((c,j)=>S.h[i][j]?'hidden':CNAME[c]).reverse();bs[i].setAttribute('aria-label',`Bottle ${i+1}: ${!b.length?'empty':isDone(b,S.cap)?'finished, '+CNAME[b[0]]:t.join(', ')+' from the top'}${sel===i?', picked up':''}`);bs[i].setAttribute('aria-pressed',String(sel===i))}}
@@ -627,7 +633,7 @@ function stream(q,L){const B=V[q.b],e=q.t/q.pr,y1=surfY(B)+W*.02,x0=L[0]+q.dir*W
   const g=ctx.createLinearGradient(xm-w,0,xm+w,0);g.addColorStop(0,hsl(c,-8));g.addColorStop(.35,hsl(c,20));g.addColorStop(1,hsl(c,-4));ctx.fillStyle=g;const wob=Math.sin(clock*38)*W*.008;
   ctx.beginPath();ctx.moveTo(x0-q.dir*w*.3,y0-w*.25);ctx.quadraticCurveTo(xm+q.dir*w*.9,y0-w*.1,xm+q.dir*w*.8+wob,y0+W*.36);ctx.lineTo(xm+q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.6+wob,y0+W*.4);ctx.quadraticCurveTo(xm-q.dir*w*.5,y0+w*.8,x0-q.dir*w*.5,y0+w*.7);ctx.closePath();ctx.fill();ctx.restore()}
 function sprite(v,i,light){const w=waterById(P.water);if(w.bub||w.glit)return null;const k=v.u.map(z=>z.c+(z.h?'?':'')).join()+'|'+(v.cork===1?1:0)+'|'+(v.cork===1?i:0);let s=SP.get(k);if(s)return s;const dp=Math.min(2,devicePixelRatio||1),cw=W*1.7,ch=(G.H+1)*W;s=document.createElement('canvas');s.width=cw*dp;s.height=ch*dp;const x=s.getContext('2d');x.setTransform(dp,0,0,dp,0,0);drawBottle(x,G,{x:cw/2,y:ch-W*.3,w:W,u:v.u,cork:v.cork===1?1:0,noShadow:1,sym:P.sym,light,seed:v.seed});s.cw=cw;s.ch=ch;if(SP.size>90)SP.clear();SP.set(k,s);return s}
-function draw(){ctx.clearRect(0,0,VW,VH);const light=document.body.classList.contains('light');const act=new Map();for(const q of Q)if(q.ph>0)act.set(q.a,q);
+function draw(){ctx.clearRect(0,0,VW,VH);const light=false;const act=new Map();for(const q of Q)if(q.ph>0)act.set(q.a,q);
   const one=(v,i)=>{const hop=v.hop>0?Math.sin(Math.PI*v.hop)*W*.35:0,up=v.lift*W*.34+hop,x=v.x+Math.sin(v.sh*22)*v.sh*W*.07,y=v.y-up;
     ctx.save();ctx.translate(v.x,v.y);ctx.scale(1,.2);const g=ctx.createRadialGradient(0,0,W*.1,0,0,W*.64);g.addColorStop(0,`rgba(0,0,0,${(light?.28:.55)*(1-.5*v.lift)})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,W*.64,0,7);ctx.fill();ctx.restore();
     if(P.targets&&sel>=0&&sel!==i&&!S.over&&canGo(sel,i)){const p=.5+.2*Math.sin(clock*4);ctx.save();ctx.translate(v.x,v.y);ctx.scale(1,.26);const q=ctx.createRadialGradient(0,0,W*.2,0,0,W*.75);q.addColorStop(0,`rgba(255,215,106,${p+.25})`);q.addColorStop(1,'rgba(255,215,106,0)');ctx.fillStyle=q;ctx.beginPath();ctx.arc(0,0,W*.75,0,7);ctx.fill();ctx.restore()}
@@ -697,6 +703,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
    <div class="setrow"><span>Timer<small>Off means no clock and no rush. On adds a speed bonus.</small></span>${t('sTim',!!PR.timer)}</div>
    <div class="setrow"><span>Symbols on the water<small>A shape for every colour, for easier telling apart</small></span>${t('sSym',!!P.sym)}</div>
    <div class="setrow"><span>Show where I can pour<small>A soft glow under matching bottles</small></span>${t('sTar',!!P.targets)}</div>
+   <div class="setrow"><span>Bottle size</span><div class="seg" id="sBs">${[['s','Small'],['m','Medium'],['l','Large']].map(x=>`<button data-b="${x[0]}" class="${(P.bsize||'m')===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
    <div class="setrow"><span>Faster pouring</span>${t('sFast',!!P.fast)}</div>
    <div class="setrow"><span>Show rewards<small>XP, stars and badge pop-ups</small></span>${t('sRew',REW())}</div>
    <div class="setrow"><span>Reduce motion</span>${t('sRm',RM())}</div>
@@ -708,6 +715,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
   document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});applyPrefs();settingsDlg()});
   $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg()};
   $('sTim').onclick=()=>{setPR({timer:!PR.timer});applyPrefs();settingsDlg()};
+  document.querySelectorAll('#sBs button').forEach(b=>b.onclick=()=>{P.bsize=b.dataset.b;saveP();if(S&&!inMenu())layout();settingsDlg()});
   [['sSym','sym'],['sTar','targets'],['sFast','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();SP.clear();wake();settingsDlg()});
   $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg()};
   $('sRm').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg()};
