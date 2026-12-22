@@ -117,8 +117,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .mb{display:grid;grid-template-columns:repeat(3,1fr);width:66px;height:66px;padding:5px;border-radius:7px;background:var(--frt) 0 0/120px 120px,var(--fr);box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .mb i{background:var(--txl) 0 0/120px 120px,var(--lt)}.mb i.d{background:var(--txd) 0 0/120px 120px,var(--dk)}
 .mpc{display:flex;height:66px;align-items:center}
-.mpc i{width:42px;height:42px;border-radius:50%;margin:0 -5px;box-shadow:0 4px 0 var(--a4),0 6px 8px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.55);background:var(--pfa) 0 0/60px 60px,radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.16) 48% 50%,transparent 51%),radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 48%,var(--a3))}
-.mpc i.w{box-shadow:0 4px 0 var(--b4),0 6px 8px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.8);background:var(--pfb) 0 0/60px 60px,radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.12) 48% 50%,transparent 51%),radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 48%,var(--b3))}
+.mpc i{width:42px;height:42px;border-radius:50%;margin:0 -5px;box-shadow:0 4px 0 var(--a4),0 6px 8px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.55);background:var(--pfa) var(--pfp,0 0/60px 60px),radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.16) 48% 50%,transparent 51%),radial-gradient(circle at 36% 30%,var(--a1),var(--a2) 48%,var(--a3))}
+.mpc i.w{box-shadow:0 4px 0 var(--b4),0 6px 8px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.8);background:var(--pfb) var(--pfp,0 0/60px 60px),radial-gradient(circle,transparent 0 47%,rgba(0,0,0,.12) 48% 50%,transparent 51%),radial-gradient(circle at 36% 30%,var(--b1),var(--b2) 48%,var(--b3))}
 :root[data-mode=light]{color-scheme:light;--ink:#15254d}
 [data-mode=light] body{background:radial-gradient(90% 60% at 50% 40%,rgba(59,108,255,.08),transparent 70%),repeating-linear-gradient(45deg,rgba(21,37,77,.03) 0 2px,transparent 2px 14px),radial-gradient(130% 90% at 50% 0%,#ffffff,#eef2fb 45%,#d6def0)}
 [data-mode=light] h1{text-shadow:none}
@@ -155,8 +155,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .ib{width:34px;min-height:50px;padding:0;font-size:17px;flex:none}
 .tipbox{font-size:13.5px;line-height:1.35;opacity:.9;margin:2px 2px 0;text-align:left;min-height:3.6em}
 .tipbox b{color:var(--acc)}[data-mode=light] .tipbox b{color:#a86f00}
-.side main{display:grid;grid-template-columns:270px auto;grid-template-rows:auto 1fr auto auto auto;column-gap:20px;row-gap:10px;justify-content:center;align-content:center}
-.side header{max-width:var(--hw,980px)}.side #pT{grid-column:1;grid-row:1}.side #wrap{grid-column:2;grid-row:1/6}.side #pB{grid-column:1;grid-row:3}.side #msg{grid-column:1;grid-row:4;text-align:left}.side #daily{grid-column:1;grid-row:5;text-align:left}
+.side main{display:grid;grid-template-columns:270px auto;grid-template-rows:auto 1fr auto auto auto auto;column-gap:20px;row-gap:10px;justify-content:center;align-content:center}
+.side header{max-width:var(--hw,980px)}.side #pT{grid-column:1;grid-row:1}.side #wrap{grid-column:2;grid-row:1/7}.side #pB{grid-column:1;grid-row:3}.side #msg{grid-column:1;grid-row:4;text-align:left}.side #daily{grid-column:1;grid-row:5;text-align:left}
 .side #tools{grid-column:1;grid-row:6;justify-content:flex-start}
 #tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#tools button{min-height:34px;font-size:14px;padding:0 12px}
 #pz{position:absolute;inset:0;z-index:20;border-radius:inherit;background:rgba(6,11,26,.82);display:grid;place-content:center;gap:14px;text-align:center;color:#fff;backdrop-filter:blur(6px)}#pz[hidden]{display:none}#pz b{font-size:32px}
@@ -217,7 +217,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .rm .pc{transition:opacity .2s}.rm .pc i,.rm .pc::before{transition:none}.rm .pc.sel i,.rm .pc.fly i{transform:none}.rm .cf,.rm .spark{display:none}.rm .sq.t::after,.rm .pc.sel::after,.rm .pc.must::after,.rm #board.won{animation:none}
 .norw #me,.norw #hProf,.norw .hlv,.norw #daily,.norw #hDaily{display:none}.norw .hrow.three{grid-template-columns:1fr 1fr}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <header>
@@ -446,7 +446,7 @@ function render(){
   bar(fl?1:-1,$('pT'));bar(fl?-1:1,$('pB'));tmShow();tools();
   $('undo').disabled=busy||!hist.length||!!G.over;
   $('hint').disabled=busy||!human()||mode==='learn'||!!RP;
-  if(mode==='puzzle'){$('undo').disabled=true;$('pT').className='pl on';$('pT').innerHTML='<div class="lesson"><b>'+(G.puz.daily?'Daily puzzle':'Puzzle '+G.puz.id)+'</b><small>'+sideName(1)+' to play and win in '+G.puz.k+(G.puz.left<G.puz.k?' · '+G.puz.left+' to go':'')+'. English rules.</small></div>'}
+  if(mode==='puzzle'){$('undo').disabled=true;$('pT').className='pl on';$('pT').innerHTML='<div class="lesson"><b>'+(G.puz.sea?'🎄 Christmas puzzle':G.puz.daily?'Daily puzzle':'Puzzle '+G.puz.id)+'</b><small>'+sideName(1)+' to play and win in '+G.puz.k+(G.puz.left<G.puz.k?' · '+G.puz.left+' to go':'')+'. English rules.</small></div>'}
   if(mode==='learn'){$('undo').disabled=true;const L=LESSONS[G.lesson];$('pT').className='pl on';$('pT').innerHTML='<div class="lesson"><b>Lesson '+(G.lesson+1)+' of '+LESSONS.length+': '+L.t+'</b><small>'+L.txt+'</small></div>'}
 }
 function stats(){
@@ -611,6 +611,7 @@ const FR={
  navy:['linear-gradient(135deg,#22386e,#111d3d 55%,#0a1330)','grainL']};
 /* id kept from older saves: 'coral' = Gold & Ivory, 'gold' = Coral & Navy, 'teal' = Midnight, 'night' = Teal */
 const PIECES=[
+ {id:'xmas',n:'Snowflake & Fir',lv:1,sea:'xmas',fin:'xmas',a:['#ff8f8a','#d9222f','#a80f1f','#6c0712'],b:['#ffffff','#f4f8ff','#d3dfef','#a5b5cd'],na:'Red',nb:'Snow'},
  {id:'coral',n:'Gold & Ivory',lv:1,a:['#ffe9a8','#f5b942','#d99a1f','#9c6a05'],b:['#ffffff','#f6f1e6','#ddd5c4','#b9b09d'],na:'Gold',nb:'Ivory'},
  {id:'classic',n:'Red & Black',lv:1,a:['#ff8a8a','#d62f3a','#a3111f','#6e0912'],b:['#73737d','#2e2e36','#19191e','#050507'],na:'Red',nb:'Black'},
  {id:'wood',n:'Maple & Walnut',lv:1,fin:'wood',a:['#f8e2b8','#e2b878','#c08f4f','#8a5f2c'],b:['#9a6a48','#5e3a22','#432614','#26150a'],na:'Maple',nb:'Walnut'},
@@ -628,11 +629,13 @@ const BOARDS=[
  {id:'night',n:'Teal',lv:4,lt:'#e8dcc4',dk:'#1d5a66',hl:'#2c7480',tl:'grain',td:'grainL',fr:'walnut'},
  {id:'rose',n:'Rose',lv:6,lt:'#fbe3e0',dk:'#b5536a',hl:'#c96a80',tl:'marble',td:'marbleL',fr:'stone'},
  {id:'royal',n:'Royal gold',lv:10,lt:'#f6e7bd',dk:'#15254d',hl:'#2a3f78',tl:'grain',td:'grainL',fr:'gold'}];
+const XM=["url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cg%20stroke=%27%23fff%27%20stroke-width=%275%27%20stroke-linecap=%27round%27%20fill=%27none%27%3E%3Cg%20transform=%27rotate%280%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V20%20M50%2034%20l-9%20-9%20M50%2034%20l9%20-9%20M50%2045%20l-6%20-6%20M50%2045%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%2860%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V20%20M50%2034%20l-9%20-9%20M50%2034%20l9%20-9%20M50%2045%20l-6%20-6%20M50%2045%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28120%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V20%20M50%2034%20l-9%20-9%20M50%2034%20l9%20-9%20M50%2045%20l-6%20-6%20M50%2045%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28180%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V20%20M50%2034%20l-9%20-9%20M50%2034%20l9%20-9%20M50%2045%20l-6%20-6%20M50%2045%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28240%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V20%20M50%2034%20l-9%20-9%20M50%2034%20l9%20-9%20M50%2045%20l-6%20-6%20M50%2045%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28300%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V20%20M50%2034%20l-9%20-9%20M50%2034%20l9%20-9%20M50%2045%20l-6%20-6%20M50%2045%20l6%20-6%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E)","url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cpath%20d=%27M50%2020%20L64%2040%20H57%20L70%2058%20H61%20L74%2076%20H26%20L39%2058%20H30%20L43%2040%20H36Z%27%20fill=%27%231f8a55%27/%3E%3Crect%20x=%2745%27%20y=%2776%27%20width=%2710%27%20height=%278%27%20fill=%27%237a4a22%27/%3E%3Ccircle%20cx=%2750%27%20cy=%2720%27%20r=%275%27%20fill=%27%23f5b942%27/%3E%3Ccircle%20cx=%2746%27%20cy=%2748%27%20r=%273%27%20fill=%27%23e0283a%27/%3E%3Ccircle%20cx=%2756%27%20cy=%2766%27%20r=%273%27%20fill=%27%23f5b942%27/%3E%3Ccircle%20cx=%2742%27%20cy=%2768%27%20r=%273%27%20fill=%27%23e0283a%27/%3E%3C/svg%3E)"];
 function themeVars(pc,bd){
   const v={};pc.a.forEach((c,i)=>v['--a'+(i+1)]=c);pc.b.forEach((c,i)=>v['--b'+(i+1)]=c);
-  v['--pfa']=pc.fin==='wood'?TX.grain:pc.fin==='marble'?TX.marble:'none';
-  v['--pfb']=pc.fin==='wood'?TX.grainL:pc.fin==='marble'?TX.marbleL:'none';
-  v['--pfs']=pc.fin==='wood'?'36px 36px':pc.fin==='marble'?'48px 48px':'auto';
+  v['--pfp']=pc.fin==='xmas'?'0 0/100% 100%':'0 0/60px 60px';
+  v['--pfa']=pc.fin==='xmas'?XM[0]:pc.fin==='wood'?TX.grain:pc.fin==='marble'?TX.marble:'none';
+  v['--pfb']=pc.fin==='xmas'?XM[1]:pc.fin==='wood'?TX.grainL:pc.fin==='marble'?TX.marbleL:'none';
+  v['--pfs']=pc.fin==='xmas'?'100% 100%':pc.fin==='wood'?'36px 36px':pc.fin==='marble'?'48px 48px':'auto';
   Object.assign(v,{'--lt':bd.lt,'--dk':bd.dk,'--hl':bd.hl,'--txl':TX[bd.tl],'--txd':TX[bd.td],'--fr':FR[bd.fr][0],'--frt':TX[FR[bd.fr][1]]});
   return v;
 }
@@ -666,11 +669,12 @@ function today(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()
 function dayNum(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 function dailyNow(){return DAILY[dayNum()%DAILY.length]}
 function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return today(d)}
+const thId=()=>mode==='puzzle'&&G&&G.puz&&G.puz.sea&&$('home').hidden?'xmas':P.theme,pcOf=()=>PIECES.find(x=>x.id===thId())||PIECES[1];
 function applyTheme(){
-  let pc=PIECES.find(x=>x.id===P.theme)||PIECES[0];if(P.swap)pc=Object.assign({},pc,{a:pc.b,b:pc.a,na:pc.nb,nb:pc.na});const bd=BOARDS.find(x=>x.id===P.board)||BOARDS[0],st=document.documentElement.style,v=themeVars(pc,bd);
+  let pc=pcOf();if(P.swap)pc=Object.assign({},pc,{a:pc.b,b:pc.a,na:pc.nb,nb:pc.na});const bd=BOARDS.find(x=>x.id===P.board)||BOARDS[0],st=document.documentElement.style,v=themeVars(pc,bd);
   for(const k in v)st.setProperty(k,v[k]);
 }
-function sideName(s){const pc=PIECES.find(x=>x.id===P.theme)||PIECES[0];return (s===1)!==!!P.swap?pc.na:pc.nb}
+function sideName(s){const pc=pcOf();return (s===1)!==!!P.swap?pc.na:pc.nb}
 function hud(){
   const L=levelOf(P.xp),lo=need(L),hi=need(L+1);
   $('lvb').textContent='Lv '+L;$('xpb').style.width=Math.round((P.xp-lo)/(hi-lo)*100)+'%';
@@ -739,9 +743,9 @@ function showResult(w,R){
 function toast(html){if(!rewardsOn())return;const t=document.createElement('div');t.className='toast';t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function profile(){
   const L=levelOf(P.xp),lo=need(L),hi=need(L+1),pct=Math.round((P.xp-lo)/(hi-lo)*100);
-  const sw=(list,key)=>'<div class="themes">'+list.map(x=>{const ok=L>=x.lv,on=P[key]===x.id;
+  const sw=(list,key)=>'<div class="themes">'+list.map(x=>{const ok=x.sea?!!(window.CTSeason&&CTSeason.owns('draughts','xmas')):L>=x.lv,on=P[key]===x.id;
     const dot=x.a?'<i style="background:'+x.a[1]+'"></i><i style="background:'+x.b[1]+'"></i>':'<i style="background:'+x.dk+'"></i><i style="background:'+x.lt+'"></i>';
-    return '<button data-k="'+key+'" data-v="'+x.id+'"'+(ok?'':' disabled')+' class="'+(on?'on':'')+'">'+dot+x.n+(ok?'':' · Lv '+x.lv)+'</button>'}).join('')+'</div>';
+    return '<button data-k="'+key+'" data-v="'+x.id+'"'+(ok?'':' disabled')+' class="'+(on?'on':'')+'">'+dot+x.n+(ok?'':x.sea?' · 🎄 prize':' · Lv '+x.lv)+'</button>'}).join('')+'</div>';
   const st=k=>'★'.repeat(P.stars[k]||0)+'☆'.repeat(3-(P.stars[k]||0));
   let html='<h2>Level '+L+' · '+title(L)+'</h2><div class="xp"><b style="width:'+pct+'%"></b></div><p class="small">'+P.xp+' XP · '+(hi-P.xp)+' XP to level '+(L+1)+'</p>'+
   '<div class="rows"><div><span>Games played</span><b>'+P.games+'</b></div><div><span>Wins vs computer</span><b>'+P.wins+'</b></div><div><span>Best score</span><b>'+P.best+'</b></div>'+
@@ -818,10 +822,10 @@ function settings(){
 function style(){
   const L=levelOf(P.xp);
   const css=v=>Object.entries(v).map(([k,x])=>k+':'+x.replace(/"/g,"'")).join(';');
-  const pc0=PIECES.find(x=>x.id===P.theme)||PIECES[0],bd0=BOARDS.find(x=>x.id===P.board)||BOARDS[0];
-  const card=(x,key,v)=>{const ok=L>=x.lv,on=P[key]===x.id;
+  const pc0=PIECES.find(x=>x.id===P.theme)||PIECES[1],bd0=BOARDS.find(x=>x.id===P.board)||BOARDS[0];
+  const card=(x,key,v)=>{const ok=x.sea?!!(window.CTSeason&&CTSeason.owns('draughts','xmas')):L>=x.lv,on=P[key]===x.id;
     const prev=key==='board'?'<span class="mb">'+[0,1,2,3,4,5,6,7,8].map(i=>'<i class="'+(i%2?'d':'')+'"></i>').join('')+'</span>':'<span class="mpc"><i class="c"></i><i class="w"></i></span>';
-    return '<button class="sty'+(on?' on':'')+'" data-k="'+key+'" data-v="'+x.id+'"'+(ok?'':' disabled')+' style="'+css(v)+'">'+prev+'<b>'+x.n+'</b>'+(ok?(on?'<small>In use</small>':''):'<small>🔒 Level '+x.lv+'</small>')+'</button>'};
+    return '<button class="sty'+(on?' on':'')+'" data-k="'+key+'" data-v="'+x.id+'"'+(ok?'':' disabled')+' style="'+css(v)+'">'+prev+'<b>'+x.n+'</b>'+(ok?(on?'<small>In use</small>':''):'<small>'+(x.sea?'🎄 Christmas prize':'🔒 Level '+x.lv)+'</small>')+'</button>'};
   const html='<h2>Board &amp; pieces</h2><h3>Board</h3><div class="stys">'+BOARDS.map(b=>card(b,'board',themeVars(pc0,b))).join('')+'</div>'+
     '<h3>Pieces</h3><div class="stys">'+PIECES.map(p=>card(p,'theme',themeVars(p,bd0))).join('')+'</div><p class="small">Locked styles unlock as you level up.</p>';
   dialog(html,[{t:'Done',pri:1}]);
@@ -963,6 +967,8 @@ function statsDlg(){
 const PUZ={"1": ["................o....m..o....m..", ".......o.......Q.m.K..o..K......", ".........o...m...o...mm.........", "K....o......m.o........o..K.....", ".............o..K....Q..m.......", "..K....o..m...oo..........K.....", ".......K..o.....Qo..m...........", ".....QoQK..m....................", ".K......o...K....o....m.........", "......o.......Q...m..o..m.m.....", "...............K..o......Q....m.", "K....oo.Km......................", "......m........K.Qo....Ko.......", "..K....o......oQ.m........m.....", "..K...o...m...o......K..........", ".....K........o..m....o..m......", "........Q.......o..Km....o....K.", "......K..o....m..o.......Q......", "..............o........o..mK.m..", ".............K...Q.m.m....o....."], "2": ["....m........o.K..K...m.........", "...o......K................m....", "...Ko....m.......K..............", "................oK.K..........K.", "...K..........K...o..m....o...QK", "..........o............m..m.....", ".K...m..K.o............K........", "........m........K............Q.", "......mK......K....o............", ".............K...mK....m......Q.", ".K.......m.......K.........m.Q..", "..o.....m.....m.................", "o....Km.m...........K...........", ".....KQ....K.....mK.............", "........m.........K......K...Q..", "oK............m...m.............", "....o........K.............m....", ".............K...mo..K...m......", ".......m........K............Q..", "..K.........Qm......m....m......", ".K.........o..........m.....mK..", ".......K....o............K......", ".........m..K.....Q..K....m.....", ".....K.m.o....K.....m...........", ".K..........Q........m....K.....", ".....o....K...m............m....", "..K................o..........m.", ".....m...mo.......m.....K.......", ".............o........mm.K..m...", "Q.K.m.m.........................", "........m.....o...........KK....", ".K...........m....K...........Q.", ".o.K..........K...K...........K.", "KK............K....o............", ".K.Q..........K.................", "...K.........m....o.........K.K.", ".......m.K..o..m................", ".K..m............K..o..m........", "....o..........K.m..K...........", "..Q......m..KKm.................", ".....................m..m..m..QK", "K..........Kom..........K......."], "3": ["...............mm.........om.K..", "o..K.........m..................", ".........o...................K.m", ".......Q........KK..............", ".oK...........mK................", ".......om..................K....", "....K....o.........K...m.......m", ".............K......Q...m..m....", "oK..oK.....................m.K..", ".......Q...........m......m..K.K", "......K...m.............o.....K.", "...K...om......o....K....o...K..", "..........o.m......m..Km......Q.", "...K..o.K.......................", ".o.K...K..............m...m.....", ".o........m....K...............m", ".K..oK......KQm.................", "...K.............K.K.......o..m.", ".K.....QKm...............m......", ".o....................m..m...K..", "Ko.....................m..m.....", ".......o................K..K....", "......m..o..K...K.Ko............", "....Ko....m.............K.m.....", "...K......K.K.......Qm..........", ".....m...m...Q........K.......Q.", "......K..o...m...........m......", ".o.K..................m........."]};
 const PZL=[1,2,3].flatMap(k=>PUZ[k].map((s,i)=>({id:k+'-'+(i+1),k,s})));
 function pzBoard(s){const b=new Array(64).fill(0);let j=0;for(let q=0;q<64;q++)if(((q>>3)+(q&7))&1){b[q]={m:1,K:2,o:-1,Q:-2,'.':0}[s[j++]]}return b}
+// new positions for the seasonal challenges [board, win in]; each has one winning first move
+const SEAP=[[".........................Koo...Q",1],[".....oK.o.......mm.........o...m",2],["...K..K...m..o.Q.....o.m........",2],["K....m...K.......K.........o...Q",2],["......m......o....o.m...m.m.....",3],["....o.K....oo..m.....m.m....m...",3],["....o.....m.o...m....m.....o...m",3]].map((x,i)=>({id:'x'+i,k:x[1],s:x[0]}));
 function pzWins(b,k){const ms=gen(b,1);for(const m of ms)if(pzWinMove(b,m,k))return true;return false}
 function pzWinMove(b,m,k){const a=apply(b,m),rs=gen(a,-1);if(!rs.length)return true;if(k<=1)return false;for(const r of rs)if(!pzWins(apply(a,r),k-1))return false;return true}
 function pzBest(b,k){return gen(b,1).find(m=>pzWinMove(b,m,k))}
@@ -975,10 +981,10 @@ function puzzles(){
   dialog(html,[{t:'Close',pri:1}]);
   $('pan').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;puzzle(b.dataset.p,!!b.dataset.d)});
 }
-function puzzle(id,daily){
-  const x=PZL.find(q=>q.id===id);if(!x)return;stopTimer();if(RP)endReplay();setRules('en');
-  const b=pzBoard(x.s);mode='puzzle';G={b,ids:b.map((p,k)=>p?k+1:0),turn:1,quiet:0,last:null,over:null,moves:0,st:{undos:0,kings:0,jump:0},rules:'en',puz:{id,k:x.k,left:x.k,daily}};
-  hist=[];sel=null;for(const k in els){els[k].remove();delete els[k]}buildSquares(8);$('home').hidden=true;render();
+function puzzle(id,daily,sea){
+  const x=(sea?SEAP:PZL).find(q=>q.id===id);if(!x)return;stopTimer();if(RP)endReplay();setRules('en');
+  const b=pzBoard(x.s);mode='puzzle';G={b,ids:b.map((p,k)=>p?k+1:0),turn:1,quiet:0,last:null,over:null,moves:0,st:{undos:0,kings:0,jump:0},rules:'en',puz:{id,k:x.k,left:x.k,daily,sea}};
+  hist=[];sel=null;for(const k in els){els[k].remove();delete els[k]}buildSquares(8);$('home').hidden=true;applyTheme();render();
 }
 function pzAfterMove(m,b0){
   const z=G.puz,a=G.b;
@@ -988,22 +994,28 @@ function pzAfterMove(m,b0){
     for(const r of rs){const ar=apply(a,r);let kk=1;while(kk<z.left-1&&!pzWins(ar,kk))kk++;if(kk>bk){bk=kk;best=r}}
     z.left--;G.turn=-1;render();setTimeout(()=>play(best,0),500);return;
   }
-  sfx('lose');dialog('<h2>Not the winning move</h2><p>That lets the other side escape. Look for a move that forces the win in '+z.k+'.</p>',[{t:'Puzzles',f:puzzles},{t:'Show me',f:()=>{puzzle(z.id,z.daily);setTimeout(()=>$('hint').click(),300)}},{t:'Try again',pri:1,f:()=>puzzle(z.id,z.daily)}]);
+  sfx('lose');dialog('<h2>Not the winning move</h2><p>That lets the other side escape. Look for a move that forces the win in '+z.k+'.</p>',[{t:'Puzzles',f:puzzles},{t:'Show me',f:()=>{puzzle(z.id,z.daily,z.sea);setTimeout(()=>$('hint').click(),300)}},{t:'Try again',pri:1,f:()=>puzzle(z.id,z.daily,z.sea)}]);
 }
 function pzSolved(){
   const z=G.puz;P.pz=P.pz||{solved:{},daily:''};sfx('win');confetti();let gain=0,extra='';
-  if(!z.help&&!P.pz.solved[z.id]){P.pz.solved[z.id]=1;gain+=z.k*40}
+  if(z.sea){gain=z.k*30;if(window.CTSeason)CTSeason.win(z.sea,1800)}
+  else if(!z.help&&!P.pz.solved[z.id]){P.pz.solved[z.id]=1;gain+=z.k*40}
   if(z.daily&&!z.help&&P.pz.daily!==today()){P.pz.daily=today();gain+=100}
   const nS=Object.keys(P.pz.solved).length,got=[];const gt=a=>{if(!P.ach[a]){P.ach[a]=today();got.push(ACH.find(x=>x[0]===a)[1])}};
   if(nS>=1)gt('puz1');if(nS>=10)gt('puz10');if(z.daily&&P.pz.daily===today())gt('puzd');
   P.xp+=gain;psave();hud();
   if(rewardsOn()){if(gain)extra+='<div class="lvup">+'+gain+' XP</div>';if(got.length)extra+='<p><b>New badge'+(got.length>1?'s':'')+':</b> '+got.join(', ')+'</p>'}
-  if(z.help)extra+='<p class="small">Solved with a hint, so no XP this time.</p>';
-  const idx=PZL.findIndex(q=>q.id===z.id),nx=PZL[idx+1];
-  dialog('<h2>Puzzle solved!</h2><p>'+(z.daily?'Daily puzzle':'Puzzle '+z.id)+' · win in '+z.k+'.</p>'+extra,[{t:'Puzzles',f:puzzles},...(nx&&!z.daily?[{t:'Next',pri:1,f:()=>puzzle(nx.id)}]:[{t:'Menu',pri:1,f:()=>home(true)}])]);
+  if(z.help&&!z.sea)extra+='<p class="small">Solved with a hint, so no XP this time.</p>';
+  const idx=PZL.findIndex(q=>q.id===z.id),nx=z.sea?null:PZL[idx+1];
+  dialog('<h2>Puzzle solved!</h2><p>'+(z.sea?'Christmas puzzle':z.daily?'Daily puzzle':'Puzzle '+z.id)+' · win in '+z.k+'.</p>'+extra,[{t:'Puzzles',f:puzzles},...(nx&&!z.daily?[{t:'Next',pri:1,f:()=>puzzle(nx.id)}]:[{t:'Menu',pri:1,f:()=>home(true)}])]);
 }
 $('tMoves').onclick=movesDlg;$('tStats').onclick=statsDlg;$('tPuz').onclick=puzzles;$('tPause').onclick=()=>pauseGame(!(TM&&TM.paused));$('pzR').onclick=()=>pauseGame(false);
 $('hPuz').onclick=puzzles;$('hStats').onclick=statsDlg;
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'draughts',home:'#home',after:'.hero',packs:{xmas:{
+  puzzles:['One jump to glory','Snowball fight','Reindeer relay'].map((n,i)=>({n,d:'You play the bottom side. Win in '+SEAP[i].k,go(k){$('dlg').hidden=true;puzzle(SEAP[i].id,false,k)}})),
+  prize:{n:'Snowflake & Fir pieces',k:'piece set',pv(el){const p=PIECES.find(x=>x.id==='xmas'),d=document.createElement('div');d.style.cssText='display:flex;gap:6%;width:100%;align-items:center';[p.a,p.b].forEach((c,i)=>{const e=document.createElement('i');e.style.cssText='flex:1;aspect-ratio:1;border-radius:50%;background:'+XM[i]+' 0 0/100% 100%,radial-gradient(circle at 36% 30%,'+c[0]+','+c[1]+' 48%,'+c[2]+');box-shadow:0 5px 0 '+c[3]+',0 8px 10px rgba(0,0,0,.4),inset 0 2px 2px rgba(255,255,255,.6)';d.appendChild(e)});el.appendChild(d)},
+    use(){P.theme='xmas';psave();applyTheme();render()}}}}});
 window.CTGame={menu:()=>{$('dlg').hidden=true;if(TM&&!TM.paused)pauseGame(true);home(true)},inMenu:()=>!$('home').hidden};
 
 function home(show){
@@ -1012,6 +1024,7 @@ function home(show){
   if(show)stopTimer();
   if(show&&(mode==='learn'||mode==='puzzle')){const v=variant;if(!load()){mode='cpu';newGame()}variant=v;render();if(!G.over&&G.turn===cpuSide()){busy=true;setTimeout(cpu,380)}}
   if(!show){H.classList.add('out');setTimeout(()=>{H.hidden=true;H.classList.remove('out')},300);return}
+  setTimeout(applyTheme,0);
   $('hCont').hidden=!inPlay();
   const L=levelOf(P.xp);$('hLv').textContent='Level '+L+' · '+title(L);$('hXp').style.width=Math.round((P.xp-need(L))/(need(L+1)-need(L))*100)+'%';
   $('hDaily').innerHTML=P.daily.last===today()?'Daily challenge done ✓ · streak '+P.daily.streak:'Today’s challenge: <b>'+dailyNow().t+'</b>';
@@ -1020,7 +1033,7 @@ function home(show){
   const showS=v=>{v=+v;const t=tierOf(v);$('hStrL').innerHTML='<b>'+v+'</b> '+LEVELS[t].n+(v===10&&!P.expert?' 🔒':'');$('hLvTip').textContent=LT[t]};
   showS(str);sr.oninput=()=>{let v=+sr.value;if(v>maxS){v=maxS;sr.value=v}str=v;lvl=tierOf(v);showS(v)};sr.onchange=()=>{sfx('move');save()};
   $('hSeg').innerHTML=LEVELS.map((x,i)=>'<span class="'+(i===lvl?'on':'')+'" title="'+LT[i]+'">'+x.n+(i===3&&!P.expert?' 🔒':'')+'<small>'+('★'.repeat(P.stars['l'+i]||0)||'&nbsp;')+'</small></span>').join('');
-  const pc0=PIECES.find(x=>x.id===P.theme)||PIECES[0];
+  const pc0=PIECES.find(x=>x.id===P.theme)||PIECES[1];
   $('hCol').innerHTML=[[0,pc0.na],[1,pc0.nb]].map(([v,n])=>'<button data-v="'+v+'" class="'+((P.swap?1:0)===v?'on':'')+'">'+n+'</button>').join('');
   $('hCol').querySelectorAll('button').forEach(b=>b.onclick=()=>{P.swap=+b.dataset.v;psave();applyTheme();render();sfx('move');home(true)});
   $('hFirst').innerHTML=[['you','You'],['cpu','Computer']].map(([v,n])=>'<button data-v="'+v+'" class="'+((P.first||'you')===v?'on':'')+'">'+n+'</button>').join('');

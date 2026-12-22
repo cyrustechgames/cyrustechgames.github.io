@@ -197,8 +197,9 @@ body.light .statusl .clk{background:#dfe6f5}
 .tnote{text-align:center;font-size:13px;color:var(--gold2);font-weight:700}
 body.light .tnote{color:#8a5a00}
 #home .htop .brand{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:22}
+.hero{grid-template-rows:minmax(0,1fr)}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <header id="ghead">
@@ -445,6 +446,7 @@ const BOARDS=[
  {id:'ocean',name:'Ocean glass',kind:'marble',base:['#1d7690','#08303f'],star:['#155e74','#062633'],rim:'#bfeaf5',line:'rgba(190,234,245,.3)',vein:'#7fd0e6',lv:12},
  {id:'gold',name:'Gold leaf',kind:'marble',base:['#f1d27e','#b9852a'],star:['#e2bd62','#a67520'],rim:'#1b2a52',line:'rgba(60,35,0,.3)',vein:'#fff3c4',why:'7-day daily streak',badge:'daily7'}];
 const SETS=[
+ {id:'xmas',name:'Baubles',kind:'bauble',sea:'xmas',why:'Christmas prize',c:['#d9222f','#4aa3f0','#f7c531','#1f9d57','#9a4be0','#eef2fa'],n:['Holly','Ice','Gold','Fir','Sugarplum','Snow']},
  {id:'classic',name:'Classic glass',kind:'glass',c:['#e53935','#1e88ff','#ffc91f','#22b35a','#9c5cff','#f4f1ea'],n:['Red','Blue','Yellow','Green','Purple','White']},
  {id:'gems',name:'Gemstones',kind:'gem',c:['#d81b60','#1565ff','#ffab00','#00a86b','#7c3aed','#18c3d6'],n:['Ruby','Sapphire','Amber','Emerald','Amethyst','Topaz']},
  {id:'pastel',name:'Pastel',kind:'solid',c:['#ff8a9a','#7ab8ff','#ffe066','#7fdc9b','#c3a2ff','#ffb27a'],n:['Pink','Sky','Lemon','Mint','Lilac','Peach']},
@@ -456,8 +458,8 @@ const SETS=[
  {id:'aurora',name:'Aurora',kind:'glass',c:['#ff4f81','#3d7bff','#ffd23d','#1fd39b','#a55bff','#e9f6ff'],n:['Rose','Ice','Gold','Jade','Iris','Frost'],lv:15}];
 const SYMS=['circle','tri','square','diamond','star','cross'];
 const boardOf=()=>BOARDS.find(b=>b.id===P.board)||BOARDS[0];
-const setOf=()=>SETS.find(b=>b.id===P.set)||SETS[0];
-function unlocked(o){if(o.badge)return !!P.badges[o.badge];return !o.lv||lvInfo(P.xp).l>=o.lv}
+const setOf=()=>{const k=S&&S.sea&&!isHome()?'xmas':P.set;return SETS.find(b=>b.id===k)||SETS[1]};
+function unlocked(o){if(o.sea)return !!(window.CTSeason&&CTSeason.owns('ccheckers','xmas'));if(o.badge)return !!P.badges[o.badge];return !o.lv||lvInfo(P.xp).l>=o.lv}
 
 /* ---------------- bots ---------------- */
 const BOTS=[
@@ -497,6 +499,12 @@ function makeMarble(set,ci,r,sym){const col=set.c[ci],key=set.id+ci+'|'+Math.rou
     if(set.kind==='gem'){g.globalAlpha=.14;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2);g.lineTo(x+Math.cos(a+Math.PI/4)*r*1.2,y+Math.sin(a+Math.PI/4)*r*1.2);g.closePath();g.fillStyle=i%2?'#fff':'#000';g.fill()}}
     /* refraction glow at the bottom */
     g.globalAlpha=.55;const rg=g.createRadialGradient(x+r*.25,y+r*.55,0,x+r*.25,y+r*.55,r*.7);rg.addColorStop(0,lit(col,.7));rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r);
+  } else if(set.kind==='bauble'){
+    g.globalAlpha=.85;g.strokeStyle=lum(col)>.8?'#d8394a':'#fff';g.fillStyle=g.strokeStyle;g.lineWidth=r*.15;g.lineJoin='round';const o=ci%3;
+    if(o===0){g.beginPath();for(let k=0;k<=8;k++)g.lineTo(x-r+k*r/4,y+(k%2?r*.32:0));g.stroke()}
+    else if(o===1){for(let k=-2;k<=2;k++){g.beginPath();g.arc(x+k*r*.4,y+r*.2-Math.abs(k)*r*.05,r*.1,0,7);g.fill()}}
+    else{[-.12,.32].forEach(d=>{g.beginPath();g.moveTo(x-r,y+d*r);g.quadraticCurveTo(x,y+(d+.3)*r,x+r,y+d*r);g.stroke()})}
+    g.globalAlpha=1;g.fillStyle='#f5b942';g.beginPath();g.ellipse(x,y-r*.86,r*.34,r*.2,0,0,7);g.fill();g.strokeStyle='rgba(110,65,0,.7)';g.lineWidth=r*.05;g.stroke();
   } else if(set.kind==='swirl'){
     g.globalAlpha=.7;g.strokeStyle='#ffffff';g.lineWidth=r*.16;
     for(let k=0;k<3;k++){g.beginPath();for(let t=0;t<=1.001;t+=.05){const a=k*2.094+t*3.2,rr=t*r*1.05;const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr*.92;t?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
@@ -632,7 +640,7 @@ function seatName(s){if(S.mode!=='game')return 'You';const sc=seatCols(S.np)[s];
 function botLevel(){return S.bot}
 function newGame(o){TOK++;const n=o.n||4;let st;
   if(o.mode==='game'){st=E.startState(n,o.np,{sup:!!o.sup})}else{st=E.startState(n,1,{sup:!!o.sup,blockers:o.blockers||[]})}
-  S={mode:o.mode,opp:o.opp||'cpu',np:o.mode==='game'?o.np:1,n,sup:!!o.sup,bot:o.bot||0,kinds:o.mode==='game'?st.seats.map((c,s)=>o.opp==='pass'||s===0?'h':'c'):['h'],st,fin:[],hist:[],undos:0,hints:0,t:0,timer:!!o.timer,hintsOn:o.hintsOn!==false,last:null,over:false,date:o.date||'',par:o.par||0,chain:0,blockers:o.blockers||[]};
+  S={mode:o.mode,opp:o.opp||'cpu',np:o.mode==='game'?o.np:1,n,sup:!!o.sup,bot:o.bot||0,kinds:o.mode==='game'?st.seats.map((c,s)=>o.opp==='pass'||s===0?'h':'c'):['h'],st,fin:[],hist:[],undos:0,hints:0,t:0,timer:!!o.timer,hintsOn:o.hintsOn!==false,last:null,over:false,date:o.date||'',par:o.par||0,chain:0,blockers:o.blockers||[],sea:o.sea||null,seaI:o.i};
   sel=-1;dests=null;hintMv=null;busy=false;beginPlay();saveGame();runTurn()}
 function beginPlay(){$('home').classList.remove('on');closeDlg();$('paused').classList.remove('on');S.paused=false;requestAnimationFrame(()=>{layout();chipsUI();toolsUI()});lastTick=performance.now()}
 function saveGame(){if(!S)return;try{if(S.over){localStorage.removeItem(SKEY);return}const o=Object.assign({},S,{st:Object.assign({},S.st,{b:Array.from(S.st.b)})});localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
@@ -696,7 +704,7 @@ function chipsUI(){if(!S)return;const sc=seatCols(S.np),G=E.geo(S.n);let h='';
     h+=`<div class="chip ${s===S.st.turn&&!S.over?'turn':''} ${fi>=0?'done':''}"><canvas data-s="${s}" width="60" height="60"></canvas><div><div class="nm">${esc(nm)}${S.kinds[s]==='c'&&S.np===2?' <small style="color:var(--mut);font-weight:600">'+BOTS[S.bot].lvl+'</small>':''}</div><div class="sub">${sub}</div></div></div>`});
   $('chips').innerHTML=h;$('chips').querySelectorAll('canvas').forEach(c=>{const s=+c.dataset.s,g=c.getContext('2d');const spr=makeMarble(setOf(),sc[s].idx,26,P.symbols);g.drawImage(spr,30-spr.width/2,30-spr.height/2)});
   const s=S.st.turn;let t='';
-  if(S.over)t='Game over';else if(S.mode==='daily')t=`Daily challenge · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.mode==='solo')t=`Solo race · <b>${S.st.mv[0]}</b> moves`+(P.solo[S.n]?' · best '+P.solo[S.n]:'');
+  if(S.over)t='Game over';else if(S.mode==='daily')t=`Daily challenge · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.sea)t=`🎄 Christmas race · <b>${S.st.mv[0]}</b> moves · par ${S.par}`;else if(S.mode==='solo')t=`Solo race · <b>${S.st.mv[0]}</b> moves`+(P.solo[S.n]?' · best '+P.solo[S.n]:'');
   else t=S.kinds[s]==='h'?(S.opp==='pass'?`<b>${sc[s].name}</b> to move · hop to the opposite point`:'<b>Your turn</b> · move to the glowing point'):`<b>${esc(seatName(s))}</b> is thinking…`;
   $('stx').innerHTML=t;$('clk').classList.toggle('on',!!S.timer);if(S.timer)$('clk').textContent='⏱ '+fmtT(S.t)}
 function toolsUI(){if(!S)return;$('bUndo').disabled=!S.hist.length||S.over||busy;$('bHint').disabled=!canInput();$('bPause').style.display=S.timer&&!S.over?'':'none';
@@ -748,6 +756,7 @@ function endGame(){S.over=true;TOK++;busy=false;sel=-1;dests=null;hintMv=null;tr
       if(P.lastDaily!==today()){P.streak=P.lastDaily===yesterday()?P.streak+1:1;P.lastDaily=today();P.bestStreak=Math.max(P.bestStreak,P.streak);rows.push(['Daily streak 🔥'+P.streak,300+50*Math.min(P.streak,10)]);score+=300+50*Math.min(P.streak,10)}
       giveBadge('daily1');if(P.streak>=7)giveBadge('daily7');if(P.streak>=30)giveBadge('daily30')}
     if(!clean){rows.push(['Undo or hint used ×0.8',-Math.round(score*.2)]);score=Math.round(score*.8)}
+    if(S.sea&&window.CTSeason)CTSeason.win(S.sea,3400);
     xp=Math.round(score/4);SFX.win();confetti(120)}
   if(P.played>=10)giveBadge('g10');
   P.hist.push({d:today(),m:S.mode,o:S.opp,np:S.np,b:S.bot,n:S.n,w:title.includes('win')||S.mode!=='game'?1:0,mv,s:stars,sc:score});if(P.hist.length>200)P.hist.shift();
@@ -760,7 +769,7 @@ function resultDlg(r){const li=lvInfo(P.xp);
   <div class="dact c"><button id="rHome">Menu</button><button id="rView">See board</button><button class="acc" id="rAgain">${S.mode==='daily'?'Try again':'Play again'}</button></div></div>`,true);
   if($('rsc'))countUp($('rsc'),r.score);animStars();setTimeout(()=>{const e=$('rxp');if(e)e.style.width=(li.into/li.need*100)+'%'},100);
   $('rHome').onclick=showHome;$('rView').onclick=closeDlg;$('rAgain').onclick=again}
-function again(){const o=S;closeDlg();if(o.mode==='game')newGame({mode:'game',opp:o.opp,np:o.np,n:o.n,sup:o.sup,bot:o.bot,timer:o.timer,hintsOn:o.hintsOn});else if(o.mode==='daily')playDaily();else playSolo()}
+function again(){const o=S;closeDlg();if(o.mode==='game')newGame({mode:'game',opp:o.opp,np:o.np,n:o.n,sup:o.sup,bot:o.bot,timer:o.timer,hintsOn:o.hintsOn});else if(o.mode==='daily')playDaily();else if(o.sea)seaRace(o.sea,o.seaI);else playSolo()}
 
 /* ---------------- daily + solo ---------------- */
 function soloPar(n,blockers,seed){const st=E.startState(n,1,{blockers});const r=E.mkRng(seed);let k=0;while(k<160){const m=E.think(st,0,3,r);if(!m)return 999;E.applyMove(st,m[0],m[1]);st.mv[0]++;k++;if(E.isDone(st,0))return k}return 999}
@@ -771,6 +780,9 @@ function dailyBoard(d){let seed=hashStr('cyrustech-cc-daily-'+d);const G=E.geo(4
   return{blockers:[],par:40}}
 function playDaily(){const d=today();P.dpar=P.dpar||{};let db=P.dpar[d];if(!db){db=dailyBoard(d);P.dpar={[d]:db};saveP()}
   newGame({mode:'daily',n:4,blockers:db.blockers,par:db.par,date:d,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
+const SEAR=[{n:3,b:[],p:23},{n:4,b:[79,15,56,31,47],p:41},{n:4,b:[77,17,16,105,56,39,104,71],p:43}]
+;
+function seaRace(k,i){const r=SEAR[i];newGame({mode:'sea',n:r.n,blockers:r.b,par:r.p,sea:k,i,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
 function playSolo(){const n=P.opts.n;P.spar=P.spar||{};let par=P.spar[n];if(!par){par=soloPar(n,[],77);P.spar[n]=par;saveP()}
   newGame({mode:'solo',n,par,sup:false,timer:P.opts.timer==1,hintsOn:P.opts.hints!=0})}
 
@@ -910,6 +922,11 @@ function heroFrame(now){const c=$('heroCv');if(!isHome()||!c.clientWidth){heroOn
   if(RM()){heroOn=false;return}requestAnimationFrame(heroFrame)}
 
 /* ---------------- hub + init ---------------- */
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'ccheckers',home:'#home',after:'.tag',packs:{xmas:{
+  puzzles:['First sleigh run','Through the snowdrifts','Frozen forest'].map((n,i)=>({n,d:'Bring your '+[6,10,10][i]+' baubles home across the star. '+(i?SEAR[i].b.length+' rocks in the way':'Small board'),go(k){seaRace(k,i)}})),
+  prize:{n:'Bauble marbles',k:'marble set',pv(el){const s=SETS.find(x=>x.id==='xmas'),d=document.createElement('div');d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8%;width:100%';[0,3,2,1].forEach(i=>{const m=makeMarble(s,i,40,false),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);c.style.width='100%';d.appendChild(c)});el.appendChild(d)},
+    use(){P.set='xmas';saveP();restyle();homeUI()}}}}});
 window.CTGame={menu(){showHome()},inMenu(){return isHome()}};
 window.__cc={get S(){return S},XY:i=>XY(i),E,newGame,endGame,doMove,P,playDaily,playSolo,showHome};
 applyPrefs();xpUI();$('home').classList.add('on');homeUI();heroGo();

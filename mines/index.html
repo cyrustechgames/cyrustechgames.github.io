@@ -307,8 +307,11 @@ body[data-th=neon] #grid .c.o[class*=" n"]{text-shadow:0 0 7px currentColor}
 .mode.cus .st{letter-spacing:0;font-weight:700;font-size:15px}
 .c.armed{box-shadow:0 0 0 3px #ffe08a,0 0 14px 3px rgba(245,185,66,.7)!important;transform:scale(1.06);z-index:2}
 .c.o.armed{transform:none}
+body[data-th=xmas],.sty-xmas{--tA:#e2434c;--tB:#8d1022;--op:#f3faf5}
+body[data-th=xmas] #grid .c:not(.o),.sty-xmas .c:not(.o){background:linear-gradient(180deg,rgba(255,255,255,.96) 0 14%,rgba(255,255,255,.75) 20%,transparent 30%),radial-gradient(circle at 28% 70%,rgba(255,255,255,.4) 0 5%,transparent 7%),radial-gradient(circle at 72% 55%,rgba(255,255,255,.4) 0 5%,transparent 7%),linear-gradient(180deg,var(--tA),var(--tB))}
+body[data-th=xmas] #grid .c.o,.sty-xmas .c.o{background-color:#f3faf5}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -347,7 +350,7 @@ body[data-th=neon] #grid .c.o[class*=" n"]{text-shadow:0 0 7px currentColor}
 {
 const $=id=>document.getElementById(id);
 const LV=[{n:'Easy',w:9,h:9,m:10,base:100,par:45,k:2},{n:'Medium',w:16,h:16,m:40,base:400,par:180,k:3},{n:'Hard',w:30,h:16,m:99,base:1200,par:480,k:5}];
-const THEMES=[{id:'lagoon',n:'Navy',at:1,c:'#4466b8'},{id:'wood',n:'Wood',at:1,c:'linear-gradient(180deg,#c8915a,#8d5a2e)'},{id:'stone',n:'Stone',at:1,c:'linear-gradient(180deg,#a7afb8,#6c757f)'},{id:'candy',n:'Candy',at:1,c:'linear-gradient(180deg,#ff9ccf,#e2559d)'},{id:'neon',n:'Neon',at:1,c:'#141a3a'},{id:'coral',n:'Coral',at:3,c:'#ff9a7d'},{id:'midnight',n:'Lagoon',at:5,c:'#4a9aa8'},{id:'mint',n:'Mint',at:8,c:'#72c7a5'},{id:'gold',n:'Gold',at:12,c:'#f4c862'}];
+const THEMES=[{id:'lagoon',n:'Navy',at:1,c:'#4466b8'},{id:'wood',n:'Wood',at:1,c:'linear-gradient(180deg,#c8915a,#8d5a2e)'},{id:'stone',n:'Stone',at:1,c:'linear-gradient(180deg,#a7afb8,#6c757f)'},{id:'candy',n:'Candy',at:1,c:'linear-gradient(180deg,#ff9ccf,#e2559d)'},{id:'neon',n:'Neon',at:1,c:'#141a3a'},{id:'xmas',n:'Christmas',at:1,sea:'xmas',c:'linear-gradient(180deg,#fff 18%,#e2434c 22%,#8d1022)'},{id:'coral',n:'Coral',at:3,c:'#ff9a7d'},{id:'midnight',n:'Lagoon',at:5,c:'#4a9aa8'},{id:'mint',n:'Mint',at:8,c:'#72c7a5'},{id:'gold',n:'Gold',at:12,c:'#f4c862'}];
 const BADGES=[
  {id:'first',n:'First clear',d:'Win any board'},
  {id:'med',n:'Getting serious',d:'Win a Medium board'},
@@ -429,10 +432,14 @@ function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1
 function hash(s){let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h}
 function idx(x,y){return y*W+x}
 function nb(i){const x=i%W,y=(i/W)|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H)r.push(idx(a,b))}return r}
+const XB=[{n:'Snowy garden',w:9,h:9,m:12},{n:'Frozen pond',w:12,h:12,m:24},{n:'North Pole',w:14,h:14,m:36}];let sea='';
+const seaOwn=()=>!!(window.CTSeason&&CTSeason.owns('mines','xmas'));
+function SEA(){const b=XB[+sea.split(':')[1]];return{...b,base:b.m*14,par:Math.round(b.w*b.h*.7),k:3}}
 function CUS(){const c=D.custom||{w:12,h:12,m:24},den=c.m/(c.w*c.h);return{n:'Custom',w:c.w,h:c.h,m:c.m,base:Math.round(c.m*10*(1+den*3)),par:Math.round(c.w*c.h*.7),k:3}}
-function cur(){return daily?LV[1]:custom?CUS():LV[D.lv]}
+function cur(){return daily?LV[1]:custom?(sea?SEA():CUS()):LV[D.lv]}
 
 function newGame(isDaily=false,isCustom=false){
+  if(isDaily||!isCustom)sea='';
   armed=-1;
   paused=false;Z=1;undoUsed=false;snap=null;
   daily=isDaily;custom=!isDaily&&isCustom;
@@ -442,9 +449,9 @@ function newGame(isDaily=false,isCustom=false){
   W=wide?L.w:L.h;H=wide?L.h:L.w;
   cells=Array.from({length:W*H},()=>({m:false,n:0,o:false,f:false}));
   state='ready';flags=0;opened=0;flagsUsed=0;maxCascade=0;clearInterval(timer);t0=0;
-  rng=daily?mulberry(hash('ct-mines-'+today())):Math.random;
+  rng=daily?mulberry(hash('ct-mines-'+today())):sea?mulberry(hash('ct-mines-'+sea)):Math.random;document.body.dataset.th=sea?'xmas':D.th;
   timed=D.timer!==false;hints=3;hintsUsed=0;$('hn').textContent=hints;$('hintbtn').disabled=false;
-  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`Custom board · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it'));
+  $('hint').textContent=daily?'Daily board · same mines for everyone today · Medium size':custom?`${sea?'🎄 '+L.n:'Custom board'} · ${L.w}×${L.h} · ${L.m} mines`:(flagMode?'Flag mode: tap to flag · long-press to dig':(D.dbl?'Double tap to dig · long-press to flag · double tap a number to clear around it':'Tap to dig · long-press to flag · tap a number to clear around it'));
   build();stats();pauseUI();dailyDot();
 }
 function plant(safe){
@@ -586,7 +593,7 @@ function header(){
   $('tchip').hidden=D.timer===false;
   const L=lvlOf(PROF.xp);$('lvn').textContent=L.l;$('lvx').style.width=(100*L.cur/L.need)+'%';
   $('snd').innerHTML=D.snd?SON:SOFF;$('snd').setAttribute('aria-pressed',D.snd);$('snd').classList.toggle('off',!D.snd);$('snd').title=D.snd?'Mute sounds':'Sounds off. Tap to turn on';$('snd').setAttribute('aria-label',D.snd?'Mute sounds':'Turn sounds on');
-  document.body.dataset.th=D.th;dailyDot();
+  document.body.dataset.th=sea&&state!=='over'?'xmas':D.th;dailyDot();
 }
 function dailyDot(){}
 function open(i){
@@ -693,6 +700,7 @@ function win(){
   if(daily)score=Math.round(score*1.5);
   score=Math.round(score);
   D.played++;D.won++;D.run++;D.bestRun=Math.max(D.bestRun,D.run);rec(true,s,score);
+  if(sea&&window.CTSeason)CTSeason.win(sea);
   const recT=timed&&!daily&&!custom&&(D.best[L.n]==null||s<D.best[L.n]);if(recT)D.best[L.n]=s;
   const recS=!D.hi[k]||score>D.hi[k];if(recS)D.hi[k]=score;
   if(!daily&&!custom)D.stars[L.n]=Math.max(D.stars[L.n]||0,stars);
@@ -818,7 +826,7 @@ function profile(){
 function styles(){
   const L=lvlOf(PROF.xp);
   const mini=`<div class="mini"><div class="c"></div><div class="c o n1">1</div><div class="c o alt n2">2</div><div class="c"></div><div class="c">${FLAG}</div><div class="c o n1">1</div><div class="c"></div><div class="c"></div><div class="c o alt"></div></div>`;
-  show(`<h2>Tile styles</h2><p class="small">The first five are free. More unlock as you level up.</p><div class="sty">${THEMES.map(t=>`<button class="sty-${t.id}${D.th===t.id?' sel':''}" data-th="${t.id}" ${L.l<t.at?'disabled':''}>${mini}<span>${L.l<t.at?t.n+' · Level '+t.at:t.n}</span></button>`).join('')}</div><div class="bar"><button class="pri" id="cl">Done</button></div>`);
+  show(`<h2>Tile styles</h2><p class="small">The first five are free. More unlock as you level up.</p><div class="sty">${THEMES.map(t=>{const lk=t.sea?!seaOwn():L.l<t.at;return`<button class="sty-${t.id}${D.th===t.id?' sel':''}" data-th="${t.id}" ${lk?'disabled':''}>${mini}<span>${lk?t.n+' · '+(t.sea?'Christmas prize':'Level '+t.at):t.n}</span></button>`}).join('')}</div><div class="bar"><button class="pri" id="cl">Done</button></div>`);
   $('pan').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{D.th=b.dataset.th;save();header();const y=$('pan').scrollTop;styles();$('pan').scrollTop=y});
 }
 function customDlg(){
@@ -835,7 +843,7 @@ function customDlg(){
     const bind=(id,k)=>{const el=$(id);el.oninput=()=>{c[k]=+el.value;if(k!=='m')c.m=Math.min(c.m,mx());el.previousElementSibling.lastElementChild.textContent=k==='m'?`${c.m} (${Math.round(100*c.m/(c.w*c.h))}%)`:c[k]};el.onchange=()=>{const y=$('pan').scrollTop;draw();$('pan').scrollTop=y}};
     bind('cw','w');bind('ch','h');bind('cm','m');
     $('pan').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{[c.w,c.h,c.m]=b.dataset.p.split(',').map(Number);draw()});
-    $('cgo').onclick=()=>{D.custom={w:c.w,h:c.h,m:c.m};save();hide();closeHome();newGame(false,true)};
+    $('cgo').onclick=()=>{D.custom={w:c.w,h:c.h,m:c.m};save();sea='';hide();closeHome();newGame(false,true)};
   };
   draw();
 }
@@ -935,6 +943,11 @@ const ro=new ResizeObserver(()=>{
 });
 ro.observe($('wrap'));
 // hub.js Back button: return to this game's own menu
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'mines',home:'#home',after:'.tag',packs:{xmas:{
+  puzzles:XB.map(b=>({n:b.n,d:b.w+'×'+b.h+' board, '+b.m+' mines. Clear it all',go(k){hide();sea=k;closeHome();newGame(false,true)}})),
+  prize:{n:'Snowy present tiles',k:'tile style',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#ee5a60"/><stop offset="1" stop-color="#8d1022"/></linearGradient></defs>'+[[4,4],[47,4],[4,47],[47,47]].map((p,i)=>i===3?'<g transform="translate(47 47)"><rect width="39" height="39" rx="8" fill="#f3faf5"/><text x="19.500" y="29" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="27" fill="#12734a">3</text></g>':'<g transform="translate('+p+')"><rect y="2" width="39" height="39" rx="8" fill="#5e0815"/><rect width="39" height="38" rx="8" fill="url(#a)"/><path d="M0 9Q0 0 8 0H31Q39 0 39 9Q34 15 28 9Q22 16 16 9Q9 15 0 9Z" fill="#fff"/><circle cx="10" cy="25" r="2" fill="#fff" opacity=".5"/><circle cx="27" cy="21" r="2" fill="#fff" opacity=".5"/><circle cx="21" cy="31" r="2" fill="#fff" opacity=".5"/></g>').join('')+'</svg>',
+    use(){D.th='xmas';save();header()}}}}});
 window.CTGame={menu(){pause();hide();home()},inMenu(){const h=$('home');return !h.hidden&&!h.classList.contains('out')}};
 applyLook();matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',applyLook);header();newGame(false);home();
 }

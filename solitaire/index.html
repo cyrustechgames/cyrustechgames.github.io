@@ -220,8 +220,9 @@ body.rm .hc,body.rm #home{animation:none}body.rm .card,body.rm .card.boom,body.r
 @keyframes fadein{from{opacity:0}}
 body.norew #lvl{display:none}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.hc,#home{animation:none}.card,.card.boom,.in{transition:none}.cf,.pop{display:none}.no .in,.stars svg.on,.toast,.panel,.hl{animation:none}}
+#home:has(.cts-host){place-items:safe center;padding-top:calc(env(safe-area-inset-top) + 64px)}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body data-back="coral" data-table="teal">
 <header>
@@ -274,7 +275,7 @@ const BADGES=[['spider','Win Spider','Sp'],['spider4','Win Spider with 4 suits',
   ['three','Three stars','★'],['fast','Win in under 3 minutes','3m'],['pure','Win with no undo or hint','✓'],['combo5','Combo x5','x5'],
   ['k1','Score 1,000 in a game','1k'],['daily1','First daily challenge','D'],['streak3','3-day daily streak','3d'],['streak7','7-day daily streak','7d'],
   ['lvl5','Reach level 5','L5'],['lvl10','Reach level 10','L10']];
-const BACKS=[['coral','Navy gold',1],['wood','Wood inlay',1],['deco','Art deco',1],['floral','Floral',1],['celestial','Celestial',1],['coral2','Coral',2,'#ff7a59','#e6603e','#123f48'],['tide','Tide',3,'#1f6f7c','#2b8a99','#ff7a59'],['gold','Gold',5,'#c9962e','#e8b84a','#23356b'],['night','Night',8,'#1d2547','#33407a','#c9962e'],['ember','Ember','streak7','#c2185b','#ff7a59','#5a1030'],['royal','Royal',12,'#58309c','#6a3fb5','#c9962e'],['frost','Winter frost','season:winter'],['blossom','Spring blossom','season:spring'],['sunset','Summer sunset','season:summer'],['harvest','Autumn harvest','season:autumn']];
+const BACKS=[['xmas','Christmas','xmas'],['coral','Navy gold',1],['wood','Wood inlay',1],['deco','Art deco',1],['floral','Floral',1],['celestial','Celestial',1],['coral2','Coral',2,'#ff7a59','#e6603e','#123f48'],['tide','Tide',3,'#1f6f7c','#2b8a99','#ff7a59'],['gold','Gold',5,'#c9962e','#e8b84a','#23356b'],['night','Night',8,'#1d2547','#33407a','#c9962e'],['ember','Ember','streak7','#c2185b','#ff7a59','#5a1030'],['royal','Royal',12,'#58309c','#6a3fb5','#c9962e'],['frost','Winter frost','season:winter'],['blossom','Spring blossom','season:spring'],['sunset','Summer sunset','season:summer'],['harvest','Autumn harvest','season:autumn']];
 const TABLES=[['teal','Navy',1,'#15254d'],['plum','Plum',2,'#4a2346'],['slate','Slate',4,'#3a434f'],['wine','Wine',6,'#581828'],['moss','Moss',9,'#304a21'],['midnight','Teal','hard','#123f48'],['ice','Winter ice','season:winter','#1d4a6c'],['sakura','Spring sakura','season:spring','#673552'],['sunset','Summer sunset','season:summer','#73331d'],['harvest','Autumn harvest','season:autumn','#5a3b13']];
 const SEAS={winter:['Winter','❄️','frost','ice'],spring:['Spring','🌸','blossom','sakura'],summer:['Summer','☀️','sunset','sunset'],autumn:['Autumn','🍂','harvest','harvest']},SEASON_WINS=5;
 function season(dt){const d=dt||new Date(),m=d.getMonth(),id=m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn';return{id,key:id+'-'+(m<2?d.getFullYear()-1:d.getFullYear())}}
@@ -301,7 +302,7 @@ function resetStats(){
 }
 function saveMe(){try{localStorage.setItem(PKEY,JSON.stringify(me))}catch(e){}}
 function lv(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*50}return{l,into:xp,need}}
-const unlocked=req=>typeof req==='number'?lv(me.xp).l>=req:String(req).startsWith('season:')?(!!me.kept[req.slice(7)]||season().id===req.slice(7)):!!me.badges[req];
+const unlocked=req=>req==='xmas'?!!(window.CTSeason&&CTSeason.owns('solitaire','xmas')):typeof req==='number'?lv(me.xp).l>=req:String(req).startsWith('season:')?(!!me.kept[req.slice(7)]||season().id===req.slice(7)):!!me.badges[req];
 const gkey=()=>M()+(M()==='f'?0:S.diff);
 function stRec(k){return me.st[k]=me.st[k]||{p:0,w:0,bt:0,bs:0,cs:0,ls:0}}
 function ddAdd(i){const k=dayStr(0);(me.dd[k]=me.dd[k]||[0,0])[i]++;const cut=dayStr(-40);for(const d in me.dd)if(d<cut)delete me.dd[d]}
@@ -309,7 +310,7 @@ function applyLook(){if(!BACKS.some(b=>b[0]===me.back))me.back='coral';document.
   const i=lv(me.xp);$('lvt').textContent='Lv '+i.l;$('lvb').style.width=(i.into/i.need*100)+'%'}
 /* daily label always shows its date, so an unfinished older daily can't pass for today's */
 const dayLab=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-function gameLab(){return S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (past)'):DC().lab}
+function gameLab(){return S.sea?'🎄 Christmas deal':S.daily?'Daily '+dayLab(S.daily)+(S.daily===dayStr(0)?'':' (past)'):DC().lab}
 function streakNow(){return me.daily.last===dayStr(0)||me.daily.last===dayStr(-1)?me.daily.streak:0}
 
 /* ---------- sound ---------- */
@@ -345,7 +346,7 @@ const sfx={
 };
 
 /* ---------- card back designs ---------- */
-const DESIGNS=['coral','wood','deco','floral','celestial','frost','blossom','sunset','harvest'];
+const DESIGNS=['xmas','coral','wood','deco','floral','celestial','frost','blossom','sunset','harvest'];
 const backSym=id=>DESIGNS.includes(id)?'bk-'+id:'bk';
 function buildBacks(){
   const R=rng(7),f=n=>n.toFixed(1);
@@ -402,6 +403,15 @@ function buildSeasonBacks(){
   const cp=id=>'<clipPath id="'+id+'"><rect x="5" y="5" width="90" height="132" rx="8"/></clipPath>';
   const flake=(x,y,r,o)=>{let p='';for(let k=0;k<6;k++){const a=k*Math.PI/3,c=Math.cos(a),s=Math.sin(a);p+='M'+f(x)+' '+f(y)+'L'+f(x+c*r)+' '+f(y+s*r)+'M'+f(x+c*r*.55)+' '+f(y+s*r*.55)+'L'+f(x+c*r*.55+Math.cos(a+.7)*r*.3)+' '+f(y+s*r*.55+Math.sin(a+.7)*r*.3)+'M'+f(x+c*r*.55)+' '+f(y+s*r*.55)+'L'+f(x+c*r*.55+Math.cos(a-.7)*r*.3)+' '+f(y+s*r*.55+Math.sin(a-.7)*r*.3)}
     return '<path d="'+p+'" stroke="#fff" stroke-opacity="'+o+'" stroke-width="'+f(Math.max(.5,r/7))+'" stroke-linecap="round" fill="none"/>'};
+  // Christmas prize: a lit tree in falling snow, gold frame and holly corners
+  let X='<symbol id="bk-xmas" viewBox="0 0 100 142"><defs><radialGradient id="xbg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#c52a3a"/><stop offset=".6" stop-color="#8d1022"/><stop offset="1" stop-color="#4d0714"/></radialGradient><linearGradient id="xgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".5" stop-color="#f0b43c"/><stop offset="1" stop-color="#a8660c"/></linearGradient><linearGradient id="xtr" x1="0" x2="1"><stop offset="0" stop-color="#3cc083"/><stop offset=".55" stop-color="#17804e"/><stop offset="1" stop-color="#0a4a2d"/></linearGradient><radialGradient id="xgl"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient>'+cp('xc')+'</defs>'+fr+' fill="url(#xbg)"/><g clip-path="url(#xc)">';
+  for(let i=0;i<20;i++)X+=flake(8+R()*84,8+R()*126,1.4+R()*3,f(.3+R()*.4));
+  X+='<circle cx="50" cy="36" r="26" fill="url(#xgl)"/><path d="M5 112Q30 102 52 110T95 106V137H5z" fill="#dfeaff"/><path d="M5 121Q35 111 60 120T95 117V137H5z" fill="#fff"/><rect x="46" y="100" width="8" height="13" fill="#5a3418"/>';
+  for(const [y,w,h] of [[102,30,26],[84,24,24],[67,18,22],[51,12,16]])X+='<path d="M50 '+(y-h)+'L'+(50+w)+' '+y+'Q50 '+(y+6)+' '+(50-w)+' '+y+'Z" fill="url(#xtr)" stroke="#06331f" stroke-width=".5"/><path d="M'+(50-w*.86)+' '+(y-1)+'Q50 '+(y+4)+' '+(50+w*.86)+' '+(y-1)+'" stroke="#ffe08a" stroke-width="1" fill="none"/>';
+  [[38,97,'#ffd24a'],[60,99,'#ff6a5e'],[50,92,'#6ec6ff'],[32,101,'#ff6a5e'],[68,101,'#ffd24a'],[42,80,'#ff6a5e'],[58,81,'#ffd24a'],[49,74,'#ff6a5e'],[44,64,'#ffd24a'],[56,64,'#6ec6ff'],[50,48,'#ff6a5e']].forEach(o=>X+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="2.3" fill="'+o[2]+'"/><circle cx="'+(o[0]-.7)+'" cy="'+(o[1]-.8)+'" r=".7" fill="#fff" fill-opacity=".8"/>');
+  X+='<path d="m50 25 2.600 5.800 6.200.7-4.600 4.300 1.200 6.200L50 38.900l-5.400 3.100 1.200-6.200-4.600-4.300 6.200-.7z" fill="url(#xgd)" stroke="#8a5a0a" stroke-width=".4"/></g><rect x="9.500" y="9.500" width="81" height="123" rx="5" fill="none" stroke="url(#xgd)" stroke-width="1.800"/><rect x="12.500" y="12.500" width="75" height="117" rx="3.500" fill="none" stroke="#fff1b8" stroke-opacity=".5" stroke-width=".5"/>';
+  for(const [x,y,r] of [[15,15,0],[85,15,90],[85,127,180],[15,127,270]])X+='<g transform="translate('+x+' '+y+') rotate('+r+')"><path d="M0 0Q7-4 13 1Q7 4 0 0ZM0 0Q-4 7 1 13Q4 7 0 0Z" fill="#2fae72" stroke="#06331f" stroke-width=".4"/><circle r="2.200" fill="#ff5a4d"/><circle cx="3.200" cy="2.200" r="1.900" fill="#ff5a4d"/></g>';
+  X+=fr+' fill="url(#bsh)" opacity=".5"/></symbol>';
   // winter frost
   let w='<symbol id="bk-frost" viewBox="0 0 100 142"><defs><linearGradient id="sfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6fa8"/><stop offset=".6" stop-color="#1a4675"/><stop offset="1" stop-color="#0d2547"/></linearGradient>'+cp('sfc')+'</defs>'+fr+' fill="url(#sfg)"/><g clip-path="url(#sfc)">';
   for(let i=0;i<22;i++)w+=flake(8+R()*84,8+R()*126,1.5+R()*3.5,f(.35+R()*.45));
@@ -427,7 +437,7 @@ function buildSeasonBacks(){
   const LC=['#e8a33a','#d0602a','#f2c24f','#a8341f','#c98a2e'];
   for(let i=0;i<18;i++)h+=leaf(8+R()*84,8+R()*126,4+R()*4,R()*360,LC[i%5]);
   h+='</g><rect x="10" y="10" width="80" height="122" rx="5" fill="none" stroke="#f2c24f" stroke-opacity=".8" stroke-width="1.2"/><circle cx="50" cy="71" r="21" fill="#3a1d08" fill-opacity=".7" stroke="#f2c24f" stroke-width="1"/>'+leaf(50,69,15,0,'#e8a33a')+fr+' fill="url(#bsh)" opacity=".5"/></symbol>';
-  document.querySelector('svg defs').insertAdjacentHTML('beforeend',w+b+u+h);
+  document.querySelector('svg defs').insertAdjacentHTML('beforeend',X+w+b+u+h);
 }
 buildSeasonBacks();
 
@@ -1123,7 +1133,7 @@ function dialog(html,btns,onOpen){
   p.querySelectorAll('.bar>button[data-i]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;const f=btns[+b.dataset.i].f;f&&f()});
   onOpen&&onOpen(p);
 }
-const unlockName=req=>typeof req==='number'?'Level '+req:String(req).startsWith('season:')?SEAS[req.slice(7)][0]+' event':'Badge: '+(BADGES.find(b=>b[0]===req)||['',''])[1];
+const unlockName=req=>req==='xmas'?'Christmas prize':typeof req==='number'?'Level '+req:String(req).startsWith('season:')?SEAS[req.slice(7)][0]+' event':'Badge: '+(BADGES.find(b=>b[0]===req)||['',''])[1];
 function award(id,list){
   if(me.badges[id])return;
   me.badges[id]=dayStr(0);saveMe();
@@ -1133,6 +1143,7 @@ function award(id,list){
 }
 
 function win(){
+  if(S.sea&&window.CTSeason)CTSeason.win(S.sea,me.rewards?5200:2600);
   const t=S.t|0,dd=DC();
   const tb=S.untimed?0:Math.max(0,dd.tgt-t)*2,base=dd.base,raw=S.score;
   const final=raw+base+tb;S.score=final;stats();
@@ -1397,6 +1408,12 @@ $('rst').onclick=()=>{ac();restart()};
 $('help').onclick=help;
 $('lvl').onclick=progress;
 $('menu').onclick=()=>{ac();home()};
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason){const X=[['Santa\u2019s Klondike','Classic, turn 1 card. This deal can be won',()=>deal(0,null,2501)],['Reindeer Spider','Spider with one suit',()=>dealMode('s',0,2512)],['Snowed-in FreeCell','FreeCell, every card face up',()=>dealMode('f',0,2526)]];
+CTSeason.game({id:'solitaire',home:'#home',after:'.fan',packs:{xmas:{
+  puzzles:X.map(x=>({n:x[0],d:x[1],go(k){$('dlg').hidden=true;$('home').hidden=true;busy=false;const o={mode:me.mode,diff:me.diff,ds:me.ds,df:me.df};x[2]();Object.assign(me,o);saveMe();S.sea=k;INIT=JSON.stringify(S);save();render();stats()}})),
+  prize:{n:'Christmas card back',k:'card back',pv(el){const s=document.querySelector('#bk-xmas'),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 100 142');v.style.height='100%';v.innerHTML='<rect width="100" height="142" rx="9" fill="#fffdf8"/>'+s.innerHTML.replace(/url\(#bsh\)/g,'none');el.appendChild(v)},
+    use(){me.back='xmas';saveMe();applyLook();if(!$('home').hidden)home()}}}}})}
 window.CTGame={menu:()=>{$('dlg').hidden=true;if(paused)setPause(false);save();home()},inMenu:()=>!$('home').hidden};
 let paused=false;
 function setPause(v){paused=v;if(CTM())v?CTM().pause():CTM().resume();$('paused').hidden=!v;document.body.classList.toggle('isp',v);if(v)sfx.draw();}

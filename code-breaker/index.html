@@ -247,8 +247,9 @@ body.light input.nm{background:#fff;border-color:#c5d0e8}
 .lb .grow .n{color:#6b5a44}.lb #secret .lab{color:#8a5a00}.lb .grow.cur{background:rgba(160,110,20,.16)}.lb #secret{border-bottom-color:rgba(90,60,20,.25)}
 @media (max-height:700px){.hero{height:150px}}
 @media (max-height:620px){#hud{display:none}}
+.hero{grid-template-rows:minmax(0,1fr)}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="pdefs"></defs></svg>
@@ -403,6 +404,7 @@ function toggleMusic(){P.music=!P.music;const o={music:P.music};if(P.music&&PR.m
 /* ---------------- peg art ---------------- */
 const CNAMES=['Red','Orange','Yellow','Green','Blue','Purple','Pink','Cyan'];
 const SETS=[
+ {id:'xmas',name:'Baubles',lv:0,sea:'xmas',fin:'bauble',c:['#d9222f','#f08a24','#f7cb3a','#1f9d57','#2f6fe6','#8a4be0','#ef6aa6','#35c3d6']},
  {id:'gloss',name:'Glossy',lv:0,fin:'gloss',c:['#e5403a','#f39a2b','#f6d33c','#36b56a','#3a7bef','#9459ec','#f06aa8','#2fc4d3']},
  {id:'gem',name:'Gemstones',lv:0,fin:'gem',c:['#e0263f','#f2802a','#f7cf2e','#1fb36b','#2f6df0','#8a45e6','#f2559c','#1ec3d6']},
  {id:'marble',name:'Glass marbles',lv:0,fin:'marble',c:['#e8473f','#f59b35','#f3d34a','#3dbb72','#4180f0','#9a62ee','#f177b1','#3fcbd8']},
@@ -440,12 +442,15 @@ function pegBody(fin,c,i,pre){
      b:`${sh}<circle cx="20" cy="20" r="17" fill="url(#${g})"/><circle cx="20" cy="20" r="12" fill="none" stroke="${shade(c,.6)}" stroke-width="1" opacity=".6"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="${shade(c,-.55)}" stroke-width="1"/><path d="M9 14a13 13 0 0 1 22 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6" stroke-linecap="round"/>`};
    case 'galaxy':return {d:`<radialGradient id="${g}" cx="60%" cy="60%" r="70%"><stop offset="0" stop-color="${shade(c,.2)}"/><stop offset=".45" stop-color="${shade(c,-.45)}"/><stop offset="1" stop-color="#05061a"/></radialGradient>`,
      b:`${sh}<circle cx="20" cy="20" r="17" fill="url(#${g})"/><ellipse cx="21" cy="22" rx="11" ry="4" fill="${M}" opacity=".55" transform="rotate(-30 21 22)" filter="url(#nglow)"/><g fill="#fff"><circle cx="12" cy="16" r=".8"/><circle cx="25" cy="11" r=".6"/><circle cx="28" cy="24" r=".9"/><circle cx="17" cy="28" r=".6"/><circle cx="21" cy="20" r="1.2" opacity=".9"/><circle cx="31" cy="17" r=".5"/></g><circle cx="20" cy="20" r="16.5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width=".8"/><ellipse cx="14" cy="11" rx="5" ry="2.4" fill="#fff" opacity=".35" transform="rotate(-28 14 11)"/>`};
+   case 'bauble':{const pt=['<path d="M4 20q4-5 8 0t8 0 8 0 8 0" stroke="#fff" stroke-width="2.600" fill="none"/>','<g fill="#fff"><circle cx="9" cy="22" r="1.700"/><circle cx="16.500" cy="24" r="1.700"/><circle cx="24" cy="24" r="1.700"/><circle cx="31.500" cy="22" r="1.700"/></g>','<path d="M4.500 17q15.500 6 31 0M4.800 25q15.200 6 30.400 0" stroke="#fff" stroke-width="2" fill="none"/>','<path d="m5 20 5 5 5-5 5 5 5-5 5 5 5-5" stroke="#fff" stroke-width="2.200" fill="none" stroke-linejoin="round"/>'][i%4];
+    return {d:rad(L,M,D),b:`${sh}<circle cx="20" cy="21.500" r="16" fill="url(#${g})"/><g opacity=".8">${pt}</g><path d="M7 27a14.500 14.500 0 0 0 25 2" stroke="#fff" stroke-width="1.600" fill="none" opacity=".35" stroke-linecap="round"/><rect x="15.500" y="2.600" width="9" height="5" rx="1.600" fill="#ffd65c" stroke="#8a5a0a" stroke-width=".8"/><path d="M17 5.200h6" stroke="#fff3c4" stroke-width="1"/><circle cx="20" cy="1.600" r="1.900" fill="none" stroke="#f5b942" stroke-width="1.200"/><ellipse cx="14" cy="13.500" rx="5" ry="3" fill="#fff" opacity=".7" transform="rotate(-30 14 13.500)"/>`}}
    default:return {d:rad(L,M,D),
      b:`${sh}<circle cx="20" cy="20" r="17" fill="url(#${g})"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="${D}" stroke-width="1" opacity=".6"/><ellipse cx="14.5" cy="11.5" rx="7" ry="4" fill="#fff" opacity=".62" transform="rotate(-28 14.5 11.5)"/><ellipse cx="25" cy="29" rx="6" ry="2.5" fill="${L}" opacity=".35" transform="rotate(-20 25 29)"/>`};
   }
 }
 const BLANK='<circle cx="20" cy="21" r="15" fill="rgba(0,0,0,.25)"/><circle cx="20" cy="20" r="14.5" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.75)" stroke-width="1.8" stroke-dasharray="4.4 3.2"/><path d="M15 20h10" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/>';
-function buildDefs(){const s=setById(P.pegs);let d='<filter id="nglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>',sym='';
+const pegNow=()=>S&&S.sea&&!$('home').classList.contains('on')?'xmas':P.pegs;
+function buildDefs(){const s=setById(pegNow());let d='<filter id="nglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>',sym='';
   s.c.forEach((c,i)=>{const r=pegBody(s.fin,c,i,'');d+=r.d;sym+=`<symbol id="p${i}" viewBox="0 0 40 40" overflow="visible">${r.b}</symbol><symbol id="s${i}" viewBox="0 0 40 40"><g fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="1.3" stroke-linejoin="round" opacity=".92">${SYMS[i]}</g></symbol>`});
   sym+=`<symbol id="p8" viewBox="0 0 40 40" overflow="visible">${BLANK}</symbol><symbol id="s8" viewBox="0 0 40 40"></symbol>`;
   $('pdefs').innerHTML=d+sym}
@@ -558,7 +563,7 @@ function hudUI(){if(!S)return;const tr=S.cfg.tries;
   if(P.helper&&!isSet()&&S.mode!=='duo'||P.helper&&S.mode==='duo'&&!isSet()){$('hMidL').textContent='Possible';const C=cands();$('hMid').textContent=C?fmt(C.N):'–'}
   else{$('hMidL').textContent='Par';$('hMid').textContent=tr?par(S.cfg)[1]:'–'}
   const st=starsNow();$('hStars').textContent=S.mode==='duo'?'Duo':!tr?'Zen':'★'.repeat(st)+'☆'.repeat(3-st);
-  const tag=S.mode==='daily'?'📅 Daily code · '+S.date:S.mode==='duo'?`👥 Round ${S.duo.round}/${S.duo.rounds} · ${S.duo.names[1-S.duo.maker]} guessing`:presetById(S.preset).name+' · '+cfgText(S.cfg);
+  const tag=S.sea?'🎄 Christmas code · '+cfgText(S.cfg):S.mode==='daily'?'📅 Daily code · '+S.date:S.mode==='duo'?`👥 Round ${S.duo.round}/${S.duo.rounds} · ${S.duo.names[1-S.duo.maker]} guessing`:presetById(S.preset).name+' · '+cfgText(S.cfg);
   $('tag').textContent=tag;$('clock').textContent=PR.timer&&!isSet()?'⏱ '+fmtT(S.t|0):'';helperUI()}
 function helperUI(){const el=$('helper');if(!S||S.over){el.textContent='';return}
   if(isSet()){el.textContent=S.cur.includes(-1)?'Tap colours to set the code. Tap a slot to change it.':'Ready. Tap Lock code, then pass the device.';return}
@@ -636,6 +641,7 @@ function endGame(){
     if(c.blank)award('blank');if(S.preset==='custom')award('custom');if(zen){P.zen++;if(P.zen>=10)award('zen10')}
     if(PR.timer&&S.preset==='classic'&&S.t<60)award('speed')}
   const lv0=lvInfo(P.xp);const nb=NEWB;NEWB=null;addXP(xp);saveP();localStorage.removeItem(SKEY);headerUI();
+  if(won&&S.sea&&window.CTSeason)CTSeason.win(S.sea,3400);
   if(won){SFX.win();setTimeout(()=>confetti(160),500)}else SFX.over();
   setTimeout(()=>resultDlg({won,u,st,pts,xp,dailyBonus,newBest,p3,lv0,zen,nb}),won?1300:1100)}
 function starSvg(on,mid){return `<svg viewBox="0 0 24 24" class="${mid?'mid':''}" data-on="${on?1:0}"><defs><linearGradient id="sg${mid?1:0}${on?1:0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on?'#fff1b8':'#3a4a75'}"/><stop offset="1" stop-color="${on?'#f5b942':'#1c2850'}"/></linearGradient></defs><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="url(#sg${mid?1:0}${on?1:0})" stroke="${on?'#a8700f':'#4a5a88'}" stroke-width="1"/></svg>`}
@@ -655,13 +661,13 @@ function resultDlg(r){const code=`<div class="reveal">${S.code.map(v=>`<span>${p
   if(r.won){setTimeout(()=>document.querySelectorAll('.stars svg').forEach((s,i)=>setTimeout(()=>{if(s.dataset.on==='1'){s.classList.add('on');tone(nf(19+i*5),0,.4,.07)}else s.classList.add('on')},i*260)),200);countUp($('rsc'),r.pts,900)}
   setTimeout(()=>{const e=$('rxp');if(e)e.style.width=Math.round(L.into/L.need*100)+'%'},400);
   $('rHome').onclick=()=>{closeDlg();S=null;showHome()};
-  $('rAgain')&&($('rAgain').onclick=()=>{closeDlg();startPreset(S.preset)})}
+  $('rAgain')&&($('rAgain').onclick=()=>{closeDlg();if(S.sea&&!S.won)startSea(S.sea,S.preset);else startPreset(S.preset)})}
 function countUp(el,to,ms){if(!el)return;const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------------- confetti ---------------- */
 const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;
 function confetti(nP){if(RM())return;const W=innerWidth,H=innerHeight,dp=Math.min(2,devicePixelRatio||1);fx.width=W*dp;fx.height=H*dp;fctx.setTransform(dp,0,0,dp,0,0);
-  const cs=setById(P.pegs).c.concat(['#ffe08a','#ffffff']);
+  const cs=setById(pegNow()).c.concat(['#ffe08a','#ffffff']);
   for(let i=0;i<nP;i++)parts.push({x:W/2+(Math.random()-.5)*120,y:H*.3,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,life:0,max:90+Math.random()*70,c:cs[i%cs.length],s:5+Math.random()*6,round:i%3===0,r:Math.random()*6,vr:(Math.random()-.5)*.4});
   if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
 function fxLoop(){const W=innerWidth,H=innerHeight;fctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life<p.max&&p.y<H+40);
@@ -744,7 +750,7 @@ function statsDlg(){const won=P.wins,pl=P.played,avg=(()=>{let s=0,c=0;for(const
    <div style="margin-top:8px">${per}</div>
    <div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 function styleDlg(){const lv=lvInfo(P.xp).l;
-  openDlg(`<h2>Styles</h2><p>Pegs</p><div class="sty">${SETS.map(s=>{const lock=lv<s.lv;return `<button data-s="${s.id}" class="${P.pegs===s.id?'on':''}" ${lock?'disabled':''}><div class="sw">${[0,1,3,4,5].map(i=>`<span>${swatch(s,i)}</span>`).join('')}</div>${s.name}${lock?`<small>🔒 Level ${s.lv}</small>`:''}</button>`}).join('')}</div>
+  openDlg(`<h2>Styles</h2><p>Pegs</p><div class="sty">${SETS.map(s=>{const lock=s.sea?!(window.CTSeason&&CTSeason.owns('masterbrain','xmas')):lv<s.lv;return `<button data-s="${s.id}" class="${P.pegs===s.id?'on':''}" ${lock?'disabled':''}><div class="sw">${[0,1,3,4,5].map(i=>`<span>${swatch(s,i)}</span>`).join('')}</div>${s.name}${lock?`<small>${s.sea?'🎄 Christmas prize':'🔒 Level '+s.lv}</small>`:''}</button>`}).join('')}</div>
    <p>Boards</p><div class="sty">${BOARDS.map(b=>{const lock=lv<b.lv;return `<button data-b="${b.id}" class="${P.board===b.id?'on':''}" ${lock?'disabled':''}><div class="bsw" style="background:${b.bg};border-color:${b.edge}"></div>${b.name}${lock?`<small>🔒 Level ${b.lv}</small>`:''}</button>`}).join('')}</div>
    <div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   document.querySelectorAll('.sty [data-s]').forEach(b=>b.onclick=()=>{P.pegs=b.dataset.s;saveP();buildDefs();SFX.click();if(S&&!inMenu())render();homeUI();styleDlg()});
@@ -781,13 +787,14 @@ function duoRoundEnd(){const d=S.duo,u=used(),pts=u+(S.won?0:1);d.pts[d.maker]+=
   $('rAgain').onclick=()=>{closeDlg();newState('duo',S.preset,S.cfg,null,{duo:{names:d.names,round:1,rounds:d.rounds,maker:0,pts:[0,0],phase:'set',log:[]}});beginPlay();showPass(`${d.names[0]} sets the code`,`${d.names[1]}, please look away.`)}}
 
 /* ---------------- starting games ---------------- */
+function startSea(k,id){const c=cfgFor(id);newState('play',id,c,makeCode(c,rng(hashStr('cyrustech-code-'+k))),{sea:k});beginPlay()}
 function startPreset(id){const c=cfgFor(id);if(id==='custom'&&!c.dup&&c.len>nSyms(c))c.len=nSyms(c);newState('play',id,c,makeCode(c,Math.random));P.preset=id;saveP();beginPlay()}
 function dailyCfg(ds){const wd=new Date(ds+'T12:00').getDay();return wd===0||wd===6?{len:5,cols:7,tries:12,dup:true,blank:false}:{len:4,cols:6,tries:10,dup:true,blank:false}}
 function startDaily(){const ds=today();if(P.daily[ds]){const r=P.daily[ds];toast(r.won?'Already cracked today. Back tomorrow!':'Today’s code is done. Back tomorrow!');return}
   if(S&&S.mode==='daily'&&S.date===ds&&!S.over){beginPlay();return}
   const c=dailyCfg(ds);newState('daily','daily',c,makeCode(c,rng(hashStr('cyrustech-masterbrain-'+ds))),{date:ds});beginPlay()}
-function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');$('pass').classList.remove('on');render();saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){};requestAnimationFrame(layout)}
-function showHome(){if(S&&!S.over)saveGame();$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
+function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');$('pass').classList.remove('on');buildDefs();render();saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){};requestAnimationFrame(layout)}
+function showHome(){if(S&&!S.over)saveGame();$('home').classList.add('on');buildDefs();homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 let selP=P.preset||'classic';
 function homeUI(){headerUI();drawHero();
   $('presets').innerHTML=PRESETS.map(p=>`<button class="mode ${selP===p.id?'on':''}" data-p="${p.id}" ${p.id==='custom'?'style="grid-column:1/-1;min-height:48px"':''}>${p.name}<small>${p.d}</small></button>`).join('');
@@ -863,6 +870,11 @@ document.title='CyrusTech '+GAME_NAME+': '+GAME_SUB;
 buildDefs();applyBoard();applyPrefs();headerUI();
 if(!loadGame())S=null;
 showHome();
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'masterbrain',home:'#home',after:'.tagl',packs:{xmas:{
+  puzzles:[['Three wise pegs','starter'],['Four calling birds','easy'],['Santa\u2019s safe','classic']].map(x=>({n:x[0],d:presetById(x[1]).d+'. Crack it in '+presetById(x[1]).cfg.tries+' guesses',go(k){closeDlg();startSea(k,x[1])}})),
+  prize:{n:'Bauble pegs',k:'peg set',pv(el){const s=setById('xmas');el.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6%;width:100%">'+[0,3,2,4].map(i=>swatch(s,i)).join('')+'</div>'},
+    use(){P.pegs='xmas';saveP();buildDefs();if(S&&!inMenu())render();homeUI()}}}}});
 window.CTGame={menu:function(){closeDlg();$('pass').classList.remove('on');showHome()},inMenu:function(){return inMenu()}};
 window.__mb={get S(){return S},P,cands,score,par,space,startPreset,startDaily,place,check,hint,layout};
 

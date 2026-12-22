@@ -11,6 +11,7 @@
 <meta name="description" content="Free classic games from CyrusTech. No ads, no payments, no sign-up. Play on iPhone, iPad, Android or computer, even offline.">
 <title>CyrusTech Games</title>
 <script src="prefs.js"></script>
+<script src="season.js"></script>
 <script src="music.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -112,6 +113,15 @@ html.light dialog{background:#fff;color:#121a33}
 html.light .badges span{color:#121a33}
 html.big body{font-size:19px}
 html.big .hero p{font-size:20px}
+.season{position:relative;display:flex;align-items:center;gap:18px;margin:0 0 24px;padding:24px 22px 18px;border-radius:24px;color:#fff;background:radial-gradient(120% 160% at 0 0,#d23140,#9a1426 46%,#6d1020 62%,#0f5a3a 100%);box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,216,120,.55)}
+.season .cap{position:absolute;left:-2px;right:-2px;top:-9px;height:24px;pointer-events:none}.season .cap svg{width:100%;height:100%;display:block}
+.season .tree{flex:none;width:84px}.season .tree svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.season h2{margin:0 0 4px;font-size:clamp(22px,4vw,30px);line-height:1.1;font-weight:800}.season p{margin:0;font-size:15.5px;line-height:1.45;color:#ffeceb}
+.season .bar{height:9px;border-radius:9px;background:rgba(0,0,0,.35);margin:12px 0 6px;overflow:hidden;max-width:420px}.season .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffe08a,#f5b942)}
+.season small{font-size:13.5px;font-weight:600;color:#ffe9b0}
+.game .sea{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:99px;background:linear-gradient(135deg,#c32a38,#8d1022);color:#fff;font-size:12.5px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,224,138,.6)}.game .sea svg{width:15px;height:18px;display:block}.game .sea.won{background:linear-gradient(135deg,#ffe08a,#f5b942);color:#4a2c00}
+html.big .season p{font-size:18px}html.big .season small,html.big .game .sea{font-size:15px}
+@media (max-width:480px){.season{padding:22px 16px 16px;gap:12px}.season .tree{width:62px}}
 html.big .pstats,html.big .game p,html.big .note{font-size:16px}
 html.big .game h3{font-size:22px}
 html.big .meta,html.big .chips span,html.big .play{font-size:15px}
@@ -145,6 +155,8 @@ html.big button,html.big .btn{font-size:16px}
     <div class="pbtns"><button id="badgeBtn" type="button">Badges</button><button id="saveBtn" type="button">Back up</button><button id="loadBtn" type="button">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
   </section>
 </section>
+
+<section class="season" id="season" hidden aria-label="Seasonal event"></section>
 
 <div class="cont" id="cont"><a class="btn acc" id="contBtn" href="#">Continue</a></div>
 
@@ -302,6 +314,16 @@ function gameStats(g){
 }
 function hub(){try{return JSON.parse(localStorage.getItem('cyrustech.hub.v1'))||{}}catch(e){return{}}}
 const pretty = s => s.replace(/[_-]/g,' ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
+/* seasonal event: banner above the games and a small counter on each card (season.js holds the dates) */
+const SEA_N=3; // challenges per game
+function seasonUI(){
+  const n=window.CTSeason&&CTSeason.now(),el=document.getElementById('season');el.hidden=!n;if(!n)return null;
+  let st={};try{st=JSON.parse(localStorage['cyrustech.season.v1'])||{}}catch(e){}
+  const live=GAMES.filter(g=>g.ready),cnt=id=>(((st.done||{})[id]||{})[n.yr]||[]).filter(Boolean).length,own=id=>!!((st.own||{})[id]||{})[n.id];
+  const done=live.reduce((a,g)=>a+cnt(g.id),0),prizes=live.filter(g=>own(g.id)).length;
+  el.innerHTML=`<div class="cap">${CTSeason.art.cap}</div><div class="tree">${CTSeason.art.tree}</div><div style="flex:1;min-width:0"><h2>Christmas is here</h2><p>Every game has ${SEA_N} Christmas challenges and a prize to win, like new card backs, boards and pieces. On until ${n.ends}.</p><div class="bar"><i style="width:${Math.round(done/(live.length*SEA_N)*100)}%"></i></div><small>${done} of ${live.length*SEA_N} challenges done · ${prizes} of ${live.length} prizes won</small></div>`;
+  return id=>own(id)?`<span class="sea won">Prize won</span>`:`<span class="sea" aria-label="${cnt(id)} of ${SEA_N} Christmas challenges done">${CTSeason.art.tree}${cnt(id)}/${SEA_N}</span>`;
+}
 function render(){
   let total=0,badges=0,played=0,best=0,games=0,wins=0;const per={};
   for(const g of GAMES){if(!g.ready)continue;const s=gameStats(g);per[g.id]=s;total+=s.xp;badges+=s.badges.size;best=Math.max(best,s.streak);games+=s.played_n;wins+=s.wins;if(s.played||s.xp)played++}
@@ -312,13 +334,14 @@ function render(){
   const RANKS=['Rookie','Rookie','Apprentice','Apprentice','Challenger','Challenger','Expert','Expert','Master','Master','Grandmaster'];document.getElementById('rank').textContent=RANKS[Math.min(L.l,10)]+(L.l>10?' '+(L.l-10):'');
   document.getElementById('pstats').textContent=total?`${total.toLocaleString()} XP${games?` · ${games} rounds played`:''}${wins?` · ${wins} won`:''} · ${badges} badge${badges==1?'':'s'}${best?' · best daily streak '+best:''} · ${L.next-L.into} XP to level ${L.l+1}`:'Play any game to start earning XP.';
   const grid=document.getElementById('grid');grid.innerHTML='';
+  const sea=seasonUI();
   GAMES.forEach((g,i)=>{
     const a=document.createElement('a');a.className='game'+(g.ready?'':' soon');
     if(g.ready)a.href=g.slug+'/';
     const s=per[g.id];
     const meta=!g.ready?'':s&&(s.xp||s.played_n)?[s.played_n?`${s.played_n} played`:'',s.wins?`${s.wins} won`:'',s.xp?`${s.xp.toLocaleString()} XP`:''].filter(Boolean).join(' · '):s&&s.played?'In progress':'New';
     const t=TINT[g.id]||[];if(t[0]){a.style.setProperty('--c1',t[0]);a.style.setProperty('--c2',t[1])}a.style.animationDelay=(i*60)+'ms';
-    a.innerHTML=`<div class="art">${ART[g.id]||''}</div><div class="info"><h3>${g.name}</h3><p>${g.blurb}</p><div class="row"><span class="meta">${meta}</span><span class="play">Play</span></div></div>${g.ready?'':'<span class="ribbon">Soon</span>'}`;
+    a.innerHTML=`<div class="art">${ART[g.id]||''}</div><div class="info"><h3>${g.name}</h3><p>${g.blurb}</p><div class="row"><span class="meta">${meta}</span><span class="play">Play</span></div></div>${g.ready?'':'<span class="ribbon">Soon</span>'}${sea&&g.ready?sea(g.id):''}`;
     grid.appendChild(a);
   });
   const h=hub(),last=GAMES.find(g=>g.ready&&g.slug===(h.last==='colour-pour'?'water-sort':h.last));
@@ -326,6 +349,7 @@ function render(){
   if(last){c.style.display='flex';document.getElementById('contBtn').href=last.slug+'/';document.getElementById('contBtn').textContent='\u25B6  Continue '+last.name}
   window._per=per;
 }
+if(window.CTSeason)CTSeason.homePage();
 render();
 addEventListener('pageshow',render);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});

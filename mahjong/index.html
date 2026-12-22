@@ -244,8 +244,9 @@ html.rm .t.sel{transform:none}
 html.rm .t.hint::after{background:rgba(255,214,80,.45);box-shadow:inset 0 0 0 2px #ffc531}
 html.rm .toast{animation:fadeout 2.6s forwards}
 html.norew .xp,html.norew #lvl .lb,html.norew .hlv{display:none}
+#home:has(.cts-host){justify-content:safe center;padding-top:calc(env(safe-area-inset-top) + 58px)}#home>.cts-host{width:100%;max-width:420px}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -313,7 +314,12 @@ function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)
 
 /* ---------- layouts (half-tile units: x, y, layer) ---------- */
 function rect(p,x0,x1,y0,y1,z,ox=0,oy=0){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)p.push([x*2+ox,y*2+oy,z])}
+// Christmas boards (sea), played from the Christmas challenges only
+const rows=(ws,cx,y0,z,p)=>ws.forEach((w,y)=>{if(w)rect(p,cx-w/2,cx+w/2-1,y+y0,y+y0,z)});
 const LAYS={
+  xtree:{name:'Christmas Tree',lv:999,sea:1,build(){const p=[];rows([2,4,6,4,6,8,6,8,10,2],5,0,0,p);rows([2,4,2,4,6,4,6,8],5,1,1,p);rows([2,0,2,4,2,4,6],5,2,2,p);rows([2,0,2,4],5,5,3,p);return p}},
+  xgift:{name:'Big Present',lv:999,sea:1,build(){const p=[];rows([2,6,8,8,8,8,8,8],4,0,0,p);rect(p,3,4,0,7,1);rect(p,0,2,4,4,1);rect(p,5,7,4,4,1);rows([4,2],4,1,2,p);rect(p,3,4,3,5,2);rect(p,3,4,4,4,3);return p}},
+  xbell:{name:'Golden Bell',lv:999,sea:1,build(){const p=[];rows([2,4,6,6,6,8,10,10,2],5,0,0,p);rows([2,4,4,4,6,8],5,1,1,p);rows([2,2,4,4,6],5,2,2,p);rows([2,2,4],5,4,3,p);return p}},
   pyramid:{name:'Pyramid',note:'70 tiles, quick',lv:1,build(){const p=[];rect(p,0,5,0,5,0);rect(p,0,4,0,4,1,1,1);rect(p,1,3,1,3,2,1,1);return p}},
   diamond:{name:'Diamond',note:'80 tiles, gem',lv:1,build(){const p=[],row=(ws,y0,z)=>ws.forEach((w,y)=>rect(p,(8-w)/2,(8-w)/2+w-1,y+y0,y+y0,z));row([2,4,6,8,8,6,4,2],0,0);row([2,4,6,6,4,2],1,1);row([2,4,4,2],2,2);rect(p,3,4,3,4,3);return p}},
   cross:{name:'Cross',note:'96 tiles',lv:2,build(){const p=[];rect(p,3,6,0,9,0);rect(p,0,2,3,6,0);rect(p,7,9,3,6,0);rect(p,4,5,1,8,1);rect(p,1,3,4,5,1);rect(p,6,8,4,5,1);rect(p,4,5,4,5,2);return p}},
@@ -521,7 +527,7 @@ function buildArt(){const set=ARTSETS[PR.art]?PR.art:'classic';ART=[];for(let k=
 
 
 /* ---------- cosmetics, badges, profile ---------- */
-const TILES={ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:1,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
+const TILES={xmas:{name:'Candy Cane',lv:999,sea:'xmas',v:['#fffdfb','#fbe9e5','#f3cfc8','#dd8f8a','#df3342','#8d1022']},ivory:{name:'Ivory',lv:1,v:['#fffef9','#efe5cf','#e6d8b8','#c9b48a','#2d4c9c','#15254d']},jade:{name:'Jade',lv:1,v:['#f4fcf7','#d8eee0','#bfe0cb','#8fc4a2','#2f8a4e','#174a28']},
   frost:{name:'Winter Frost',season:'frost',when:'Dec to Feb',v:['#f7fbff','#e3eefa','#cddff2','#9bb8da','#8fb6e6','#3d6aa8']},
   blossom:{name:'Spring Blossom',season:'blossom',when:'Mar to May',v:['#fff8fb','#fbe3ec','#f3cada','#d99ab3','#e07aa3','#9c3d68']},
   lagoon:{name:'Summer Lagoon',season:'lagoon',when:'Jun to Aug',v:['#f7fffd','#ddf3ef','#bfe6df','#86c4ba','#2aa198','#126b64']},
@@ -550,9 +556,9 @@ const lvOf=xp=>{let l=1;while(xp>=50*l*(l+1))l++;return l};          // level L 
 const lvStart=l=>50*l*(l-1);
 function saveP(){try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}}
 function loadP(){try{const o=JSON.parse(localStorage.getItem(PKEY));if(o)PR=Object.assign(PR,o)}catch(e){}}
-function applyLook(){
+function applyLook(tk){
   if(!tileOpen(PR.tiles))PR.tiles='ivory';board.dataset.ts=TILES[PR.tiles].season||'';
-  const t=(TILES[PR.tiles]||TILES.ivory).v,f=(FELTS[PR.felt]||FELTS.teal).v,r=document.documentElement.style;
+  const t=(TILES[tk||PR.tiles]||TILES.ivory).v,f=(FELTS[PR.felt]||FELTS.teal).v,r=document.documentElement.style;
   ['--f1','--f2','--s1','--s2','--b1','--b2'].forEach((k,i)=>r.setProperty(k,t[i]));
   ['--felt1','--felt','--felt2'].forEach((k,i)=>r.setProperty(k,f[i]));
   applyPrefs();
@@ -609,17 +615,18 @@ function copyCode(code,inp){const ok=()=>{toast('Code copied');snd('sel')},fb=()
   try{navigator.clipboard.writeText(code).then(ok,fb)}catch(e){fb()}}
 const codeBox=c=>'<div class="code"><input readonly value="'+c+'" id="cdv" aria-label="Deal code" onclick="this.select()"><button id="cdc">Copy</button></div>';
 function bindCode(c){const b=$('cdc');if(b)b.onclick=()=>copyCode(c,$('cdv'))}
-function newGame(lay,diff,daily,jr,code){
+function newGame(lay,diff,daily,jr,code,sea){
   const pl=S&&S.lay;
   if(S&&!S.won&&!S.fresh&&S.moves>0)logGame({d:today(),lay:S.lay,diff:S.diff,score:S.score,t:S.t|0,timed:!S.untimed,stars:0,won:false});
   $('home').hidden=true;$('dlg').hidden=true;
-  if(!daily&&!jr&&diff!=='zen')code=code||makeCode(lay,diff);else code=null;
-  const g=geo(lay),rng=daily?seeded('cyrustech-mahjong-'+daily):jr?seeded('cyrustech-mahjong-j'+jr):code?seeded('cyrustech-mahjong-c'+code):cryptoRng();
+  if(!daily&&!jr&&!sea&&diff!=='zen')code=code||makeCode(lay,diff);else code=null;
+  const g=geo(lay),rng=daily?seeded('cyrustech-mahjong-'+daily):jr?seeded('cyrustech-mahjong-j'+jr):code?seeded('cyrustech-mahjong-c'+code):sea?seeded('cyrustech-mahjong-'+sea):cryptoRng();
   const pairs=shuffle(allPairs(),rng).slice(0,g.n/2);
   const faces=generate(g,Array(g.n).fill(true),pairs,rng);
-  S={lay,diff,code,daily:daily||null,journey:jr||null,untimed:!PR.timer,faces,alive:Array(g.n).fill(true),score:0,moves:0,t:0,started:false,won:false,hints:0,shufs:0,combo:0,maxCombo:0};
+  S={lay,diff,code,daily:daily||null,journey:jr||null,sea:sea||null,untimed:!PR.timer,faces,alive:Array(g.n).fill(true),score:0,moves:0,t:0,started:false,won:false,hints:0,shufs:0,combo:0,maxCombo:0};
   hist=[];sel=-1;stuckShown=false;paused=false;busy=false;PR.games++;saveP();
   if(pl!==lay)Z=1;
+  applyLook(sea?'xmas':'');
   build();after();
 }
 function playJ(i){i=Math.min(JN,i);const j=jOf(i);newGame(j.lay,j.diff,null,i)}
@@ -674,7 +681,7 @@ function pauseUI(){const show=!!(S&&PR.timer&&!S.zen&&S.started&&!S.won);if(!sho
 function setPause(v){paused=v;if(hasCTM())try{v?CTMusic.pause():CTMusic.resume()}catch(e){}if(v)sel=-1;pauseUI();render()}
 function stats(){
   const left=S.alive.filter(Boolean).length;
-  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;pauseUI();
+  $('stats').innerHTML='<b'+(bump?' class="bump"':'')+'>'+S.score.toLocaleString()+'</b> pts<br>'+left+' tiles'+(PR.timer&&!S.zen?' · '+fmt(S.t|0):'')+(S.zen?' · Zen board '+S.board:S.sea?' · 🎄':S.daily?' · Daily':S.journey?' · Level '+S.journey:'');bump=false;pauseUI();
 }
 function freeTiles(){const r=[];for(let i=0;i<G.n;i++)if(S.alive[i]&&isFree(G,i,S.alive))r.push(i);return r}
 function findPair(){
@@ -769,6 +776,7 @@ function win(){
   let xp=Math.round(final/20)+stars*15+(S.daily?50:0);
   let jNote='';
   if(S.journey){const i=S.journey;if(!PR.journey[i]){xp+=30;jNote='<p><b>Level '+i+' complete!</b> +30 XP first clear bonus.'+(i<JN?' Level '+(i+1)+' is open.':' You finished the Journey!')+'</p>'}PR.journey[i]=Math.max(PR.journey[i]||0,stars)}
+  if(S.sea&&window.CTSeason)CTSeason.win(S.sea,3200);
   PR.xp+=xp;PR.wins++;
   logGame({d:today(),lay:S.lay,diff:S.diff,score:final,t,timed,stars,won:true});
   const bk=S.lay+'.'+S.diff,newBest=final>(PR.best[bk]||0);if(newBest)PR.best[bk]=final;
@@ -827,7 +835,7 @@ function askNew(){
   const doneToday=PR.lastDaily===today(),stk=liveStreak();
   const p=dialog('<h2>New game</h2>'+
     '<button class="opt daily" id="dly"><span class="fl">'+stk+'<small>day'+(stk===1?'':'s')+'</small></span><span><b>Daily challenge</b><br><small>'+(doneToday?'Done today. Play again for fun, streak is safe.':'Turtle, Normal. Same deal for everyone today. Win it to grow your streak.')+'</small></span></button>'+
-    '<h3>Layout</h3><div class="grid">'+Object.entries(LAYS).map(([k,v])=>'<button class="opt'+(k===pick.lay?' on':'')+'" data-lay="'+k+'"'+(v.lv>lv?' disabled':'')+'><b>'+v.name+'</b><small>'+(v.lv>lv?'Unlocks at level '+v.lv:v.note)+'</small></button>').join('')+'</div>'+
+    '<h3>Layout</h3><div class="grid">'+Object.entries(LAYS).filter(([,v])=>!v.sea).map(([k,v])=>'<button class="opt'+(k===pick.lay?' on':'')+'" data-lay="'+k+'"'+(v.lv>lv?' disabled':'')+'><b>'+v.name+'</b><small>'+(v.lv>lv?'Unlocks at level '+v.lv:v.note)+'</small></button>').join('')+'</div>'+
     '<h3>Difficulty</h3><div class="grid">'+Object.entries(DIFF).filter(([k])=>k!=='zen').map(([k,v])=>'<button class="opt'+(k===pick.diff?' on':'')+'" data-diff="'+k+'"><b>'+v.name+'</b><small>'+v.note+'</small></button>').join('')+'</div>'+
     '<h3>Deal codes</h3><p class="small">Every Quick play deal has a code. Share it so a friend gets the very same board.</p>'+(S&&S.code?'<p class="small" style="margin:6px 0 0">This deal</p>'+codeBox(S.code):'')+
     '<p class="small" style="margin:6px 0 0">Play a code</p><div class="code"><input id="cdin" placeholder="e.g. TU-N-7K3F9Q" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type a deal code"><button id="cdgo" class="pri">Play</button></div>',
@@ -842,7 +850,7 @@ function profile(){
   const lv=lvOf(PR.xp),a=lvStart(lv),b=lvStart(lv+1),got=Object.keys(PR.badges).length;
   const best=Object.entries(PR.best).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([k,v])=>{const[l,d]=k.split('.');return'<span>'+LAYS[l].name+' · '+DIFF[d].name+'</span><span>'+v.toLocaleString()+'</span>'}).join('');
   const sw=(set,cur,attr)=>'<div class="grid">'+Object.entries(set).map(([k,v])=>{const open=attr==='tile'?tileOpen(k):v.lv<=lv;
-    const note=v.season?(PR.kept[k]?'Yours to keep':v.season===seasonNow()?'In season now. Win with it to keep it':'Seasonal, back '+v.when):open?'Unlocked':'Level '+v.lv;
+    const note=v.sea?(open?'Yours to keep':'Christmas prize'):v.season?(PR.kept[k]?'Yours to keep':v.season===seasonNow()?'In season now. Win with it to keep it':'Seasonal, back '+v.when):open?'Unlocked':'Level '+v.lv;
     return'<button class="opt'+(k===cur?' on':'')+'" data-'+attr+'="'+k+'"'+(open?'':' disabled')+'><b><span class="sw" style="background:linear-gradient(135deg,'+v.v[1]+' 50%,'+(v.v[4]||v.v[1])+' 50%)"></span>'+v.name+'</b><small>'+note+'</small></button>'}).join('')+'</div>';
   const p=dialog((RW()?'':'<h2>Styles</h2>')+(RW()?'<h2>Level '+lv+'</h2>':'')+(RW()?'<div class="lvbar"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div><p class="small">'+PR.xp.toLocaleString()+' XP · '+(b-PR.xp)+' to level '+(lv+1)+'</p>'+
     '<div class="rows"><span>Games won</span><span>'+PR.wins+'</span><span>Daily streak</span><span>'+liveStreak()+' (best '+PR.bestStreak+')</span>'+best+'</div>'+
@@ -889,7 +897,7 @@ window.addEventListener('storage',e=>{if(e.key===PFK){loadPF();applyPrefs();if(!
 
 /* seasonal tile sets: open during their season; a win in season keeps the set for good */
 const seasonNow=()=>['frost','frost','blossom','blossom','blossom','lagoon','lagoon','lagoon','ember','ember','ember','frost'][new Date().getMonth()];
-const tileOpen=k=>{const v=TILES[k];if(!v)return false;if(v.season)return v.season===seasonNow()||!!(PR.kept&&PR.kept[k]);return v.lv<=lvOf(PR.xp)};
+const tileOpen=k=>{const v=TILES[k];if(!v)return false;if(v.sea)return!!(window.CTSeason&&CTSeason.owns('mahjong',v.sea));if(v.season)return v.season===seasonNow()||!!(PR.kept&&PR.kept[k]);return v.lv<=lvOf(PR.xp)};
 /* calm generative music: slow warm pads with an occasional soft bell, off by default */
 let MT=null,MBUS=null,mStep=0;
 const CH=[[0,7,11,16],[-3,4,7,14],[-7,0,4,11],[-5,2,7,14]];
@@ -1049,6 +1057,11 @@ document.addEventListener('visibilitychange',save);
 loadP();loadPF();buildArt();applyLook();muteUI();
 new ResizeObserver(layout).observe(board);
 /* site hub Back button: hub.js shows Back while a game is on screen and calls menu() */
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'mahjong',home:'#home',after:'.htitle',packs:{xmas:{
+  puzzles:[['xtree','easy'],['xgift','easy'],['xbell','normal']].map(([l,d])=>({n:LAYS[l].name,d:LAYS[l].build().length+' tiles, '+DIFF[d].name+'. Clear the whole board',go(k){newGame(l,d,null,null,null,k)}})),
+  prize:{n:'Candy Cane tiles',k:'tile set',pv:'<svg viewBox="0 0 90 90"><defs><pattern id="c" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fff"/><rect width="6" height="12" fill="#df3342"/></pattern></defs>'+[[10,16,'中'],[44,10,'發']].map(([x,y,t])=>'<g transform="translate('+x+' '+y+')"><rect x="-5" y="5" width="36" height="52" rx="6" fill="#8d1022"/><rect x="-3" y="3" width="36" height="52" rx="6" fill="url(#c)"/><rect width="36" height="52" rx="6" fill="#fffdfb"/><rect x="2" y="2" width="32" height="48" rx="4" fill="none" stroke="#f3cfc8"/><text x="18" y="36" text-anchor="middle" font-size="26" font-weight="700" fill="'+(t==='中'?'#c8202f':'#17804e')+'">'+t+'</text></g>').join('')+'</svg>',
+    use(){PR.tiles='xmas';saveP();applyLook();if(!$('home').hidden)home()}}}}});
 window.CTGame={menu(){if(paused)setPause(false);save();home()},inMenu(){return !$('home').hidden}};
 if(load())build();else{newGame(board.clientHeight>board.clientWidth*1.15?'tower':'turtle','normal',null);PR.games--;saveP();S.fresh=true}
 home();

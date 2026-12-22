@@ -262,7 +262,7 @@ body.replaying #hit{pointer-events:none}body.replaying #wrap{padding-bottom:120p
 :root[data-rm] #ghost,:root[data-rm] #toast,:root[data-rm] .xpb i,:root[data-rm] #lvl .fill{transition:none}
 :root[data-rm] .cf{display:none}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <header>
@@ -352,6 +352,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 
 // ---------- rewards data ----------
 const SKINS=[
+ {id:'pepper',n:'Peppermint',lv:1,sea:'xmas',bg:'radial-gradient(circle at 35% 28%,rgba(255,255,255,.85) 0 7%,rgba(255,255,255,.12) 32%,rgba(0,0,0,0) 60%,rgba(60,0,10,.42) 100%),repeating-conic-gradient(from 12deg,#e0283a 0 30deg,#fff8f6 30deg 60deg)'},
+ {id:'flake',n:'Snowflake',lv:1,sea:'xmas',bg:'radial-gradient(circle at 35% 28%,rgba(255,255,255,.8) 0 7%,rgba(255,255,255,0) 34%),url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20100%20100%27%3E%3Cg%20stroke=%27%23fff%27%20stroke-width=%275.5%27%20stroke-linecap=%27round%27%20fill=%27none%27%3E%3Cg%20transform=%27rotate%280%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V16%20M50%2030%20l-9%20-9%20M50%2030%20l9%20-9%20M50%2041%20l-6%20-6%20M50%2041%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%2860%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V16%20M50%2030%20l-9%20-9%20M50%2030%20l9%20-9%20M50%2041%20l-6%20-6%20M50%2041%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28120%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V16%20M50%2030%20l-9%20-9%20M50%2030%20l9%20-9%20M50%2041%20l-6%20-6%20M50%2041%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28180%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V16%20M50%2030%20l-9%20-9%20M50%2030%20l9%20-9%20M50%2041%20l-6%20-6%20M50%2041%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28240%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V16%20M50%2030%20l-9%20-9%20M50%2030%20l9%20-9%20M50%2041%20l-6%20-6%20M50%2041%20l6%20-6%27/%3E%3C/g%3E%3Cg%20transform=%27rotate%28300%2050%2050%29%27%3E%3Cpath%20d=%27M50%2050V16%20M50%2030%20l-9%20-9%20M50%2030%20l9%20-9%20M50%2041%20l-6%20-6%20M50%2041%20l6%20-6%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E) 0 0/100% 100%,radial-gradient(circle at 40% 34%,#8fd0ff,#2f7fd8 55%,#124a9c)'},
  {id:'coral',n:'Gold',lv:1,bg:'radial-gradient(circle at 35% 30%,#fff6d6 0 8%,#ffd76a 30%,#f5b942 62%,#c98a14)'},
  {id:'sun',n:'Coral',lv:2,bg:'radial-gradient(circle at 35% 30%,#ffb39d 0 8%,#ff7a59 30%,#e6603e 75%,#c84a2c)'},
  {id:'lagoon',n:'Lagoon',lv:4,bg:'radial-gradient(circle at 35% 30%,#c8f6fb 0 8%,#3cc6d8 32%,#1597ab 78%,#0b7383)'},
@@ -554,8 +556,8 @@ function buildFront(){let hm='',rims='',hit='';const VW=W*100,VH=H*100;
     hm+=`<circle cx="${x}" cy="${y}" r="40" fill="#000"/>`;rims+=`<circle cx="${x}" cy="${y}" r="40" fill="url(#hs)"/><circle cx="${x}" cy="${y}" r="41.5" fill="none" stroke="url(#rim)" stroke-width="5"/>`;}
     hit+=`<button data-c="${c}" aria-label="Column ${c+1}"></button>`;}
   $('hm').innerHTML=hm;$('rims').innerHTML=rims;$('hit').innerHTML=hit;}
-function applySkin(){if(!P.c0)P.c0='red';if(!P.c1)P.c1='yellow';if(!P.board)P.board='navy';
-  document.documentElement.toggleAttribute('data-sym',!!P.sym);const st=document.documentElement.style,a=colOf(P.c0),b=colOf(P.c1);st.setProperty('--p0',a.bg);st.setProperty('--p1',b.bg);NAMES[0]=a.n;NAMES[1]=b.n;
+function applySkin(){if(!P.c0)P.c0='red';if(!P.c1)P.c1='yellow';if(!P.board)P.board='navy';const sea=S&&S.mode==='puzzle'&&S.pz&&S.pz.sea&&($('menu').hidden||$('menu').classList.contains('hide'));
+  document.documentElement.toggleAttribute('data-sym',!!P.sym);const st=document.documentElement.style,a=colOf(sea?'pepper':P.c0),b=colOf(sea?'flake':P.c1);st.setProperty('--p0',a.bg);st.setProperty('--p1',b.bg);NAMES[0]=a.n;NAMES[1]=b.n;
   const bd=(BOARDS.find(x=>x.id===P.board)||BOARDS[0]).c,stops=document.querySelectorAll('#fg stop');
   if(P.board==='navy'){stops[0].setAttribute('stop-color','#3a5fb0');stops[1].setAttribute('stop-color','#1f3a78');stops[2].setAttribute('stop-color','#0c1631')}
   else{stops[0].setAttribute('stop-color',mix(bd,'#ffffff',.28));stops[1].setAttribute('stop-color',bd);stops[2].setAttribute('stop-color',mix(bd,'#000000',.45))}
@@ -592,7 +594,7 @@ function render(anim){
 }
 function status(){let txt;
   if(S.mode==='puzzle'){txt=S.over?(S.over.p===0?'Solved!':'Missed'):S.turn===0?`Your move · ${S.pz.left} left`:'Defending…';$('status').textContent=txt;
-    $('sub').textContent=`Puzzle ${S.pz.i+1} · win in ${S.pz.n} · ${S.pz.tries?S.pz.tries+' tries':'first try'}`;$('s0').classList.toggle('on',!S.over&&S.turn===0);$('s1').classList.toggle('on',!S.over&&S.turn===1);$('s1').classList.toggle('think',thinking);return}
+    $('sub').textContent=`${S.pz.sea?'🎄 Christmas puzzle':'Puzzle '+(S.pz.i+1)} · win in ${S.pz.n} · ${S.pz.tries?S.pz.tries+' tries':'first try'}`;$('s0').classList.toggle('on',!S.over&&S.turn===0);$('s1').classList.toggle('on',!S.over&&S.turn===1);$('s1').classList.toggle('think',thinking);return}
   if(S.over){txt=S.over.p===-1?'Draw':S.mode==='cpu'?(S.over.p===0?'You win!':BOTS[S.level].n+' wins'):`${NAMES[S.over.p]} wins!`}
   else txt=S.mode==='cpu'?(S.turn===0?'Your turn':'Thinking…'):`${NAMES[S.turn]}’s turn`;
   $('status').textContent=txt;
@@ -661,20 +663,22 @@ function newGame(daily){if(busy)return;clearTimeout(aiTimer);thinking=false;clos
   if(S&&!S.over&&S.moves>0&&!S.daily&&S.mode!=='puzzle')nextFirst=1-S.first;
   const ds=[...$('discs').children];$('marks').innerHTML='';
   const go=()=>{busy=false;const pv=VK;
-    if(S&&S.mode==='puzzle'&&!daily){startPuzzle(S.pz.i,S.pz.tries);return}
+    if(S&&S.mode==='puzzle'&&!daily){startPuzzle(S.pz.i,S.pz.tries,S.pz.sea);return}
     fresh(!!daily);hist=[];if(VK!==pv){buildFront();size()}render(false);save();if(S.mode==='cpu')say(pick(['Let’s play!','Ready when you are.','Good luck!']));queueCpu();};
   if(ds.length&&!rm()){busy=true;[...$('hit').children].forEach(b=>b.disabled=true);
     ds.forEach(d=>{d.classList.remove('drop','hl');d.style.setProperty('--dl',(Math.random()*.25).toFixed(2)+'s');d.style.setProperty('--rot',(Math.random()*60-30)+'deg');d.classList.add('out')});SFX.whoosh();setTimeout(go,750)}
   else go();}
 // ---------- puzzles ----------
+// new positions for the seasonal challenges [moves so far, win in]; each has one winning first move
+const SEAP=[["42605311522",2],["5532515346153",2],["3441424413120",2],["1665503655322644",3],["42641263252",2],["1111003242355466",3],["2115325234615",3]].map(x=>({seq:x[0],n:x[1]}));
 const PUZ=["2233340122","5644153252","2245241342","3442131533432","515413232336412","522324112215232","412415454321532","621432233145362","2302616541025432","6302221312014222","4263132432446152","6344225141334352","41551444521303212","425243641453433122","052343602113323342","435262436634531132","024423226362142442","2252055123332254352","4523402413533352202","53563322022203112332","21533305343","433655152643","224303121053","114423032203","3441336432463","661343313522453","326415305624333","5443252635221133","3421613343533413","21653223115442663","013425446044416323","363343521240224423","1423424452105022423","2365264431223446253","3223424133651522443","12614332430662264423","404313362430421552333","126305452351336633063","2563614124220414452553","3103512444241546224513"].map((s,i)=>({seq:s.slice(0,-1),n:+s.slice(-1)}));
 const CHAP=['Warm-up · win in 2','Sharper · win in 2','Deeper · win in 3','Master · win in 3'];
 function puzBoard(seq){setVariant('classic');const g=empty();let p=0;for(const ch of seq){const c=+ch;g[c][height(g,c)]=p;p=1-p}
   const me=seq.length%2;for(let c=0;c<W;c++)for(let r=0;r<H;r++)if(g[c][r]!==-1)g[c][r]=g[c][r]===me?0:1;return g}
-function startPuzzle(i,tries){clearTimeout(aiTimer);thinking=false;closeDlg();endReplay();const pz=PUZ[i];
+function startPuzzle(i,tries,sea){clearTimeout(aiTimer);thinking=false;closeDlg();endReplay();const pz=(sea?SEAP:PUZ)[i];
   S={v:'classic',g:puzBoard(pz.seq),turn:0,first:0,over:null,moves:0,last:null,scored:false,undos:0,hints:0,mode:'puzzle',level:2,daily:null,rule:'std',anv:[0,0],ml:[],
-     pz:{i,n:pz.n,left:pz.n,tries:tries||0},start:pz.seq};
-  hist=[];buildFront();size();render(false);save();say('Find the win!');}
+     pz:{i,n:pz.n,left:pz.n,tries:tries||0,sea},start:pz.seq};
+  hist=[];$('menu').classList.add('hide');applySkin();buildFront();size();render(false);save();say('Find the win!');}
 function puzzleDefence(g){let best=null,bk=-1;
   for(const d of ORDER){const s=height(g,d);if(s>=H)continue;g[d][s]=1;let k=1;
     if(winAt(g,d,s)){g[d][s]=-1;return {c:d,t:0}}
@@ -684,10 +688,11 @@ function puzzleAfter(p){
   if(p===0){if(S.over&&S.over.p===0){S.scored=true;save();setTimeout(winFx,500);setTimeout(puzzleSolved,1100);return}
     S.pz.left--;const g=S.g.map(a=>a.slice());
     if(S.pz.left<=0||!defended(g,0,S.pz.left)){S.pz.tries++;save();SFX.lose();toast('Not quite','That lets the defender escape. Try again.');
-      setTimeout(()=>{if(S.mode==='puzzle')startPuzzle(S.pz.i,S.pz.tries)},1500);return}
+      setTimeout(()=>{if(S.mode==='puzzle')startPuzzle(S.pz.i,S.pz.tries,S.pz.sea)},1500);return}
     save();queueCpu();}
   else{save();render(false)}}
-function puzzleSolved(){const i=S.pz.i,first=!P.pz.solved[i],before=lvlInfo(P.xp).n;
+function puzzleSolved(){if(S.pz.sea){SFX.big();confetti(40);P.xp+=60;saveP();dialog(`<div class="ribbon">Solved!</div><p>Christmas puzzle · win in ${S.pz.n}.</p>`,[{t:'Menu',pri:true,f:openMenu}]);$('pan').classList.add('end');topUI();if(window.CTSeason)CTSeason.win(S.pz.sea,1500);return}
+  const i=S.pz.i,first=!P.pz.solved[i],before=lvlInfo(P.xp).n;
   const st=S.hints?1:S.pz.tries===0?3:S.pz.tries===1?2:1;const prev=P.pz.solved[i]||0;
   if(st>prev){P.stars+=st-prev;P.pz.solved[i]=st}
   let pts=0;if(first){pts=S.pz.n===2?60:120;P.xp+=pts}
@@ -815,7 +820,7 @@ function logoSVG(){const d=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${
   <rect x="6" y="30" width="88" height="58" rx="10" fill="url(#lg)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
   ${[0,1,2].map(i=>`<circle cx="${22+i*28}" cy="46" r="10" fill="#030712"/><circle cx="${22+i*28}" cy="72" r="10" fill="#030712"/>`).join('')}
   ${d(22,72,'#f5b942')}${d(50,72,'#fffdf8')}${d(78,72,'#f5b942')}${d(50,46,'#f5b942')}${d(30,14,'#fffdf8')}${d(70,10,'#3b6cff')}</svg>`}
-function openMenu(){const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&(S.moves>0||S.mode==='puzzle'),done=P.daily.last===today();
+function openMenu(){setTimeout(applySkin,0);const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&(S.moves>0||S.mode==='puzzle'),done=P.daily.last===today();
   m.innerHTML=`<div class="brand mbrand">CyrusTech</div><button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><h2>Four in a Row</h2><div class="small rwline" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
    ${inGame?`<button class="pri" id="cont">Continue game</button>`:''}
    <div class="mlabel">Board</div><div class="opts vsel">${Object.entries(VARS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${(cfg.v||'classic')===k}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
@@ -846,11 +851,11 @@ function dailyDialog(){const ch=todayChal(),done=P.daily.last===today();
    <div class="grid"><div class="stat"><b>${st}</b><span>Day streak</span></div><div class="stat"><b>${P.daily.best}</b><span>Best streak</span></div><div class="stat"><b>${done?'✓':'–'}</b><span>Today</span></div></div>
    <p class="small">A new challenge appears at midnight. Reach a 7-day streak to unlock Galaxy discs.</p>`,
    done?[{t:'Close',pri:true}]:[{t:'Not now'},{t:'Play challenge',pri:true,f:()=>newGame(true)}]);}
-function coloursDialog(){const L=lvlInfo(P.xp),unl=s=>s.ach?!!P.ach[s.ach]:L.n>=s.lv;
+function coloursDialog(){const L=lvlInfo(P.xp),unl=s=>s.sea?!!(window.CTSeason&&CTSeason.owns('four','xmas')):s.ach?!!P.ach[s.ach]:L.n>=s.lv;
   const cpu=S&&S.mode==='cpu';
   const sw=(pl)=>{const mine=pl?P.c1:P.c0,other=pl?P.c0:P.c1;
     return COLS.map(c=>`<button data-pl="${pl}" data-c="${c.id}" aria-pressed="${mine===c.id}" ${other===c.id?'disabled title="Taken by the other player"':''}><i class="dot" style="background:${discBg(c.c)}"></i>${c.n}</button>`).join('')
-     +SKINS.filter(s=>s.id!=='coral').map(s=>{const u=unl(s);return `<button data-pl="${pl}" data-c="${s.id}" aria-pressed="${mine===s.id}" ${!u||other===s.id?'disabled':''}><i class="dot" style="background:${s.bg}"></i>${u?s.n:(s.ach?'Badge':'Lv '+s.lv)}</button>`}).join('')};
+     +SKINS.filter(s=>s.id!=='coral').map(s=>{const u=unl(s);return `<button data-pl="${pl}" data-c="${s.id}" aria-pressed="${mine===s.id}" ${!u||other===s.id?'disabled':''}><i class="dot" style="background:${s.bg}"></i>${u?s.n:(s.sea?'🎄 prize':s.ach?'Badge':'Lv '+s.lv)}</button>`}).join('')};
   const draw=()=>{const y=$('pan')?$('pan').scrollTop:0;dialog(`<h2>Colours</h2>
    <h3>${cpu?'Your discs':'Player 1 discs'}</h3><div class="skins">${sw(0)}</div>
    <h3>${cpu?'Computer’s discs':'Player 2 discs'}</h3><div class="skins">${sw(1)}</div>
@@ -861,7 +866,7 @@ function coloursDialog(){const L=lvlInfo(P.xp),unl=s=>s.ach?!!P.ach[s.ach]:L.n>=
    pan.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{P.board=b.dataset.bd;saveP();applySkin();SFX.tick();draw()});};
   draw();}
 function progressDialog(){const L=lvlInfo(P.xp),got=ACH.filter(a=>P.ach[a.id]).length,wins=P.wins.reduce((a,b)=>a+b,0);
-  const unlocked=s=>s.ach?!!P.ach[s.ach]:L.n>=s.lv;
+  const unlocked=s=>s.sea?!!(window.CTSeason&&CTSeason.owns('four','xmas')):s.ach?!!P.ach[s.ach]:L.n>=s.lv;
   const draw=()=>{dialog(`<h2>Level ${L.n}</h2><div class="small">${L.into} / ${L.need} XP to level ${L.n+1} · ${P.xp} XP total</div><div class="xpb"><i style="width:${L.into/L.need*100}%"></i></div>
    <div class="grid" style="margin-top:10px">
     <div class="stat"><b>${wins}</b><span>Wins</span></div><div class="stat"><b>${P.stars}</b><span>Stars</span></div><div class="stat"><b>${P.bestStreak}</b><span>Best win streak</span></div>
@@ -958,6 +963,11 @@ if(!load())fresh(false);
 buildFront();applySkin();
 size();render(false);bokeh();openMenu();
 // lets the site's shared Back button return to this game's own menu
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'four',home:'#menu',after:'.logo',packs:{xmas:{
+  puzzles:['Peppermint twist','Four calling birds','Winter wonder'].map((n,i)=>({n,d:'Your move. Win in '+SEAP[i].n,go(k){startPuzzle(i,0,k)}})),
+  prize:{n:'Peppermint & Snowflake discs',k:'pair of discs',pv(el){const d=document.createElement('div');d.style.cssText='display:flex;gap:6%;width:100%';['pepper','flake'].forEach(k=>{const e=document.createElement('i');e.style.cssText='flex:1;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25),0 5px 10px rgba(0,0,0,.4)';e.style.background=SKINS.find(s=>s.id===k).bg;d.appendChild(e)});el.appendChild(d)},
+    use(){P.c0='pepper';P.c1='flake';saveP();applySkin();topUI();openMenu()}}}}});
 window.CTGame={menu(){closeDlg();endReplay();clearTimeout(aiTimer);thinking=false;save();openMenu()},inMenu(){const m=$('menu');return !m.hidden&&!m.classList.contains('hide')}};
 if(!(S&&!S.over&&S.moves>0))queueCpu();else queueCpu();
 }

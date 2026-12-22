@@ -208,8 +208,9 @@ body.light .res .sc{color:#b37400}
 .help ul{margin:4px 0;padding-left:20px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 @media (max-height:640px){.sbox b{font-size:22px}.hero{height:140px}}
+.hero{grid-template-rows:minmax(0,1fr)}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../hub.js" defer></script>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
 <body>
 <header id="ghead">
@@ -349,6 +350,8 @@ function toggleMusic(){P.music=!P.music;const o={music:P.music};if(P.music&&PR.m
 const THEMES=[
  {id:'navy',name:'Navy & Gold',lv:0,fin:'gloss',b:['#22386e','#0b1430','rgba(255,255,255,.06)','rgba(245,185,66,.55)'],
   p:['#f3f5ff','#dbe4ff','#a8c0ff','#7b9dff','#5679f0','#3a57cc','#ffe9ad','#ffd877','#f5b942','#ec9a2b','#ffcd38','#c58cff','#8d5cff']},
+ {id:'xmas',name:'Christmas',sea:'xmas',fin:'gloss',b:['#0f6b45','#05291b','rgba(255,255,255,.08)','rgba(255,216,120,.75)'],
+  p:['#ffffff','#dff1e6','#a9ddbd','#5fbf8a','#23935d','#0f6b45','#ffd9d2','#ff9a8c','#e5484d','#c01f33','#ffd24a','#f7b733','#fff1b0']},
  {id:'gem',name:'Gemstones',lv:0,fin:'gem',b:['#2a2347','#120e24','rgba(255,255,255,.06)','rgba(220,200,255,.45)'],
   p:['#f2eee8','#f6c3cf','#c8a2f0','#6f8ff7','#56cfe0','#36c98a','#b3df55','#ffd24a','#ff9d42','#ff4d6d','#dff3ff','#9b5de5','#00bbf9']},
  {id:'candy',name:'Candy',lv:0,fin:'gloss',b:['#5b3a7a','#2b1840','rgba(255,255,255,.08)','rgba(255,182,220,.6)'],
@@ -411,7 +414,9 @@ const BGS=[{id:'auto',name:'Match site look'},
  {id:'mint',name:'Mint',c:['#ffffff','#e2f8ef','#b8e8d4','#3ddc97'],light:1}];
 const bdById=id=>BOARDS.find(x=>x.id===id)||BOARDS[0],bgById=id=>BGS.find(x=>x.id===id)||BGS[0];
 function boardOf(th){const bd=bdById(P.board||'auto');return bd.b?Object.assign({},th,{b:bd.b}):th}
-const thOpen=t=>t.badge?!!P.badges[t.badge]:lvInfo(P.xp).l>=t.lv;
+const seaOwn=()=>!!(window.CTSeason&&CTSeason.owns('m2048','xmas'));
+const curTh=()=>thById(S&&S.sea&&!$('home').classList.contains('on')?'xmas':P.theme); // Christmas challenges use the Christmas tiles
+const thOpen=t=>t.sea?seaOwn():t.badge?!!P.badges[t.badge]:lvInfo(P.xp).l>=t.lv;
 function tileVars(th,k){const p=th.p,c=p[Math.min(k,p.length)-1];const extra=Math.max(0,k-p.length);
   if(th.fin==='neon')return `--a:${c};--b:${c};--e:#04060f;--tx:${c}`;
   let s=`--a:${shade(c,.14)};--b:${shade(c,-.16)};--e:${shade(c,-.45)};--tx:${lum(c)>.62?'#1d2440':'#ffffff'}`;
@@ -421,7 +426,7 @@ function tileVars(th,k){const p=th.p,c=p[Math.min(k,p.length)-1];const extra=Mat
 function themeCSS(th){let s='';for(let k=1;k<=17;k++){const x=k-th.p.length;s+=`#board .k${k}>.ti{${tileVars(th,k)}${x>0?`;filter:hue-rotate(${x*55}deg) saturate(1.15)`:''}}`}return s}
 function boardVars(el,th){el.style.setProperty('--f1',th.b[0]);el.style.setProperty('--f2',th.b[1]);el.style.setProperty('--cell',th.b[2]);el.style.setProperty('--rim',th.b[3]);
   el.className=el.className.replace(/\bfin-\w+/g,'').trim()+' fin-'+th.fin}
-function applyTheme(){const th=thById(P.theme);$('themecss').textContent=themeCSS(th);boardVars($('board'),boardOf(th))}
+function applyTheme(){const th=curTh();$('themecss').textContent=themeCSS(th);boardVars($('board'),boardOf(th))}
 function applyBg(lightPref){const bg=bgById(P.bg||'auto'),st=document.body.style;
   ['--bg0','--bg','--bg2','--glow'].forEach((k,i)=>{if(bg.c)st.setProperty(k,bg.c[i]);else st.removeProperty(k)});
   const light=bg.c?!!bg.light:lightPref;document.body.classList.toggle('light',light);
@@ -445,14 +450,15 @@ const DGOALS=[
  {n:5,type:'tile',tile:512,lim:420,s2:370,s3:330},  // Fri
  {n:4,type:'score',sc:[3000,3500,4000],lim:300}     // Sat
 ];
-function dailyGoal(ds){return DGOALS[new Date(ds+'T12:00:00').getDay()]}
+const XGOALS=[{n:4,type:'tile',tile:256,lim:280,s2:225,s3:180},{n:5,type:'score',sc:[2000,2300,2600],lim:250},{n:4,type:'tile',tile:512,lim:600,s2:460,s3:380}];
+function dailyGoal(ds){const x=/:(\d)$/.exec(ds);if(x)return XGOALS[+x[1]];return DGOALS[new Date(ds+'T12:00:00').getDay()]}
 function goalText(g,short){return g.type==='tile'?(short?'Make '+fmt(g.tile):'Make a '+fmt(g.tile)+' tile within '+g.lim+' moves'):(short?'Score '+fmt(g.sc[0]):'Score '+fmt(g.sc[0])+' points within '+g.lim+' moves')}
 function goalStarsText(g){return g.type==='tile'?'1 star for making it, 2 stars in '+g.s2+' moves or fewer, 3 stars in '+g.s3+' or fewer':'Stars at '+g.sc.map(fmt).join(' / ')+' points'}
 function goalMet(){const g=S.goal;return g.type==='tile'?S.maxTile>=g.tile:S.score>=g.sc[0]}
 let S=null,G=[],uid=0,pending=null,R=rng(1),undoStack=[];
 function newState(n,diff,mode,date){
   const seed=mode==='daily'?hashStr('cyrustech-2048-'+date):(Math.random()*4294967296)>>>0;R=rng(seed);
-  S={n,diff,mode,date:date||'',score:0,moves:0,merges:0,maxTile:2,won:false,shown:{},undoLeft:mode==='daily'?1:DIFF[diff].undo,undoUsed:0,t:0,over:false,bigMove:0,newBest:false,dailyDone:false,goal:mode==='daily'?dailyGoal(date):null,metAt:0};
+  S={n,diff,mode,date:date||'',score:0,moves:0,merges:0,maxTile:2,won:false,shown:{},undoLeft:mode==='daily'?1:DIFF[diff].undo,undoUsed:0,t:0,over:false,bigMove:0,newBest:false,dailyDone:false,goal:mode==='daily'?dailyGoal(date):null,metAt:0,sea:mode==='daily'&&date.includes(':')?date:''};
   G=new Array(n*n).fill(null);undoStack=[];
   spawn();spawn();
 }
@@ -461,7 +467,7 @@ function spawn(){const e=empties();if(!e.length)return null;const i=e[Math.floor
 function canMove(){const n=S.n;for(let i=0;i<G.length;i++){if(!G[i])return true;const r=Math.floor(i/n),c=i%n;if(c<n-1&&G[i+1]&&G[i+1].v===G[i].v)return true;if(r<n-1&&G[i+n]&&G[i+n].v===G[i].v)return true}return false}
 const snap=()=>({v:G.map(t=>t?t.v:0),score:S.score,moves:S.moves,merges:S.merges,maxTile:S.maxTile,r:R.get(),won:S.won});
 function saveGame(){try{if(!S||S.over){localStorage.removeItem(SKEY);return}localStorage.setItem(SKEY,JSON.stringify({S,v:G.map(t=>t?t.v:0),r:R.get(),u:undoStack.slice(-12)}))}catch(e){}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem(SKEY));if(!d||!d.S||d.S.over)return false;if(d.S.mode==='daily'&&d.S.date!==today())return false;S=d.S;R=rng(0);R.set(d.r);G=d.v.map(v=>v?{id:++uid,v}:null);undoStack=d.u||[];return true}catch(e){return false}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem(SKEY));if(!d||!d.S||d.S.over)return false;if(d.S.mode==='daily'&&!d.S.sea&&d.S.date!==today())return false;S=d.S;R=rng(0);R.set(d.r);G=d.v.map(v=>v?{id:++uid,v}:null);undoStack=d.u||[];return true}catch(e){return false}}
 
 /* ---------------- layout + render ---------------- */
 let CS=80,GAP=10;
@@ -509,7 +515,7 @@ function move(dir){
   afterMove(newTop?top:0);
   saveGame();
 }
-function burst(p,v){const k=lg(v),th=thById(P.theme);const c=th.p[Math.min(k,th.p.length)-1];const box=$('tiles');
+function burst(p,v){const k=lg(v),th=curTh();const c=th.p[Math.min(k,th.p.length)-1];const box=$('tiles');
   const r=document.createElement('div');r.className='ring';r.style.setProperty('--p',p);r.style.setProperty('--rc',k>=9?'#ffe08a':c);box.appendChild(r);setTimeout(()=>r.remove(),520);
   if(v>=256){const N=Math.min(14,4+(k-7)*2);for(let i=0;i<N;i++){const s=document.createElement('i');s.className='spk';const a=Math.PI*2*i/N+Math.random()*.4,d=CS*(.7+Math.random()*.5);
     s.style.setProperty('--p',p+` translate(${CS/2-4}px,${CS/2-4}px)`);s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.setProperty('--rc',i%2?'#ffe08a':c);box.appendChild(s);setTimeout(()=>s.remove(),640)}}}
@@ -562,7 +568,8 @@ function finish(silent){
   const xp=Math.round((10+S.score/120)*mult)+st*15;P.xp+=xp;
   const g=P.games[S.n]||(P.games[S.n]={p:0,w:0,sum:0});g.p++;g.sum+=S.score;if(S.won)g.w++;if(S.won)P.wins++;
   P.tiles[S.maxTile]=(P.tiles[S.maxTile]||0)+1;
-  if(S.mode==='daily'){const d=P.daily[S.date]||(P.daily[S.date]={});d.s=Math.max(d.s||0,S.score);d.t=Math.max(d.t||0,S.maxTile);d.st=Math.max(d.st||0,st);if(st&&S.metAt)d.mv=Math.min(d.mv||1e9,S.metAt);if(st&&S.date===today())dailyComplete()}
+  if(S.sea){if(st&&window.CTSeason)CTSeason.win(S.sea)}
+  else if(S.mode==='daily'){const d=P.daily[S.date]||(P.daily[S.date]={});d.s=Math.max(d.s||0,S.score);d.t=Math.max(d.t||0,S.maxTile);d.st=Math.max(d.st||0,st);if(st&&S.metAt)d.mv=Math.min(d.mv||1e9,S.metAt);if(st&&S.date===today())dailyComplete()}
   award('first');checkBadges();
   P.hist.push({d:today(),m:S.mode,n:S.n,s:S.score,t:S.maxTile});if(P.hist.length>300)P.hist=P.hist.slice(-300);
   saveP();localStorage.removeItem(SKEY);headerUI();
@@ -572,7 +579,7 @@ const STAR='<svg viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0" y1="0"
 const STAR0='<svg viewBox="0 0 24 24" class="on"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="rgba(128,140,170,.18)" stroke="rgba(128,140,170,.4)" stroke-width=".8"/></svg>';
 function starsHTML(n){return [0,1,2].map(i=>i<n?STAR.replace('<svg','<svg class="'+(i===1?'mid':'')+'"'):STAR0.replace('class="on"','class="on '+(i===1?'mid':'')+'"')).join('')}
 function animStars(n){document.querySelectorAll('#dlgBody .stars svg').forEach((e,i)=>{if(i<n){e.classList.remove('on');setTimeout(()=>{e.classList.add('on');tone(nf(PENTA[6+i*2]),0,.4,.1)},300+i*280)}})}
-function bigTile(v){const th=thById(P.theme);return `<div class="bigtile fin-${th.fin}">${tileHTML(v,'',tileVars(th,lg(v))+';transform:none')}</div>`}
+function bigTile(v){const th=curTh();return `<div class="bigtile fin-${th.fin}">${tileHTML(v,'',tileVars(th,lg(v))+';transform:none')}</div>`}
 function winDlg(v){SFX.win();confetti(160);buzz(40);
   openDlg(`<div class="res"><div class="ribbon">You made ${fmt(v)}!</div>${bigTile(v)}
    <p>Brilliant. Keep playing to chase a bigger tile and a higher score, or start fresh.</p></div>
@@ -585,8 +592,8 @@ function overDlg(){
   endDlg()}
 function endDlg(){const r=finish();if(!r)return;const st=r.stars;if(st)setTimeout(()=>confetti(80),200);(st?SFX.win:SFX.over)();
   const L=lvInfo(P.xp);const daily=S.mode==='daily';const best=S.mode==='classic'&&S.newBest;
-  const title=daily?(st?'Daily goal reached!':S.outOfMoves?'Out of moves':'No moves left'):best?'New best!':S.won?'Great game!':st?'Well played':'Game over';
-  const sub=daily?'Daily goal · '+goalText(S.goal):S.n+'×'+S.n+' · '+DIFF[S.diff].name;
+  const title=daily?(st?(S.sea?'Goal reached!':'Daily goal reached!'):S.outOfMoves?'Out of moves':'No moves left'):best?'New best!':S.won?'Great game!':st?'Well played':'Game over';
+  const sub=daily?(S.sea?'Christmas challenge · ':'Daily goal · ')+goalText(S.goal):S.n+'×'+S.n+' · '+DIFF[S.diff].name;
   openDlg(`<div class="res">${st||best?'<div class="ribbon">'+title+'</div>':'<h2>'+title+'</h2>'}
    <div style="color:var(--mut);font-size:14px">${sub}</div>
    <div class="stars rew">${starsHTML(st)}</div>
@@ -596,7 +603,7 @@ function endDlg(){const r=finish();if(!r)return;const st=r.stars;if(st)setTimeou
    ${pendingBadges.length?'<p class="rew">'+pendingBadges.map(b=>b[1]+' '+b[2]).join(' · ')+'</p>':''}
   </div><div class="dact c"><button class="acc" id="rAgain">${S.mode==='daily'?'Try again':'Play again'}</button><button id="rHome">Menu</button></div>`,true);
   animStars(st);countUp($('rsc'),S.score,900);setTimeout(()=>{const e=$('rxp');if(e)e.style.width=Math.round(L.into/L.need*100)+'%'},200);
-  $('rAgain').onclick=()=>{closeDlg();if(S.mode==='daily')startDaily();else startClassic(S.n,S.diff)};
+  $('rAgain').onclick=()=>{closeDlg();if(S.sea)seaStart(S.sea);else if(S.mode==='daily')startDaily();else startClassic(S.n,S.diff)};
   $('rHome').onclick=()=>{closeDlg();S=null;showHome()};
 }
 function countUp(el,to,ms){const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -646,6 +653,7 @@ function startDaily(){bank();const ds=today(),g=dailyGoal(ds);newState(g.n,'clas
    <p>Board ${g.n}×${g.n}. Everyone in the world gets the same tiles in the same places today, so you can compare with friends.</p>
    <p>${goalStarsText(g)}. You get 1 undo.</p><p>Earn at least 1 star to keep your daily streak going${liveStreak()?' (now 🔥 '+liveStreak()+')':''}.</p></div>
    <div class="dact c"><button class="acc" id="gGo">Start</button></div>`);$('gGo').onclick=closeDlg}
+function seaStart(k){bank();closeDlg();const q=dailyGoal(k);newState(q.n,'classic','daily',k);beginPlay();toast('🎄 '+goalText(q))}
 function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');applyTheme();renderAll();hudUI();toolsUI();saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){finalize();$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 let selN=P.size||4,selD=P.diff||'classic';
@@ -655,7 +663,7 @@ function homeUI(){headerUI();
   $('diffInfo').textContent=DIFF[selD].info+' Stars at '+STARS[selN].map(fmt).join(' / ')+'.';
   $('hbest').textContent='Best '+fmt(P.best[selN]||0);
   const live=S&&!S.ended&&!S.over;$('cont').style.display=live?'':'none';
-  if(live)$('cont').textContent='Continue '+(S.mode==='daily'?'daily':S.n+'×'+S.n)+' game · '+fmt(S.score);
+  if(live)$('cont').textContent='Continue '+(S.sea?'Christmas':S.mode==='daily'?'daily':S.n+'×'+S.n)+' game · '+fmt(S.score);
   const d=P.daily[today()];const st=liveStreak();
   const g=dailyGoal(today());
   $('dpill').textContent=d&&d.done?'✓ Done '+'★'.repeat(d.st||1):st?'🔥 '+st+' day streak':'New';
@@ -685,14 +693,14 @@ function swatchBoard(b,th){const v=[2,8,64,0];const pos=[[5,5],[37,5],[5,37],[37
 function colorsDlg(){const th=thById(P.theme);
   const tabs=`<div class="seg" id="cTabs" style="margin:6px 0 10px">${[['tiles','Tiles'],['board','Board'],['bg','Background']].map(([k,n])=>`<button data-k="${k}" class="${colTab===k?'on':''}">${n}</button>`).join('')}</div>`;
   let body='';
-  if(colTab==='tiles')body=`<p>${THEMES.filter(t=>!t.lv&&!t.badge).length} tile colour sets are free. A few more open as you level up.</p><div class="themes">${THEMES.map(t=>{const o=thOpen(t);
-    return `<button class="th ${P.theme===t.id?'on':''} ${o?'':'lock'}" data-t="${t.id}" aria-label="${t.name}${o?'':' (locked)'}">${miniBoard(boardOf(t))}<b>${t.name}</b>${o?'':`<span class="lk">🔒 ${t.badge?t.why:'Level '+t.lv}</span>`}</button>`}).join('')}</div>`;
+  if(colTab==='tiles')body=`<p>${THEMES.filter(t=>!t.lv&&!t.badge&&!t.sea).length} tile colour sets are free. A few more open as you level up.</p><div class="themes">${THEMES.map(t=>{const o=thOpen(t);
+    return `<button class="th ${P.theme===t.id?'on':''} ${o?'':'lock'}" data-t="${t.id}" aria-label="${t.name}${o?'':' (locked)'}">${miniBoard(boardOf(t))}<b>${t.name}</b>${o?'':`<span class="lk">🔒 ${t.sea?'Christmas prize':t.badge?t.why:'Level '+t.lv}</span>`}</button>`}).join('')}</div>`;
   else if(colTab==='board')body=`<p>Pick the colour of the board frame and empty squares.</p><div class="themes sw">${BOARDS.map(x=>`<button class="th ${(P.board||'auto')===x.id?'on':''}" data-b="${x.id}">${swatchBoard(x.b||th.b,th)}<b>${x.name}</b></button>`).join('')}</div>`;
   else body=`<p>Pick the colour behind the board. “Match site look” follows your light or dark setting.</p><div class="themes sw">${BGS.map(x=>{const c=x.c||(document.body.classList.contains('light')&&!bgById(P.bg).c?['#ffffff','#e9eef9','#cfd9ef','#9db5ff']:['#22386e','#15254d','#060b1a','#3b6cff']);
     return `<button class="th ${(P.bg||'auto')===x.id?'on':''}" data-g="${x.id}"><span class="bgsw" style="background:radial-gradient(90% 60% at 15% 0%,${c[3]}66,transparent 60%),linear-gradient(180deg,${c[1]},${c[2]})"><i style="background:linear-gradient(180deg,${th.b[0]},${th.b[1]})"></i></span><b>${x.name}</b></button>`}).join('')}</div>`;
   openDlg(`<h2>Colours</h2>${tabs}${body}<div class="dact"><button id="cReset">Reset to default</button><button class="acc" id="dClose">Done</button></div>`);
   document.querySelectorAll('#cTabs button').forEach(b=>b.onclick=()=>{colTab=b.dataset.k;SFX.click();colorsDlg()});
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=thById(b.dataset.t);if(!thOpen(t)){toast('🔒 '+(t.badge?'Unlock with a '+t.why:'Reach level '+t.lv+' to unlock'));return}P.theme=t.id;colChanged()});
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=thById(b.dataset.t);if(!thOpen(t)){toast('🔒 '+(t.sea?'Win it in the Christmas challenges':t.badge?'Unlock with a '+t.why:'Reach level '+t.lv+' to unlock'));return}P.theme=t.id;colChanged()});
   document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{P.board=b.dataset.b;colChanged()});
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{P.bg=b.dataset.g;colChanged()});
   $('cReset').onclick=()=>{P.theme='navy';P.board='auto';P.bg='auto';colChanged()};
@@ -751,9 +759,9 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
   $('sReset').onclick=()=>{openDlg(`<h2>Reset 2048 Merge?</h2><p>This clears your scores, XP, badges, streak and saved game for 2048 Merge on this device. Other games and settings stay as they are.</p><div class="dact"><button id="rNo">Cancel</button><button class="acc" id="rYes">Reset</button></div>`);
     $('rNo').onclick=settingsDlg;$('rYes').onclick=()=>{localStorage.removeItem(PKEY);localStorage.removeItem(SKEY);location.reload()}};
   $('dClose').onclick=closeDlg}
-function newGameDlg(){if(!S)return;if(S.moves===0||S.ended){S.mode==='daily'?startDaily():startClassic(S.n,S.diff);return}
+function newGameDlg(){if(!S)return;if(S.moves===0||S.ended){S.sea?seaStart(S.sea):S.mode==='daily'?startDaily():startClassic(S.n,S.diff);return}
   openDlg(`<h2>Start a new game?</h2><p>This game ends now and its points and XP are banked.</p><div class="dact"><button id="nNo">Keep playing</button><button id="nRes">End & see results</button><button class="acc" id="nYes">New game</button></div>`);
-  $('nNo').onclick=closeDlg;$('nRes').onclick=()=>{closeDlg();finalize();S.over=true;endDlg()};$('nYes').onclick=()=>{closeDlg();S.mode==='daily'?startDaily():startClassic(S.n,S.diff)}}
+  $('nNo').onclick=closeDlg;$('nRes').onclick=()=>{closeDlg();finalize();S.over=true;endDlg()};$('nYes').onclick=()=>{closeDlg();S.sea?seaStart(S.sea):S.mode==='daily'?startDaily():startClassic(S.n,S.diff)}}
 function pause(on){if(!S)return;$('paused').classList.toggle('on',on);if(on)saveGame()}
 
 /* ---------------- input ---------------- */
@@ -788,6 +796,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame()
 applyPrefs();applyTheme();headerUI();
 if(!loadGame())S=null;
 showHome();
+/* ---------------- seasons (CTSeason comes from ../season.js on the site) ---------------- */
+if(window.CTSeason)CTSeason.game({id:'m2048',home:'#home',after:'.tagl',packs:{xmas:{
+  puzzles:XGOALS.map((q,i)=>({n:['Light the tree','Snowball run','Star on top'][i],d:goalText(q)+(q.n===5?', 5×5 board':''),go:seaStart})),
+  prize:{n:'Christmas tiles',k:'tile set',pv:'<svg viewBox="0 0 90 90"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="90" height="90" rx="14" fill="#0b4a30"/>'+[[2,'#ffffff'],[16,'#23935d'],[256,'#e5484d'],[2048,'#ffd24a']].map((t,i)=>'<g transform="translate('+(7+i%2*39)+' '+(6+(i>>1)*39)+')"><rect y="3" width="36" height="36" rx="8" fill="'+shade(t[1],-.45)+'"/><rect width="36" height="36" rx="8" fill="'+t[1]+'"/><rect width="36" height="36" rx="8" fill="url(#s)"/><text x="18" y="24" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="'+(i===3?13:16)+'" fill="'+(i===1||i===2?'#fff':'#1d2440')+'">'+t[0]+'</text></g>').join('')+'</svg>',use(){P.theme='xmas';saveP();applyPrefs();applyTheme();heroUI()}}}}});
 window.CTGame={menu:function(){closeDlg();showHome()},inMenu:function(){return $('home').classList.contains('on')}};
 window.__g={get S(){return S},get G(){return G},move,undo,startClassic,startDaily,finish,endDlg,setGrid(vals){finalize();G=vals.map(v=>v?{id:++uid,v}:null);S.maxTile=Math.max(...vals);renderAll();hudUI()},P};
 </script>
