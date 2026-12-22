@@ -311,9 +311,9 @@ function toggleMute(){setPR({mute:!PR.mute});applyPrefs();if(P.sound)SFX.click()
 function toggleMusic(){setPR({music:!PR.music});applyPrefs()}
 
 /* per journey level: deal try number + best known move count, two base-36 digits each (made by gen.js) */
-const LT="00040007000c000e000d000e000e000h000g020j000h000f000h000i000i000i000g000g010j000k000k000m000d000l000g010k000f000j010k000p000j010m000d000l000g000q000k000o000p000v000j000n000i010n000l000o000i000q000m000s000k040n000i000q000k080t000n000u000p010u010r080s000k040t010p000s000k020u020t020v000n010t000l000s000o010t000n010r040t010y000o010u000m000s010q030w000n000v050u020x010s020u000m040v010q030u000n010y010x0011000o000s000o030u020t010v010o000v000u020y000r030v000o000w000t000x000o000x020x000x000u030u000n000v000p000t000q000v000v000z040v040z000r0211000u000y000r020y040y000y020w020w000r000x020s060y000s001000100010000w020z000s040y010y000y000s0111000y0514000v010x000t0d0z000u010v000t030z05100512000x070v020s020y000v050x000s010z010x0d14000s010y000s0210000w010x000t040u000x0111000w030y000s010y010v060x000t0011050y071201100712020t081105100610020v0215080z0011030z0g13010s0210060x0m0y010w0214080z0012030y0011010r040z030y0212010t06170g100212000x010z000w0a11010y0010030t0213040y0613050x0510000w0f0y020v0510000v0c120b11041401100b14010u0114090z0d13000w0313010v0014090z0312000r0t13010x0a12030x0113020z001100100311020s0210020y0311000v0c1306110011010z0312000t0d0x010v0511010v0015031104140h10030z040w041302100010000w071606120711010z0112010x0d10000z0212010s0c15040y0012030z0110010v040z01100612030v031401120112060y0512010x0312020y0a12000v0717031202120e0z0713020w0a10010z0n13010x07160f100113020z0211010v0811040y00100a0v0c15000z0111000x020z000x0210020z0913020x021601140011030v0111010u0010020w0013020w0d1208100313010y0a11000w0q10000y000y010v03110n120113010x0412030u0812000v0010000u02140a1104120b0z0512010u0210020y0011010v0715040z0013000x0f10010u1012010z0413010v011301120815010z0012000t0911010z0511000t001609130010000x0213020v0012000w0912000y001406130010030x0112000v030w050v0212000t04160c140011000y0912010u041105110d0z000w03140912070y030y0e15000u0011000x0311030w0b1405130112000z0110000v0b10010y0211000v001201120312020z0o10010p000z040x0n12020v04130913041309100111000v0311040x0k12000v0d10010y0113040x080x010x000x040y0g10000w04120h120q13";
+const LT="00040007000i000l060l000t000v000y000y001f001a0017001c000v011e0014011c000u011b0129011r001j001u001a001u001k001p001e021u022u001s001m011w001a001s002001240020012b003j012c0020001z001k0026001x00240125002600420126001p0025001j002601210022012100260147002j0029002h0123002h002a002h002g002h0142012f0028002n0027002h002g002d002s042k004b002c002a002b0221002k002e042f022i002o0051012k002c002r0021002j012a002l012u00310051012r012i032t00290031002n0030002t0033014l0033002x012y002c0232002p002z002q002w004m002w002m0035002m002v002l0032002x002u014l0038002m0033002a0130002o002y012y02360059002s012o012r012d0038012o0033002s003200560233002m0030002h012y002r002z002o0134004v0037002l012w002i0034002k0030002y022z0040002z002l002z002f0033002r002z002s0031024n004500360237002s003a003e01390239013g00520033002q003d002r013h0131003g002z0035005f0039003j0030002y023k013100390132003v004p003b003203390230003d0039013m002z003c0044003700340133002u00370233003e002y00390051003l01390142002r013h0137013g002y003i025e003g002z003c002w003a003p0133002x013f004u003i00300034002s00390034003k0030013c004v0047012s003n002x003700330341003f003b013x00360030013i002l003g023c003h002v003b004p003b003e003z012q0038002u003e002x003k014w0038003d023m002w003a003f003e01300033005x013c00360333002y003k0035003o002y003a004k013z0130003c002x003k003601360030003x0049003a0135013q002t023j0038003i002y0037004n013g00380038002o003a0034003j0039013a005m013a0030013b002s003p0030003g002s003b004t003j0030003t002s013a012v00380038003e014w003g0033003d002w003f003m0234002v003f0045023e0039003e002o024c00340038002u013h004f013e002u003h002u003g0032013l01330139005a00370036003k002p003c0034013f002v003t0059023b003g003v022t003f0230003b0234003b014r00380033003f01310037003c003o002z003f013y003c00390037002t003c0037003f002u003f004s003r0034003n002x003j0030003f002w003v024z00340133003g002l0038023500380038003c004j003b0037003c002z003d013b003n003n003a004i003o00320136012w003e00310038003500370041003e013g003d042s0145002s003i0132003c014n00310031013j012w00370030003a002w003d0158003i0038003g042m013i0036003g002v003a0158";
 /* centre-bottle version of each level: try number, spare bottles, best known move count, in base 36 (made by genbig.js) */
-const BT="02000200020b020f020b020d020d020g020e010j010f010e010h010i010j010k010g010g010k010k010k010k020e010m010h010l020d020j010j200p010j010m020e010n010g010q010j010n400q200v010k400n010k010o010l100p010k010p000m100s010k000o010i010p020k010u010p010t000n000v100o010s010l010v010q000t010m010v300t010x000n010v010l010t000m200u010o010r200u300w000p010u010n010s300q010w000o200w000t500y100s000u100m100w200r300u000n200x100x3012500p500r000p300u010v010w100n100v000v500y000q200v400n300x010t010z000o200x010w010y200v100v100p000v000o000u010r100v010x200y010v010z400r0113100v010z000r010z000z010z100w010w100r010y010t300x000r0111000y0112110x200x100s300z010y000y200s0111000x5014100w200y000s0111100v010x010u100z20100012010w010w500s010x010w010z100v010z200x2013010s500y000t0110000w200y000u100u010z0113010w100x200s400z100x100w000r200y010y011201122012100u01110110000z010v0113500z011200100114200s0010000x400x010y0114400z0112010z0112400t200z200x1013010v011710104013200x200z200v1012300z0111010t1015010z011500100111010w100y100x1111010v10120010011400100115200v1115200y0114010w5013010x011401104013400u3013100y0113010y20122010301100102012000t20125011200z500w01140011011101100114010t100y300w0113500t201620120116500z100z010x001301110112000w01184012011301125012100w011201100111100s0116500z1011500z0112100u300x200y0113000v011601144010010x0113010v0113000x4013200t111901131013100x0114010u5012200z0114010z0116000y111400105012010v1011400y400y200v011501102011010x300z500y500z10100114010y011701142012010w0112300u0010200x2013300x101250100115010z2011400v0111100z100w100u011201134015400x0112300v1011010w2011000v30141011010z010x1013010v5010010y0012300w0117400y1011300y0112000u501100100115200w201200130115010x5011200u101101100112010t011801130113010y0113400v2010400x0113100x101201151011000y0113100t010y000w3013200s301401130113010z0111100u100y01121010010y30141011500y400x2014100w0112000x3010000w00150115011101120112010w0112000z3113000w101201110112010z5012000q0011400w0113000u01120012011611100112010v1011000x0113110w1012300w0013500x010y400w100y400y5011010y201420120114";
+const BT="02000200020k020m020n020t020x020y0210021g011c0116011b010v011h0116011f010v011e0224021u021k021w011a021w021l021t011e021x0233021t021p021u011c021t021v02270224022a023b022d02220222021k022a021y022c02230229033z022a021r0227021k0226021x02250226022c034d022i022c022n0226022i022d022i022j022i0344022e0228022o0227022j022g022h0232022o0347022n0227022g0223022m022b022i022m022l035c022p022g022m0223022g0229022k022n022q035f022y022f022w022f0233022l022u022z0232034w0231022p0231022c0230022o0235022s022x033x0236022j022y022f022y022n0233022o022w034j0231022p022z022b0238022l022m022u023a0359023c022w023e022g0238022o023b023b022q034z0231022p0238022e0236022q023d022r0233034q0234022g022v022l022w022j022w0231022z0349022w022o023c022f022y022r022z022t0239034m023i0232023d022v023d0233023a0238023h035d0235022t023a022u023j022y023g022y0239025d023h023f0238022y023j0230023b022v023g024r02380238023c0231023h0237023l0231023f0249023c02350237022t023z0238023d022x023d024j023d023c023p022s023i0238023e0233023b0258023h0233023a022u023t023f0237023h023d024u023i0234023e022x023g0236023q022v023e024y023o022u0238022r023a023a023a0235023e024d023k0233023h022q023e022z024v022x0238024m023g0239023h022w0239022x023j022x023d0258023f0237023k022x023b0234023r022w023a024y023c023g0235022w023b0236023f022u023g024l023e023d023l023002390236023d022x023k024e023l023g023f022r023d0239023n022x023i024k023j023a023a022v023e023a023c022t023d025902390238023c022t023q0237023a022z02350259023q022v023k022u0236022x02390235023h024n023r023b0242022w023a0238023802310238023u023l02350239022q023g0234023m02300236024f023l022y023s022w023e023c023n022z023f025d02370230023h022w023m0236023e022w023x025h023d0233023f022w023h0239023a0235023p0245023e023d023e022z023d023k023g0230023l0249023a0237023j022t023c023j02390238023l024x023i0234023d022w023g0238023m022x023h024x02390238023t022n023h022z023i024m023f0252023i023c023i0237023k023l023g0231023g024j023v0236023e022v023e0230023b023h0232024e023f0239023f022w023k022x023d0233023g025o023f0233023h022t02390233023g0232023v025i023h0235023k022p023v0235023g022w023k025g";
 
 /* ================= rules + solver =================
    A state is an array of bottles; each bottle is an array of colour numbers, bottom first. */
@@ -336,39 +336,49 @@ function goodMoves(st,C){const out=[],big=typeof C==='number'?-1:C.big,E=st.find
 function doPour(st,m){const n=st.slice();n[m[0]]=st[m[0]].slice(0,-m[2]);const c=st[m[0]][st[m[0]].length-1];n[m[1]]=st[m[1]].concat(Array(m[2]).fill(c));return n}
 const stKey=st=>st.map(b=>String.fromCharCode(...b.map(c=>c+65))).sort().join('|');
 function segs(st){let n=0;for(const b of st)for(let i=0;i<b.length;i++)if(!i||b[i]!==b[i-1])n++;return n}
-/* beam search: short solutions, quickly. Returns a list of [from,to] or null */
-function beam(st,cap,W){let cur=[{s:st,p:null,m:null}];const seen=new Set([stKey(st)]);
-  if(solvedSt(st,cap))return[];
-  for(let d=0;d<160&&cur.length;d++){const nx=[];
-    for(const q of cur)for(const m of goodMoves(q.s,cap)){const s=doPour(q.s,m),k=stKey(s);if(seen.has(k))continue;seen.add(k);const o={s,p:q,m};
-      if(solvedSt(s,cap)){const r=[];for(let x=o;x.m;x=x.p)r.push([x.m[0],x.m[1]]);return r.reverse()}
-      let e=0;for(const b of s)if(!b.length)e++;o.f=segs(s)*2-e*3;nx.push(o)}
-    nx.sort((a,b)=>a.f-b.f);cur=nx.slice(0,W)}
+/* beam search: short solutions, quickly. Children are scored from the two bottles that change, so boards of 60 bottles are fine.
+   Returns a list of [from,to] or null */
+const bSeg=b=>{let n=0;for(let i=0;i<b.length;i++)if(!i||b[i]!==b[i-1])n++;return n};
+const bHash=(b,big)=>{let h=big?b.length+7:0;if(!big)for(let i=0;i<b.length;i++)h=h*13+b[i]+1;h=Math.imul(h+0x9e37,0x2c1b3c6d);h=Math.imul(h^h>>>15,0x297a2d39);h=Math.imul(h^h>>>14,0x5bd1e995);const g=Math.imul(h^h>>>13,0x2545f491);return((h^h>>>15)>>>0)*16384+(g>>>18)};
+const bVal=(b,c0)=>b.length?bSeg(b)*2-(topRun(b)===b.length&&b.length===c0?.01:0):-3;
+const widthFor=(st,W)=>st.length<=15?W:Math.max(6,Math.round(W*(st.length<=24?.4:st.length<=36?.22:.13)));
+function beam(st,C,W){if(solvedSt(st,C))return[];const big=typeof C==='number'?-1:C.big;W=widthFor(st,W);
+  let h0=0,f0=0;st.forEach((b,i)=>{h0+=bHash(b,i===big);f0+=bVal(b,capAt(C,i))});
+  let cur=[{s:st,h:h0,f:f0,p:null,m:null}];const seen=new Set([h0]);
+  for(let d=0;d<400&&cur.length;d++){const nx=[];
+    for(const q of cur)for(const m of goodMoves(q.s,C)){const[a,b,k]=m,A=q.s[a],B=q.s[b],A2=A.slice(0,-k),B2=B.slice();for(let i=0;i<k;i++)B2.push(A[A.length-1]);
+      const h=q.h-bHash(A)-bHash(B,b===big)+bHash(A2)+bHash(B2,b===big);if(seen.has(h))continue;seen.add(h);
+      nx.push({q,m,h,A2,B2,f:q.f-bVal(A,capAt(C,a))-bVal(B,capAt(C,b))+bVal(A2,capAt(C,a))+bVal(B2,capAt(C,b))})}
+    nx.sort((x,y)=>x.f-y.f);cur=[];
+    for(let i=0;i<nx.length&&i<W;i++){const o=nx[i],s=o.q.s.slice();s[o.m[0]]=o.A2;s[o.m[1]]=o.B2;const c={s,h:o.h,f:o.f,p:o.q,m:o.m};
+      if(solvedSt(s,C)){const r=[];for(let x=c;x.m;x=x.p)r.push([x.m[0],x.m[1]]);return r.reverse()}cur.push(c)}}
   return null}
 /* depth-first: complete. {sol} | {dead:true} when every line has been tried | {} when the limit is hit */
-function dfs(st,cap,lim){const seen=new Set([stKey(st)]),path=[];let n=0,hit=false;
+/* ms: optional time limit, for checks made while someone is playing */
+function dfs(st,cap,lim,ms){const end=ms?Date.now()+ms:0;const seen=new Set([stKey(st)]),path=[];let n=0,hit=false;
   const go=s=>{if(solvedSt(s,cap))return true;const ms=goodMoves(s,cap).map(m=>{const t=doPour(s,m);return{m,t,f:segs(t)-(s[m[1]].length?0:-1.5)}}).sort((a,b)=>a.f-b.f);
-    for(const o of ms){const k=stKey(o.t);if(seen.has(k))continue;if(++n>lim){hit=true;return false}seen.add(k);path.push([o.m[0],o.m[1]]);if(go(o.t))return true;path.pop();if(hit)return false}
+    for(const o of ms){const k=stKey(o.t);if(seen.has(k))continue;if(++n>lim||(end&&Date.now()>end)){hit=true;return false}seen.add(k);path.push([o.m[0],o.m[1]]);if(go(o.t))return true;path.pop();if(hit)return false}
     return false};
   if(go(st))return{sol:path};return hit?{}:{dead:true}}
-function solve(st,cap){return beam(st,cap,60)||dfs(st,cap,60000).sol||null}
+function solve(st,cap){return beam(st,cap,60)||dfs(st,cap,60000,4000).sol||null}
 /* a casual player: random sensible pours, no look-ahead. Used to keep deals friendly */
 function casual(st,cap,R){const seen=new Set([stKey(st)]);let s=st;
   for(let i=0;i<200;i++){if(solvedSt(s,cap))return true;const ms=goodMoves(s,cap).filter(m=>!seen.has(stKey(doPour(s,m))));if(!ms.length)return false;
     const a=ms.filter(m=>s[m[1]].length);const p=a.length&&R()<.85?a:ms;s=doPour(s,p[R()*p.length|0]);seen.add(stKey(s))}
   return false}
 const winRate=(st,cap,seed,n)=>{const R=rng(seed);let w=0;for(let i=0;i<n;i++)if(casual(st,cap,R))w++;return w/n};
-/* spec: {n colours, cap, sp spare bottles, lo..hi share of casual games that win} */
+/* spec: {n colours, f filled bottles (default n, so one bottle a colour), cap, sp spare bottles, lo..hi share of casual games that win} */
 const DEALS={};
 function shuffled(seed,sp,t){const h=hashStr(seed+'#'+t),R=rng(h);
   const pal=Array.from({length:12},(_,i)=>i);for(let i=11;i>0;i--){const j=R()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}
-  const u=[];for(let i=0;i<sp.n;i++)for(let j=0;j<sp.cap;j++)u.push(pal[i]);
+  const u=[];const F=sp.f||sp.n;for(let i=0;i<F;i++)for(let j=0;j<sp.cap;j++)u.push(pal[i%sp.n]);
   for(let i=u.length-1;i>0;i--){const j=R()*(i+1)|0;[u[i],u[j]]=[u[j],u[i]]}
-  const st=[];for(let i=0;i<sp.n;i++)st.push(u.slice(i*sp.cap,(i+1)*sp.cap));
+  const st=[];for(let i=0;i<F;i++)st.push(u.slice(i*sp.cap,(i+1)*sp.cap));
   if(st.some(b=>topRun(b)>=3))return null;for(let i=0;i<sp.sp;i++)st.push([]);return{st,h}}
 /* fix = {t,par}: a deal already picked and checked by gen.js, so no searching on the device */
 function deal(seed,sp,fix){if(DEALS[seed])return DEALS[seed];
   if(fix)return DEALS[seed]={st:shuffled(seed,sp,fix.t).st,par:fix.par};
+  if((sp.f||0)>12){for(let t=0;;t++){const q=shuffled(seed,sp,t);if(!q)continue;const sol=beam(q.st,sp.cap,60);if(sol)return DEALS[seed]={st:q.st,sol,t,par:sol.length}}}   // big boards: the first deal we can solve
   let best=null,bd=9;
   for(let t=0;t<60||!best;t++){const q=shuffled(seed,sp,t);if(!q)continue;const st=q.st;
     const wr=winRate(st,sp.cap,q.h,24),off=wr<sp.lo?sp.lo-wr:wr>sp.hi?wr-sp.hi:0;
@@ -381,33 +391,39 @@ function deal(seed,sp,fix){if(DEALS[seed])return DEALS[seed];
    fix = [try number, spares, par] from the table; otherwise work it out here */
 function makeBig(seed,d,sp,fix){let best=null;
   for(let t=fix?fix[0]:0;t<36;t++){const R=rng(hashStr(seed+'/big'+t)),cs=[...new Set(d.st.flat())].sort((a,b)=>a-b);for(let i=cs.length-1;i>0;i--){const j=R()*(i+1)|0;[cs[i],cs[j]]=[cs[j],cs[i]]}
-    const k=2,X=cs.find(c=>c<10),grp=[X,...cs.filter(c=>c!==X)].slice(0,k),full=d.st.filter(b=>b.length).map(b=>b.map(c=>grp.includes(c)?X:c));
-    const mk=e=>{const st=full.concat(Array.from({length:e},()=>[]),[[]]);return{st,C:{cap:sp.cap,big:st.length-1,bc:k*sp.cap,c:X},e,t}};
+    const many=(sp.f||0)>sp.n,k=many?1:2,X=cs.find(c=>c<10),grp=[X,...cs.filter(c=>c!==X)].slice(0,k),full=d.st.filter(b=>b.length).map(b=>b.map(c=>grp.includes(c)?X:c));
+    const mk=e=>{const st=full.concat(Array.from({length:e},()=>[]),[[]]);return{st,C:{cap:sp.cap,big:st.length-1,bc:many?full.flat().filter(c=>c===X).length:k*sp.cap,c:X},e,t}};
     if(fix)return Object.assign(mk(fix[1]),{par:fix[2]});
+    if(many&&sp.f>12){for(let e=sp.sp-1;e<=sp.sp;e++){const o=mk(e),sol=beam(o.st,o.C,60);if(sol)return Object.assign(o,{par:sol.length,sol})}continue}
     for(let e=sp.n>=8?0:sp.n>=6?1:2;e<=2;e++){if(best&&e>=best.e)break;const o=mk(e),w=winRate(o.st,o.C,hashStr(seed),24);if(e<2&&w<(sp.lo||.04))continue;const sol=beam(o.st,o.C,60);if(!sol)continue;Object.assign(o,{par:sol.length,wr:w,sol});if(e===0||sp.n<8)return o;best=o}
     if(best&&t>=5)break}
   return best}
 
 /* ================= level plan ================= */
 const JMAX=500;
+/* f = filled bottles. Shelves follow from it: about 3 at the start, 5 by level 20, 7 later on, and 8 to 10 on the big waves */
+/* empty bottles: more on a big board, or it would be a slog rather than a puzzle */
+const sparesFor=(f,n)=>f<18?2:f<44?3:n<200?4:3;
 function levelSpec(n){
   if(n<=2)return{n:n+1,cap:4,sp:n===1?1:2,lo:0,hi:1};
   const boss=n%10===0,myst=n>=15&&n%5===0&&!boss,tall=n>=28&&n%10===8;
   let c=n<=5?4:n<=10?5:n<=20?6:n<=35?7:n<=55?8:n<=85?9:n<=130?10:n<=200?11:12;
-  if(n>20)c-=[0,1,0,2,0,1,0,2,0,0][n%10];            // easier levels in between, so it breathes
-  if(boss)c=Math.min(12,c+1);if(tall)c=Math.max(4,c-2);
+  let f=n<=5?8:n<=10?12:n<=20?17:n<=35?22:n<=60?26:n<=100?30:n<=180?34:38;
+  if(n>10)f-=[0,0,3,0,6,0,3,0,6,0][n%10];             // smaller levels in between, so it breathes
+  if(boss){c=Math.min(12,c+1);f=n<=50?[18,28,34,40,46][n/10-1]:n%50===0?58:[46,52,46,52,58][n/10%5]}
+  if(tall){f=Math.min(f,26);c=Math.max(5,c-2)}
   const ease=Math.max(.1,.6-n*.004);
-  return{n:c,cap:tall?5:4,sp:2,lo:boss?.04:ease*.6,hi:boss?.35:1,myst,boss,tall}}
+  return{n:c,f,cap:tall?5:4,sp:sparesFor(f,n),lo:boss?.04:ease*.6,hi:boss?.35:1,myst,boss,tall}}
 const lvlFix=n=>({t:parseInt(LT.substr(n*4-4,2),36),par:parseInt(LT.substr(n*4-2,2),36)});
 const bigFix=n=>[parseInt(BT[n*4-4],36),+BT[n*4-3],parseInt(BT.substr(n*4-2,2),36)];
 const hasBig=n=>n>=7&&n%4===3;   // centre-bottle levels when the setting is 'some'
 const DIFFS=[
- {id:'easy',name:'Easy',sub:'5 colours',mult:1,sp:{n:5,cap:4,sp:2,lo:.55,hi:1}},
- {id:'normal',name:'Normal',sub:'8 colours',mult:1.5,sp:{n:8,cap:4,sp:2,lo:.2,hi:1}},
- {id:'hard',name:'Hard',sub:'11 colours',mult:2,sp:{n:11,cap:4,sp:2,lo:.02,hi:.4}},
- {id:'expert',name:'Expert',sub:'10 colours, tall',mult:3,sp:{n:10,cap:5,sp:2,lo:0,hi:.15}}];
+ {id:'easy',name:'Easy',sub:'14 bottles',mult:1,sp:{n:6,f:12,cap:4,sp:2,lo:.55,hi:1}},
+ {id:'normal',name:'Normal',sub:'25 bottles',mult:1.5,sp:{n:9,f:22,cap:4,sp:3}},
+ {id:'hard',name:'Hard',sub:'40 bottles',mult:2,sp:{n:12,f:37,cap:4,sp:3}},
+ {id:'expert',name:'Expert',sub:'60 bottles',mult:3,sp:{n:12,f:57,cap:4,sp:3}}];
 const DAILY0='2026-12-01';
-function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,6,7,7,8,8,9][w];return{n,cap:4,sp:2,lo:.25,hi:1,myst:w===0}}
+function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,7,8,8,9,9,10][w],f=[32,18,22,24,28,32,40][w];return{n,f,cap:4,sp:3,lo:.25,hi:1,myst:w===0}}
 
 /* ================= looks: waters, bottles, scenes ================= */
 // 12 colours: red orange yellow lime green teal sky blue purple pink berry white
@@ -494,7 +510,7 @@ function paintScene(cv,W,H,id,shelves,small){const s=sceneById(id),light=false,d
     burst(W*.22,H*.16,m*.15,light?'#e0408c':'#ff8fc4',18);burst(W*.74,H*.13,m*.18,light?'#e09a1c':'#ffd24a',20);burst(W*.5,H*.44,m*.11,light?'#2f8fe0':'#7fd8ff',16);burst(W*.9,H*.42,m*.1,'#a982ff',14);burst(W*.08,H*.46,m*.09,light?'#22a86a':'#7ff0b8',14);
     [[light?'#b9b4ea':'#2a2070',.26,.1],[light?'#9d97dc':'#150f45',.15,.16]].forEach((L,k)=>{for(let X=0;X<W;){const w=m*(.07+q()*.08),h=H*(L[1]-(k?0:.05)+q()*L[2]);x.fillStyle=L[0];x.fillRect(X,H-h,w+1,h);if(q()<.3){x.beginPath();x.moveTo(X,H-h);x.lineTo(X+w/2,H-h-w*.45);x.lineTo(X+w,H-h);x.fill()}const st=Math.max(3,m*.026);for(let yy=H-h+st;yy<H;yy+=st*1.5)for(let xx=X+st*.6;xx<X+w-st;xx+=st*1.3)if(q()<(k?.32:.2)){x.globalAlpha=light?.8:.5;x.fillStyle=q()<.8?'#ffd98a':'#a8e6ff';x.fillRect(xx,yy,st*.45,st*.6);x.globalAlpha=1}X+=w}})}
   if(s.night){const q=rng(5),m=Math.min(W,H);for(let i=0;i<(small?14:80);i++){x.fillStyle='rgba(255,255,255,'+(.25+q()*.65)+')';x.beginPath();x.arc(q()*W,q()*H*.72,(small?.4:.5)+q()*(small?.5:1.3),0,7);x.fill()}
-    x.fillStyle='rgba(255,240,200,.9)';x.beginPath();x.arc(W*.68,H*.16,m*.035,0,7);x.fill();x.fillStyle='rgba(255,240,200,.12)';x.beginPath();x.arc(W*.68,H*.16,m*.075,0,7);x.fill();
+    if(small||!shelves||!shelves.length||shelves[0].y>H*.31){x.fillStyle='rgba(255,240,200,.9)';x.beginPath();x.arc(W*.68,H*.16,m*.035,0,7);x.fill();x.fillStyle='rgba(255,240,200,.12)';x.beginPath();x.arc(W*.68,H*.16,m*.075,0,7);x.fill()}
     [['#23287f',.79,.05],['#191b62',.87,.035],['#0f1045',.94,.02]].forEach((L,k)=>{const y=H*L[1],a=H*L[2];x.fillStyle=L[0];x.beginPath();x.moveTo(0,H);x.lineTo(0,y);x.bezierCurveTo(W*.2,y-a*(k%2?-1:2),W*.38,y+a,W*.55,y-a*.4);x.bezierCurveTo(W*.7,y-a*(k%2?2:1),W*.85,y+a*.8,W,y-a);x.lineTo(W,H);x.fill();
       if(k)for(let i=0;i<(small?5:16);i++){const X=q()*W,h=m*(.035+q()*.045),Y=y+a*.6;x.beginPath();x.moveTo(X,Y-h);x.lineTo(X+h*.26,Y);x.lineTo(X-h*.26,Y);x.fill();x.fillRect(X-h*.26,Y-1,h*.52,H-Y)}})}
   if(s.id==='xmas'){const u=Math.min(W,H*1.3),q=rng(12);
@@ -637,10 +653,10 @@ const cap=()=>S.cap;
 /* S: {mode j|q|d, lvl, diff, ds, myst, cap, b:[[colour]], h:[[hidden 0/1]], init:{b,h}, hist:[[a,b,k]], par, hints, extra, undos, t, over} */
 function newGame(o){const sp=o.mode==='j'?levelSpec(o.lvl):o.mode==='d'?dailySpec(o.ds):DIFFS.find(d=>d.id===o.diff).sp;
   const seed=o.mode==='j'?'cp-L'+o.lvl:o.mode==='d'?'cp-D'+o.ds:'q'+o.diff+o.seed;const d=deal(seed,sp,o.mode==='j'?lvlFix(o.lvl):null);
-  let st=d.st,par=d.par,big=null;if(o.big&&sp.n>=4){const q=makeBig(seed,d,sp,o.mode==='j'?bigFix(o.lvl):null);if(q){st=q.st;par=q.par;big={i:q.C.big,c:q.C.c,bc:q.C.bc,shape:centreFor(seed)}}}
+  let st=d.st,par=d.par,big=null;if(o.big&&sp.n>=4&&!(o.mode==='j'&&o.lvl<3)){const q=makeBig(seed,d,sp,o.mode==='j'?bigFix(o.lvl):null);if(q){st=q.st;par=q.par;big={i:q.C.big,c:q.C.c,bc:q.C.bc,shape:centreFor(seed)}}}
   const myst=o.mode==='q'?!!o.myst:!!sp.myst;
   const b=st.map(x=>x.slice()),h=b.map(x=>x.map((_,i)=>myst&&i<x.length-1?1:0));
-  S=Object.assign({},o,{myst,cap:sp.cap,n:sp.n,boss:!!sp.boss,big,b,h,init:JSON.stringify([b,h]),hist:[],par,hints:0,extra:0,undos:0,t:0,over:false});sel=-1;hintB=-1;Q=[];shown='';syncV()}
+  S=Object.assign({},o,{myst,cap:sp.cap,n:sp.n,f:sp.f||sp.n,boss:!!sp.boss,big,b,h,init:JSON.stringify([b,h]),hist:[],par,hints:0,extra:0,undos:0,t:0,over:false});sel=-1;hintB=-1;Q=[];shown='';syncV()}
 /* which centre bottle to show: the one picked, or a different one each puzzle */
 function centreFor(seed){if(P.centre&&P.centre!=='mix')return P.centre;let l=BIGS.filter(b=>unlocked(b)&&b.id!=='snowman');const xm=window.CTSeason&&(CTSeason.now()||{}).id==='xmas';if(xm)l=l.concat(BIGS.filter(b=>b.id==='snowman'));return l[hashStr(seed+'?c')%l.length].id}
 function restart(){const [b,h]=JSON.parse(S.init);S.b=b;S.h=h;S.hist=[];S.hints=0;S.extra=0;S.undos=0;S.t=0;S.over=false;sel=-1;hintB=-1;Q=[];shown='';syncV();layout();saveGame();wobble(.10)}
@@ -671,32 +687,44 @@ function addBottle(){if(!S||S.over||S.extra>=2)return;flush();S.extra++;S.b.push
 function flush(){if(!Q.length)return;Q=[];syncV()}
 
 /* ---------------- hints and dead ends ---------------- */
-function hint(){if(!S||S.over)return;flush();labels();const s=solve(S.b,CC());if(!s||!s.length){stuckDlg(true);return}
+/* hints follow one plan to the end, so asking again and again always gets there. In a mystery puzzle a pour can stop at a layer
+   that turns out to be the same colour, so the same pour may be needed twice */
+let PLAN=null;const pourAll=(st,a,b)=>doPour(st,[a,b,Math.min(topRun(st[a]),capAt(CC(),b)-st[b].length)]);
+function nextMoves(){const k=JSON.stringify(S.b);if(PLAN){let i=PLAN.keys.indexOf(k);if(i>=0)return PLAN.mv.slice(i);
+    if(S.hist.length){const[a,b]=S.hist[S.hist.length-1];if(canPour(S.b,a,b,CC())){i=PLAN.keys.indexOf(JSON.stringify(pourAll(S.b,a,b)));if(i>0&&PLAN.mv[i-1][0]===a&&PLAN.mv[i-1][1]===b)return PLAN.mv.slice(i-1)}}}
+  const mv=solve(S.b,CC());PLAN=null;if(mv){let st=S.b;PLAN={mv,keys:mv.map(m=>{const q=JSON.stringify(st);st=pourAll(st,m[0],m[1]);return q})}}return mv}
+function hint(){if(!S||S.over)return;flush();labels();const s=nextMoves();if(!s||!s.length){stuckDlg(true);return}
   if(hintB<0){S.hints++}const[a,b]=s[0];sel=hintA=a;hintB=b;SFX.hint();slosh(a,.5);saveGame();hud();labels();wake()}
-function isDead(st){return !!dfs(st,CC(),1500).dead}
+function isDead(st){return !!dfs(st,CC(),1500,60).dead}
 function checkStuck(){if(!S||S.over||busy()||inMenu()||$('dlg').open)return;const k=stKey(S.b);if(shown===k)return;shown=k;if(isDead(S.b))setTimeout(()=>{if(S&&!S.over&&!inMenu()&&!busy()&&!$('dlg').open&&stKey(S.b)===k)stuckDlg()},350)}
-function backSteps(){const st=S.b.map(b=>b.slice());for(let i=S.hist.length-1,n=1;i>=0;i--,n++){const[a,b,k]=S.hist[i],c=st[b][st[b].length-1];st[b].splice(-k);for(let j=0;j<k;j++)st[a].push(c);const r=dfs(st,CC(),3000);if(r.sol||(!r.dead&&beam(st,CC(),60)))return n}return S.hist.length}
+/* how many pours to take back. If a position can be won, so can every earlier one, so halve the range each time */
+function backSteps(){const st=S.b.map(b=>b.slice()),at=[];for(let i=S.hist.length-1;i>=0;i--){const[a,b,k]=S.hist[i],c=st[b][st[b].length-1];st[b].splice(-k);for(let j=0;j<k;j++)st[a].push(c);at.push(st.map(b=>b.slice()))}
+  const ok=q=>!!beam(q,CC(),40)||!!dfs(q,CC(),3000,250).sol;let lo=0,step=1;while(lo+step<=at.length&&!ok(at[lo+step-1])){lo+=step;step*=2}let hi=Math.min(at.length,lo+step);
+  while(hi-lo>1){const m=(lo+hi)>>1;if(ok(at[m-1]))hi=m;else lo=m}return hi}
 function goBack(){const n=backSteps();closeDlg();for(let i=0;i<n;i++)undo();toast(n===1?'Went back 1 pour':'Went back '+n+' pours')}
 
 /* ---------------- layout ---------------- */
 let W=60,G=null,VW=0,VH=0;const cv=$('cv'),ctx=c2d(cv),SP=new Map();
-/* small bottles on two to four shelves. P.bsize: s | m | l */
+/* small bottles on many shelves: about five to a shelf, so big puzzles fill 8 to 10 of them. Wide, low screens get fewer, longer shelves. P.bsize: s | m | l */
 const sizeWant=(w,h)=>Math.max(34,Math.min(58,Math.min(w,h)*.096))*({s:.84,m:1,l:1.26}[P.bsize]||1);
-function rowsFor(N,w,h,G){const want=sizeWant(w,h),pref=w>h*1.1?2:N<=6?2:N<=12?3:4;let best=null;
-  for(let r=N<3?1:2;r<=4;r++){const per=Math.ceil(N/r);if(r>2&&per<3)break;const b=Math.min(w/per/1.32,h/r/(G.H+.95),want),sc=b-Math.abs(r-pref)*want*.1;if(!best||sc>best.sc)best={b,r,per,sc}}return best}
+const rowsWant=(N,w,h)=>{const r=N<=6?2:N<=12?3:N<=18?4:N<=25?5:N<=32?6:N<=40?7:N<=48?8:N<=55?9:10;return w>h*1.05?Math.max(2,Math.ceil(r*.55)):r};
+function rowsFor(N,w,h,G){const want=sizeWant(w,h),pref=rowsWant(N,w,h);let best=null;
+  for(let r=N<3?1:2;r<=10;r++){const per=Math.ceil(N/r);if(r>2&&per<3)break;const b=Math.min(w/per/1.32,h/r/(G.H+.65),want),sc=b-(r<pref?.2*(pref-r):.1*(r-pref))*want-Math.max(0,17-b)*5-Math.max(0,44-w/per)*2;if(!best||sc>best.sc)best={b,r,per,sc}}return best}
 let BG=null,BW=0;const isBig=v=>!!(S.big&&V[S.big.i]===v),topY=v=>isBig(v)?v.y-BG.H*BW:v.y-G.H*W;
-function layout(){if(!S)return;flush();const st=$('stage').getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*dp;cv.height=VH*dp;ctx.setTransform(dp,0,0,dp,0,0);SP.clear();
+function layout(){if(!S)return;flush();const sr=$('stage').getBoundingClientRect(),st={left:sr.left,right:sr.right,top:sr.top,width:sr.width,height:sr.height-10},dp=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*dp;cv.height=VH*dp;ctx.setTransform(dp,0,0,dp,0,0);SP.clear();
   G=geo(P.shape,S.cap);const shelves=[],box=$('taps'),mid=st.left+st.width/2,btn=[];box.innerHTML='';
   const place=(i,x,y,gap)=>{V[i].x=x;V[i].y=y;btn[i]=[x-gap/2,y-(G.H+.45)*W,gap,(G.H+.75)*W]},shelf=(x0,x1,y)=>shelves.push({x:x0,y:y+W*.07,w:x1-x0,h:Math.max(6,W*.15)});
-  if(!S.big){const N=S.b.length,f=rowsFor(N,st.width-12,st.height,G);W=f.b;const rh=Math.min(st.height/f.r,(G.H+1.7)*W),y0=st.top+(st.height-rh*f.r)*.42,gap=Math.min(Math.max(W*2,46),(st.width-12)/f.per);let i=0;
+  if(!S.big){const N=S.b.length,f=rowsFor(N,st.width-12,st.height,G);W=f.b;const rh=Math.min(st.height/f.r,(G.H+1.7)*W),y0=st.top+(st.height-rh*f.r)*.42,gap=Math.min(Math.max(W*2,46,Math.min(W*3,st.width*.8/f.per)),(st.width-12)/f.per);let i=0;
     for(let r=0;r<f.r;r++){const cnt=Math.min(Math.ceil((N-i)/(f.r-r)),f.per),y=y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1,sw=Math.min(st.width-8,gap*(f.per-1)+W*2.2);shelf(mid-sw/2,mid+sw/2,y);for(let c=0;c<cnt;c++,i++)place(i,mid+gap*(c-(cnt-1)/2),y,gap)}}
   else{ // bottles stand either side of the big one; any left over go on a shelf below
-    const L=S.b.map((_,i)=>i).filter(i=>i!==S.big.i),N=L.length,land=st.width>st.height*1.05;let k=N<=6?1:land?Math.min(4,Math.ceil(N/4)):2;while(k>1&&N<4*k)k--;const fr=Math.min(land?2:3,Math.floor(N/(2*k))),rem=N-2*k*fr,rows=fr+(rem?1:0);
-    W=Math.min(sizeWant(st.width,st.height),st.height/rows/(G.H+.95),st.width*.3/k/1.2,rem?(st.width-12)/rem/1.25:99);const gap=Math.min(Math.max(W*1.6,46),st.width*.3/k),rh=Math.min(st.height/rows,(G.H+1.7)*W),y0=st.top+(st.height-rh*rows)*.42,yr=r=>y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1;
+    const L=S.b.map((_,i)=>i).filter(i=>i!==S.big.i),N=L.length,land=st.width>st.height*1.05;let k=N<=6?1:land?Math.min(4,Math.ceil(N/4)):2;while(k>1&&N<4*k)k--;let fr=Math.min(land?2:3,Math.floor(N/(2*k))),rows=fr+(N>2*k*fr?1:0);const most=Math.max(4,Math.floor((st.width-12)/45));
+    if(N>14){k=land?Math.max(2,Math.min(5,Math.floor(st.width*.3/50))):2;rows=Math.min(10,Math.max(land?3:4,Math.min(rowsWant(N,st.width,st.height)+1,Math.floor(st.height/(17*(G.H+.65))))));fr=Math.max(2,Math.round(rows*(land?.6:.5)));while(fr>2&&N-2*k*fr<(rows-fr)*3)fr--;while(k>1&&2*k*fr>N-(rows-fr)*3)k--;while(rows<10&&Math.ceil((N-2*k*fr)/(rows-fr))>most)rows++}
+    const lows=rows-fr,rem=N-2*k*fr,per=lows?Math.ceil(rem/lows):0;
+    W=Math.min(sizeWant(st.width,st.height),st.height/rows/(G.H+.65),st.width*.3/k/1.2,per?(st.width-12)/per/1.25:99);const gap=Math.min(Math.max(W*1.6,46),st.width*.3/k),rh=Math.min(st.height/rows,(G.H+1.7)*W),y0=st.top+(st.height-rh*rows)*.42,yr=r=>y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1;
     BG=geoBig(S.big.shape,S.big.bc);const yb=yr(fr-1),room=st.width-2*k*gap-W*.9;BW=Math.min(room*(BG.s.thin?.52:.98),(yb-y0-W*.75)/BG.H,st.width*.62);const half=BG.s.thin?Math.max(BW/2+W*.5,Math.min(room/2,W*1.5)):Math.min(room/2+W*.2,BW/2+W*.45);let i=0;
     for(let r=0;r<fr;r++){const y=yr(r),a=half+gap*(k-.5)+W*.95;if(r<fr-1){shelf(mid-a,mid-half-gap/2+W*.75,y);shelf(mid+half+gap/2-W*.75,mid+a,y)}else shelf(mid-a,mid+a,y);
       for(let c=0;c<k;c++)place(L[i++],mid-half-gap*(k-c-.5),y,gap);for(let c=0;c<k;c++)place(L[i++],mid+half+gap*(c+.5),y,gap)}
-    if(rem){const y=yr(fr),g2=Math.min(Math.max(W*2,46),(st.width-12)/rem),a=g2*(rem-1)/2+W*1.1;shelf(mid-a,mid+a,y);for(let c=0;c<rem;c++)place(L[i++],mid+g2*(c-(rem-1)/2),y,g2)}
+    for(let r=0;r<lows;r++){const cnt=Math.ceil((N-i)/(lows-r)),y=yr(fr+r),g2=Math.min(Math.max(W*2,46,Math.min(W*3,st.width*.8/per)),(st.width-12)/per),a=g2*(per-1)/2+W*1.1;shelf(Math.max(st.left+3,mid-a),Math.min(st.right-3,mid+a),y);for(let c=0;c<cnt;c++)place(L[i++],mid+g2*(c-(cnt-1)/2),y,g2)}
     const v=V[S.big.i];v.x=mid;v.y=yb;const tw=Math.min(half*2,Math.max(BW,60));btn[S.big.i]=[mid-tw/2,yb-BG.H*BW-W*.4,tw,BG.H*BW+W*.7]}
   btn.forEach((q,n)=>{const b=document.createElement('button');b.className='tapb';b.style.cssText=`left:${q[0]-st.left}px;top:${q[1]-st.top}px;width:${q[2]}px;height:${q[3]}px`;b.onpointerdown=e=>{e.preventDefault();b._p=performance.now();tap(n)};b.onclick=()=>{if(!b._p||performance.now()-b._p>900)tap(n)};box.appendChild(b)});
   paintScene($('bg'),VW,VH,S.sea?seaS(S.sea):P.scene,shelves);labels();wake()}
@@ -743,7 +771,7 @@ function stream(q,L){const B=V[q.b],e=q.t/q.pr,y1=surfY(B)+W*.02,x0=L[0]+q.dir*W
   const yh=y0+(y1-y0)*head,yt=y0+(y1-y0)*tail*tail;if(yh<=yt)return;const w=W*(.075+.02*Math.min(q.k,3)),c=COL[q.c];ctx.save();ctx.beginPath();ctx.rect(0,yt,VW,yh-yt);ctx.clip();
   const g=ctx.createLinearGradient(xm-w,0,xm+w,0);g.addColorStop(0,hsl(c,-8));g.addColorStop(.35,hsl(c,20));g.addColorStop(1,hsl(c,-4));ctx.fillStyle=g;const wob=Math.sin(clock*38)*W*.008;
   ctx.beginPath();ctx.moveTo(x0-q.dir*w*.3,y0-w*.25);ctx.quadraticCurveTo(xm+q.dir*w*.9,y0-w*.1,xm+q.dir*w*.8+wob,y0+W*.36);ctx.lineTo(xm+q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.6+wob,y0+W*.4);ctx.quadraticCurveTo(xm-q.dir*w*.5,y0+w*.8,x0-q.dir*w*.5,y0+w*.7);ctx.closePath();ctx.fill();ctx.restore()}
-function sprite(v,i,light){const w=waterById(P.water);if(w.bub||w.glit)return null;const k=v.u.map(z=>z.c+(z.h?'?':'')).join()+'|'+(v.cork===1?1:0)+'|'+(v.cork===1?i:0);let s=SP.get(k);if(s)return s;const dp=Math.min(2,devicePixelRatio||1),cw=W*1.7,ch=(G.H+1)*W;s=document.createElement('canvas');s.width=cw*dp;s.height=ch*dp;const x=c2d(s);x.setTransform(dp,0,0,dp,0,0);drawBottle(x,G,{x:cw/2,y:ch-W*.3,w:W,u:v.u,cork:v.cork===1?1:0,noShadow:1,sym:P.sym,light,seed:v.seed});s.cw=cw;s.ch=ch;if(SP.size>90)SP.clear();SP.set(k,s);return s}
+function sprite(v,i,light){const w=waterById(P.water);if(w.bub||w.glit)return null;const k=v.u.map(z=>z.c+(z.h?'?':'')).join()+'|'+(v.cork===1?1:0)+'|'+(v.cork===1?i:0);let s=SP.get(k);if(s)return s;const dp=Math.min(2,devicePixelRatio||1),cw=W*1.7,ch=(G.H+1)*W;s=document.createElement('canvas');s.width=cw*dp;s.height=ch*dp;const x=c2d(s);x.setTransform(dp,0,0,dp,0,0);drawBottle(x,G,{x:cw/2,y:ch-W*.3,w:W,u:v.u,cork:v.cork===1?1:0,noShadow:1,sym:P.sym,light,seed:v.seed});s.cw=cw;s.ch=ch;if(SP.size>240)SP.clear();SP.set(k,s);return s}
 function draw(){ctx.clearRect(0,0,VW,VH);const light=false;const act=new Map();for(const q of Q)if(q.ph>0)act.set(q.a,q);
   const arrow=(X,yy)=>{ctx.save();ctx.translate(X,yy+Math.sin(clock*5)*W*.08);ctx.fillStyle='#ffd76a';ctx.strokeStyle='rgba(60,35,0,.7)';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(0,W*.2);ctx.lineTo(W*.22,-W*.06);ctx.lineTo(W*.09,-W*.06);ctx.lineTo(W*.09,-W*.3);ctx.lineTo(-W*.09,-W*.3);ctx.lineTo(-W*.09,-W*.06);ctx.lineTo(-W*.22,-W*.06);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()};
   const one=(v,i)=>{if(isBig(v)){const hop=v.hop>0?Math.sin(Math.PI*v.hop)*W*.35:0,go=P.targets&&sel>=0&&!S.over&&canGo(sel,i);drawBig(ctx,BG,{x:v.x+Math.sin(v.sh*22)*v.sh*W*.07,y:v.y-hop,w:BW,u:v.u.filter(z=>z.v>.005),c:S.big.c,cork:v.cork,g:v.g*.35,t:clock,lw:W*.062,sym:P.sym,pulse:go?1+.5*Math.sin(clock*5):0});if(hintB===i)arrow(v.x,topY(v)-W*.36);return}
@@ -855,8 +883,8 @@ function finish(){try{localStorage.removeItem(SKEY)}catch(e){}
   if(S.sea&&window.CTSeason)CTSeason.win(S.sea,3000);
   const m=S.hist.length,r={m,stars:starsNow(),xp:0,pts:0};
   const mult=S.mode==='j'?1+Math.min(2,S.lvl/100):S.mode==='d'?1.75:DIFFS.find(d=>d.id===S.diff).mult;
-  let pts=S.n*S.cap*5*mult*(S.myst?1.25:1)*(.7+.15*r.stars)+Math.max(0,goal3()-m)*5;
-  pts*=Math.pow(.9,Math.min(4,S.hints))*(S.extra?.85:1);if(PR.timer&&S.t<S.n*18){pts*=1.2;r.speed=true}r.pts=Math.round(pts);
+  const size=(f=>f<=12?f:12+(f-12)*.6)(S.f||S.n);let pts=size*S.cap*5*mult*(S.myst?1.25:1)*(.7+.15*r.stars)+Math.max(0,goal3()-m)*5;
+  pts*=Math.pow(.9,Math.min(4,S.hints))*(S.extra?.85:1);if(PR.timer&&S.t<(S.f||S.n)*14){pts*=1.2;r.speed=true}r.pts=Math.round(pts);
   let xp=Math.round(r.pts/2)+10;P.played++;P.wins++;
   if(S.mode==='j'){const old=P.lv[S.lvl]||0;r.best=r.stars>old&&old>0;if(old)xp=Math.round(xp/2);P.lv[S.lvl]=Math.max(old,r.stars);
     for(const n of [25,100,250,500])if(S.lvl>=n&&P.lv[n])award('j'+n);const st=jStars();if(st>=50)award('s50');if(st>=300)award('s300')}
@@ -905,7 +933,7 @@ function helpDlg(){
    <p>You can pour when the other bottle is <b>empty</b>, or when its top colour is <b>the same</b> and there is room. All of the matching colour on top pours together.</p><div class="pics" id="hp2"></div>
    <p><b>Tip:</b> keep an empty bottle free for as long as you can. It is your workspace.</p>
    <h3>Help, always free</h3><p><b>Undo</b> as often as you like. <b>Hint</b> shows a pour that leads to a win. <b>Bottle</b> adds a spare empty bottle, up to two. If a puzzle can no longer be won, the game tells you and can take you back to where it can.</p>
-   <h3>Puzzles</h3><p><b>Journey</b> has 500 levels in 20 chapters. Every tenth is a <b>Big wave</b>, a tougher one. <b>Tall bottles</b> hold five layers instead of four.</p>
+   <h3>Puzzles</h3><p><b>Journey</b> has 500 levels in 20 chapters. The shelves fill up as you go, from three to about eight. Every tenth level is a <b>Big wave</b>, with up to ten shelves. <b>Tall bottles</b> hold five layers instead of four.</p>
    <div class="pics" id="hp3"></div><p>In a <b>Mystery</b> puzzle, only the top layer shows. The rest is a <b>?</b> until you pour down to it.</p>
    <div class="pics" id="hp4"></div><p>A <b>big centre bottle</b> collects one colour only, shown by the drop inside it. Pour every bit of that colour in, whenever it comes to the top. You can’t pour it back out. Turn these on or off in Settings.</p>
    <p><b>Daily puzzle:</b> one new puzzle a day, the same for everyone. Earlier days stay open in the calendar.</p>
@@ -956,7 +984,7 @@ function playQuick(diff,myst,big){begin2({mode:'q',diff,myst:!!myst,big:!!big,se
 function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');hud();layout();requestAnimationFrame(layout);saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){if(S&&!S.over){flush();saveGame()}sel=-1;hintB=-1;$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function toolsUI(){$('undo').disabled=!S.hist.length||S.over;$('hint').disabled=S.over;$('addb').disabled=S.over||S.extra>=2;$('pause').style.display=PR.timer?'':'none';$('clock').textContent=PR.timer?'⏱ '+fmtT(S.t|0):''}
-function hud(){if(!S)return;$('lname').textContent=lvlName();$('lkind').textContent=kind()||(S.mode==='j'?CH[Math.floor((S.lvl-1)/PER)]:(S.big?S.n-1:S.n)+' colours');const m=S.hist.length,g=m<=goal3()?goal3():goal2(),s=starsNow();
+function hud(){if(!S)return;$('lname').textContent=lvlName();$('lkind').textContent=kind()||(S.mode==='j'?CH[Math.floor((S.lvl-1)/PER)]:S.b.length+' bottles');const m=S.hist.length,g=m<=goal3()?goal3():goal2(),s=starsNow();
   $('mv').textContent=m+(m===1?' pour':' pours');$('mvt').textContent=s>1?'★'.repeat(s)+' up to '+(s===3?goal3():goal2()):'★ finish to earn a star';$('mvt').classList.toggle('rew',true);toolsUI()}
 function homeUI(){headerUI();const n=jNext(),done=Object.keys(P.lv).length,ch=Math.floor((n-1)/PER);
   $('cont').style.display=S&&!S.over&&S.hist.length?'':'none';if(S&&!S.over)$('cont').textContent='Continue: '+lvlName();
