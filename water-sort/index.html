@@ -432,20 +432,21 @@ const DAILY0='2026-12-01';
 function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,7,8,8,9,9,10][w],f=[32,18,22,24,28,32,40][w];return{n,f,cap:4,sp:3,lo:.25,hi:1,myst:w===0}}
 
 /* ================= looks: waters, bottles, scenes ================= */
-// 12 colours: red orange yellow lime green teal sky blue purple pink berry white
-const HUES=[[350,100,56],[23,100,54],[54,100,52],[92,100,50],[146,100,34],[173,95,50],[195,100,55],[229,100,58],[272,100,60],[315,100,65],[334,94,37],[210,60,97]];
-const CNAME=['red','orange','yellow','lime','green','teal','sky blue','blue','purple','pink','berry','white'];
+// 12 colours: red orange yellow lime green teal sky blue purple pink brown white
+/* chosen by measuring: every pair is at least 26 apart (CIEDE2000), so no two can be mistaken for each other. Keep it that way if one changes (colcheck.js) */
+const HUES=[[346,95,52],[28,100,55],[52,100,50],[96,97,47],[138,99,26],[173,92,47],[196,96,56],[215,96,53],[282,89,45],[317,96,75],[28,89,25],[215,59,98]];
+const CNAME=['red','orange','yellow','lime','green','teal','sky blue','blue','purple','pink','brown','white'];
 const WATERS=[
  {id:'fresh',name:'Fresh water',lv:0,f:c=>c},
  {id:'fizz',name:'Fizzy pop',lv:0,f:([h,s,l])=>[h,Math.min(100,s+6),l+2],bub:1},
- {id:'newyear7',name:'Liquid fireworks',sea:'newyear7',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.06),i===11?84:l*.94],bub:1,glit:1,fw:1},
- {id:'jewel',name:'Jewel',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.05),i===11?84:l*.88],deep:1},
- {id:'milky',name:'Milkshake',lv:0,f:([h,s,l],i)=>[h,s*(i===10?.7:.78),i===10?38:i===11?95:Math.min(78,l+13)],flat:1},
+ {id:'newyear7',name:'Liquid fireworks',sea:'newyear7',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.06),i===11?95:l*.94],bub:1,glit:1,fw:1},
+ {id:'jewel',name:'Jewel',lv:0,f:([h,s,l],i)=>[h,Math.min(100,s*1.05),i===11?96:l*.88],deep:1},
+ {id:'milky',name:'Milkshake',lv:0,f:([h,s,l],i)=>[h,s*.84,i===11?97:l+(i===10||i===4?2:(84-l)*.13)],flat:1},
  {id:'paint',name:'Artist paint',lv:0,f:([h,s,l],i)=>[h,s*.82,l],flat:1,gloss:1},
  {id:'glitter',name:'Glitter',lv:3,f:c=>c,glit:1},
- {id:'neon',name:'Neon glow',lv:6,f:([h,s,l],i)=>[h,i===11?30:100,i===10?32:i===11?92:Math.min(66,l+8)],glow:1},
- {id:'potion',name:'Magic potion',lv:9,f:([h,s,l],i)=>[h,Math.min(100,s+4),i===11?86:l],bub:1,glit:1,deep:1},
- {id:'stardust',name:'Stardust',lv:14,f:([h,s,l],i)=>[h,s,i===11?90:l],glit:1,glow:1}];
+ {id:'neon',name:'Neon glow',lv:6,f:([h,s,l],i)=>[h,i===11?40:100,i===11?96:l+(i===10||i===4?1:2)],glow:1},
+ {id:'potion',name:'Magic potion',lv:9,f:([h,s,l],i)=>[h,Math.min(100,s+4),i===11?96:l],bub:1,glit:1,deep:1},
+ {id:'stardust',name:'Stardust',lv:14,f:([h,s,l],i)=>[h,s,i===11?96:l],glit:1,glow:1}];
 if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=WATERS.length;i--;)if(/^newyear/.test(WATERS[i].sea||WATERS[i][2]))WATERS.splice(i,1)} // not shown before its first season
 const waterById=id=>WATERS.find(s=>s.id===id)||WATERS[0];
 /* wide-colour screens (iPhone, iPad, Mac) can show stronger colours than normal web colours: use them when the browser can */
@@ -549,7 +550,7 @@ function waterFx(x,o,wt,W,y0){if(wt.bub||wt.glit){const R=rng((o.seed||1)*97+3),
 /* question marks, colour symbols and glow */
 function waterLabels(x,o,wt,W,runs,cols,a){if(!a)for(const r of runs){const my=-(r.y0+r.y1)/2*W+W*.03;if(r.h){x.fillStyle='rgba(255,255,255,.72)';x.font=`800 ${W*.34}px Outfit,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('?',0,my)}
       else if(o.sym&&r.v>.6){x.save();x.translate(0,my);const z=W*.13;x.scale(z,z);x.beginPath();SYM[r.c](x);x.fillStyle=cols[r.c][2]>70||r.c===2?'rgba(20,25,50,.72)':'rgba(255,255,255,.92)';x.fill();x.restore()}}
-    if(wt.glow&&!a){x.globalCompositeOperation='lighter';for(const r of runs){if(r.h)continue;const m=(r.y0+r.y1)/2;const q=x.createRadialGradient(0,-m*W,0,0,-m*W,W*.62);q.addColorStop(0,hsl(cols[r.c],6,.34));q.addColorStop(1,hsl(cols[r.c],0,0));x.fillStyle=q;x.fillRect(-W*.7,-m*W-W*.62,W*1.4,W*1.24)}x.globalCompositeOperation='source-over'}}
+    if(wt.glow&&!a){x.globalCompositeOperation='lighter';for(const r of runs){if(r.h)continue;const m=(r.y0+r.y1)/2;const q=x.createRadialGradient(0,-m*W,0,0,-m*W,W*.62);q.addColorStop(0,hsl(cols[r.c],2,.1));q.addColorStop(1,hsl(cols[r.c],0,0));x.fillStyle=q;x.fillRect(-W*.7,-m*W-W*.62,W*1.4,W*1.24)}x.globalCompositeOperation='source-over'}}
 const runsOf=u=>{const runs=[];for(const q of u){const l=runs[runs.length-1];if(l&&!l.h&&!q.h&&l.c===q.c)l.v+=q.v;else runs.push({c:q.c,h:q.h,v:q.v})}return runs};
 const trace=(x,pts,s)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*s,-p[1]*s));x.closePath()};
 
@@ -560,7 +561,7 @@ function drawFlat(x,G,o){const W=o.w,a=o.a||0,sl=o.g||0,wt=o.water||waterById(P.
   x.save();x.rotate(a);trace(x,G.poly,W);x.fillStyle=light?'rgba(120,145,205,.22)':'rgba(5,6,32,.62)';x.fill();x.restore();
   if(o.u.length){x.save();x.rotate(sl);const P2=a-sl?rotPoly(G.poly,-(a-sl)):G.poly;x.save();trace(x,P2,W);x.clip();const runs=runsOf(o.u),still=!a&&!sl;let vol=0,y0=still?0:levelFor(P2,0);
     for(const r of runs){vol+=r.v;const y1=still&&Number.isInteger(vol)?G.lev[vol]:levelFor(P2,vol*G.unit);x.fillStyle=r.h?(light?'#7583ad':'#262c52'):hsl(cols[r.c],wt.deep?-4:0);x.fillRect(-W*4,-y1*W,W*8,(y1-y0)*W+.8);if(r.h&&y0>0){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(-W*4,-y0*W-1,W*8,1)}r.y0=y0;r.y1=y1;y0=y1}
-    waterFx(x,o,wt,W,y0);const l=runs[runs.length-1];if(!l.h){x.fillStyle=hsl(cols[l.c],l.c===11?3:15,.85);x.fillRect(-W*4,-y0*W,W*8,Math.max(1.5,W*.07))}
+    waterFx(x,o,wt,W,y0);
     x.restore();waterLabels(x,o,wt,W,runs,cols,a);x.restore()}
   x.rotate(a);x.lineCap='round';x.lineJoin='round';
   // highlight: one long stroke and a dot, following the side of the bottle
@@ -592,8 +593,8 @@ function geoBig(id,units){const k=id+units;if(BGEO[k])return BGEO[k];const s=BIG
 function drawBig(x,B,o){const W=o.w,wt=o.water||waterById(P.water),cols=o.cols||COL,c=cols[o.c],light=o.light,lw=Math.max(1.8,o.lw||W*.022),vol=o.u.reduce((s,q)=>s+q.v,0),y1=vol?levelFor(B.poly,vol*B.unit):0;
   x.save();x.translate(o.x,o.y);trace(x,B.poly,W);x.save();x.shadowColor=hsl(c,5);x.shadowBlur=14+(o.pulse||0)*16;x.strokeStyle=hsl(c,0,.9);x.lineWidth=lw*2.6;x.lineJoin='round';x.stroke();x.restore();
   x.fillStyle=light?'#dbe4f8':'#0a0d33';x.fill();x.save();trace(x,B.poly,W);x.clip();
-  if(vol){x.save();x.rotate(o.g||0);x.fillStyle=hsl(c,wt.deep?-4:0);x.fillRect(-W*2,-y1*W,W*4,y1*W+W);x.fillStyle=hsl(c,15,.85);x.fillRect(-W*2,-y1*W,W*4,Math.max(2,W*.022));x.restore();waterFx(x,{seed:7,t:o.t},wt,W,y1);
-    if(wt.glow){x.globalCompositeOperation='lighter';x.fillStyle=hsl(c,0,.18);x.fillRect(-W,-y1*W,W*2,y1*W);x.globalCompositeOperation='source-over'}}
+  if(vol){x.save();x.rotate(o.g||0);x.fillStyle=hsl(c,wt.deep?-4:0);x.fillRect(-W*2,-y1*W,W*4,y1*W+W);x.restore();waterFx(x,{seed:7,t:o.t},wt,W,y1);
+    if(wt.glow){x.globalCompositeOperation='lighter';x.fillStyle=hsl(c,0,.07);x.fillRect(-W,-y1*W,W*2,y1*W);x.globalCompositeOperation='source-over'}}
   x.restore();
   x.save();x.strokeStyle=x.fillStyle='rgba(255,255,255,.8)';x.lineCap='round';x.lineJoin='round';B.s.deco(x,W);x.restore();
   // a drop shows which colour belongs here
@@ -622,13 +623,13 @@ function drawBottle(x,G,o){if(P.flat!==false&&!o.glass)return drawFlat(x,G,o);co
     let vol=0;const still=a===sl&&!sl;const lev=v=>still&&Number.isInteger(v)?G.lev[v]:levelFor(P2,v*G.unit);let y0=lev(0),last;
     for(const r of runs){vol+=r.v;const y1=lev(vol),c=r.h?[224,28,o.light?46:22]:cols[r.c],ch=chord(P2,y0+1e-4),cx=ch?(ch[0]+ch[1])/2*W:0,rx=ch?(ch[1]-ch[0])/2*W:0,ry=Math.min(W*.085,rx*.2);
       g=x.createLinearGradient(0,-y1*W,0,-y0*W);
-      if(wt.flat){g.addColorStop(0,hsl(c,4));g.addColorStop(1,hsl(c,-4))}else if(wt.deep){g.addColorStop(0,hsl(c,10));g.addColorStop(.5,hsl(c,0));g.addColorStop(1,hsl(c,-11))}else{g.addColorStop(0,hsl(c,5));g.addColorStop(.35,hsl(c,0));g.addColorStop(1,hsl(c,-3))}
+      if(wt.flat){g.addColorStop(0,hsl(c,4));g.addColorStop(1,hsl(c,-4))}else if(wt.deep){g.addColorStop(0,hsl(c,4));g.addColorStop(.5,hsl(c,0));g.addColorStop(1,hsl(c,-5))}else{g.addColorStop(0,hsl(c,5));g.addColorStop(.35,hsl(c,0));g.addColorStop(1,hsl(c,-3))}
       x.fillStyle=g;x.beginPath();x.rect(-W*4,-y1*W-1,W*8,(y1-y0)*W+1);if(y0>G.lev[0]+.001&&last)x.ellipse(cx,-y0*W,rx,ry,0,0,Math.PI);x.fill();
-      if(last){x.strokeStyle=hsl(c,16,.55);x.lineWidth=Math.max(1,W*.018);x.beginPath();x.ellipse(cx,-y0*W+W*.012,rx,ry,0,0.05,Math.PI-.05);x.stroke()}
+      if(last){x.strokeStyle=hsl(c,5,.55);x.lineWidth=Math.max(1,W*.018);x.beginPath();x.ellipse(cx,-y0*W+W*.012,rx,ry,0,0.05,Math.PI-.05);x.stroke()}
       r.y0=y0;r.y1=y1;last=r;y0=y1}
     waterFx(x,o,wt,W,y0);
     // surface
-    const cc=last.h?[224,24,o.light?58:32]:cols[last.c],sc=chord(P2,y0);if(sc&&y0<1e6){const X=(sc[0]+sc[1])/2*W,rx=(sc[1]-sc[0])/2*W,ry=Math.min(W*.085,rx*.2);g=x.createLinearGradient(X-rx,0,X+rx,0);g.addColorStop(0,hsl(cc,8));g.addColorStop(.45,hsl(cc,26));g.addColorStop(1,hsl(cc,12));x.fillStyle=g;x.beginPath();x.ellipse(X,-y0*W,rx,ry,0,0,7);x.fill();x.strokeStyle=hsl(cc,34,.7);x.lineWidth=Math.max(1,W*.014);x.stroke()}
+    const cc=last.h?[224,24,o.light?58:32]:cols[last.c],sc=chord(P2,y0);if(sc&&y0<1e6){const X=(sc[0]+sc[1])/2*W,rx=(sc[1]-sc[0])/2*W,ry=Math.min(W*.085,rx*.2);g=x.createLinearGradient(X-rx,0,X+rx,0);g.addColorStop(0,hsl(cc,0));g.addColorStop(.45,hsl(cc,6));g.addColorStop(1,hsl(cc,1));x.fillStyle=g;x.beginPath();x.ellipse(X,-y0*W,rx,ry,0,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=Math.max(1,W*.014);x.stroke()}
     x.restore();
     // labels sit on top of the water
     waterLabels(x,o,wt,W,runs,cols,a);
@@ -775,7 +776,7 @@ function pose(q){const pa=n=>pourAngle(G,n),a0=pa(q.s0),a1=pa(q.s0-q.k);let L,a;
   a*=q.dir;const lx=q.dir*G.mouth*W,ly=-G.H*W,c=Math.cos(a),s=Math.sin(a);return{x:L[0]-(lx*c-ly*s),y:L[1]-(lx*s+ly*c),a,L}}
 function stream(q,L){const B=V[q.b],e=q.t/q.pr,y1=surfY(B)+W*.02,x0=L[0]+q.dir*W*.015,y0=L[1]-W*.01,xm=B.x,head=Math.min(1,q.t/.07),tail=e>.9?(e-.9)/.1:0;
   const yh=y0+(y1-y0)*head,yt=y0+(y1-y0)*tail*tail;if(yh<=yt)return;const w=W*(.075+.02*Math.min(q.k,3)),c=COL[q.c];ctx.save();ctx.beginPath();ctx.rect(0,yt,VW,yh-yt);ctx.clip();
-  const g=ctx.createLinearGradient(xm-w,0,xm+w,0);g.addColorStop(0,hsl(c,-8));g.addColorStop(.35,hsl(c,20));g.addColorStop(1,hsl(c,-4));ctx.fillStyle=g;const wob=Math.sin(clock*38)*W*.008;
+  const g=ctx.createLinearGradient(xm-w,0,xm+w,0);g.addColorStop(0,hsl(c,-8));g.addColorStop(.35,hsl(c,7));g.addColorStop(1,hsl(c,-4));ctx.fillStyle=g;const wob=Math.sin(clock*38)*W*.008;
   ctx.beginPath();ctx.moveTo(x0-q.dir*w*.3,y0-w*.25);ctx.quadraticCurveTo(xm+q.dir*w*.9,y0-w*.1,xm+q.dir*w*.8+wob,y0+W*.36);ctx.lineTo(xm+q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.55-wob,y1);ctx.lineTo(xm-q.dir*w*.6+wob,y0+W*.4);ctx.quadraticCurveTo(xm-q.dir*w*.5,y0+w*.8,x0-q.dir*w*.5,y0+w*.7);ctx.closePath();ctx.fill();ctx.restore()}
 function sprite(v,i,light){const w=waterById(P.water);if(w.bub||w.glit)return null;const k=v.u.map(z=>z.c+(z.h?'?':'')).join()+'|'+(v.cork===1?1:0)+'|'+(v.cork===1?i:0);let s=SP.get(k);if(s)return s;const dp=Math.min(2,devicePixelRatio||1),cw=W*1.7,ch=(G.H+1)*W;s=document.createElement('canvas');s.width=cw*dp;s.height=ch*dp;const x=c2d(s);x.setTransform(dp,0,0,dp,0,0);drawBottle(x,G,{x:cw/2,y:ch-W*.3,w:W,u:v.u,cork:v.cork===1?1:0,noShadow:1,sym:P.sym,light,seed:v.seed});s.cw=cw;s.ch=ch;if(SP.size>240)SP.clear();SP.set(k,s);return s}
 function draw(){ctx.clearRect(0,0,VW,VH);const light=false;const act=new Map();for(const q of Q)if(q.ph>0)act.set(q.a,q);
