@@ -232,7 +232,7 @@ const $=id=>document.getElementById(id);
 /* ---------------- storage + prefs ---------------- */
 const PKEY='cyrustech.colourpour.profile.v1',SKEY='cyrustech.colourpour.save.v1',PREF='cyrustech.prefs.v1';
 let P={xp:0,played:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},lv:{},diff:'easy',myst:false,q:{},pours:0,bottles:0,mystW:0,cleanRow:0,
-  days:{},water:'fresh',shape:'mini',bsize:'m',look:0,flat:true,big:'some',qbig:false,centre:'mix',bigW:0,snd:'gentle',scene:'midnight',sym:false,targets:true,fast:false,haptic:true,sound:true,music:false};
+  days:{},water:'fresh',shape:'mini',bsize:'m',look:0,flat:true,big:'some',qbig:false,centre:'mix',bigW:0,snd:'gentle',scene:'midnight',sym:false,targets:true,strict:false,fast:false,haptic:true,sound:true,music:false};
 try{const o=JSON.parse(localStorage.getItem(PKEY));if(o)Object.assign(P,o)}catch(e){}
 /* earlier default bottles were the wide milk bottle, then the plain tube: move anyone still on those to the new little bottle, once */
 if((P.look|0)<3){if(P.shape==='milk'||P.shape==='tube')P.shape='mini';P.look=3}
@@ -325,11 +325,13 @@ const BT="02000200020n020n020o020x020s020v0213021l011b0114011f010u011e0119011801
 /* ================= rules + solver =================
    A state is an array of bottles; each bottle is an array of colour numbers, bottom first. */
 const topRun=b=>{let n=b.length,i=n-1;while(i>0&&b[i-1]===b[n-1])i--;return n?n-i:0};
-/* cap is a number, or {cap, big, bc, c}: bottle number `big` is the centre bottle, holds bc units, takes only colour c and never pours out */
+/* cap is a number, or {cap, big, bc, c, strict}: bottle number `big` is the centre bottle, holds bc units, takes only colour c and never pours out (-1 = none).
+   strict: a pour is only allowed when the whole top run fits */
 const capAt=(C,i)=>typeof C==='number'?C:i===C.big?C.bc:C.cap;
 const isDone=(b,C,i)=>b.length===capAt(C,i)&&topRun(b)===b.length&&(typeof C==='number'||i===C.big||b[0]!==C.c);
 const solvedSt=(st,C)=>st.every((b,i)=>!b.length||isDone(b,C,i));
-const canPour=(st,a,b,C)=>{if(a===b||!st[a].length||st[b].length>=capAt(C,b)||isDone(st[a],C,a))return false;const c=st[a][st[a].length-1];
+const strictC=cap=>({cap,big:-1,bc:0,c:-1,strict:true});
+const canPour=(st,a,b,C)=>{if(a===b||!st[a].length||st[b].length>=capAt(C,b)||isDone(st[a],C,a))return false;if(C.strict&&topRun(st[a])>capAt(C,b)-st[b].length)return false;const c=st[a][st[a].length-1];
   if(typeof C!=='number'){if(a===C.big)return false;if(b===C.big)return c===C.c}
   return !st[b].length||st[b][st[b].length-1]===c};
 /* moves worth making: skips moving a one-colour bottle to an empty one, and duplicate empties */
@@ -338,7 +340,7 @@ function goodMoves(st,C){const out=[],big=typeof C==='number'?-1:C.big,E=st.find
   for(let a=0;a<st.length;a++){const A=st[a];if(a===big||!A.length||isDone(A,C,a))continue;const r=topRun(A),c=A[A.length-1];
     for(let b=0;b<st.length;b++){if(a===b||b===big)continue;const B=st[b],cap=capAt(C,b);
       if(!B.length){if(b!==E||r===A.length)continue;out.push([a,b,r])}
-      else if(B[B.length-1]===c&&B.length<cap){const k=Math.min(r,cap-B.length);if(r===A.length&&topRun(B)===B.length&&A.length>B.length&&k===r)continue;out.push([a,b,k])}}}
+      else if(B[B.length-1]===c&&B.length<cap){const k=Math.min(r,cap-B.length);if(C.strict&&k<r)continue;if(r===A.length&&topRun(B)===B.length&&A.length>B.length&&k===r)continue;out.push([a,b,k])}}}
   return out}
 function doPour(st,m){const n=st.slice();n[m[0]]=st[m[0]].slice(0,-m[2]);const c=st[m[0]][st[m[0]].length-1];n[m[1]]=st[m[1]].concat(Array(m[2]).fill(c));return n}
 const stKey=st=>st.map(b=>String.fromCharCode(...b.map(c=>c+65))).sort().join('|');
@@ -348,14 +350,16 @@ function segs(st){let n=0;for(const b of st)for(let i=0;i<b.length;i++)if(!i||b[
 const bSeg=b=>{let n=0;for(let i=0;i<b.length;i++)if(!i||b[i]!==b[i-1])n++;return n};
 const bHash=(b,big)=>{let h=big?b.length+7:0;if(!big)for(let i=0;i<b.length;i++)h=h*13+b[i]+1;h=Math.imul(h+0x9e37,0x2c1b3c6d);h=Math.imul(h^h>>>15,0x297a2d39);h=Math.imul(h^h>>>14,0x5bd1e995);const g=Math.imul(h^h>>>13,0x2545f491);return((h^h>>>15)>>>0)*16384+(g>>>18)};
 const bVal=(b,c0)=>b.length?bSeg(b)*2-(topRun(b)===b.length&&b.length===c0?.01:0):-3;
+/* strict pours: a run can never be split, so tall runs on top of other colours are what jam a board. Score those, and finished bottles, instead */
+const bValS=(b,c0)=>{if(!b.length)return -3;const t=topRun(b);return bSeg(b)*2+(t===b.length?(t===c0?-2:0):(t-1)*1.2)};
 const widthFor=(st,W)=>st.length<=15?W:Math.max(6,Math.round(W*(st.length<=24?.4:st.length<=36?.22:.13)));
-function beam(st,C,W){if(solvedSt(st,C))return[];const big=typeof C==='number'?-1:C.big;W=widthFor(st,W);
-  let h0=0,f0=0;st.forEach((b,i)=>{h0+=bHash(b,i===big);f0+=bVal(b,capAt(C,i))});
+function beam(st,C,W){if(solvedSt(st,C))return[];const big=typeof C==='number'?-1:C.big,val=C.strict?bValS:bVal;W=widthFor(st,W);
+  let h0=0,f0=0;st.forEach((b,i)=>{h0+=bHash(b,i===big);f0+=val(b,capAt(C,i))});
   let cur=[{s:st,h:h0,f:f0,p:null,m:null}];const seen=new Set([h0]);
   for(let d=0;d<400&&cur.length;d++){const nx=[];
     for(const q of cur)for(const m of goodMoves(q.s,C)){const[a,b,k]=m,A=q.s[a],B=q.s[b],A2=A.slice(0,-k),B2=B.slice();for(let i=0;i<k;i++)B2.push(A[A.length-1]);
       const h=q.h-bHash(A)-bHash(B,b===big)+bHash(A2)+bHash(B2,b===big);if(seen.has(h))continue;seen.add(h);
-      nx.push({q,m,h,A2,B2,f:q.f-bVal(A,capAt(C,a))-bVal(B,capAt(C,b))+bVal(A2,capAt(C,a))+bVal(B2,capAt(C,b))})}
+      nx.push({q,m,h,A2,B2,f:q.f-val(A,capAt(C,a))-val(B,capAt(C,b))+val(A2,capAt(C,a))+val(B2,capAt(C,b))})}
     nx.sort((x,y)=>x.f-y.f);cur=[];
     for(let i=0;i<nx.length&&i<W;i++){const o=nx[i],s=o.q.s.slice();s[o.m[0]]=o.A2;s[o.m[1]]=o.B2;const c={s,h:o.h,f:o.f,p:o.q,m:o.m};
       if(solvedSt(s,C)){const r=[];for(let x=c;x.m;x=x.p)r.push([x.m[0],x.m[1]]);return r.reverse()}cur.push(c)}}
@@ -367,7 +371,16 @@ function dfs(st,cap,lim,ms){const end=ms?Date.now()+ms:0;const seen=new Set([stK
     for(const o of ms){const k=stKey(o.t);if(seen.has(k))continue;if(++n>lim||(end&&Date.now()>end)){hit=true;return false}seen.add(k);path.push([o.m[0],o.m[1]]);if(go(o.t))return true;path.pop();if(hit)return false}
     return false};
   if(go(st))return{sol:path};return hit?{}:{dead:true}}
-function solve(st,cap){return beam(st,cap,60)||dfs(st,cap,60000,4000).sol||null}
+/* strict pours: runs only ever join up, never split, so each colour's runs must be able to fill whole bottles exactly. False = can't be won */
+function packs(st,C){const by={};for(const b of st)for(let i=0;i<b.length;){let j=i;while(j<b.length&&b[j]===b[i])j++;(by[b[i]]=by[b[i]]||[]).push(j-i);i=j}
+  for(const c in by){if(+c===C.c)continue;const n=Array(C.cap+1).fill(0);by[c].forEach(x=>n[x]++);const seen=new Set();
+    const fit=(room,mx)=>{if(!room){room=mx=C.cap;if(!n.some((x,i)=>i&&x))return true}const k=n.join()+'/'+room+'/'+mx;if(seen.has(k))return false;seen.add(k);
+      for(let x=Math.min(room,mx);x>0;x--)if(n[x]){n[x]--;if(fit(room-x,x))return true;n[x]++}return false};
+    if(!fit(0,0))return false}
+  return true}
+/* the best solution we can find under strict pours, trying harder each time */
+const solveStrict=(st,C)=>{if(!packs(st,C))return null;for(const w of[60,200,400]){const s=beam(st,C,w);if(s)return s}return null};
+function solve(st,cap){if(cap.strict)return packs(st,cap)?solveStrict(st,cap)||dfs(st,cap,60000,2000).sol||null:null;return beam(st,cap,60)||dfs(st,cap,60000,4000).sol||null}
 /* a casual player: random sensible pours, no look-ahead. Used to keep deals friendly */
 function casual(st,cap,R){const seen=new Set([stKey(st)]);let s=st;
   for(let i=0;i<200;i++){if(solvedSt(s,cap))return true;const ms=goodMoves(s,cap).filter(m=>!seen.has(stKey(doPour(s,m))));if(!ms.length)return false;
@@ -654,7 +667,7 @@ function drawBottle(x,G,o){if(P.flat!==false&&!o.glass)return drawFlat(x,G,o);co
   x.restore()}
 
 /* ================= the game on screen ================= */
-const CC=()=>S.big?{cap:S.cap,big:S.big.i,bc:S.big.bc,c:S.big.c}:S.cap,done=i=>isDone(S.b[i],CC(),i);
+const CC=(strict=S.strict)=>S.big?{cap:S.cap,big:S.big.i,bc:S.big.bc,c:S.big.c,strict:!!strict}:strict?strictC(S.cap):S.cap,done=i=>isDone(S.b[i],CC(),i);
 let S=null,V=[],sel=-1,Q=[],hintB=-1,shown='';
 const inMenu=()=>$('home').classList.contains('on');
 const busy=()=>Q.length>0;
@@ -665,20 +678,28 @@ function newGame(o){const sp=o.mode==='j'?levelSpec(o.lvl):o.mode==='d'?dailySpe
   let st=d.st,par=d.par,big=null;if(o.big&&sp.n>=4&&!(o.mode==='j'&&o.lvl<3)){const q=makeBig(seed,d,sp,o.mode==='j'?bigFix(o.lvl):null);if(q){st=q.st;par=q.par;big={i:q.C.big,c:q.C.c,bc:q.C.bc,shape:centreFor(seed)}}}
   const myst=o.mode==='q'?!!o.myst:!!sp.myst;
   const b=st.map(x=>x.slice()),h=b.map(x=>x.map((_,i)=>myst&&i<x.length-1?1:0));
-  S=Object.assign({},o,{myst,cap:sp.cap,n:sp.n,f:sp.f||sp.n,boss:!!sp.boss,big,b,h,init:JSON.stringify([b,h]),hist:[],par,hints:0,extra:0,undos:0,t:0,over:false});sel=-1;hintB=-1;Q=[];shown='';syncV()}
+  S=Object.assign({},o,{myst,cap:sp.cap,n:sp.n,f:sp.f||sp.n,boss:!!sp.boss,big,b,h,init:JSON.stringify([b,h]),hist:[],par,par0:par,strict:false,hints:0,extra:0,undos:0,t:0,over:false});setRule();sel=-1;hintB=-1;Q=[];shown='';syncV()}
+/* Strict pours is fixed for the whole puzzle: picked up when it starts or restarts. The target goes up when strict needs more pours, and never gets tighter.
+   Every journey level, daily and seasonal puzzle can be won this way (src/strictcheck.js). A Quick play deal that can't is swapped for one that can (playQuick) */
+function setRule(){PLAN=null;const want=!!P.strict;if(S.par0==null)S.par0=S.par;if(!want){S.strict=false;S.par=S.par0;return true}
+  if(!S.parS){const s=solveStrict(JSON.parse(S.init)[0],CC(true));S.parS=s?s.length:-1}
+  S.strict=S.parS>0;S.par=S.strict?Math.max(S.parS,S.par0):S.par0;return S.strict}
 /* which centre bottle to show: the one picked, or a different one each puzzle */
 function centreFor(seed){if(P.centre&&P.centre!=='mix')return P.centre;let l=BIGS.filter(b=>unlocked(b)&&b.id!=='snowman');const xm=window.CTSeason&&(CTSeason.now()||{}).id==='xmas';if(xm)l=l.concat(BIGS.filter(b=>b.id==='snowman'));return l[hashStr(seed+'?c')%l.length].id}
-function restart(){const [b,h]=JSON.parse(S.init);S.b=b;S.h=h;S.hist=[];S.hints=0;S.extra=0;S.undos=0;S.t=0;S.over=false;sel=-1;hintB=-1;Q=[];shown='';syncV();layout();saveGame();wobble(.10)}
+function restart(){const [b,h]=JSON.parse(S.init);S.b=b;S.h=h;S.hist=[];setRule();S.hints=0;S.extra=0;S.undos=0;S.t=0;S.over=false;sel=-1;hintB=-1;Q=[];shown='';syncV();layout();saveGame();wobble(.10)}
 function syncV(){V=S.b.map((b,i)=>Object.assign(V[i]||{lift:0,g:0,gv:0,sh:0,x:0,y:0,seed:i+1},{u:b.map((c,j)=>({c,h:S.h[i][j],v:1})),cork:done(i)?1:0}))}
 function saveGame(){try{if(S&&!S.over)localStorage.setItem(SKEY,JSON.stringify(S));else localStorage.removeItem(SKEY)}catch(e){}}
 function loadGame(){try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.b&&o.h&&!o.over&&o.b.length===o.h.length){S=o;syncV();return true}}catch(e){}return false}
 /* how many units can be poured: only colours you can see move together */
 function runOf(i){const b=S.b[i],h=S.h[i];let n=0;for(let j=b.length-1;j>=0&&b[j]===b[b.length-1]&&(!h[j]||j===b.length-1);j--)n++;return n}
-const canGo=(a,b)=>canPour(S.b,a,b,CC());
+const roomIn=b=>capAt(CC(),b)-S.b[b].length;
+const matches=(a,b)=>canPour(S.b,a,b,CC(false)),canGo=(a,b)=>matches(a,b)&&(!S.strict||runOf(a)<=roomIn(b));   // strict goes by the layers you can see, so a refusal never gives away a hidden one
+function tooMuch(a,b){const n=runOf(a),r=roomIn(b),t=`Strict pours: ${n} layers won\u2019t fit, there is room for ${r}`;if(!TQ.includes(t))toast(t)}
 function tap(i){if(!S||S.over||$('paused').classList.contains('on'))return;ac();const b=S.b[i],can=b.length&&!done(i)&&!(S.big&&S.big.i===i);
   if(sel<0){if(can){sel=i;SFX.lift();buzz(6);slosh(i,.5)}else if(b.length){V[i].sh=1;SFX.bad()}}
   else if(sel===i){sel=-1;SFX.drop();slosh(i,-.5)}
   else if(canGo(sel,i)){const a=sel;sel=-1;move(a,i)}
+  else if(S.strict&&matches(sel,i)){tooMuch(sel,i);V[i].sh=1;SFX.bad();buzz(20);sel=-1}
   else if(can){sel=i;SFX.lift();buzz(6);slosh(i,.5)}
   else{V[i].sh=1;SFX.bad();buzz(20);sel=-1}
   if(sel!==hintA)hintB=-1;labels();wake()}
@@ -704,11 +725,12 @@ function nextMoves(){const k=JSON.stringify(S.b);if(PLAN){let i=PLAN.keys.indexO
   const mv=solve(S.b,CC());PLAN=null;if(mv){let st=S.b;PLAN={mv,keys:mv.map(m=>{const q=JSON.stringify(st);st=pourAll(st,m[0],m[1]);return q})}}return mv}
 function hint(){if(!S||S.over)return;flush();labels();const s=nextMoves();if(!s||!s.length){stuckDlg(true);return}
   if(hintB<0){S.hints++}const[a,b]=s[0];sel=hintA=a;hintB=b;SFX.hint();slosh(a,.5);saveGame();hud();labels();wake()}
-function isDead(st){return !!dfs(st,CC(),1500,60).dead}
+/* with layers still hidden, strict pours can stop part way down a run, so only the looser rule can say for sure */
+function isDead(st){const s=S.strict&&!S.h.some(h=>h.some(x=>x));return s&&!packs(st,CC())||!!dfs(st,CC(s),1500,60).dead}
 function checkStuck(){if(!S||S.over||busy()||inMenu()||$('dlg').open)return;const k=stKey(S.b);if(shown===k)return;shown=k;if(isDead(S.b))setTimeout(()=>{if(S&&!S.over&&!inMenu()&&!busy()&&!$('dlg').open&&stKey(S.b)===k)stuckDlg()},350)}
 /* how many pours to take back. If a position can be won, so can every earlier one, so halve the range each time */
 function backSteps(){const st=S.b.map(b=>b.slice()),at=[];for(let i=S.hist.length-1;i>=0;i--){const[a,b,k]=S.hist[i],c=st[b][st[b].length-1];st[b].splice(-k);for(let j=0;j<k;j++)st[a].push(c);at.push(st.map(b=>b.slice()))}
-  const ok=q=>!!beam(q,CC(),40)||!!dfs(q,CC(),3000,250).sol;let lo=0,step=1;while(lo+step<=at.length&&!ok(at[lo+step-1])){lo+=step;step*=2}let hi=Math.min(at.length,lo+step);
+  const ok=q=>S.strict&&!packs(q,CC())?false:!!beam(q,CC(),S.strict?120:40)||!!dfs(q,CC(),3000,250).sol;let lo=0,step=1;while(lo+step<=at.length&&!ok(at[lo+step-1])){lo+=step;step*=2}let hi=Math.min(at.length,lo+step);
   while(hi-lo>1){const m=(lo+hi)>>1;if(ok(at[m-1]))hi=m;else lo=m}return hi}
 function goBack(){const n=backSteps();closeDlg();for(let i=0;i<n;i++)undo();toast(n===1?'Went back 1 pour':'Went back '+n+' pours')}
 
@@ -730,7 +752,7 @@ function layout(){if(!S)return;flush();const sr=$('stage').getBoundingClientRect
     if(N>14){k=land?Math.max(2,Math.min(5,Math.floor(st.width*.3/50))):2;rows=Math.min(10,Math.max(land?3:4,Math.min(rowsWant(N,st.width,st.height)+1,Math.floor(st.height/(17*(G.H+.65))))));fr=Math.max(2,Math.round(rows*(land?.6:.5)));while(fr>2&&N-2*k*fr<(rows-fr)*3)fr--;while(k>1&&2*k*fr>N-(rows-fr)*3)k--;while(rows<10&&Math.ceil((N-2*k*fr)/(rows-fr))>most)rows++}
     const lows=rows-fr,rem=N-2*k*fr,per=lows?Math.ceil(rem/lows):0;
     W=Math.min(sizeWant(st.width,st.height),st.height/rows/(G.H+.65),st.width*.3/k/1.2,per?(st.width-12)/per/1.25:99);const gap=Math.min(Math.max(W*1.6,46),st.width*.3/k),rh=Math.min(st.height/rows,(G.H+1.7)*W),y0=st.top+(st.height-rh*rows)*.42,yr=r=>y0+rh*r+(rh+(G.H+.75)*W)/2-W*.1;
-    BG=geoBig(S.big.shape,S.big.bc);const yb=yr(fr-1),room=st.width-2*k*gap-W*.9;BW=Math.min(room*(BG.s.thin?.52:.98),(yb-y0-W*.75)/BG.H,st.width*.62);const half=BG.s.thin?Math.max(BW/2+W*.5,Math.min(room/2,W*1.5)):Math.min(room/2+W*.2,BW/2+W*.45);let i=0;
+    BG=geoBig(S.big.shape,S.big.bc);const yb=yr(fr-1),room=st.width-2*k*gap-W*.9;BW=.82*Math.min(room*(BG.s.thin?.52:.98),(yb-y0-W*.75)/BG.H,st.width*.48);const half=BG.s.thin?Math.max(BW/2+W*.5,Math.min(room/2,W*1.5)):Math.min(room/2+W*.2,BW/2+W*.45);let i=0;
     for(let r=0;r<fr;r++){const y=yr(r),a=half+gap*(k-.5)+W*.95;if(r<fr-1){shelf(mid-a,mid-half-gap/2+W*.75,y);shelf(mid+half+gap/2-W*.75,mid+a,y)}else shelf(mid-a,mid+a,y);
       for(let c=0;c<k;c++)place(L[i++],mid-half-gap*(k-c-.5),y,gap);for(let c=0;c<k;c++)place(L[i++],mid+half+gap*(c+.5),y,gap)}
     for(let r=0;r<lows;r++){const cnt=Math.ceil((N-i)/(lows-r)),y=yr(fr+r),g2=Math.min(Math.max(W*2,46,Math.min(W*3,st.width*.8/per)),(st.width-12)/per),a=g2*(per-1)/2+W*1.1;shelf(Math.max(st.left+3,mid-a),Math.min(st.right-3,mid+a),y);for(let c=0;c<cnt;c++)place(L[i++],mid+g2*(c-(cnt-1)/2),y,g2)}
@@ -853,6 +875,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
    <div class="setrow"><span>Timer<small>Off means no clock and no rush. On adds a speed bonus.</small></span>${t('sTim',!!PR.timer)}</div>
    <div class="setrow"><span>Symbols on the water<small>A shape for every colour, for easier telling apart</small></span>${t('sSym',!!P.sym)}</div>
    <div class="setrow"><span>Show where I can pour<small>A soft glow under matching bottles</small></span>${t('sTar',!!P.targets)}</div>
+   <div class="setrow"><span>Strict pours<small>Harder. You can only pour when all of that colour fits. ${S&&!S.over&&S.hist.length&&!!S.strict!==!!P.strict?'<b>Starts when you restart this puzzle, or with the next one</b>':'Every level can still be won'}</small></span>${t('sStr',!!P.strict)}</div>
    <div class="setrow"><span>Bottle look</span><div class="seg" data-k="flat">${[['true','Flat 2D'],['false','3D glass']].map(x=>`<button data-v="${x[0]}" class="${String(P.flat==null?'true':P.flat)===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
    <div class="setrow"><span>Big centre bottle<small>Journey levels. Starts with your next puzzle</small></span><div class="seg" data-k="big">${[['off','Off'],['some','Some'],['all','All']].map(x=>`<button data-v="${x[0]}" class="${String(P.big==null?'some':P.big)===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
    <div class="setrow trk four"><span>Pouring sound<small>Tap one to hear it</small></span><div class="seg" data-k="snd">${[['gentle','Gentle'],['trickle','Trickle'],['glug','Glug'],['chime','Chimes']].map(x=>`<button data-v="${x[0]}" class="${sndKind()===x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>
@@ -870,6 +893,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
   $('sTim').onclick=()=>{setPR({timer:!PR.timer});applyPrefs();settingsDlg(1)};
   document.querySelectorAll('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k,v=b.dataset.v;P[k]=k==='flat'?v==='true':v;saveP();if(k==='snd')samplePour();if(S&&!inMenu())layout();settingsDlg(1)});
   document.querySelectorAll('#sBs button').forEach(b=>b.onclick=()=>{P.bsize=b.dataset.b;saveP();if(S&&!inMenu())layout();settingsDlg(1)});
+  $('sStr').onclick=()=>{P.strict=!P.strict;saveP();SFX.click();if(S&&!S.over&&!S.hist.length){flush();setRule();sel=-1;hintB=-1;saveGame();hud();wake()}settingsDlg(1)};
   [['sSym','sym'],['sTar','targets'],['sFast','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();SP.clear();wake();settingsDlg(1)});
   $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg(1)};
   $('sRm').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg(1)};
@@ -884,7 +908,7 @@ const jStars=()=>Object.values(P.lv).reduce((a,b)=>a+b,0);
 const unlocked=x=>x.sea?seaHas('pour',x.sea):x.streak?P.bestStreak>=x.streak:lvInfo(P.xp).l>=x.lv;
 const lvlName=()=>S.sea?seaE(S.sea)+' '+seaN(S.sea):S.mode==='j'?'Level '+S.lvl:S.mode==='d'?'Daily '+niceD(S.ds):DIFFS.find(d=>d.id===S.diff).name;
 const niceD=ds=>new Date(ds+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-const kind=()=>[S.big?'Big centre bottle':'',S.boss?'Big wave':'',S.myst?'Mystery':'',S.cap>4?'Tall bottles':''].filter(Boolean).join(' · ');
+const kind=()=>[S.big?'Big centre bottle':'',S.boss?'Big wave':'',S.myst?'Mystery':'',S.cap>4?'Tall bottles':'',S.strict?'Strict pours':''].filter(Boolean).join(' · ');
 const goal3=()=>Math.ceil(S.par*(S.myst?1.45:1.2))+1,goal2=()=>Math.ceil(S.par*(S.myst?1.9:1.6))+2;
 function starsNow(){const m=S.hist.length;let s=m<=goal3()?3:m<=goal2()?2:1;if((S.hints||S.extra)&&s>2)s=2;return s}
 
@@ -920,7 +944,7 @@ function resultDlg(r){const lv=lvInfo(P.xp),j=S.mode==='j',last=j&&S.lvl>=JMAX;
   $('rMenu').onclick=()=>{closeDlg();showHome()};$('rAgain').onclick=()=>{closeDlg();restart();hud()};
   if(!last)$('rNext').onclick=()=>{closeDlg();if(S.mode==='q')playQuick(S.diff,S.myst,!!S.big);else playJ(j?S.lvl+1:jNext())}}
 function stuckDlg(asked){const n=S.hist.length;
-  openDlg(`<h2>No way to finish from here</h2><p>${asked?'There is no way to win from this position.':'Every line from this position gets stuck.'} It happens to everyone, and nothing is lost.</p><div style="display:grid;gap:8px">
+  openDlg(`<h2>No way to finish from here</h2><p>${asked?'There is no way to win from this position.':'Every line from this position gets stuck.'} It happens to everyone, and nothing is lost.</p>${S.strict&&!packs(S.b,CC())?'<p><small>With Strict pours, layers that have joined can\u2019t be split again, and some of these no longer add up to a full bottle.</small></p>':''}<div style="display:grid;gap:8px">
    ${n?'<button class="acc" id="kBack">Go back to where I can win</button>':''}${S.extra<2?'<button id="kAdd">Add a spare bottle</button>':''}<button id="kRe">Restart this puzzle</button><button id="kNo">Keep looking</button></div>
    <p class="rew"><small>Going back is free. A spare bottle limits this puzzle to 2 stars.</small></p>`);
   $('kBack')&&($('kBack').onclick=goBack);$('kAdd')&&($('kAdd').onclick=()=>{closeDlg();addBottle()});$('kRe').onclick=()=>{closeDlg();restart();hud()};$('kNo').onclick=closeDlg}
@@ -939,9 +963,10 @@ function bigPic(w,h,id,fillTo){const c=document.createElement('canvas');c.width=
 function helpDlg(){
   openDlg(`<h2>How to play</h2><p>Sort the coloured water so that every bottle holds <b>just one colour</b>.</p><div class="pics" id="hp1"></div>
    <p><b>Tap a bottle</b> to pick it up, then <b>tap another</b> to pour into it.</p>
-   <p>You can pour when the other bottle is <b>empty</b>, or when its top colour is <b>the same</b> and there is room. All of the matching colour on top pours together.</p><div class="pics" id="hp2"></div>
+   <p>You can pour when the other bottle is <b>empty</b>, or when its top colour is <b>the same</b> and there is room. All of the matching colour on top pours together. If only some of it fits, the rest stays behind.</p><div class="pics" id="hp2"></div>
    <p><b>Tip:</b> keep an empty bottle free for as long as you can. It is your workspace.</p>
    <h3>Help, always free</h3><p><b>Undo</b> as often as you like. <b>Hint</b> shows a pour that leads to a win. <b>Bottle</b> adds a spare empty bottle, up to two. If a puzzle can no longer be won, the game tells you and can take you back to where it can.</p>
+   <p><b>Strict pours</b> (in Settings, off by default) is a harder rule: you can only pour when <b>all</b> of the matching colour fits.</p>
    <h3>Puzzles</h3><p><b>Journey</b> has 500 levels in 20 chapters. The shelves fill up as you go, from three to about eight. Every tenth level is a <b>Big wave</b>, with up to ten shelves. <b>Tall bottles</b> hold five layers instead of four.</p>
    <div class="pics" id="hp3"></div><p>In a <b>Mystery</b> puzzle, only the top layer shows. The rest is a <b>?</b> until you pour down to it.</p>
    <div class="pics" id="hp4"></div><p>A <b>big centre bottle</b> collects one colour only, shown by the drop inside it. Pour every bit of that colour in, whenever it comes to the top. You can’t pour it back out. Turn these on or off in Settings.</p>
@@ -989,7 +1014,7 @@ const same=o=>S&&!S.over&&S.hist.length&&S.mode===o.mode&&(o.mode==='j'?S.lvl===
 const wantBig=n=>P.big==='all'?n>=3:P.big!=='off'&&hasBig(n);
 function playJ(n){const o={mode:'j',lvl:n,big:wantBig(n)};same(o)?beginPlay():begin2(o)}
 function playD(ds){const o={mode:'d',ds,big:P.big==='all'};same(o)?beginPlay():begin2(o)}
-function playQuick(diff,myst,big){begin2({mode:'q',diff,myst:!!myst,big:!!big,seed:Math.random().toString(36).slice(2,8)})}
+function playQuick(diff,myst,big){for(let i=0;i<8;i++){newGame({mode:'q',diff,myst:!!myst,big:!!big,seed:Math.random().toString(36).slice(2,8)});if(!!S.strict===!!P.strict)break}beginPlay();wobble(.12);SFX.small()}
 function beginPlay(){$('home').classList.remove('on');$('paused').classList.remove('on');hud();layout();requestAnimationFrame(layout);saveGame();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function showHome(){if(S&&!S.over){flush();saveGame()}sel=-1;hintB=-1;$('home').classList.add('on');homeUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function toolsUI(){$('undo').disabled=!S.hist.length||S.over;$('hint').disabled=S.over;$('addb').disabled=S.over||S.extra>=2;$('pause').style.display=PR.timer?'':'none';$('clock').textContent=PR.timer?'⏱ '+fmtT(S.t|0):''}
@@ -1052,7 +1077,7 @@ if(window.CTSeason)CTSeason.game({id:'pour',home:'#home',after:'.tagl',packs:{ne
   prize:{n:'Snowy village scene',k:'scene',pv(el){const c=document.createElement('canvas');paintScene(c,120,120,'xmas',[],1);c.style.cssText='width:100%;border-radius:14%;display:block';el.appendChild(c)},
     use(){P.scene='xmas';saveP();homeUI()}}}}});
 window.CTGame={menu:function(){closeDlg();showHome()},inMenu:function(){return inMenu()}};
-window.__cp={get S(){return S},get V(){return V},get Q(){return Q},P,tap,solve:(b,c)=>solve(b,typeof c==='number'&&S.big?CC():c),flush,playJ,playD,playQuick,hint,undo,step,draw,layout,stuck:stuckDlg,dfs};
+window.__cp={get S(){return S},get V(){return V},get Q(){return Q},P,tap,solve:(b,c)=>solve(b,typeof c==='number'?CC():c),flush,playJ,playD,playQuick,hint,undo,step,draw,layout,stuck:stuckDlg,dfs};
 
 </script>
 </body>
