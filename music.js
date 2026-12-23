@@ -29,7 +29,7 @@
   function init() {
     if (ctx) return true;
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC();
+    ctx = new AC(); ctx.__ctMusic = true; // hub.js leaves this one alone when it turns the game sounds down
     master = ctx.createGain(); master.gain.value = 0;
     var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
     master.connect(comp); comp.connect(ctx.destination);

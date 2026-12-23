@@ -70,6 +70,106 @@
     var b = e.target.closest && e.target.closest('button.ct-back'); if (!b) return;
     e.preventDefault(); try { window.CTGame.menu(); } catch (err) {} setTimeout(updateBack, 50);
   });
+  /* ---------- Sound panel ----------
+     Every speaker button in every game (#mute, #hmute, #snd, #msnd, #hm, #fxB) opens this one panel, so game sounds,
+     music, tune and volume can all be changed during play. New games only need a visible speaker button with id "mute".
+     Prefs (cyrustech.prefs.v1): mute, music, musicTrack, musicVolume, plus
+     sfx:false = game sounds off while music plays (ignored when music is off, "mute" covers that) and sfxVolume 0..1. */
+  var PK = 'cyrustech.prefs.v1', SPK = '#mute,#hmute,#snd:not(.opt):not(.dno *),#msnd,button#hm,#fxB', gains = [], gmap = new WeakMap();
+  function getP() { try { return JSON.parse(localStorage.getItem(PK)) || {}; } catch (e) { return {}; } }
+  function setP(o) {
+    var p = getP(); for (var k in o) { if (o[k] === null) delete p[k]; else p[k] = o[k]; }
+    try { localStorage.setItem(PK, JSON.stringify(p)); } catch (e) {}
+    levels();
+    // games already re-read the shared settings when another tab changes them, so tell this page the same way
+    try { window.dispatchEvent(new StorageEvent('storage', { key: PK })); } catch (e) {}
+    try { window.CTMusic && CTMusic.sync(); } catch (e) {}
+  }
+  function musicOn(p) { return !!p.music && !p.mute; }
+  function fxOn(p) { return !p.mute && !(p.sfx === false && p.music); }
+  function vol(v, d) { return typeof v === 'number' ? Math.max(0, Math.min(1, v)) : d; }
+  function levels() { var p = getP(), v = p.sfx === false && p.music ? 0 : vol(p.sfxVolume, 1); gains.forEach(function (g) { if (g.gain.value !== v) g.gain.value = v; }); }
+  // Game sounds reach the speakers through one gain per audio context; the shared music has its own context and volume.
+  if (window.AudioNode) {
+    var conn = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (to) {
+      var c = this.context;
+      if (!(window.AudioDestinationNode && to instanceof AudioDestinationNode) || c.__ctMusic || (window.OfflineAudioContext && c instanceof OfflineAudioContext)) return conn.apply(this, arguments);
+      var g = gmap.get(c); if (!g) { g = c.createGain(); conn.call(g, to); gmap.set(c, g); gains.push(g); levels(); }
+      conn.call(this, g); return to;
+    };
+    document.addEventListener('click', function () { setTimeout(levels, 0); }, true);
+  }
+  // Hold the game while the panel is open. Returns true if the game is now paused.
+  function holdGame() {
+    var g = window.CTGame; if (g && !backOK()) return;
+    var b = document.querySelector('#pause,#pauseB'); if (!b || b.disabled || !b.checkVisibility || !b.checkVisibility()) return;
+    if (slug === 'sudoku' && !getP().timer) return; // no clock running
+    var pz = document.getElementById('pz'), t = window.__tt && window.__tt.G;
+    if (/resume/i.test(b.textContent + (b.getAttribute('aria-label') || '')) || (pz && pz.classList.contains('show')) || (t && t.paused)) return;
+    b.click();
+    try { window.CTMusic && CTMusic.resume(); } catch (e) {} // so a tune can be heard while choosing it
+    return pz && pz.classList.contains('show') ? b : null;
+  }
+  var host = null, dlg, holdT, again = null, blipC = null;
+  function blip() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; blipC = blipC || new A(); if (blipC.state !== 'running') blipC.resume();
+      [659, 988].forEach(function (f, i) { var o = blipC.createOscillator(), g = blipC.createGain(), t = blipC.currentTime + .02 + i * .1; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(g); g.connect(blipC.destination); o.start(t); o.stop(t + .55); });
+    } catch (e) {}
+  }
+  var SPKON = '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', NOTE = '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>';
+  function ic(p) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  function build() {
+    host = document.createElement('div'); host.className = 'ct-sound'; var r = host.attachShadow({ mode: 'open' });
+    var tr = (window.CTMusic && CTMusic.tracks) || [];
+    r.innerHTML = '<style>:host{all:initial}*{box-sizing:border-box;font-family:Outfit,system-ui,-apple-system,sans-serif}' +
+      'dialog{--bg:#111d3d;--ink:#f6f2ea;--dim:#aab6d8;--row:#1c2b55;--gold:#f5b942;--line:rgba(255,255,255,.14);width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px;border:1.5px solid rgba(245,185,66,.55);border-radius:24px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.55);font-size:17px;-webkit-tap-highlight-color:transparent}' +
+      'dialog.light{--bg:#fffdf8;--ink:#15254d;--dim:#56638a;--row:#eef2fb;--gold:#f5b942;--line:rgba(21,37,77,.18)}dialog.big{font-size:20px}dialog::backdrop{background:rgba(6,11,26,.6)}' +
+      'h2{margin:0;font-size:1.3em;font-weight:800;flex:1}.h{display:flex;align-items:center;margin-bottom:12px}button{font-size:1em;font-weight:700;color:inherit;cursor:pointer;border:0;touch-action:manipulation}' +
+      '.x{width:44px;height:44px;border-radius:50%;background:var(--row);font-size:24px;line-height:1}.c{background:var(--row);border-radius:18px;padding:4px 14px 10px;margin-bottom:10px}' +
+      '.sw{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0;background:none;text-align:left}.sw b{flex:1}.sw i{flex:none;width:54px;height:32px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}.sw i:after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .15s}.sw[aria-checked=true] i{background:var(--gold)}.sw[aria-checked=true] i:after{transform:translateX(22px)}' +
+      'label{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:.88em;font-weight:600}input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--gold)}' +
+      '.t{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.t button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);font-size:.92em}.t button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:#1a1405}' +
+      '.m{width:100%;min-height:50px;border-radius:16px;background:none;border:1.5px solid var(--line)}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}' +
+      '@media (orientation:landscape) and (max-height:500px){dialog{width:min(700px,calc(100vw - 24px));padding:12px 14px}.h{margin-bottom:6px}.g{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}.g .c:nth-child(2){grid-row:span 2}.c{margin:0}.m{align-self:end}}' +
+      '@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>' +
+      '<dialog aria-label="Sound and music"><div class="h"><h2>Sound and music</h2><button type="button" class="x" aria-label="Close">\u00d7</button></div><div class="g">' +
+      '<div class="c"><button type="button" class="sw" id="f" role="switch">' + ic(SPKON) + '<b>Game sounds</b><i></i></button><label>Volume<input type="range" id="fv" min="0" max="100" step="5" aria-label="Game sounds volume"></label></div>' +
+      '<div class="c"><button type="button" class="sw" id="u" role="switch">' + ic(NOTE) + '<b>Music</b><i></i></button><label>Volume<input type="range" id="uv" min="0" max="100" step="5" aria-label="Music volume"></label><div class="t" role="group" aria-label="Tune">' +
+      tr.map(function (t) { return '<button type="button" data-t="' + t.id + '">' + t.name + '</button>'; }).join('') + '</div></div><button type="button" class="m" id="m"></button></div></dialog>';
+    document.body.appendChild(host); dlg = r.querySelector('dialog');
+    var q = function (s) { return r.querySelector(s); };
+    // nothing done in the panel may reach the game underneath
+    ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup', 'wheel', 'input', 'change'].forEach(function (e) { host.addEventListener(e, function (v) { v.stopPropagation(); }, { passive: true }); });
+    function put(fx, mu) { setP(fx || mu ? { mute: false, music: mu, sfx: fx ? null : false } : { mute: true, music: false, sfx: null }); paintPanel(); }
+    q('#f').onclick = function () { var p = getP(), on = !fxOn(p); put(on, musicOn(p)); if (on) blip(); };
+    q('#u').onclick = function () { var p = getP(); put(fxOn(p), !musicOn(p)); };
+    q('#fv').onchange = function () { var p = getP(); setP({ sfxVolume: this.value / 100 }); if (!fxOn(p)) put(true, musicOn(p)); blip(); };
+    q('#uv').oninput = function () { setP({ musicVolume: this.value / 100 }); };
+    q('.t').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var p = getP(), fx = fxOn(p); if (!musicOn(p)) put(fx, true); setP({ musicTrack: b.dataset.t }); paintPanel(); };
+    q('#m').onclick = function () { setP({ mute: !getP().mute }); paintPanel(); };
+    q('.x').onclick = function () { dlg.close(); };
+    dlg.onclick = function (e) { if (e.target === dlg) { var b = dlg.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dlg.close(); } };
+    dlg.addEventListener('close', function () { if (again) { var b = again; again = null; b.click(); } });
+  }
+  function paintPanel() {
+    var p = getP(), r = host.shadowRoot, q = function (s) { return r.querySelector(s); };
+    q('#f').setAttribute('aria-checked', fxOn(p)); q('#u').setAttribute('aria-checked', musicOn(p));
+    q('#fv').value = vol(p.sfxVolume, 1) * 100; q('#uv').value = vol(p.musicVolume, .4) * 100;
+    var cur = p.musicTrack || 'piano', b = r.querySelectorAll('.t button'); for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i].dataset.t === cur);
+    q('#m').textContent = p.mute ? 'Turn sound back on' : 'Mute everything';
+    dlg.classList.toggle('light', !!document.querySelector(':is(body,html):is(.light,[data-mode=light])')); dlg.classList.toggle('big', !!p.big);
+  }
+  function openPanel() { if (!host) build(); if (dlg.open) return; again = null; hold(); paintPanel(); dlg.showModal(); clearInterval(holdT); holdT = setInterval(function () { if (dlg.open) hold(); else clearInterval(holdT); }, 200); }
+  // keeps trying while the panel is open: some games can only be paused once their 3-2-1 countdown is over
+  function hold() { again = holdGame() || again; }
+  window.CTSound = { open: openPanel };
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted || !e.target.closest) return; var b = e.target.closest(SPK); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); openPanel();
+  }, true);
+  function labelSpeakers() { var b = document.querySelectorAll(SPK), t = 'Sound and music options'; for (var i = 0; i < b.length; i++) if (b[i].getAttribute('aria-label') !== t) { b[i].setAttribute('aria-label', t); b[i].title = t; b[i].removeAttribute('aria-pressed'); } }
   function addHome() {
     if (!linkAll()) {
       var a = document.createElement('a');
@@ -79,7 +179,7 @@
     }
     // Games may add title screens later; link their CyrusTech labels too.
     new MutationObserver(function () { linkAll(); }).observe(document.body, { childList: true, subtree: true });
-    updateBack(); setInterval(updateBack, 400);
+    updateBack(); labelSpeakers(); setInterval(function () { updateBack(); labelSpeakers(); }, 400);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addHome); else addHome();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
