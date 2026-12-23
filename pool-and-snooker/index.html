@@ -890,7 +890,12 @@ function loop(now){raf=0;if(!S||inMenu()||!G.w)return;const dt=last?Math.min(.05
   if(S.drops.length||S.floats.length)live=true;if(S.phase==='aim'&&!RM()&&(S.callOn||S.M.f.hand))live=true;
   if(dirty||live){dirty=false;draw(now)}if(live)raf=requestAnimationFrame(loop)}
 const touch=()=>{dirty=true;wake()};
-function runFrame(dt,now){const s=S.sim;let k=1;if(P.fast&&s.t>3.2){let v=0;for(const b of s.b)if(b.on)v=Math.max(v,Math.hypot(b.vx,b.vy));k=v<.45?2.4:v<1?1.5:1}
+/* Slow balls are played back a little faster, but the pace may only build up gently: it grows at most half as
+   quickly as the cloth slows the fastest ball, so no ball ever looks as if it speeds up on its way to a stop. */
+const HURRY=1.6;
+function paceOf(s,dt){let k=s.pace||1;if(!P.fast)return s.pace=1;let v=0;for(const b of s.b)if(b.on)v=Math.max(v,Math.hypot(b.vx,b.vy));
+  if((s.ev.hit||s.t>1.5)&&v>0&&v<2){const want=Math.min(HURRY,Math.sqrt(2/v));if(want>k)k=Math.min(want,k+.5*k*k*GR*s.mu/Math.max(v,.12)*dt)}return s.pace=k}
+function runFrame(dt,now){const s=S.sim,k=paceOf(s,dt);
   let left=dt*k*(window.__fast||1);while(left>0){const u=step(s,left);for(const b of s.b)if(b.on&&(b.wx||b.wy||b.wz)){b.o=tilt(b.o||newO(),b.wx*u,b.wy*u,b.wz*u)}if(!u)break;left-=u}
   let nb=0;for(const[t,v]of s.ev.snd){if(t==='b'){if(nb++<5&&v>.05)SFX.ball(v)}else if(t==='c'){if(v>.15&&nb<7)SFX.cush(v)}else SFX.pot(v)}s.ev.snd.length=0;
   while(S.seen<s.ev.pots.length){const[id,p]=s.ev.pots[S.seen++],b=s.b.find(q=>q.id===id);S.drops.push({id,p,x:b.x,y:b.y,t:now});buzz(id?18:40);hud()}
@@ -1041,7 +1046,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
    <div class="setrow"><span>Close-up circle<small>Magnifies where the balls will touch</small></span>${t('sLen',!!P.lens)}</div>
    <div class="setrow"><span>Spots on the cue ball<small>Makes the spin easy to see</small></span>${t('sDot',!!P.spots)}</div>
    <div class="setrow"><span>Numbers on snooker balls<small>Shows what each colour is worth</small></span>${t('sNum',!!P.nums)}</div>
-   <div class="setrow"><span>Hurry slow rolling balls<small>Speeds up the end of long shots</small></span>${t('sFas',!!P.fast)}</div>
+   <div class="setrow"><span>Hurry slow rolling balls<small>Gently shortens the end of long shots</small></span>${t('sFas',!!P.fast)}</div>
    <div class="setrow"><span>Show rewards<small>XP, stars and badge pop-ups</small></span>${t('sRew',REW())}</div>
    <div class="setrow"><span>Reduce motion</span>${t('sRm',RM())}</div>
    <div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div>
