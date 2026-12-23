@@ -131,6 +131,7 @@ html.big button,html.big .btn{font-size:16px}
 @media (max-width:720px){.hero{grid-template-columns:1fr;margin:18px 0 20px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.info{padding:10px 12px 12px}.game h3{font-size:17px}.game p{font-size:12.5px}.play{display:none}}
 @media (max-width:360px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.game{opacity:1}}
+[hidden]{display:none!important}
 /* front page v2: slim strips, your games row, small tiles */
 .intro{margin:14px 0 12px}
 .intro h1{margin:0 0 6px;font-size:clamp(22px,3.6vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
@@ -158,7 +159,7 @@ button.player .pstats{font-size:13px;white-space:nowrap;overflow:hidden;text-ove
 .season .bar{height:6px;margin:6px 0 4px}
 .season small{font-size:12.5px}
 .season .more{flex:none;font-size:22px;opacity:.85;transition:transform .2s}.season.open .more{transform:rotate(90deg)}
-.mine{margin:0 0 18px}
+.mine{margin:0 0 14px}.fstar{color:#f5b942}.sect h2 .fstar{font-size:1.15em}.favhint{margin:0;padding:10px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,transparent);color:var(--mute);font-size:14px}.favhint .fstar{font-size:17px}html.big .favhint{font-size:17px}
 .mine .sect{margin:0 0 8px}.mine .sect h2{font-size:18px}.mine .sect span{font-size:13px}
 .row-scroll{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .mini{--c1:#1d5562;--c2:#0b2b33;flex:none;width:104px;scroll-snap-align:start;text-decoration:none;color:var(--ink);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.28);transition:transform .2s}
@@ -173,7 +174,7 @@ html.light button.player{background:linear-gradient(160deg,#fff,#f3f5fb);box-sha
 .cell{position:relative;display:flex}.cell>.game{flex:1}
 .game p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .game h3{font-size:17px}.info{padding:10px 12px 12px}
-.star{position:absolute;left:6px;top:6px;z-index:3;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:19px;line-height:1;color:#fff;background:rgba(6,11,26,.45);border:1px solid rgba(255,255,255,.25)}
+.star{position:absolute;left:6px;top:6px;z-index:3;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:22px;line-height:1;color:#ffd36b;background:rgba(6,11,26,.55);border:1.5px solid rgba(255,211,107,.7);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .star[aria-pressed=true]{color:#1a1405;background:linear-gradient(135deg,var(--acc),#ffd36b);border-color:transparent}
 .star:hover{background:rgba(6,11,26,.65)}.star[aria-pressed=true]:hover{background:linear-gradient(135deg,var(--acc),#ffd36b)}
 html.big .intro .chips span{font-size:14px}html.big button.player .ptitle{font-size:19px}html.big button.player .pstats,html.big .season small{font-size:15px}html.big .season h2{font-size:20px}html.big .mini{width:128px}html.big .mini b{font-size:16px}
@@ -185,7 +186,7 @@ html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
  .game p,.game .row{display:none}
  .info{padding:7px 8px 9px}.game h3{font-size:13.5px;line-height:1.15}
  .game .sea{right:5px;top:5px;padding:2px 6px 2px 4px;font-size:11px;gap:3px}.game .sea svg{width:11px;height:13px}
- .star{left:4px;top:4px;width:32px;height:32px;font-size:16px}
+ .star{left:4px;top:4px;width:34px;height:34px;font-size:19px}
  html.big .grid{grid-template-columns:repeat(2,1fr)}html.big .game h3{font-size:17px}
 }
 @media (max-width:360px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -213,8 +214,13 @@ html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
   <section class="season" id="season" hidden aria-label="Seasonal event"></section>
 </div>
 
-<section class="mine" id="mine" hidden aria-label="Your favourite and recent games">
-  <div class="sect"><h2>Your games</h2><span id="mineHint"></span></div>
+<section class="mine" id="favSec" aria-label="Your favourite games">
+  <div class="sect"><h2><span class="fstar">&#9733;</span> Favourites</h2></div>
+  <div class="row-scroll" id="favRow"></div>
+  <p class="favhint" id="favHint">Tap the <span class="fstar">&#9734;</span> on any game below to add it here.</p>
+</section>
+<section class="mine" id="mine" hidden aria-label="Games you played recently">
+  <div class="sect"><h2>Recently played</h2></div>
   <div class="row-scroll" id="mineRow"></div>
 </section>
 
@@ -389,11 +395,10 @@ function recentList(){const h=hub(),fix=x=>x==='colour-pour'?'water-sort':x;let 
   if(!r.length){if(h.last)r.push(fix(h.last));Object.entries(h.plays||{}).sort((a,b)=>b[1]-a[1]).forEach(([k])=>{k=fix(k);if(!r.includes(k))r.push(k)})}
   return r}
 function mineRow(favs){
-  const by=Object.fromEntries(GAMES.filter(g=>g.ready).map(g=>[g.slug,g])),rec=recentList().filter(x=>by[x]),f=favs.filter(x=>by[x]);
-  const list=[...f,...rec.filter(x=>!f.includes(x))].slice(0,12),sec=document.getElementById('mine');
-  sec.hidden=!list.length;if(!list.length)return;
-  document.getElementById('mineHint').textContent=f.length?'':'Tap \u2606 on a game to keep it here';
-  document.getElementById('mineRow').innerHTML=list.map(x=>{const g=by[x],t=TINT[g.id]||[];return `<a class="mini" href="${g.slug}/" style="${t[0]?`--c1:${t[0]};--c2:${t[1]}`:''}"><div class="art">${ART[g.id]||''}</div><b>${f.includes(x)?'<i>\u2605</i> ':''}${g.name}</b></a>`}).join('');
+  const by=Object.fromEntries(GAMES.filter(g=>g.ready).map(g=>[g.slug,g])),f=favs.filter(x=>by[x]),rec=recentList().filter(x=>by[x]&&!f.includes(x)).slice(0,8);
+  const tile=x=>{const g=by[x],t=TINT[g.id]||[];return `<a class="mini" href="${g.slug}/" style="${t[0]?`--c1:${t[0]};--c2:${t[1]}`:''}"><div class="art">${ART[g.id]||''}</div><b>${g.name}</b></a>`};
+  document.getElementById('favRow').innerHTML=f.map(tile).join('');document.getElementById('favRow').hidden=!f.length;document.getElementById('favHint').hidden=!!f.length;
+  const sec=document.getElementById('mine');sec.hidden=!rec.length;document.getElementById('mineRow').innerHTML=rec.map(tile).join('');
 }
 function hub(){try{return JSON.parse(localStorage.getItem('cyrustech.hub.v1'))||{}}catch(e){return{}}}
 const pretty = s => s.replace(/[_-]/g,' ').replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
