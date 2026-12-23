@@ -236,6 +236,8 @@ const PKEY='cyrustech.blocks.profile.v1',SKEY='cyrustech.blocks.save.v1',PREF='c
 let P={xp:0,played:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},best:{relaxed:0,classic:0,hard:0},jr:{},jmax:1,skin:'default',board:'midnight',diff:'classic',lines:0,perfects:0,maxCombo:0,maxLines:0,hist:[],sound:true,music:false,lift:true,hints:true,haptic:true,skinsUsed:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 if(!P.skinPicked&&P.skin==='jelly')P.skin='default';
+// 2026-12-23: Random became the default for everyone once (old saves kept one style forever). Picking a style afterwards keeps it on purpose.
+if(!P.rnd2){P.skin='default';P.rnd2=1;delete P.once;try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
 let PR=readPR();
@@ -309,11 +311,11 @@ const COLS=[null,'#f5b942','#ff7a59','#4fb3ff','#3ddc97','#a77bff','#ff6fa8','#3
 
 /* ---------------- cosmetics ---------------- */
 const SKINS=[
- {id:'gift',name:'Gift wrap',sea:'xmas'}, {id:'default',name:'Default',lv:0,note:'Changes on every clear'},
+ {id:'default',name:'Random',lv:0,note:'New look every game'}, {id:'gift',name:'Gift wrap',sea:'xmas'},
  {id:'newyear',name:'Party popper',sea:'newyear'},{id:'newyear7',name:'Fireworks',sea:'newyear7'},{id:'jelly',name:'Jelly',lv:0},{id:'matte',name:'Matte',lv:0},{id:'pastel',name:'Pastel',lv:0},{id:'clay',name:'Clay',lv:0},{id:'paper',name:'Paper',lv:0},{id:'fabric',name:'Felt',lv:0},{id:'stone',name:'Stone',lv:0},{id:'pixel',name:'Pixel',lv:0},{id:'toy',name:'Toy bricks',lv:0},{id:'water',name:'Watercolour',lv:2},{id:'pencil',name:'Pencil',lv:4},{id:'gem',name:'Gem',lv:0},{id:'wood',name:'Wood',lv:0},{id:'candy',name:'Candy',lv:0},{id:'neon',name:'Neon',lv:0},{id:'marble',name:'Marble',lv:0},
  {id:'gold',name:'Gold',lv:3},{id:'ice',name:'Ice',lv:5},{id:'lava',name:'Lava',lv:8},{id:'galaxy',name:'Galaxy',lv:12},{id:'pearl',name:'Pearl',badge:'streak7',why:'7-day daily streak'}];
 if(Date.now()<new Date(2026,11,27)&&!(window.CTSeason&&(CTSeason.now()||{}).id==='newyear')){for(let i=SKINS.length;i--;)if(/^newyear/.test(SKINS[i].sea||SKINS[i][2]))SKINS.splice(i,1)} // not shown before its first season
-const CYCLE=['jelly','matte','gem','clay','candy','paper','wood','pastel','marble','fabric','stone','neon','pixel','toy','water','pencil','gold','ice','lava','galaxy','pearl'];
+const CYCLE=['gift','newyear','newyear7','jelly','matte','gem','clay','candy','paper','wood','pastel','marble','fabric','stone','neon','pixel','toy','water','pencil','gold','ice','lava','galaxy','pearl'];
 const BOARDS=[
  {id:'midnight',name:'Midnight',lv:0,f:['#2b4688','#0d1735'],c:'#0b1430',e:'#f5b942'},
  {id:'walnut',name:'Walnut',lv:0,f:['#8a5a33','#3e2312'],c:'#2a170b',e:'#d9a066',wood:1},
@@ -490,11 +492,12 @@ function freshState(o){
      undoLeft:o.mode==='daily'?0:o.diff==='hard'?0:o.diff==='relaxed'?3:1,swapLeft:o.diff==='hard'?0:1,helps:0,seed:o.seed>>>0,rs:0,level:o.level||0,gemTotal:0,target:o.target||0,tgts:o.tgts||null,par:o.par||0,
      t:0,over:false,won:false,dailyDone:false,date:o.date||'',snap:null};
   S.R=rng(S.seed);
-  S.cyc=randStartCyc();
+  S.cyc=randStartCyc();if(P.once){S.look=P.once;delete P.once;saveP()}
 }
 /* Default style: start each new game/level on a random unlocked look (never the same as last start) */
 let lastStartSkin='';
-function randStartCyc(){const L=CYCLE.filter(k=>unlocked(SKINS.find(x=>x.id===k)));if(!L.length)return 0;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===lastStartSkin)i=(i+1+Math.floor(Math.random()*(L.length-1)))%L.length;lastStartSkin=L[i];return i}
+function cyclePool(){return CYCLE.filter(k=>{const s=SKINS.find(x=>x.id===k);return s&&unlocked(s)})}
+function randStartCyc(){const L=cyclePool();if(!L.length)return 0;let i=Math.floor(Math.random()*L.length);if(L.length>1&&L[i]===lastStartSkin)i=(i+1+Math.floor(Math.random()*(L.length-1)))%L.length;lastStartSkin=L[i];return i}
 function startClassic(diff){P.diff=diff;saveP();freshState({mode:'classic',diff,seed:(Math.random()*4e9)>>>0});S.pieces=genSet();beginPlay()}
 function startDaily(ds){const seed=hashStr('cyrustech-blocks-daily-'+ds);freshState({mode:'daily',diff:'classic',seed,date:ds,tgts:[1200,2500,4000]});
   const R=rng(seed^0x9e37);const k=6+Math.floor(R()*6);prefill(R,k,false);S.pieces=genSet();beginPlay()}
@@ -680,7 +683,7 @@ function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(window
   TRAY={y:ty,h:th,cell:tc,slots:[0,1,2].map(i=>({cx:CW/2+(i-1)*slotW,cy:ty+th/2,w:slotW}))};bgDirty=true;dirty=true}
 addEventListener('resize',()=>{resize()});
 function boardStyle(){return BOARDS.find(b=>b.id===P.board&&unlocked(b))||BOARDS[0]}
-function skinId(){if(S&&S.sea){const k=seaLook(S.sea);return k==='xmas'?'gift':k}const s=SKINS.find(x=>x.id===P.skin);const id=s&&unlocked(s)?s.id:'default';if(id!=='default')return id;const L=CYCLE.filter(k=>unlocked(SKINS.find(x=>x.id===k)));return L[((S&&S.cyc)||0)%L.length]}
+function skinId(){if(S&&S.sea){const k=seaLook(S.sea);return k==='xmas'?'gift':k}const s=SKINS.find(x=>x.id===P.skin);const id=s&&unlocked(s)?s.id:'default';if(id!=='default')return id;if(S&&S.look)return S.look;const L=cyclePool();return L.length?L[((S&&S.cyc)||0)%L.length]:'jelly'}
 function buildBg(){bgC=document.createElement('canvas');bgC.width=cv.width;bgC.height=cv.height;const g=bgC.getContext('2d');g.scale(DPR,DPR);const st=boardStyle();
   const x=BX,y=BY,s=BS;
   g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=30;g.shadowOffsetY=12;rrect(g,x,y,s,s,18);const fg=g.createLinearGradient(x,y,x+s,y+s);fg.addColorStop(0,st.f[0]);fg.addColorStop(1,st.f[1]);g.fillStyle=fg;g.fill();g.restore();
@@ -807,13 +810,13 @@ function levelsDlg(){let h='<h2>Journey</h2><p>Gem levels: clear every line that
   for(let L=1;L<=JMAX;L++){const st=P.jr[L]||0,open=L<=P.jmax;h+=`<button data-l="${L}" ${open?'':'disabled'} class="${L===Math.min(P.jmax,JMAX)?'cur':''}">${open?L:'🔒'}<small>${'★'.repeat(st)}${'☆'.repeat(open?3-st:0)}</small></button>`}
   h+='</div><div class="dact"><button class="acc" id="dClose">Close</button></div>';openDlg(h);$('dClose').onclick=closeDlg;
   document.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{closeDlg();confirmNew(()=>startJourney(+b.dataset.l))})}
-function stylesDlg(){const L=lvInfo(P.xp).l;let h='<h2>Styles</h2><p>Pick your blocks and board. More unlock as you level up.</p><b>Blocks</b><div class="skins">';
+function stylesDlg(){const L=lvInfo(P.xp).l;let h='<h2>Styles</h2><p><b>Random</b> gives you a new look every game. Tap any other style to keep it instead. More unlock as you level up.</p><b>Blocks</b><div class="skins">';
   SKINS.forEach(s=>{const u=unlocked(s);h+=`<button class="skin ${P.skin===s.id?'on':''} ${u?'':'lock'}" data-s="${s.id}"><canvas width="144" height="96" data-prev="${s.id}"></canvas>${s.name}${s.note?'<span class="lk">'+s.note+'</span>':''}${u?'':'<span class="lk">🔒 '+lockText(s)+'</span>'}</button>`});
   h+='</div><b>Boards</b><div class="skins">';BOARDS.forEach(b=>{const u=unlocked(b);h+=`<button class="skin ${P.board===b.id?'on':''} ${u?'':'lock'}" data-b="${b.id}"><canvas width="144" height="96" data-bprev="${b.id}"></canvas>${b.name}${u?'':'<span class="lk">🔒 Level '+b.lv+'</span>'}</button>`});
   h+='</div><div class="dact"><button class="acc" id="dClose">Done</button></div>';openDlg(h);$('dClose').onclick=closeDlg;
   document.querySelectorAll('[data-prev]').forEach(c=>{const g=c.getContext('2d');const sid=c.dataset.prev;[[32,8,2],[72,8,3],[12,48,5],[52,48,4],[92,48,1]].forEach(([x,y,ci],j)=>{const img=document.createElement('canvas');img.width=img.height=40;paintBlock(img.getContext('2d'),40,ci,sid==='default'?['jelly','clay','gem','paper','wood'][j]:sid);g.drawImage(img,x,y)})});
   document.querySelectorAll('[data-bprev]').forEach(c=>{const g=c.getContext('2d');const b=BOARDS.find(x=>x.id===c.dataset.bprev);const gr=g.createLinearGradient(0,0,144,96);gr.addColorStop(0,b.f[0]);gr.addColorStop(1,b.f[1]);rrect(g,4,4,136,88,12);g.fillStyle=gr;g.fill();g.strokeStyle=b.e;g.globalAlpha=.6;g.lineWidth=2;g.stroke();g.globalAlpha=1;rrect(g,12,12,120,72,6);g.fillStyle=b.c;g.fill();for(let r=0;r<3;r++)for(let q=0;q<5;q++){rrect(g,15+q*23.5,15+r*22.5,20,19,4);g.fillStyle='rgba(0,0,0,.25)';g.fill()}const img=document.createElement('canvas');img.width=img.height=40;paintBlock(img.getContext('2d'),40,1,skinId());g.drawImage(img,15+2*23.5,15+22.5,21,21);g.drawImage(img,15+3*23.5,15+22.5,21,21)});
-  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=SKINS.find(x=>x.id===b.dataset.s);if(!unlocked(s)){toast(s.sea?'🔒 Win it in the '+seaN(s.sea)+' challenges':'🔒 Unlocks at '+lockText(s));return}P.skin=s.id;P.skinPicked=1;P.skinsUsed[s.id]=1;saveP();SFX.click();dirty=true;stylesDlg()});
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=SKINS.find(x=>x.id===b.dataset.s);if(!unlocked(s)){toast(s.sea?'🔒 Win it in the '+seaN(s.sea)+' challenges':'🔒 Unlocks at '+lockText(s));return}P.skin=s.id;P.skinPicked=1;P.skinsUsed[s.id]=1;delete P.once;saveP();SFX.click();dirty=true;toast(s.id==='default'?'🎲 A new look every game':'Keeping '+s.name+'. Tap Random to mix it up again');stylesDlg()});
   document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const s=BOARDS.find(x=>x.id===b.dataset.b);if(!unlocked(s)){toast('🔒 Unlocks at Level '+s.lv);return}P.board=s.id;saveP();SFX.click();bgDirty=true;dirty=true;stylesDlg()})}
 function statsDlg(){const h=P.hist.slice(-30);const mx=Math.max(1,...h.map(x=>x.s));const cl=P.hist.filter(x=>x.m==='classic');const avg=cl.length?Math.round(cl.reduce((a,b)=>a+b.s,0)/cl.length):0;
   openDlg(`<h2>Statistics</h2><div class="stgrid"><div><b>${P.played}</b>games</div><div><b>${(P.lines||0).toLocaleString()}</b>lines</div><div><b>x${P.maxCombo||0}</b>best combo</div>
@@ -894,11 +897,11 @@ function seaN(k){return window.CTSeason?CTSeason.name(k):'Season'}
 function seaE(k){return window.CTSeason?CTSeason.emoji(k):'🏅'}
 function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
 if(window.CTSeason)CTSeason.game({id:'blocks',home:'#home',after:'.tag',packs:{newyear:{puzzles:XLV.newyear.map(L=>({n:L.n,d:L.d.replace('#',L.b.join('').replace(/[^a-z]/g,'').length),go:startSea})),
-  prize:{n:'Party popper blocks',k:'block style',pv(el){const c=document.createElement('canvas');c.width=c.height=168;c.style.width='100%';const x=c.getContext('2d');[[0,0,1],[1,0,2],[1,1,3],[0,1,4]].forEach(q=>{x.save();x.translate(q[0]*84,q[1]*84);paintParty(x,84,q[2],0);x.restore()});el.appendChild(c)},use(){P.skin='newyear';P.skinPicked=1;P.skinsUsed.newyear=1;saveP();dirty=true}},
-  grand:{n:'Firework blocks',k:'block style',pv(el){const c=document.createElement('canvas');c.width=c.height=168;c.style.width='100%';const x=c.getContext('2d');[[0,0,1],[1,0,5],[1,1,3],[0,1,4]].forEach(q=>{x.save();x.translate(q[0]*84,q[1]*84);paintParty(x,84,q[2],1);x.restore()});el.appendChild(c)},use(){P.skin='newyear7';P.skinPicked=1;P.skinsUsed.newyear7=1;saveP();dirty=true}}},xmas:{
+  prize:{n:'Party popper blocks',k:'block style',pv(el){const c=document.createElement('canvas');c.width=c.height=168;c.style.width='100%';const x=c.getContext('2d');[[0,0,1],[1,0,2],[1,1,3],[0,1,4]].forEach(q=>{x.save();x.translate(q[0]*84,q[1]*84);paintParty(x,84,q[2],0);x.restore()});el.appendChild(c)},use(){P.once='newyear';P.skinsUsed.newyear=1;saveP();dirty=true;toast('Your next game uses this style. Pick it in Styles to keep it.')}},
+  grand:{n:'Firework blocks',k:'block style',pv(el){const c=document.createElement('canvas');c.width=c.height=168;c.style.width='100%';const x=c.getContext('2d');[[0,0,1],[1,0,5],[1,1,3],[0,1,4]].forEach(q=>{x.save();x.translate(q[0]*84,q[1]*84);paintParty(x,84,q[2],1);x.restore()});el.appendChild(c)},use(){P.once='newyear7';P.skinsUsed.newyear7=1;saveP();dirty=true;toast('Your next game uses this style. Pick it in Styles to keep it.')}}},xmas:{
   puzzles:XLV.xmas.map(L=>({n:L.n,d:L.d,go:startSea})),
   prize:{n:'Gift wrap blocks',k:'block style',pv(el){const c=document.createElement('canvas');c.width=c.height=168;c.style.width='100%';const x=c.getContext('2d');[[0,0,1],[1,0,2],[1,1,3],[0,1,4]].forEach(q=>{x.save();x.translate(q[0]*84,q[1]*84);paintGift(x,84,q[2]);x.restore()});el.appendChild(c)},
-    use(){P.skin='gift';P.skinPicked=1;P.skinsUsed.gift=1;saveP();dirty=true}}}}});
+    use(){P.once='gift';P.skinsUsed.gift=1;saveP();dirty=true;toast('Your next game uses this style. Pick it in Styles to keep it.')}}}}});
 window.CTGame={menu:function(){closeDlg();if(S)saveGame();showHome()},inMenu:function(){return $('home').classList.contains('on')}};
 window.__bp={get S(){return S},get T(){return TRAY},get B(){return [BX,BY,CELL]},place,startClassic,startJourney,startDaily,genSet,anyFit,finish,SHAPES};
 </script>
