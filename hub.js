@@ -6,6 +6,7 @@
   try {
     var k = 'cyrustech.hub.v1', h = JSON.parse(localStorage.getItem(k) || '{}');
     h.last = slug; h.plays = h.plays || {}; h.plays[slug] = (h.plays[slug] || 0) + 1;
+    h.recent = [slug].concat((h.recent || []).filter(function (x) { return x !== slug; })).slice(0, 8);
     localStorage.setItem(k, JSON.stringify(h));
   } catch (e) {}
   var LINK = '<a class="ct-home" href="../" aria-label="Back to all CyrusTech games"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></a>' +
