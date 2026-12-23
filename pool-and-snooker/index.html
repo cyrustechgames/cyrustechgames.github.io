@@ -281,7 +281,7 @@ const PKEY='cyrustech.poolsnooker.profile.v1',SKEY='cyrustech.poolsnooker.save.v
 let P={xp:0,played:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},lv:{},days:{},rec:{},beat:{},
   shots:0,pots:0,hiBreak:0,row:0,cup:null,cups:{},gset:{},
   cfg:{g:'us8',opp:'bot',bot:1,race:1,pk:'normal',cloth:'normal',reds:6,lives:3,to:25,first:'rand',np:3,tb:{},pre:{},o:{}},n1:'Player 1',n2:'Player 2',
-  cloth:'green',wood:'mahog',set:'classic',cue:'club',dots:true,nums:false,guide:'long',lens:true,ctl:'slide',side:'left',fast:true,haptic:true,sound:true,music:false};
+  cloth:'green',wood:'mahog',set:'classic',cue:'club',spots:false,nums:false,guide:'long',lens:true,ctl:'slide',side:'left',fast:true,haptic:true,sound:true,music:false};
 try{const o=JSON.parse(localStorage.getItem(PKEY));if(o){const c=Object.assign({},P.cfg,o.cfg);Object.assign(P,o);P.cfg=c}}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
@@ -719,7 +719,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()+')'};
 const SNC=['','#c3101c','#f2c400','#0c7a3f','#7a431d','#1550c4','#f08ab0','#141418'];
 /* how a ball looks: t = plain, solid or stripe; n = its number */
-function ballLook(id,kind,set){const k=set.mar||0;if(id===0)return{t:P.dots?'dots':'plain',c:[250,246,232],m:0};
+function ballLook(id,kind,set){const k=set.mar||0;if(id===0)return{t:P.spots?'dots':'plain',c:[250,246,232],m:0};
   if(id>=30)return{t:'cross',c:[150,158,175],m:0};
   if(kind==='sn'){const v=val(id),c=rgb(SNC[v]);return(P.nums||set.num)&&v>1?{t:'solid',c,n:String(v),m:k}:{t:'plain',c,m:k}}
   if(id===8)return{t:'solid',c:[22,22,27],n:'8',m:0};
@@ -747,7 +747,7 @@ function paintBall(cv,look,O,r,rot,rim){const s=shade(r),N=s.N;if(cv.width!==N){
     else if(t==='cross'){const q=Math.min(Math.abs(bx-by),Math.abs(bx+by));if(q<.2&&bx*bx+by*by<.5){R=60;g=66;B=82}}
     const d=s.d[k],e=s.e[k],h=s.s[k];R=R*d;g=g*d;B=B*d;if(rim){R+=(rim[0]-R)*e;g+=(rim[1]-g)*e;B+=(rim[2]-B)*e}R+=(255-R)*h;g+=(255-g)*h;B+=(252-B)*h;const i=k*4;D[i]=R;D[i+1]=g;D[i+2]=B;D[i+3]=al*255}
   x.putImageData(im,0,0)}
-const SPC={};function spriteOf(id,r,kind,set,O,rot,rim,slot){const key=slot+':'+id;let e=SPC[key];if(!e)e=SPC[key]={c:document.createElement('canvas')};const sig=r+kind+set.id+rot+P.dots+P.nums+rim;if(e.O!==O||e.sig!==sig){const L=ballLook(id,kind,set);if(!(e.sig===sig&&L.t==='plain'&&!L.m))paintBall(e.c,L,O,r,rot,rim);e.O=O;e.sig=sig}return e.c}
+const SPC={};function spriteOf(id,r,kind,set,O,rot,rim,slot){const key=slot+':'+id;let e=SPC[key];if(!e)e=SPC[key]={c:document.createElement('canvas')};const sig=r+kind+set.id+rot+P.spots+P.nums+rim;if(e.O!==O||e.sig!==sig){const L=ballLook(id,kind,set);if(!(e.sig===sig&&L.t==='plain'&&!L.m))paintBall(e.c,L,O,r,rot,rim);e.O=O;e.sig=sig}return e.c}
 /* a still picture of one ball, for menus */
 function ballPic(id,size,kind,set){const c=document.createElement('canvas'),r=Math.round(size-1.5);paintBall(c,ballLook(id,kind||'us',set||byId(SETS,P.set)),tilt([1,0,0,0,1,0,0,0,1],-.12,.1,0),r,false,null);c.style.width=c.style.height=size+'px';return c}
 
@@ -1039,7 +1039,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
    ${seg('ctl','How to shoot','Slide: pull down and let go. Button: set the power, then press Shoot',[['slide','Slide'],['button','Button']])}
    ${seg('side','Power bar on the',null,[['left','Left'],['right','Right']])}
    <div class="setrow"><span>Close-up circle<small>Magnifies where the balls will touch</small></span>${t('sLen',!!P.lens)}</div>
-   <div class="setrow"><span>Spots on the cue ball<small>Makes the spin easy to see</small></span>${t('sDot',!!P.dots)}</div>
+   <div class="setrow"><span>Spots on the cue ball<small>Makes the spin easy to see</small></span>${t('sDot',!!P.spots)}</div>
    <div class="setrow"><span>Numbers on snooker balls<small>Shows what each colour is worth</small></span>${t('sNum',!!P.nums)}</div>
    <div class="setrow"><span>Hurry slow rolling balls<small>Speeds up the end of long shots</small></span>${t('sFas',!!P.fast)}</div>
    <div class="setrow"><span>Show rewards<small>XP, stars and badge pop-ups</small></span>${t('sRew',REW())}</div>
@@ -1052,7 +1052,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
   document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});applyPrefs();settingsDlg(1)});
   $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg(1)};
   document.querySelectorAll('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;P[k]=b.dataset.v;saveP();relayout();settingsDlg(1)});
-  [['sLen','lens'],['sDot','dots'],['sNum','nums'],['sFas','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();relayout();settingsDlg(1)});
+  [['sLen','lens'],['sDot','spots'],['sNum','nums'],['sFas','fast']].forEach(([i,k])=>$(i).onclick=()=>{P[k]=!P[k];saveP();relayout();settingsDlg(1)});
   $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg(1)};
   $('sRm').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg(1)};
   $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();settingsDlg(1)};
@@ -1164,7 +1164,7 @@ function showHome(){closePop();if(S&&S.demo)S=null;if(S&&S.phase==='run'){const 
 /* ---------------- choosing a match ---------------- */
 const TPC={};function tablePic(id,w,h){const k=id+P.cloth+P.wood+w;if(TPC[k])return TPC[k];const T=getTable(id,'normal'),rw=RAIL(T)+.02,c=document.createElement('canvas'),q=Math.min(w/(T.L+2*rw),h/(T.W+2*rw))*2;c.width=w*2;c.height=h*2;paintTable(c.getContext('2d'),T,{k:q,ox:(w*2-T.L*q)/2,oy:(h*2-T.W*q)/2,rot:false,L:T.L},byId(CLOTHS,P.cloth),byId(WOODS,P.wood),{dp:2});return TPC[k]=c.toDataURL()}
 const GP={us8:[[8,'us'],[3,'us'],[10,'us']],uk8:[[8,'uk'],[3,'uk'],[12,'uk']],b9:[[9,'us'],[1,'us'],[2,'us']],b10:[[10,'us'],[1,'us'],[4,'us']],sn:[[21,'sn'],[1,'sn'],[20,'sn']],st:[[14,'us'],[6,'us'],[5,'us']],kl:[[8,'uk'],[1,'uk'],[2,'uk']],pr:[[0,'us'],[2,'us'],[11,'us']]};
-const PICC={};function ballImg(id,k,sz){const q=[id,k,P.set,P.dots,sz].join();return PICC[q]||(PICC[q]=ballPic(id,sz,k,byId(SETS,P.set)).toDataURL())}
+const PICC={};function ballImg(id,k,sz){const q=[id,k,P.set,P.spots,sz].join();return PICC[q]||(PICC[q]=ballPic(id,sz,k,byId(SETS,P.set)).toDataURL())}
 const gPic=g=>`<span class="gp">${GP[g].map(b=>`<img src="${ballImg(b[0],b[1],26)}" alt="">`).join('')}</span>`;
 let setupO=false;
 function setupDlg(mode,keep){const c=P.cfg,g=c.g,D=$('dlg'),top=keep&&D.open?D.scrollTop:0;mode=mode||c.opp;c.opp=mode;const o=cfgO(g),bot=mode==='bot';
@@ -1240,7 +1240,7 @@ function homeUI(){headerUI();const c=P.cfg,n=jNext(),done=Object.keys(P.lv).leng
   $('jpill').textContent=done+'/'+JMAX;$('jtext').innerHTML=`Chapter ${ch+1}: <b>${CH[ch]}</b><span class="rew"> · ★ ${jStars()}</span>`;$('jbar').style.width=((n-1)%PER)/PER*100+'%';$('playJ').textContent=done>=JMAX?'Pick a challenge':'Play '+n;
   const t=today(),r=P.daily[t],k=dailyRaw(t);$('dpill').textContent=r?'Done ✓':niceD(t);$('dpill').classList.toggle('ok',!!r);$('dtext').textContent=r?'Nicely done! A new one arrives tomorrow.':'Today: '+KN[k[1]].toLowerCase()+'.'+(liveStreak()?' 🔥 '+liveStreak()+' day streak.':'');$('playD').textContent=r?'Replay today':'Play today';
   $('cupt').innerHTML=P.cup?`You are in the <b>${TIERS[P.cup.t].n}</b>, ${['quarter-final','semi-final','final'][P.cup.r]}.`:'Three rounds, tougher each time.';$('playC').textContent=P.cup?'Carry on':'Choose a cup';heroDraw()}
-let HK='';function heroDraw(){const c=$('heroC'),b=c.getBoundingClientRect();if(!b.width)return;const k=[b.width|0,P.cloth,P.wood,P.set,P.cue,P.dots,document.fonts&&document.fonts.status].join();if(k===HK)return;HK=k;const dp=2,x=c.getContext('2d'),w=b.width,h=b.height;c.width=w*dp;c.height=h*dp;const T=getTable('us9','normal'),q=h*1.55*dp,v={k:q,ox:w*dp-q*(T.L+.03),oy:-q*(T.W-.61),rot:false,L:T.L};paintTable(x,T,v,byId(CLOTHS,P.cloth),byId(WOODS,P.wood),{dp});
+let HK='';function heroDraw(){const c=$('heroC'),b=c.getBoundingClientRect();if(!b.width)return;const k=[b.width|0,P.cloth,P.wood,P.set,P.cue,P.spots,document.fonts&&document.fonts.status].join();if(k===HK)return;HK=k;const dp=2,x=c.getContext('2d'),w=b.width,h=b.height;c.width=w*dp;c.height=h*dp;const T=getTable('us9','normal'),q=h*1.55*dp,v={k:q,ox:w*dp-q*(T.L+.03),oy:-q*(T.W-.61),rot:false,L:T.L};paintTable(x,T,v,byId(CLOTHS,P.cloth),byId(WOODS,P.wood),{dp});
   const R=T.R*q*1.35,set=byId(SETS,P.set),rim=rgb(byId(CLOTHS,P.cloth).c[0]);const at=[[8,'us',.74,.42],[1,'us',.83,.3],[11,'us',.86,.55],[3,'us',.66,.22],[14,'us',.63,.62],[21,'sn',.93,.36],[1,'uk',.55,.4],[0,'us',.33,.6]].map(a=>[a[0],a[1],a[2]*w*dp,a[3]*h*dp]);
   const sh=(X,Y)=>{const g=x.createRadialGradient(X+R*.3,Y+R*.45,R*.4,X+R*.3,Y+R*.45,R*1.45);g.addColorStop(0,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(X-R*2,Y-R*2,R*4.5,R*4.5)};at.forEach(a=>sh(a[2],a[3]));at.forEach((a,i)=>{const s=document.createElement('canvas');paintBall(s,ballLook(a[0],a[1],set),tilt([1,0,0,0,1,0,0,0,1],.25-.1*(i%4),-.3+.17*(i%5),.2),Math.round(R),false,rim);x.drawImage(s,a[2]-s.width/2,a[3]-s.height/2)});
   const z=at[7],an=Math.atan2(z[3]-at[6][3],z[2]-at[6][2]);x.save();x.translate(z[2]+Math.cos(an)*R*1.5,z[3]+Math.sin(an)*R*1.5);x.rotate(an);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=12;x.shadowOffsetY=12;paintCue(x,byId(CUES,P.cue),q*1.1,R*.95);x.restore()}
