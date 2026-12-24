@@ -135,7 +135,7 @@ body.light select{background:#fff;border-color:#c5d0e8}
 
 body{background:var(--bg2)}
 #stage{position:fixed;inset:0;touch-action:none;cursor:none}#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-body:not(.play) #stage,body:not(.play) #ghead,body:not(.play) #pbarW,body:not(.play) #dock{visibility:hidden}
+body:not(.play) #stage,body:not(.play) #ghead,body:not(.play) #pbarW,body:not(.play) #dock,body:not(.play) #sign{visibility:hidden}
 #ghead{position:relative;z-index:5;max-width:none;padding:calc(env(safe-area-inset-top) + 8px) 10px 2px;gap:7px;color:#fff}
 #ghead .hr{gap:7px}#ghead button,body.light #ghead button{background:linear-gradient(180deg,rgba(28,46,98,.86),rgba(10,18,44,.86));color:#fff;border-color:rgba(255,255,255,.28);box-shadow:0 3px 10px rgba(0,0,0,.35);height:42px;min-height:42px}
 .wb{display:flex;align-items:center;gap:6px;padding:0 13px;font-size:14px}.wb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -143,23 +143,25 @@ body:not(.play) #stage,body:not(.play) #ghead,body:not(.play) #pbarW,body:not(.p
 #pbarW{position:relative;z-index:4;display:flex;align-items:center;gap:9px;max-width:560px;width:100%;margin:4px auto 0;padding:0 12px;pointer-events:none;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #prog{white-space:nowrap}#pbar{flex:1;height:12px;border-radius:9px;background:rgba(6,11,30,.72);border:1px solid rgba(255,255,255,.35);overflow:hidden}#pfill{height:100%;width:0;border-radius:9px;background:linear-gradient(180deg,#ffe9a8,#f5b942)}#pbar.boss{height:16px}#pbar.boss #pfill{background:linear-gradient(180deg,#ff9a7a,#e0281e)}.bt{color:#ffd0c0}
 #score{font-variant-numeric:tabular-nums;min-width:58px;text-align:right}#score::before{content:'';}
-/* the control bar: weapon on the left, special moves on the right, off the road */
-#dock{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none;padding:8px 12px calc(env(safe-area-inset-bottom) + 7px);background:linear-gradient(180deg,rgba(24,40,86,.94),rgba(9,16,40,.97));border-top:2px solid rgba(245,185,66,.7);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
-#wpn{width:86px;flex:none;text-align:center;color:#fff;font-weight:800;font-size:12px;line-height:1.1}#wpn i{display:block;height:48px;border-radius:12px;background:#3a3222 center/cover;box-shadow:inset 0 0 0 1.5px rgba(255,208,110,.6);margin-bottom:4px}#wpn.hit i{animation:whit .6s}@keyframes whit{30%{transform:scale(1.25);filter:brightness(1.8)}}
-#heroes{display:flex;gap:8px}
+/* the weapon in hand: a small label under the progress bar */
+#wpn{position:relative;z-index:4;pointer-events:none;display:flex;align-items:center;gap:7px;width:max-content;margin:7px 0 0 10px;padding:3px 11px 3px 4px;border-radius:12px;background:rgba(10,18,44,.72);box-shadow:inset 0 0 0 1px rgba(255,208,110,.5);color:#fff;font-weight:800;font-size:12.5px}#wpn i{width:52px;height:30px;border-radius:9px;background:#3a3222 center/cover}#wpn.hit{animation:whit .6s;transform-origin:0 50%}@keyframes whit{30%{transform:scale(1.2);filter:brightness(1.6)}}body:not(.play) #wpn{display:none}
+#sign{position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translate(-50%,-14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:5px 18px 5px 5px;border-radius:99px;background:rgba(8,14,38,.86);border:2px solid var(--c,#f5b942);color:#cdd8f5;font-size:13px;font-weight:700;transition:opacity .2s,transform .25s}#sign.show{opacity:1;transform:translate(-50%,0)}#sign i{width:44px;height:44px;border-radius:50%;background-size:cover}#sign b{display:block;font-size:18px;line-height:1.1;font-weight:900;color:#fff}body.side #sign{top:46px}
+/* tapping switched on: a strip of its own, outside the picture of the road */
+#dock{display:none;position:fixed;z-index:4;pointer-events:none;background:linear-gradient(180deg,#18285a,#091028)}#heroes{display:flex;gap:18px;justify-content:center}
+body.tapB #dock{display:block;left:0;right:0;bottom:0;height:calc(90px + env(safe-area-inset-bottom));padding-top:9px;border-top:2px solid rgba(245,185,66,.7)}body.tapB #stage{bottom:calc(90px + env(safe-area-inset-bottom))}
+body.tapR #dock{display:flex;top:0;right:0;bottom:0;width:calc(112px + env(safe-area-inset-right));padding:0 calc(env(safe-area-inset-right) + 8px) 0 6px;align-items:center;justify-content:center;border-left:2px solid rgba(245,185,66,.7)}body.tapR #heroes{flex-direction:column}body.tapR #stage{right:calc(112px + env(safe-area-inset-right))}body.tapR #ghead{padding-right:calc(122px + env(safe-area-inset-right))}body.tapR #pbarW{left:0;right:calc(112px + env(safe-area-inset-right))}body.tapR #bn,body.tapR #hint,body.tapR #sign{margin-left:calc(-56px - env(safe-area-inset-right)/2)}
+body.side #pbarW{position:absolute;top:8px;left:0;right:0;max-width:300px}body.side #wpn{position:absolute;top:48px;left:0}
+@media (max-height:400px){body.tapR #heroes{gap:8px}}
 .hb,body.light .hb{--p:0;position:relative;pointer-events:auto;width:82px;height:72px;min-height:0;padding:0;border:0;background:none!important;box-shadow:none!important;color:#fff;touch-action:none}
 .hb i{position:absolute;left:16px;top:3px;width:50px;height:50px;border-radius:50%;background-size:cover;filter:saturate(.35) brightness(.5);transition:filter .2s}
 .hb u{position:absolute;left:13px;top:0;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*360deg),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
 .hb em{position:absolute;left:0;right:0;top:17px;font-style:normal;font-weight:900;font-size:17px;text-shadow:0 1px 4px #000,0 0 8px #000}
 .hb small{position:absolute;left:-4px;right:-4px;bottom:0;font-size:12px;line-height:14px;font-weight:800;color:#b9c5e6;white-space:nowrap}
 .hb.ready i{filter:none}.hb.ready small{color:#ffd98a}.hb.ready em{top:39px;left:20px;right:20px;font-size:11px;line-height:16px;border-radius:9px;background:linear-gradient(180deg,#ffe08a,#f5b942);color:#1a1430;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}.hb.ready u{animation:rdy 1s ease-in-out infinite}@keyframes rdy{50%{box-shadow:0 0 18px 6px var(--c)}}body.rm .hb.ready u{animation:none;box-shadow:0 0 12px 3px var(--c)}
-@media (min-width:700px){#dock{left:50%;right:auto;transform:translateX(-50%);width:560px;border:2px solid rgba(245,185,66,.7);border-bottom:0;border-radius:20px 20px 0 0}}
-@media (max-width:359px){.hb{width:72px!important}.hb i{left:11px}.hb u{left:8px}}
-body.side #dock{left:auto;right:0;top:0;bottom:0;transform:none;width:calc(98px + env(safe-area-inset-right));padding:56px calc(env(safe-area-inset-right) + 6px) 8px 6px;flex-direction:column;justify-content:flex-end;border:0;border-left:2px solid rgba(245,185,66,.7);border-radius:0;gap:6px}body.side #heroes{flex-direction:column;gap:3px;order:2}body.side #wpn{font-size:11px}body.side #wpn i{height:34px;margin-bottom:2px}body.side #pbarW{position:absolute;top:8px;left:0;right:0;max-width:300px}
 #bn{position:fixed;z-index:6;left:50%;top:27%;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;text-align:center;color:#fff;width:94vw;transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.5,1)}#bn.show{opacity:1;transform:translate(-50%,-50%)}
 #bn b{display:block;font-size:clamp(28px,8.5vw,46px);font-weight:900;line-height:1.02;font-style:italic;background:linear-gradient(180deg,#fff 25%,#ffe08a 60%,#f5b942);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(10,14,40,.85)) drop-shadow(0 0 14px rgba(10,14,40,.7))}#bn small{display:inline-block;margin-top:6px;font-size:15px;font-weight:800;background:rgba(8,14,38,.72);border-radius:99px;padding:3px 14px}
 #bn.boss b{background:linear-gradient(180deg,#fff 15%,#ff9a7a 55%,#e0281e);-webkit-background-clip:text;background-clip:text}
-#hint{border-radius:16px!important;position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);background:rgba(8,14,38,.82);border:1px solid rgba(245,185,66,.55);border-radius:99px;color:#fff;font-weight:800;font-size:14px;line-height:1.25;padding:7px 16px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;width:max-content;text-align:center}#hint.show{opacity:1}
+#hint{border-radius:16px!important;position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);background:rgba(8,14,38,.82);border:1px solid rgba(245,185,66,.55);border-radius:99px;color:#fff;font-weight:800;font-size:14px;line-height:1.25;padding:7px 16px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;width:max-content;text-align:center}#hint.show{opacity:1}
 #paused{position:fixed;z-index:15;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}.pbx{display:grid;gap:8px;width:min(300px,86vw);background:linear-gradient(180deg,#22386e,#0a1330);color:#eef2ff;border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);max-height:94dvh;overflow:auto}.pbx h2{margin:0;font-weight:900}.pbx p{margin:0 0 6px;color:#a9b6d9;font-size:14px}body.light .pbx button:not(.acc){color:#121a33}
 @media (max-height:420px){.pbx{grid-template-columns:1fr 1fr;width:min(480px,90vw);padding:12px}.pbx h2,.pbx p{grid-column:1/3}}
 /* menu */
@@ -209,8 +211,8 @@ body.light #home .brand{color:#8a5a00}
 /* the site's Home and Back buttons, readable over the road in light and dark */
 #ghead .ct-home,#ghead .ct-back,#ghead #ct-home,#ghead #ct-back{background:linear-gradient(180deg,rgba(28,46,98,.86),rgba(10,18,44,.86))!important;color:#ffd98a!important;border-color:rgba(255,217,138,.55)!important}
 body.light .jb,body.light .xpbar{background:rgba(20,34,80,.16)}
-body.side #hint{top:44px}
-@media (max-height:400px){body.side #dock{padding-top:54px;gap:4px}body.side .hb{zoom:.78}body.side #wpn{order:-1}}
+body.side #hint{top:46px}
+@media (max-width:720px){body.side.tapR #pbarW{max-width:200px;left:-70px}}
 
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../sync.js"></script><script src="../season.js"></script><script src="../hub.js" defer></script>
@@ -222,7 +224,7 @@ body.side #hint{top:44px}
   <div class="hr"><button id="restart" class="wb" aria-label="Restart this level"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></svg><span>Restart</span></button><button class="ib" id="mute" aria-label="Sound"></button><button id="pauseB" class="wb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button></div>
 </header>
 <div id="pbarW"><span id="prog"></span><div id="pbar"><div id="pfill"></div></div><span id="score" aria-label="Score"></span></div>
-<div id="dock"><div id="wpn"></div><div id="heroes"></div></div>
+<div id="wpn"></div><div id="dock"><div id="heroes"></div></div><div id="sign" role="status"></div>
 <div id="bn" role="status"></div><div id="hint" role="status"></div>
 <div id="paused"><div class="pbx"><h2>Paused</h2><p id="pName"></p><button class="acc" id="resume">Resume</button><button id="pRe">Restart level</button><button id="pSet">Settings</button><button id="pHelp">How to play</button><button id="pQuit">Leave</button></div></div>
 <section id="home" aria-label="Main menu">
@@ -249,7 +251,7 @@ const $=id=>document.getElementById(id);
 /* ---------------- storage + prefs ---------------- */
 const PKEY='cyrustech.lastsquad.profile.v1',SKEY='cyrustech.lastsquad.save.v1',PREF='cyrustech.prefs.v1';
 let P={xp:0,played:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},lv:{},hard:{},ez:{},days:{},kills:{n:0},foe:{},boss:{},hw:{},perks:{},scn:{},best:{},bestM:0,bestK:0,tut:0,
-  mode:'normal',team:['rook'],suit:'navy',trace:'std',auto:false,sens:1.25,haptic:true,sound:true,music:false};
+  mode:'normal',team:['rook'],suit:'navy',trace:'std',tapsp:false,sens:1.25,haptic:true,sound:true,music:false};
 try{const o=JSON.parse(localStorage.getItem(PKEY));if(o)Object.assign(P,o)}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
@@ -421,9 +423,9 @@ LV[20][0]='Red signal';
 function longer(b,i){if(i<1)return b;const j=Math.max(3,b.length>>1),add=[['h','g','m'],['s','h','g'],['g','m','r'],['m','s','h']][i%4],at=/[xnv]/.test(b[j-1])?j:j-1;b.splice(at,0,...add);return b}
 const LEVELS=LV.map((l,i)=>({i,n:l[0],b:longer(l[1].split(' '),i),foes:l[2],w:l[3].w,nw:l[3].nw,tip:l[3].tip,z:i/5|0,boss:i%5===4?ZONES[i/5|0].boss:'',hero:HORD.find(h=>HEROES[h].u===i+1&&h!=='rook')||''}));
 /* how tough each level is, and how many soldiers earn the third star: found by letting a robot player play every level many times (tests/cal.js) */
-const TOUGH=/*TOUGH*/[0.83,0.93,1.14,0.93,0.84,1.01,0.93,0.81,1.59,1.23,1.23,1.63,0.78,0.7,0.69,1.28,0.81,1.11,0.54,0.95,1.09,1.05,0.86,0.89,0.61,1.16,0.83,0.95,0.75,1.23,0.76,0.54,0.95,0.84,0.81,0.84,0.6,0.93,0.66,0.65]/*END*/;
-const SAVE=/*SAVE*/[22,31,42,20,15,39,43,21,20,15,23,22,23,30,14,22,39,37,35,26,24,14,38,27,10,35,36,44,25,25,38,31,27,23,22,26,26,38,40,6]/*END*/;
-/* Hard: how much tougher each level is, found by tests/hard.js */const HRD=/*HRD*/[1.36,1.2,1.01,1.06,1.06,1.36,1.01,1.06,1.13,1.06,1.13,1.13,1.01,1.13,1.36,1.01,1.06,1.06,1.13,1.2,1.01,1.01,1.06,1.06,1.01,1.01,1.01,1.2,1.28,1.01,1.01,1.36,1.01,1.28,1.06,1.06,1.36,1.01,1.13,1.06]/*END*/;
+const TOUGH=/*TOUGH*/[0.89,0.9,1.1,0.95,0.86,0.95,0.82,0.95,2.12,1.34,1.59,1.99,1.01,1.04,1.08,1.76,1,1.32,0.65,1.03,1.18,1.13,0.79,1.03,0.82,1.42,1.11,1.13,0.88,1.54,0.86,0.56,1.05,1.01,1.04,1.01,0.9,0.93,0.87,0.89]/*END*/;
+const SAVE=/*SAVE*/[22,33,39,19,15,43,56,15,19,19,18,22,31,33,30,23,34,28,30,35,37,41,46,33,11,36,30,44,25,61,42,32,45,30,34,22,32,42,41,13]/*END*/;
+/* Hard: how much tougher each level is, found by tests/hard.js */const HRD=/*HRD*/[1.13,1.2,1.13,1.13,1.2,1.36,1.36,1.28,1.36,1.2,1.36,1.36,1.28,1.36,1.36,1.36,1.28,1.28,1.36,1.36,1.06,1.36,1.36,1.36,1.36,1.2,1.36,1.2,1.13,1.2,1.36,1.36,1.13,1.28,1.36,1.36,1.36,1.2,1.36,1.36]/*END*/;
 const MODES={easy:{n:'Relaxed',hp:.62,x:.8,d:'Weaker robots'},normal:{n:'Normal',hp:1,x:1,d:'As it should be'},hard:{n:'Hard',hp:1.32,x:1.5,d:'Tougher robots, and 50% more points'}};
 /* ---------------- things that are new, shown before the level ---------------- */
 const NEWS={fork:['Forks in the road','A wall splits the road. Pick a side before you reach it, you cannot cross until it ends.'],saw:['Saw blades','They slide across the road and cannot be broken. Run past when the way is clear.'],mine:['Mines','Little red lights on the road. Step around them.'],moving:['Moving gates','These gates slide from side to side. Line up before you arrive.'],laser:['Laser fences','Part of the road is blocked by a beam. Go through the gap.']};
@@ -437,7 +439,7 @@ const TRACE=[{id:'std',n:'Weapon colours',c:''},{id:'gold',n:'Gold',c:'#ffd24a'}
 const TWISTS={none:{n:'Straight run',d:'No tricks today'},lone:{n:'Lone start',d:'You begin with a single soldier, but the gates are bigger'},rush:{n:'Rush hour',d:'Everything comes 25% faster'},boom:{n:'Boom town',d:'Every horde brings bombers'},wings:{n:'Open skies',d:'Flyers everywhere'},iron:{n:'Shield wall',d:'Shield bots in every horde'},giants:{n:'Giants',d:'Fewer robots, but bigger ones'},gold:{n:'Gate rush',d:'Twice as many gates, and much bigger hordes'},heroes:{n:'Hero time',d:'Specials charge twice as fast'}};
 
 /* ================= the rules, with no drawing in them, so a robot player can test every level ================= */
-const VIEW=62,CAPN=199,EMAX=70;
+const VIEW=62,CAPN=999,EMAX=70;
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
 const CHASE=2.7,HOLD=1.4;/* how hard robots chase: sideways speed when close, and seconds they keep pace beside the squad */
 const radOf=n=>Math.min(2.2,.14+.33*Math.sqrt(Math.max(1,n)));
@@ -453,11 +455,13 @@ function newRun(o){o=Object.assign({lv:0,mode:'normal',heroes:['rook'],perks:{},
   g.Q.sort((a,b)=>a.d-b.d);return g}
 const addHero=(g,k)=>{if(!g.heroes.find(h=>h.k===k))g.heroes.push({k,ch:.35,cd:1,up:0,a:0})};
 const eDps=g=>(g.E.n+2.4*g.E.h)*2.6*g.E.wp*g.E.pw;
-const put=(g,d,k,e)=>{g.Q.push(Object.assign({d,k},e))};
-const gain=(g,v)=>{g.E.n=Math.min(EMAX,g.E.n+v)};
+/* the firepower the squad really has */
+const rDps=g=>(g.n+2.4*g.heroes.length)*2.6*g.pow*g.rate*WPN[g.w].mul*wmul(g.wl);
+const put=(g,d,k,e)=>{g.Q.push(Object.assign({d,k,en:g.o.endless?eDps(g):0},e))};
+const gain=(g,v)=>{g.E.n=Math.min(g.o.endless?CAPN:EMAX,g.E.n+v)};
 /* ---------------- building a level ---------------- */
-function horde(g,D,lane,secs,o){o=o||{};const r=g.r,tw=g.o.twist,F=o.foes||g.foesL||g.L.foes,p=g.prog;let want=Math.round((o.n||(13+17*p+2.2*g.z))*(lane?.72:1)*(tw==='giants'?.6:1)),list=[];
-  const main=F[0],alt=F.slice(1);for(let i=0;i<want;i++)list.push(alt.length&&r()<(o.mix||.18)?alt[r()*alt.length|0]:main);
+function horde(g,D,lane,secs,o){o=o||{};const r=g.r,tw=g.o.twist,p=g.prog;let F=o.foes||g.foesL||g.L.foes,want=Math.round((o.n||(13+17*p+2.2*g.z))*(lane?.72:1)*(tw==='giants'?.6:1)),list=[];
+  if(tw==='lone'&&p<.2){F=['trooper'];want=want*.5|0}const main=F[0],alt=F.slice(1);for(let i=0;i<want;i++)list.push(alt.length&&r()<(o.mix||.18)?alt[r()*alt.length|0]:main);
   /* big ones count for several small ones */let u=0;const out=[];for(const k of list){const c={heavy:5,carrier:5,sentinel:3,roller:3,gunner:2,shield:1.4,repair:2,phantom:1.6}[k]||1;if(u+c>want+2)continue;u+=c;out.push(k)}
   if(tw==='boom')for(let i=0;i<4;i++)out.push('bomber');if(tw==='wings')for(let i=0;i<out.length;i++)if(r()<.35)out[i]='flyer';if(tw==='iron')for(let i=0;i<out.length;i+=3)out[i]='shield';if(tw==='giants')out.push('heavy',p>.4?'heavy':'shield');
   let sum=0;for(const k of out)sum+=FOES[k].hp+(FOES[k].sh||0)*.7;const hpm=Math.max(.45,eDps(g)*secs*g.tough/sum),cols=lane?5:9,w=lane?4:8.4,x0=lane?lane*2.55:0;
@@ -488,17 +492,19 @@ function beat(g,b,p){g.prog=p;g.beat++;const r=g.r,E=g.E,n=E.n,tw=g.o.twist,gx=t
   else if(b==='f'){put(g,D+6,'wall',{len:34});const v=Math.max(4,Math.round(n*.45));horde(g,D+12,s,2.5*I,{mix:.35});crate(g,D+30,s*2.5,'men',1.3,v);const c=cl(Math.round(n*.2),4,9);for(let i=0;i<c;i++)gate(g,D+12+i*1.8,-s*4,1.7,'+',1,{thin:1,cap:0});plus(g,D+33,-s*2.5,4.4,Math.max(2,a*.5|0));gain(g,v*.7);len=46}
   else if(b==='x'){const m=3+(p>.5?1:0);for(let i=0;i<m;i++)hazard(g,D+8+i*8.5);horde(g,D+16,0,1*I,{n:9+6*p,mix:.2});len=10+m*8.5}
   else if(b==='P'){put(g,D+14,'pod',{x:s*2.5,w:2.6,hp:Math.max(8,eDps(g)*2*Math.sqrt(g.tough)),h:g.L.hero});horde(g,D+14,-s,1.2*I);E.h++;len=26}
-  else if(b==='B'){const bk=g.o.boss||(g.o.endless?ZONES[g.z].boss:g.L.boss);put(g,D+20,'boss',{b:bk,hp:eDps(g)*15*g.tough*(g.o.bossx||1)});g.boss0=1;len=60}
+  else if(b==='B'){const bk=g.o.boss||(g.o.endless?ZONES[g.z].boss:g.L.boss);put(g,D+20,'boss',{b:bk,hp:eDps(g)*15*(g.o.endless?Math.min(g.tough,.8+.12*g.wave):g.tough)*(g.o.bossx||1)});g.boss0=1;len=60}
   g.D=D+len}
 /* endless: beats for ever, a boss after every eight, then the next area */
 function more(g){while(g.D<g.dist+150&&!g.hold){const k=g.nb=(g.nb||0)+1;if(k%9===0){beat(g,'B',1);g.hold=1;break}
-  const z=g.z,U=[['trooper','runner'],['trooper','shield','bomber'],['trooper','flyer','gunner'],['runner','repair','heavy'],['trooper','carrier','shield'],['trooper','phantom','bomber'],['flyer','roller','trooper'],['trooper','sentinel','phantom','heavy']];g.foesL=U[z];g.tough=Math.min(1,.2+.09*k)*(.8+.045*k+Math.max(0,k-27)*.03)*g.md.hp;
+  const z=g.z,U=[['trooper','runner'],['trooper','shield','bomber'],['trooper','flyer','gunner'],['runner','repair','heavy'],['trooper','carrier','shield'],['trooper','phantom','bomber'],['flyer','roller','trooper'],['trooper','sentinel','phantom','heavy']];g.foesL=U[z];/* the road keeps pace with the squad that is really there, however large it has grown */if(k>3)g.E.n=Math.max(g.E.n,Math.min(CAPN,g.n*.85));g.tough=Math.min(1,.2+.09*k)*(.8+.045*k)*Math.pow(1.07,Math.max(0,k-14))*g.md.hp;
   const m=k%9,P0=m===1?'g':m===2?'c':m===4?'s':m===6?'g':m===8?'g':'hmxerfvnu'[g.r()*(k>9?9:2)|0];beat(g,P0,Math.min(1,.2+k*.03))}g.Q.sort((a,b)=>a.d-b.d)}
 /* ---------------- things appear at the far end of the road ---------------- */
-function spawnQ(g){while(g.Q.length&&g.Q[0].d<=g.dist+VIEW){const q=g.Q.shift(),e=Object.assign({z:q.d-g.dist,id:++g.id},q);
-  if(q.k==='foe')mkFoe(g,q.t,q.x,e.z,q.m,q.rk);
+function spawnQ(g){while(g.Q.length&&g.Q[0].d<=g.dist+VIEW){const q=g.Q.shift(),e=Object.assign({z:q.d-g.dist,id:++g.id},q),s=g.o.endless&&g.nb>12?Math.max(1,rDps(g)*.8/q.en):1;
+  /* on the endless road, things that were planned for a smaller squad toughen up to meet the one that arrives */if(s>1){if(e.m)e.m*=s;if(e.hp)e.hp*=s;if(q.k==='gate')e.per*=s}
+ 
+  if(q.k==='foe')mkFoe(g,q.t,q.x,e.z,e.m,q.rk);
   else if(q.k==='gate'){e.x0=e.x;g.gates.push(e)}else if(q.k==='crate'){e.hp0=e.hp;g.crates.push(e)}else if(q.k==='haz'){e.x0=e.x;g.haz.push(e)}else if(q.k==='wall')g.walls.push(e);
-  else if(q.k==='pod'){e.hp0=e.hp;g.pods.push(e)}else if(q.k==='boss'){const B=BOSSES[q.b];g.boss={k:q.b,x:0,z:58,hp:q.hp,hp0:q.hp,t:0,cd:3.4,mi:0,tx:0,fl:0,r:B.m==='colossus'?2.6:2.2,gd:0};g.ev.push({k:'boss',b:q.b})}}}
+  else if(q.k==='pod'){e.hp0=e.hp;g.pods.push(e)}else if(q.k==='boss'){const B=BOSSES[q.b];g.boss={k:q.b,x:0,z:58,hp:e.hp,hp0:e.hp,t:0,cd:3.4,mi:0,tx:0,fl:0,r:B.m==='colossus'?2.6:2.2,gd:0};g.ev.push({k:'boss',b:q.b})}}}
 function mkFoe(g,t,x,z,m,rk){const F=FOES[t],f={id:++g.id,t,x,z,ox:(g.fr()-.5)*2,hp:F.hp*m,hp0:F.hp*m,sh:(F.sh||0)*m*.8,m,rk:rk||0,ph:g.fr()*6.28,fl:0,sl:0,cd:1+g.fr()*1.5,st:0,y:F.fly?1.9:0,vx:0};if(f.sh)f.sh0=f.sh;g.foes.push(f);g.sp++;return f}
 /* ---------------- hits ---------------- */
 function hitFoe(g,f,d,by){if(f.dead)return;if(f.sh>0&&by==='b'){f.sh-=d;f.fl=1;g.ev.push({k:'clang',x:f.x,z:f.z-.5,y:.8});if(f.sh<=0)g.ev.push({k:'shield',x:f.x,z:f.z});return}
@@ -523,10 +529,17 @@ function chain(g,x,z,d,n,reach,by){let cx=x,cz=z,hit=new Set(),pts=[[x,z]];let b
      const G=i===0&&g.gates.find(q=>q.cap&&Math.abs(q.x-cx)<q.w/2&&q.z>0&&q.z<reach);if(G){pts.push([G.x,G.z]);feed(g,G,d*2)}break}
    hit.add(b);pts.push([b.x,b.z]);cx=b.x;cz=b.z;hitFoe(g,b,d,'l')}if(pts.length>1)g.ev.push({k:'zap',pts})}
 function hitPod(g,p,d){if(p.dead)return;p.hp-=d;p.fl=1;if(p.hp<=0){p.dead=1;addHero(g,p.h);g.freed=p.h;g.ev.push({k:'hero',h:p.h,x:p.x,z:p.z})}}
-function feed(g,q,d){if(!q.cap||q.got>=q.cap)return;q.ac=(q.ac||0)+d;q.fl=1;while(q.ac>=q.per&&q.got<q.cap){q.ac-=q.per;q.got++;q.v++;q.pop=1;g.ev.push({k:'tick',x:q.x,z:q.z})}}
+/* a + gate has no limit: it climbs for as long as it is shot. Past the planned number (cap) each step only takes a little longer than the last */
+function feed(g,q,d){if(!q.cap)return;q.ac=(q.ac||0)+d;q.fl=1;for(let c;q.ac>=(c=q.per*(1+Math.max(0,q.got-q.cap)/q.cap*.35));){q.ac-=c;q.got++;q.v++;q.pop=1;g.ev.push({k:'tick',x:q.x,z:q.z})}}
 /* specials */
 function special(g,i){const h=g.heroes[i];if(!h||h.ch<1||g.over)return false;h.ch=0;g.used=(g.used||0)+1;const S=(g.n+5)*2.6*g.pow*g.rate*WPN[g.w].mul*wmul(g.wl);g.ev.push({k:'special',h:h.k,i});
   if(h.k==='rook')g.rally=5;else if(h.k==='ember')g.fires=(g.fires||[]).concat({z:2,d:S*1.5,hit:new Set()});else if(h.k==='bolt')g.stun=4;else if(h.k==='willow')addMen(g,Math.max(6,g.n*.25),g.x,0);else if(h.k==='boomer')g.carpet={z:6,t:0,d:S*1.2,x:g.x};else if(h.k==='aegis')g.dome=5;else if(h.k==='frost')g.slow=7;else if(h.k==='hawk')g.snipe={n:6,t:0,d:S*.9};else if(h.k==='gizmo')g.tur=8;else if(h.k==='titan')g.beam=4;return true}
+/* the heroes choose their own moment: help when the squad is short, shelter when something is about to land, firepower when there is a crowd or a boss */
+function autoSp(g,dt){g.asT=(g.asT||0)-dt;if(g.over||!g.heroes.some(h=>h.ch>=1))return;const b=g.boss&&!g.boss.dead&&g.boss.z<26,rad=radOf(g.n);let mid=0,near=0,bite=0,big=0;for(const f of g.foes)if(!f.dead&&f.z>0&&f.z<28){mid++;const F=FOES[f.t];if(F.r>.65&&f.z<24)big++;if(f.z<13)near++;if(f.z<4&&Math.abs(f.x-g.x)<rad+1.6)bite+=F.bite}
+  const hit=g.marks.some(m=>m.t<.5&&g.x+rad*.45>m.x0&&g.x-rad*.45<m.x1),shot=g.orbs.some(o=>o.z<5&&Math.abs(o.x+o.vx*o.z/o.s-g.x)<rad),crowd=mid>=Math.min(9,3+g.n*.4)||big>=2;
+  for(let i=0;i<g.heroes.length;i++){const h=g.heroes[i];if(h.ch<1){h.rd=0;continue}h.rd=(h.rd||0)+dt;const k=h.k,late=h.rd>9&&(mid>2||b);
+    const go=k==='aegis'?hit||shot&&g.n<40||bite>=Math.max(3,g.n*.12):k==='willow'?g.n<g.best*.8||h.rd>14:k==='bolt'?near>=7||b||late:k==='frost'?near>=6||b||late:k==='hawk'?big>0||b||late:crowd||b||late;
+    if(go&&(g.asT<=0||k==='aegis')&&special(g,i)){g.asT=1.8;return}}}
 /* ---------------- one step ---------------- */
 function step(g,dt){if(g.over)return;if(!g.why)g.why={};g.t+=dt;const spd=g.spd;g.dist+=spd*dt;if(g.o.endless)more(g);spawnQ(g);
   for(const k of ['stun','slow','rally','dome','beam','tur'])if(g[k]>0)g[k]-=dt;if(g.comboT>0)g.comboT-=dt;else g.combo=0;
@@ -549,7 +562,7 @@ function step(g,dt){if(g.over)return;if(!g.why)g.why={};g.t+=dt;const spd=g.spd;
     else if(F.blink&&!stun){f.cd-=dt;if(f.cd<=0&&f.z<40&&f.z>4){f.cd=1.5;g.ev.push({k:'blink',x:f.x,z:f.z});f.x=cl(f.x+(g.fr()<.5?-1:1)*(1.4+g.fr()*2),-HW+.5,HW-.5)}}
     /* the chase: they bend towards the squad from afar, run at it when close, and lunge sideways if it steps away */
     if(f.z<36&&f.z>-1.2&&!F.zig&&!f.lp){const far=f.z>17,t=g.x+f.ox*(rad*.75+Math.max(0,f.z-4)*.07),M=k*(spd/SPD)*(far?F.lat*.6:F.lat*CHASE*(f.z<2?1.35:1)),v=cl((t-f.x)*3.2,-M,M);f.vv=(f.vv||0)+(v-(f.vv||0))*Math.min(1,dt*7);f.x=cl(f.x+f.vv*dt,-HW+.4,HW-.4);f.vx=f.vv}
-    if(f.z<.75&&f.z>-1&&Math.abs(f.x-g.x)<rad*.85+F.r){f.dead=1;if(stun){g.kills++;g.score+=F.pts;g.ev.push({k:'die',t:f.t,x:f.x,y:f.y,z:f.z,rk:f.rk})}else{g.ev.push({k:'bite',t:f.t,x:f.x,z:f.z,rk:f.rk});if(F.boom)g.ev.push({k:'boom',x:f.x,z:f.z,r:2});if(F.spawn)f.sp0=1;hurt(g,F.bite,f.x,f.t)}}else if(f.z<-4)f.dead=2}
+    if(f.z<.75&&f.z>-1&&Math.abs(f.x-g.x)<rad*.85+F.r){f.dead=1;if(stun){g.kills++;g.score+=F.pts;g.ev.push({k:'die',t:f.t,x:f.x,y:f.y,z:f.z,rk:f.rk})}else{g.ev.push({k:'bite',t:f.t,x:f.x,z:f.z,rk:f.rk});if(F.boom)g.ev.push({k:'boom',x:f.x,z:f.z,r:2});if(F.spawn)f.sp0=1;hurt(g,F.bite*(g.o.endless?Math.max(1,g.n/40)*(1+.3*Math.max(0,g.wave-1)):1),f.x,f.t)}}else if(f.z<-4)f.dead=2}
   /* menders */g.ht=(g.ht||0)-dt;if(g.ht<=0){g.ht=.5;if(!stun)for(const f of g.foes)if(!f.dead&&f.t==='repair'&&f.z<50){let any=0;for(const h of g.foes)if(!h.dead&&h!==f&&h.hp<h.hp0&&Math.hypot(h.x-f.x,h.z-f.z)<4){h.hp=Math.min(h.hp0,h.hp+h.hp0*.035);any=1}if(any)g.ev.push({k:'mend',x:f.x,z:f.z})}}
   /* shots at the squad */for(const o of g.orbs){o.z-=o.s*dt;o.x+=o.vx*dt;if(!o.dead&&o.z<.4){o.dead=1;if(Math.abs(o.x-g.x)<rad*.7+.35){g.ev.push({k:'orbhit',x:o.x});hurt(g,Math.max(o.b,o.p?pct(g,o.p):0),o.x,'shot')}}}g.orbs=g.orbs.filter(o=>!o.dead);
   if(g.boss)bossStep(g,dt,rad);
@@ -557,10 +570,10 @@ function step(g,dt){if(g.over)return;if(!g.why)g.why={};g.t+=dt;const spd=g.spd;
   fire(g,dt,rad);heroStep(g,dt,rad);bullets(g,dt);
   g.foes=g.foes.filter(f=>!f.dead);g.gates=g.gates.filter(q=>q.z>-6&&!(q.hit&&q.z<-.6));g.crates=g.crates.filter(c=>!c.dead&&c.z>-6);g.haz=g.haz.filter(h=>h.z>-6);g.walls=g.walls.filter(w=>w.z+w.len>-8);g.pods=g.pods.filter(p=>!p.dead&&p.z>-6);
   if(!g.over&&!g.o.endless){if(g.boss?g.boss.dead&&g.boss.t>2.2:g.end&&g.dist>g.end&&!g.Q.length&&!g.foes.some(f=>f.z>-1)){g.over=1;g.ev.push({k:'win'})}}
-  else if(g.o.endless&&g.boss&&g.boss.dead&&g.boss.t>2){g.boss=null;g.hold=0;g.boss0=0;g.wave++;g.z=(g.z+1)%8;g.D=g.dist+VIEW;g.E.n=Math.max(g.E.n*.5,Math.min(EMAX,g.n*.9));g.ev.push({k:'zone',z:g.z})}}
+  else if(g.o.endless&&g.boss&&g.boss.dead&&g.boss.t>2){g.boss=null;g.hold=0;g.boss0=0;g.wave++;g.z=(g.z+1)%8;g.D=g.dist+VIEW;g.E.n=Math.max(g.E.n*.5,Math.min(CAPN,g.n*.9));g.ev.push({k:'zone',z:g.z})}}
 function bossStep(g,dt,rad){const b=g.boss,B=BOSSES[b.k],k=g.stun>0?0:g.slow>0?.4:1;b.t+=dt;if(b.fl>0)b.fl-=dt*8;if(b.dead)return;
   if(b.z>21)b.z-=9*dt;else b.z=Math.max(4.5,b.z-dt*.37*k);b.tx=b.go||0;b.x+=cl(b.tx-b.x,-1.7*dt*k,1.7*dt*k);
-  /* help for the squad arrives along the sides */b.gd-=dt;if(b.gd<=0&&b.z<30){b.gd=4.6;const s=(b.gi=(b.gi||0)+1)%2?-1:1,v=Math.max(2,Math.round(g.E.n*.1)),q={d:0,k:'gate',z:VIEW*.62,id:++g.id,x:s*3.9,x0:s*3.9,w:2,t:'+',v,v0:v,cap:Math.max(2,v),per:Math.max(1,eDps(g)*1.4/v),got:0,mv:0};g.gates.push(q)}
+  /* help for the squad arrives along the sides */b.gd-=dt;if(b.gd<=0&&b.z<30){/* and gets rarer in a fight that drags on, so it always comes to an end */b.gd=4.6*(1+Math.max(0,b.t-60)/20);const s=(b.gi=(b.gi||0)+1)%2?-1:1,v=Math.max(2,Math.round(g.E.n*.1)),q={d:0,k:'gate',z:VIEW*.62,id:++g.id,x:s*3.9,x0:s*3.9,w:2,t:'+',v,v0:v,cap:Math.max(2,v),per:Math.max(1,eDps(g)*1.4/v),got:0,mv:0};g.gates.push(q)}
   if(b.z<=4.6&&k){b.cr=(b.cr||0)-dt;if(b.cr<=0){b.cr=1.3;g.marks.push({x0:-HW,x1:HW,t:.9,t0:.9,p:.35,b:b.k})}return}
   b.cd-=dt*k;if(b.cd<=0&&b.z<30){const hard=g.z,m=B.mv[b.mi++%B.mv.length],q=1.15-.03*hard,p=.13+.012*hard;b.cd=3.1-.12*hard-(b.hp<b.hp0*.35?.5:0);b.act=m;b.at=1;g.ev.push({k:'act',m});
     if(m==='stomp'){const w=3.6;b.go=cl(g.x,-2.6,2.6);g.marks.push({x0:g.x-w/2,x1:g.x+w/2,t:q,t0:q,p,b:b.k})}
@@ -597,7 +610,7 @@ function bullets(g,dt){const B=g.bul;if(!B.length)return;const cell=new Map();fo
   for(const b of B){const dz=b.s*dt;b.z+=dz;b.x+=b.vx*dt;if(b.z>b.rg||Math.abs(b.x)>HW+.6){b.dead=1;continue}const c0=Math.floor((b.z-dz-.5)/2),c1=Math.floor((b.z+.5)/2);
     for(let c=c0;c<=c1&&!b.dead;c++){const A=cell.get(c);if(A)for(const f of A){if(f.dead)continue;const F=FOES[f.t];if(Math.abs(f.x-b.x)<F.r+.12&&f.z<b.z+.45&&f.z>b.z-dz-.45){if(b.pr){if(b.pr.has(f))continue;b.pr.add(f);hitFoe(g,f,b.d*(b.pr.size>4?.6:1),'l');continue}b.dead=1;if(b.ar)blast(g,b.x,b.z,b.ar,b.d);else{if(b.ice)f.sl=2;hitFoe(g,f,b.d,'b')}break}}}
     if(b.dead)continue;
-    for(const q of gts)if(q.z<b.z+.3&&q.z>b.z-dz-.3&&Math.abs(q.x-b.x)<q.w/2){feed(g,q,b.ar?b.d*1.4:b.d);if(!b.pr||q.cap&&q.got<q.cap)b.dead=1;g.ev.push({k:'ping',x:b.x,z:q.z});break}if(b.dead)continue;
+    for(const q of gts)if(q.z<b.z+.3&&q.z>b.z-dz-.3&&Math.abs(q.x-b.x)<q.w/2){feed(g,q,b.ar?b.d*1.4:b.d);if(!b.pr||q.cap)b.dead=1;g.ev.push({k:'ping',x:b.x,z:q.z});break}if(b.dead)continue;
     for(const c of solid)if(!c.dead&&c.z<b.z+.6&&c.z>b.z-dz-.6&&Math.abs(c.x-b.x)<c.w/2){b.dead=1;hitCrate(g,c,b.ar?b.d*1.5:b.d);if(b.ar)g.ev.push({k:'boom',x:b.x,z:b.z,r:.9});break}if(b.dead)continue;
     for(const c of pods)if(!c.dead&&c.z<b.z+.7&&c.z>b.z-dz-.7&&Math.abs(c.x-b.x)<c.w/2){b.dead=1;hitPod(g,c,b.ar?b.d*1.5:b.d);break}if(b.dead)continue;
     if(bs&&bs.z<b.z+1.2&&Math.abs(bs.x-b.x)<bs.r){b.dead=1;hitBoss(g,b.ar?b.d*1.6:b.d);g.ev.push({k:'spark',x:b.x,z:bs.z-1.4,y:1+g.fr()*2.4})}}
@@ -957,7 +970,7 @@ let TIME=0;
 function drawScene(g,dt){TIME+=dt;qn=0;const list=[],use=k=>{const o=mesh(k);if(!o.sp&&!list.includes(o))list.push(o);return o};const z=g.z,Z=ZC[z],rad=radOf(g.n),run=g.t*13*(g.over>0?0:1);
   CP=Math.cos(CAM.p);SP=Math.sin(CAM.p);CAM.cx=lerp(CAM.cx,g.x*.32,Math.min(1,dt*6));const sh=RM()?0:CAM.sh;CAM.sh=Math.max(0,CAM.sh-dt*2.4);const S={zone:Z,cx:CAM.cx+Math.sin(TIME*71)*sh*.16,cy:CAM.cy0+Math.sin(TIME*83)*sh*.14,cz:CAM.cz0-(g.boss&&!g.boss.dead?BOSSCAM*.6:0),f:CAM.f,p:CAM.p,fd:z===4||z===7?.0125:z===5?.013:.0092,off:g.dist,time:TIME,sky:skyT(z),road:ROADT,atlas:ATL,lp:new Float32Array(24),lc:new Float32Array(18)};
   drawRoad(z,g.dist,list,!g.o.endless&&!g.boss0&&g.end?g.end+7-g.dist:null);const L=[];
-  /* the squad */const m=Math.min(g.n,g.lq?40:66),so=use('soldier:'+(g.over>0?'rifle':g.w)),V=VS2.off;while(V.length<m){const p=slot(V.length,Math.max(1,m),rad);V.push([p[0]+(VS2.from||0),p[1]-.4,.2])}V.length=m;VS2.from=0;const spin=g.t*(g.w==='minigun'?30:0);
+  /* the squad */const m=Math.min(g.n,g.lq?50:90),so=use('soldier:'+(g.over>0?'rifle':g.w)),V=VS2.off;while(V.length<m){const p=slot(V.length,Math.max(1,m),rad);V.push([p[0]+(VS2.from||0),p[1]-.4,.2])}V.length=m;VS2.from=0;const spin=g.t*(g.w==='minigun'?30:0);
   for(let i=0;i<m;i++){const v=V[i],p=slot(i,m,rad),k=Math.min(1,dt*7);v[0]+=(p[0]-v[0])*k;v[1]+=(p[1]-v[1])*k;v[2]=Math.min(1,v[2]+dt*4);const ph=run+i*1.7;add(so,g.x+v[0],Math.abs(Math.sin(ph))*.06*(g.over>0?0:1)+(g.over>0?Math.max(0,Math.sin(TIME*7+i))*.35:0),v[1],g.over>0?Math.PI:0,1.14*(.5+.5*v[2]),ph,g.over>0?0:1,g.hf>0?g.hf:0,SUIT[0],1,0,-cl(g.vx*.012,-.12,.12),spin,0,SUIT[1])}
   g.heroes.forEach((h,i)=>{const o=use('hero:'+h.k),px=h.x!=null?h.x:g.x,t=h.k==='titan',ph=run*(t?.6:1)+i;const zz=t?.75:h.k==='aegis'?.7:.35;h.vx2=lerp(h.vx2==null?px:h.vx2,px,Math.min(1,dt*10));h.sc=Math.min(1,(h.sc==null?(g.t<.2?1:.2):h.sc)+dt*2);add(o,h.vx2,Math.abs(Math.sin(ph))*.07*(g.over?0:1)+(g.over>0?Math.max(0,Math.sin(TIME*7+i))*.4:0),zz,g.over>0?Math.PI:0,(t?1.12:1.36)*h.sc,ph,g.over?0:1,0,W1,1,0,-cl(g.vx*.012,-.12,.12),g.t*24);const c=lin(HEROES[h.k].c);flat(h.vx2,zz,1.5,1.4,'ring',c,.75,0,.04);if(h.a>0&&!['ember','boomer','bolt'].includes(h.k))bill(h.vx2+.15,.95,zz+.8,.8,.8,'flash',[1,.85,.5],h.a*.8,0)});
   if(g.heroes.find(h=>h.k==='gizmo')){const o=use('drone');add(o,g.x+(rad+1)*Math.sin(g.t*1.7),1.7+Math.sin(TIME*3)*.15,.6,0,1,0,0,0,W1,1,0,0,TIME*40)}
@@ -968,7 +981,7 @@ function drawScene(g,dt){TIME+=dt;qn=0;const list=[],use=k=>{const o=mesh(k);if(
     if(F.boom||F.gun&&f.st>0)flat(f.x,f.z,2,2,'glow',[1,.25,.1],.35+.3*Math.sin(g.t*12),0);if(st&&Math.random()<.05)part(f.x+R(-.3,.3),f.y+R(.4,1.3),f.z,0,0,0,.12,.8,'flash',[1,.9,.4],0);if(F.heal)flat(f.x,f.z,7,7,'ring',[.25,1,.5],.22,0);
     if(!g.menu&&f.hp<f.hp0&&(f.hp0>40||F.r>.8)){const w=1.7,y=(f.t==='heavy'?3:2.1);stand(f.x,y,f.z,w,.18,'dot',[0,0,.05],.0,1);quadBar(f.x,y,f.z,w,.17,f.hp/f.hp0)}}
   /* boss */const B=g.boss;if(B){const D=BOSSES[B.k],o=use('boss:'+D.m),c=[lin(D.c),lin(D.e)],fall=B.dead?Math.min(1,B.t/1.4):0,hit=B.at>0?(B.at=Math.max(0,B.at-dt*1.4)):0;const big=D.m==='colossus'?1:D.m==='gunship'?1.12:1.08;add(o,B.x,D.m==='gunship'?Math.sin(g.t*1.7)*.3-fall*3.4:Math.abs(Math.sin(hit*Math.PI))*.35,B.z,Math.PI-cl((g.x-B.x)*.04,-.25,.25)+fall*.4,big,g.t*(D.m==='spider'?9:4.4)*(g.stun>0||B.dead?0:1),1,B.fl*.22,c[0],g.stun>0?.15:1,(hit>0&&D.m!=='tank'?-.14*Math.sin(hit*Math.PI):.02)-fall*.5,fall*.35,TIME*(B.act==='volley'&&hit?40:12),g.slow>0?1:0,c[1]);if(!B.dead){L.push([B.x,1,B.z-3.4,7,c[1][0]*.5,c[1][1]*.5,c[1][2]*.5]);flat(B.x,B.z-1,9,8,'glow',c[1],.28,0)}}
-  /* gates */const Gs=g.gates.filter(q=>q.z<76).sort((a,b)=>b.z-a.z);for(const q of Gs){const bad=q.t==='+'&&q.v<0,up=q.t!=='+',c=bad?[1,.16,.2]:up?[1,.7,.16]:q.thin?[.25,.7,1]:q.got>=q.cap?[.72,.35,1]:[.16,.55,1],h=q.thin?1.9:2.5,w=q.w-.16,p=q.pop>0?q.pop:0,hh=h*(1+p*.05);if(q.done&&q.hit)continue;const a=q.done?.25:1;
+  /* gates */const Gs=g.gates.filter(q=>q.z<76).sort((a,b)=>b.z-a.z);for(const q of Gs){const bad=q.t==='+'&&q.v<0,up=q.t!=='+',c=bad?[1,.16,.2]:up?[1,.7,.16]:q.thin?[.25,.7,1]:[.16,.55,1],h=q.thin?1.9:2.5,w=q.w-.16,p=q.pop>0?q.pop:0,hh=h*(1+p*.05);if(q.done&&q.hit)continue;const a=q.done?.25:1;
      stand(q.x,.05,q.z,w,hh,'panel',mixc(c,[1,1,1],.12+(q.fl>0?q.fl*.35:0)),(q.thin?.6:.78)*a,.42);flat(q.x,q.z-1,w*1.15,3.4,'glow',c,.55*a,0);if(!q.thin)for(const s of [-1,1])line([q.x+s*w/2,0,q.z],[q.x+s*w/2,hh+.1,q.z],.3,'beam',mixc(c,[1,1,1],.4),.95*a,.2);
      const H=(q.thin?.85:1.45)*(1+p*.22);if(up)num('+'+q.v+'%',q.x,hh*.5,q.z-.05,H*.8,W1,a,q.t);else num((q.v<0?'−':'+')+Math.abs(q.v),q.x,hh*.5,q.z-.05,H,W1,a,q.thin?null:null);if(!q.thin&&q.z<40)L.push([q.x,1.4,q.z,6,c[0]*.8,c[1]*.8,c[2]*.8])}
   /* crates */for(const q of g.crates){if(q.z>78)continue;if(q.p==='boom'){const o=use('barrel');add(o,q.x,0,q.z,q.id,1.12,0,0,q.fl);flat(q.x,q.z,2.4,2.4,'glow',[1,.35,.1],.4+.15*Math.sin(TIME*8+q.id),0)}else{const men=q.p==='men',o=use('crate:'+(men?'men':'w')),b=q.fl>0?q.fl*.06:0;add(o,q.x,0,q.z,0,1+b,0,0,q.fl*.6);const c=men?[.3,.65,1]:[1,.72,.2];if(men){const s=use('soldier:rifle');for(let i=-1;i<2;i++)add(s,q.x+i*.62,1.34,q.z+(i?.15:-.1),Math.PI+Math.sin(TIME*2)*.2,.86,0,0,0,SUIT[0],1,0,0,0,0,SUIT[1]);num('+'+q.v,q.x,3.15,q.z,1.1,W1,1)}else{const s=use('wpn:'+q.p);add(s,q.x,2.25+Math.sin(TIME*3)*.12,q.z,s.sp?0:TIME*1.6,s.sp?1.02:2.7,0,0,.12,W1,1.2,0,s.sp?Math.sin(TIME*2.2)*.1:0,TIME*4)}
@@ -1049,7 +1062,9 @@ const GC=$('gl');let G=null,paused=false,glOK=false,acc=0,lastT=0,RS=1,slowF=0,e
 const inMenu=()=>$('home').classList.contains('on');
 function season(){try{const n=window.CTSeason&&CTSeason.on()&&CTSeason.now();return n?n.id:''}catch(e){return''}}
 function relayout(){fit();dirty=true}
-function fit(){if(!glOK)return;const w=innerWidth,h=innerHeight;DPR=Math.min(2,devicePixelRatio||1);const s=Math.min(DPR,Math.sqrt(2.8e6/(w*h)))*RS;/* big tablets get no more dots than they can move */GC.width=Math.max(2,w*s|0);GC.height=Math.max(2,h*s|0);sized(GC.width,GC.height);camFor(w,h);document.body.classList.toggle('side',w>h&&h<=500)}
+function fit(){if(!glOK)return;dock();const w=$('stage').clientWidth||innerWidth,h=$('stage').clientHeight||innerHeight;DPR=Math.min(2,devicePixelRatio||1);const s=Math.min(DPR,Math.sqrt(2.8e6/(w*h)))*RS;/* big tablets get no more dots than they can move */GC.width=Math.max(2,w*s|0);GC.height=Math.max(2,h*s|0);sized(GC.width,GC.height);camFor(w,h)}
+/* with tapping switched on, the buttons get a strip of their own beside or below the picture, never on it */
+function dock(){const c=document.body.classList,w=innerWidth,h=innerHeight;c.toggle('side',w>h&&h<=500);const t=!!P.tapsp&&c.contains('play');c.toggle('tapB',t&&w<=h);c.toggle('tapR',t&&w>h)}
 const looks=()=>{const s=SUITS.find(x=>x.id===P.suit)||SUITS[0],t=TRACE.find(x=>x.id===P.trace)||TRACE[0];SUIT=[lin(s.a),lin(s.b)];TRC=t.c?lin(t.c):''};
 function begin(g){G=g;PT=[];DB=[];FALL=[];TXT=[];RINGS=[];LMP=[];VS2.off=[];BOSSCAM=0;paused=false;$('pauseB').setAttribute('aria-label','Pause');ended=false;endT=0;acc=0;slowF=0;looks();G.lq=P.lq||0;$('home').classList.remove('on');$('paused').classList.remove('on');document.body.classList.add('play');$('bn').className='';hudBuild();hud(1);fit();const need=artFor(g);artTidy(need);g.wait=1;const go=()=>{g.wait=0;lastT=performance.now()};artWait(need).then(go);setTimeout(go,6000);lastT=performance.now();try{window.CTMusic&&CTMusic.sync()}catch(e){}
   const Z=ZONES[g.z];if(g.o.lv===0&&!g.o.daily&&!g.o.endless&&!g.o.sea)hint(TOUCH?'Slide your thumb anywhere to move':'Move the mouse, or use the arrow keys');else banner(g.o.title||(g.o.endless?'Endless road':'Level '+(g.o.lv+1)),g.o.sub||(g.o.endless?Z.n:LEVELS[g.o.lv].n));kick()}
@@ -1061,7 +1076,7 @@ function loop(t){raf=0;if(!G||inMenu())return;const real=Math.min(.1,Math.max(0,
    raf=requestAnimationFrame(loop)}else if(dirty){drawScene(G,0);dirty=false}}
 function redraw(){dirty=true;if(G&&!inMenu()&&(paused||$('dlg').open)&&glOK)requestAnimationFrame(()=>{if(G&&!inMenu())drawScene(G,0)})}
 function tick(real){keys(real);let dt=real;if(slowF>0){slowF-=real;dt*=.35}
-  if(!G.over){const n=Math.max(1,Math.min(6,Math.ceil(dt*60-.35))),h=Math.min(1/40,dt/n);for(let i=0;i<n;i++){step(G,h);events();if(G.over)break}}else{endT+=real;G.t+=real;if(G.over>0){G.x+=(0-G.x)*Math.min(1,real*3);G.vx=0;if(Math.random()<real*7&&!RM())fxFire()}if(endT>(G.over>0?1.9:1.3)&&!ended){ended=true;onOver(G.over>0)}}
+  if(!G.over){const n=Math.max(1,Math.min(6,Math.ceil(dt*60-.35))),h=Math.min(1/40,dt/n);for(let i=0;i<n;i++){if(!P.tapsp)autoSp(G,h);step(G,h);events();if(G.over)break}}else{endT+=real;G.t+=real;if(G.over>0){G.x+=(0-G.x)*Math.min(1,real*3);G.vx=0;if(Math.random()<real*7&&!RM())fxFire()}if(endT>(G.over>0?1.9:1.3)&&!ended){ended=true;onOver(G.over>0)}}
   BOSSCAM+=((G.boss&&!G.boss.dead?1:0)-BOSSCAM)*Math.min(1,real*1.5);drawScene(G,real);hud()}
 const FWC=[[1,.75,.25],[.35,.7,1],[1,.4,.7],[.5,1,.6]];
 function fxFire(){const x=R(-4,4),y=R(4.5,7.5),z=R(9,18),c=FWC[Math.random()*4|0];part(x,y,z,0,0,0,.2,3,'glow',c,0);for(let i=0;i<22;i++){const a=i/22*6.28,v=R(3,5);part(x,y,z,Math.cos(a)*v,Math.sin(a)*v,R(-2,2),R(.6,1),.14,'streak',c,0,{g:4,st:.07})}SFX.fw()}
@@ -1093,7 +1108,7 @@ function events(){const g=G,E=g.ev;for(const e of E){switch(e.k){
   case'act':if(e.m==='stomp')SFX.warn();else if(e.m==='gap')SFX.warn();else if(e.m==='volley')SFX.orb(1);break;
   case'slam':{const w=e.x1-e.x0;for(let x=e.x0+.8;x<e.x1;x+=1.7)fxBoom(x,.1,1+R(-.8,2.4),1.3);CAM.sh=1;SFX.boom(1);if(w<6)RINGS.push({x:(e.x0+e.x1)/2,z:1,r:1,t:0,m:.5,gr:6,c:[1,.5,.3]});break}
   case'bossdie':slowF=1.2;g.flash=[1,.9,.7,.3];CAM.sh=1.4;for(let i=0;i<9;i++)setTimeout(()=>{if(G===g){fxBoom(e.x+R(-2,2),R(.5,4),e.z+R(-1,1),R(1.6,3));debris(e.x+R(-1,1),R(1,4),e.z,12,lin(BOSSES[e.b].c),2);SFX.boom(1)}},i*170);SFX.bossdie();break;
-  case'special':{const H=HEROES[e.h];banner(H.s,H.n,1);SFX.special(e.h);g.flash=[...lin(H.c),.22];CAM.sh=Math.max(CAM.sh,.4);if(e.h==='bolt')for(const f of g.foes)if(f.z<50)part(f.x,1,f.z,0,0,0,.3,1.6,'flash',[1,.9,.4],0);break}
+  case'special':{const H=HEROES[e.h];sign(e.h);SFX.special(e.h);g.flash=[...lin(H.c),.22];CAM.sh=Math.max(CAM.sh,.4);if(e.h==='bolt')for(const f of g.foes)if(f.z<50)part(f.x,1,f.z,0,0,0,.3,1.6,'flash',[1,.9,.4],0);break}
   case'zone':banner(ZONES[e.z].n,ZONES[e.z].d,1);SFX.win();break;case'win':SFX.win();confetti(60);break;case'lose':SFX.lose();CAM.sh=1;break}}E.length=0;
   /* the sound of the guns */if(g.n>0&&!g.over)SFX.gun(g.w,g.n)}
 const ZAP=[],LINES=[];
@@ -1101,23 +1116,25 @@ const oldFx=drawFx;drawFx=function(g,dt,use){oldFx(g,dt,use);for(let i=ZAP.lengt
   for(let i=LINES.length;i--;){const z=LINES[i];z.t-=dt;if(z.t<=0){LINES.splice(i,1);continue}const a=z.t/.22;line(z.a,z.b,z.w,'beam',z.c,a,0);line(z.a,z.b,z.w*.3,'beam',W1,a,0)}};
 const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X'][n]||'x'+n;
 let bnT=0,hiT=0;function banner(a,b,k){const e=$('bn');e.innerHTML=`<b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}`;e.className='';void e.offsetWidth;e.className='show'+(k===2?' boss':'');clearTimeout(bnT);bnT=setTimeout(()=>e.className='',k===2?2600:1900)}
+/* who just did something special: a small sign under the progress bar */
+let sgT=0;function sign(k){const e=$('sign'),H=HEROES[k];e.innerHTML=`<i style="background-image:url(${heroPic(k,72)})"></i><span><b>${H.b}</b>${H.n}</span>`;e.style.setProperty('--c',H.c);e.className='';void e.offsetWidth;e.className='show';clearTimeout(sgT);sgT=setTimeout(()=>e.className='',1900)}
 function hint(t,s){const e=$('hint');e.textContent=t;e.className='show';clearTimeout(hiT);hiT=setTimeout(()=>e.className='',s?s*1000:3400)}
 /* ---------------- the bits around the battle ---------------- */
 let HK={};const setT=(id,v)=>{if(HK[id]!==v){HK[id]=v;$(id).textContent=v}};
-function hudBuild(){HK={};const g=G;$('heroes').innerHTML=g.heroes.map((h,i)=>`<button class="hb" data-i="${i}" style="--c:${HEROES[h.k].c}" aria-label="${HEROES[h.k].n}: ${HEROES[h.k].sd}"><i style="background-image:url(${heroPic(h.k,72)})"></i><u></u><em></em><small>${HEROES[h.k].b}</small></button>`).join('');g.heroes.forEach(h=>h.hv=h.hs=null);document.querySelectorAll('.hb').forEach(b=>b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();useSp(+b.dataset.i)});
+function hudBuild(){HK={};const g=G;$('heroes').innerHTML=!P.tapsp?'':g.heroes.map((h,i)=>`<button class="hb" data-i="${i}" style="--c:${HEROES[h.k].c}" aria-label="${HEROES[h.k].n}: ${HEROES[h.k].sd}"><i style="background-image:url(${heroPic(h.k,72)})"></i><u></u><em></em><small>${HEROES[h.k].b}</small></button>`).join('');g.heroes.forEach(h=>h.hv=h.hs=null);document.querySelectorAll('.hb').forEach(b=>b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();useSp(+b.dataset.i)});
   $('prog').innerHTML=g.boss?`<span class="bt">${BOSSES[g.boss.k].n}</span>`:'';$('pbar').classList.toggle('boss',!!g.boss);}
-function useSp(i){if(!G||paused||G.over)return;if(special(G,i)){events();buzz(20)}else SFX.no()}
+function useSp(i){if(!G||paused||G.over||!P.tapsp)return;if(special(G,i)){events();buzz(20)}else SFX.no()}
 function hud(f){const g=G;if(!g)return;setT('score',fmt(g.score));const wk=g.w+g.wl;if(HK.w!==wk||f){HK.w=wk;$('wpn').innerHTML=`<i style="background-image:url(${wpnPic(g.w)})"></i><span>${WPN[g.w].n}${g.wl>1?' '+roman(g.wl):''}</span>`}
   const p=g.boss?Math.max(0,g.boss.hp/g.boss.hp0):g.o.endless?0:cl(g.dist/(g.end||(g.D-40)),0,1),q=Math.round(p*200)/2;if(HK.p!==q){HK.p=q;$('pfill').style.width=q+'%'}
   if(!g.boss){const s=g.o.endless?fmt(Math.floor(g.dist))+' m':(g.o.short||'Level '+(g.o.lv+1));if(HK.s!==s){HK.s=s;$('prog').textContent=s}}else if(g.boss.dead&&HK.s!=='x'){HK.s='x';$('prog').textContent=BOSSES[g.boss.k].n+' beaten!'}
-  g.heroes.forEach((h,i)=>{const b=$('heroes').children[i];if(!b)return;const v=Math.floor(h.ch*50);if(h.hv!==v){h.hv=v;b.style.setProperty('--p',v/50);const left=h.ch>=1?'TAP':Math.ceil((1-h.ch)*26/chx(g))+'s';if(h.hs!==left){h.hs=left;b.children[2].textContent=TOUCH||left!=='TAP'?left:'KEY '+(i+1)}const r=h.ch>=1;if(r!==b.classList.contains('ready')){b.classList.toggle('ready',r);if(r){SFX.ready();if(!(P.sph||(P.sph={}))[h.k]){P.sph[h.k]=1;hint((TOUCH?'Tap '+HEROES[h.k].n:'Press '+(i+1))+': '+HEROES[h.k].sd.replace(/^./,c=>c.toLowerCase()),5)}}}}if(P.auto&&h.ch>=1&&!g.over&&(g.foes.filter(f=>f.z<28).length>9||g.boss&&g.boss.z<28&&!g.boss.dead))useSp(i)});if(g.used&&!P.tut){P.tut=1;saveP()}}
+  g.heroes.forEach((h,i)=>{const b=$('heroes').children[i];if(!b)return;const v=Math.floor(h.ch*50);if(h.hv!==v){h.hv=v;b.style.setProperty('--p',v/50);const left=h.ch>=1?'TAP':Math.ceil((1-h.ch)*26/chx(g))+'s';if(h.hs!==left){h.hs=left;b.children[2].textContent=TOUCH||left!=='TAP'?left:'KEY '+(i+1)}const r=h.ch>=1;if(r!==b.classList.contains('ready')){b.classList.toggle('ready',r);if(r){SFX.ready();if(!(P.sph||(P.sph={}))[h.k]){P.sph[h.k]=1;hint((TOUCH?'Tap '+HEROES[h.k].n:'Press '+(i+1))+': '+HEROES[h.k].sd.replace(/^./,c=>c.toLowerCase()),5)}}}}});if(g.used&&!P.tut){P.tut=1;saveP()}}
 /* ---------------- moving ---------------- */
 let TOUCH=matchMedia('(pointer:coarse)').matches;const PTR={id:null,x:0};const KEYD={};
-const pxPer=()=>innerWidth*CAM.f/(innerWidth/innerHeight)/2/depth0();const depth0=()=>Math.cos(CAM.p)*(-CAM.cz0)+Math.sin(CAM.p)*CAM.cy0;
+const pxPer=()=>$('stage').clientHeight*CAM.f/2/depth0();const depth0=()=>Math.cos(CAM.p)*(-CAM.cz0)+Math.sin(CAM.p)*CAM.cy0;
 $('stage').addEventListener('pointerdown',e=>{if(!G||paused)return;if(e.pointerType==='touch')TOUCH=true;PTR.id=e.pointerId;PTR.x=e.clientX;if(e.pointerType==='mouse'){TOUCH=false;mouseTo(e)}e.preventDefault()});
 addEventListener('pointermove',e=>{if(!G||paused||inMenu())return;if(e.pointerType==='mouse'){if(!$('dlg').open)mouseTo(e);return}if(PTR.id!==e.pointerId)return;const lim=HW-.4;G.tx=cl(G.tx+(e.clientX-PTR.x)/pxPer()*(P.sens||1.25),-lim,lim);PTR.x=e.clientX},{passive:true});
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(PTR.id===e.pointerId)PTR.id=null}));
-const mouseTo=e=>{G.tx=cl((e.clientX-innerWidth/2)/pxPer()+CAM.cx,-HW,HW)};
+const mouseTo=e=>{G.tx=cl((e.clientX-$('stage').clientWidth/2)/pxPer()+CAM.cx,-HW,HW)};
 function keys(dt){const d=(KEYD.arrowright||KEYD.d?1:0)-(KEYD.arrowleft||KEYD.a?1:0);if(d)G.tx=cl(cl(G.tx,G.x-1.2,G.x+1.2)+d*13*dt,-HW+.4,HW-.4)}
 $('stage').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 /* ---------------- pausing ---------------- */
@@ -1145,7 +1162,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
    ${has?`<div class="setrow"><span>Music<small>Calm background music, off by default</small></span>${t('sMus',P.music)}</div>${tr}`:''}
    <div class="setrow"><span>Look</span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-l="${x}" class="${look===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div>
    <div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div>
-   <div class="setrow"><span>Specials by themselves<small>Heroes use their special moves as soon as they are useful</small></span>${t('sAuto',!!P.auto)}</div>
+   <div class="setrow"><span>Specials by themselves<small>Heroes use their special moves at the right moment. Switch off to tap them yourself</small></span>${t('sAuto',!P.tapsp)}</div>
    ${seg('sens','Thumb speed','How far the squad moves when you slide',[['slow','Gentle'],['mid','Normal'],['fast','Quick']]).replace('data-v="'+({1:'slow',1.25:'mid',1.7:'fast'}[P.sens]||'mid')+'" class=""','data-v="'+({1:'slow',1.25:'mid',1.7:'fast'}[P.sens]||'mid')+'" class="on"')}
    <div class="setrow"><span>Show rewards<small>XP, stars and badge pop-ups</small></span>${t('sRew',REW())}</div>
    <div class="setrow"><span>Reduce motion</span>${t('sRm',RM())}</div>
@@ -1157,7 +1174,7 @@ function settingsDlg(keep){const top=$('dlg').open?$('dlg').scrollTop:0;const t=
   document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});applyPrefs();settingsDlg(1)});
   $('sBig').onclick=()=>{setPR({big:!PR.big});applyPrefs();settingsDlg(1)};
   document.querySelectorAll('.seg[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;P[k]=k==='sens'?{slow:1,mid:1.25,fast:1.7}[b.dataset.v]:b.dataset.v;saveP();settingsDlg(1)});
-  $('sAuto').onclick=()=>{P.auto=!P.auto;saveP();settingsDlg(1)};
+  $('sAuto').onclick=()=>{P.tapsp=!P.tapsp;saveP();if(G&&!inMenu()){hudBuild();hud(1);fit();redraw()}settingsDlg(1)};
   $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg(1)};
   $('sRm').onclick=()=>{setPR({reduceMotion:!RM()});applyPrefs();settingsDlg(1)};
   $('sHap').onclick=()=>{P.haptic=!P.haptic;saveP();settingsDlg(1)};
@@ -1178,7 +1195,7 @@ function dailyDlg(ym){const now=today();ym=ym||now.slice(0,7);const[y,m]=ym.spli
 const BADGES=[['w1','🎖️','First light','Win your first level'],...ZONES.map((z,i)=>['z'+i,['🌆','⚓','🛢️','❄️','🌃','🔥','🌉','👁️'][i],z.n,'Beat '+BOSSES[z.boss].n]),
  ['h3','🤝','Three of a kind','Three heroes in the squad'],['h6','🧑‍🤝‍🧑','Full bus','Six heroes in the squad'],['h10','🦸','Everyone is here','Find all ten heroes'],
  ['s30','⭐','Star jar','Earn 30 stars'],['s70','🌟','Star shelf','Earn 70 stars'],['s120','🌠','Every star','Earn all 120 stars'],['hard1','💪','Tough crowd','Win a level on Hard'],['hard40','🏆','Steel legend','Win every level on Hard'],
- ['n60','👥','Crowd','Lead 60 soldiers at once'],['n120','🏟️','Stadium','Lead 120 soldiers at once'],['none','🛡️','Not one step back','Win without losing a soldier'],['nosp','🙌','Plain and simple','Win a level without a special, from level 6 on'],['all','🧹','Clean sweep','Destroy every robot in a level'],['mk4','🔧','Fully loaded','Take a weapon to IV'],
+ ['n60','👥','Crowd','Lead 60 soldiers at once'],['n120','🏟️','Stadium','Lead 120 soldiers at once'],['none','🛡️','Not one step back','Win without losing a soldier'],['nosp','🙌','Plain and simple','Win a level from level 6 on without using a special. Set specials to tapping first'],['all','🧹','Clean sweep','Destroy every robot in a level'],['mk4','🔧','Fully loaded','Take a weapon to IV'],
  ['k1k','🔩','Scrap dealer','Destroy 1,000 robots'],['k10k','⚙️','Scrapyard','Destroy 10,000 robots'],['e1k','🛣️','Long road','Run 1,000 m in endless'],['e3k','🚀','No end in sight','Run 3,000 m in endless'],
  ['daily1','📅','Today’s road','Win a daily run'],['st3','🕯️','Three days running','3-day daily streak'],['st7','🔥','A week on the road','7-day daily streak'],['st30','🌙','A month on the road','30-day daily streak'],['lv5','🎖️','Level 5','Reach level 5'],['lv10','🏅','Level 10','Reach level 10'],['lv20','💫','Level 20','Reach level 20']];
 const DAILY0='2026-12-24';
@@ -1197,7 +1214,7 @@ function startLevel(i){const L=LEVELS[i],again=L.hero&&owned(L.hero);begin(newRu
 /* the daily: the same road, twist and heroes for everyone */
 const TWF={none:1,lone:.55,rush:.72,boom:1,wings:.8,iron:.8,giants:.85,gold:.9,heroes:1.05};
 function dailyO(ds){const r=rng(hashStr('lastsquad'+ds)),d=Math.round((new Date(ds+'T12:00')-new Date('2026-12-20T12:00'))/864e5),z=(d*3+1)%8,tk=Object.keys(TWISTS),twist=tk[((d*4)%9+9)%9],H=HORD.slice(),team=[];while(team.length<3)team.push(H.splice(r()*H.length|0,1)[0]);const mid=['h','m','s','c','r','x','f','e','v','u'],b=['g','m','c'];let last='';for(let i=0;i<8;i++){let k;do{k=mid[r()*mid.length|0]}while(k===last);last=k;b.push(k);if(i%3===1)b.push('g')}b.push('g','B');
- return{lv:z*5+4,zone:z,boss:ZONES[z].boss,beats:b,twist,heroes:team,perks:{},mode:'normal',seed:ds,daily:ds,hpx:.62*TWF[twist],save:18,title:'Daily run, '+niceD(ds),sub:TWISTS[twist].n,short:'Daily'}}
+ return{lv:z*5+4,zone:z,boss:ZONES[z].boss,beats:b,twist,heroes:team,perks:{},mode:'normal',seed:ds,daily:ds,hpx:.85*TWF[twist]*(twist==='lone'?.73:1),save:30,title:'Daily run, '+niceD(ds),sub:TWISTS[twist].n,short:'Daily'}}
 function playD(ds){begin(newRun(dailyO(ds)))}
 function startEndless(){begin(newRun({endless:true,mode:'normal',heroes:myTeam(),perks:Object.assign({},P.perks),seed:String(Date.now()%1e6)}))}
 function restart(){if(!G)return;const o=Object.assign({},G.o);if(!o.daily&&!o.sea)o.seed=String(Date.now()%1e6);begin(newRun(o))}
@@ -1281,7 +1298,7 @@ function shopDlg(keep){const free=allStars()-spent(),top=keep?$('dlg').scrollTop
 const suitPic=(s,z)=>{const o=SUIT;SUIT=[lin(s.a),lin(s.b)];const u=portrait('pic:soldier',z||84,z||84,{y:0,d:2.5,bg:'#3a4f80'});SUIT=o;return u};
 function styleDlg(tab){tab=tab||'suit';const L=(tab==='suit'?SUITS:TRACE).filter(s=>!s.hide||seaHas(s.sea));openDlg(`<h2>Your style</h2>${seg('stT',[['suit','Uniforms'],['trace','Tracers']],tab)}<div class="sty">${L.map(s=>{const ok=unlocked(s);return`<button data-s="${s.id}" class="${P[tab]===s.id?'on':''}" ${ok?'':'disabled'}>${tab==='suit'?`<img src="${suitPic(s)}" alt="">`:`<span class="tr" style="--c:${s.c||'linear-gradient(90deg,#ffd27a,#5ff0ff,#b99bff)'}"><i></i><i></i><i></i></span>`}${s.n}${ok?'':`<small>${s.sea?seaE(s.sea)+' '+seaN(s.sea)+' prize':'🔒 Level '+s.lv}</small>`}</button>`}).join('')}</div><div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   document.querySelectorAll('.sty button').forEach(b=>b.onclick=()=>{P[tab]=b.dataset.s;saveP();looks();SFX.click();styleDlg(tab)});onSeg('stT',styleDlg);$('dClose').onclick=()=>{closeDlg();if(inMenu())homePic()}}
-function helpDlg(){openDlg(`<h2>How to play</h2><ul class="rl"><li><b>Move:</b> slide your thumb left and right, move the mouse, or use the arrow keys. The squad shoots by itself.</li><li><b>Blue gates</b> add soldiers. Shoot a gate and its number climbs before you run through it.</li><li><b>Red gates</b> take soldiers away. Shoot them long enough and they turn blue.</li><li><b>Gold gates</b> make every shot stronger, or make the squad shoot faster.</li><li><b>Crates</b> hold a better weapon or more soldiers. The number is how much shooting they take. Break them before you reach them, or step aside.</li><li><b>Weapons</b> get stronger with every weapon crate you open in a level.</li><li><b>Choose:</b> while you shoot one side of the road, the robots on the other side keep coming. More soldiers, or a clear road?</li><li><b>Red barrels</b> blow up everything around them. So do Bombers.</li><li><b>Heroes</b> are trapped in capsules along the way. Shoot the capsule open. Every hero has a special move: tap the hero in the bar at the bottom when it says TAP (at the side when the phone is on its side).</li><li><b>Bosses</b> paint the road red where they are about to hit. Move off it. Little gates keep arriving at the sides, so keep growing.</li><li><b>Robots that reach you</b> knock soldiers over. When the last soldier is down, the run is over.</li><li><b>Stars</b> can be spent in the Workshop.</li><li><b>No rush:</b> pause whenever you like.</li></ul><h3>Weapons</h3><div class="wps">${Object.keys(WPN).map(k=>`<div><img src="${wpnPic(k)}" alt=""><span><b>${WPN[k].n}</b><small>${WPN[k].d}</small></span></div>`).join('')}</div><p><small>Keys: arrows or A and D move, 1 to 3 specials, P pause, R restart, M mute.</small></p><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
+function helpDlg(){openDlg(`<h2>How to play</h2><ul class="rl"><li><b>Move:</b> slide your thumb left and right, move the mouse, or use the arrow keys. The squad shoots by itself.</li><li><b>Blue gates</b> add soldiers. Shoot a gate and its number climbs before you run through it.</li><li><b>Red gates</b> take soldiers away. Shoot them long enough and they turn blue.</li><li><b>Gold gates</b> make every shot stronger, or make the squad shoot faster.</li><li><b>Crates</b> hold a better weapon or more soldiers. The number is how much shooting they take. Break them before you reach them, or step aside.</li><li><b>Weapons</b> get stronger with every weapon crate you open in a level.</li><li><b>Choose:</b> while you shoot one side of the road, the robots on the other side keep coming. More soldiers, or a clear road?</li><li><b>Red barrels</b> blow up everything around them. So do Bombers.</li><li><b>Heroes</b> are trapped in capsules along the way. Shoot the capsule open. Every hero has a special move: they use it by themselves at the right moment, so you only have to steer. To choose the moment yourself, switch it in Settings.</li><li><b>Bosses</b> paint the road red where they are about to hit. Move off it. Little gates keep arriving at the sides, so keep growing.</li><li><b>Robots that reach you</b> knock soldiers over. When the last soldier is down, the run is over.</li><li><b>Stars</b> can be spent in the Workshop.</li><li><b>No rush:</b> pause whenever you like.</li></ul><h3>Weapons</h3><div class="wps">${Object.keys(WPN).map(k=>`<div><img src="${wpnPic(k)}" alt=""><span><b>${WPN[k].n}</b><small>${WPN[k].d}</small></span></div>`).join('')}</div><p><small>Keys: arrows or A and D move, 1 to 3 specials, P pause, R restart, M mute.</small></p><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function statsDlg(){const lv=lvInfo(P.xp),day=i=>{const d=new Date();d.setDate(d.getDate()-i);return[today(d),d.getDate()]},mx=Math.max(1,...Array.from({length:14},(_,i)=>P.days[day(i)[0]]||0)),bars=[];for(let i=13;i>=0;i--){const[k,l]=day(i),n=P.days[k]||0;bars.push(`<div title="${k}: ${n}"><i style="height:${n?8+n/mx*46:2}px"></i><small>${l}</small></div>`)}
   openDlg(`<h2>Stats</h2><div class="kv"><div><b>${P.wins}</b><small>runs won</small></div><div><b>${P.played}</b><small>runs played</small></div><div><b>${fmt(P.kills.n||0)}</b><small>robots destroyed</small></div><div><b>${LEVELS.filter(m=>won(m.i)).length}</b><small>of 40 levels</small></div><div><b>${allStars()}</b><small>of 120 stars</small></div><div><b>${mine().length}</b><small>of 10 heroes</small></div><div><b>${Object.keys(P.hard).length}</b><small>Hard crowns</small></div><div><b>${fmt(P.bestM||0)}</b><small>best endless metres</small></div><div><b>${liveStreak()}</b><small>daily streak</small></div></div><p style="margin:12px 0 4px"><b>Runs a day, last 14 days</b></p><div class="bars">${bars.join('')}</div><div class="dact"><button class="acc" id="dClose">Close</button></div>`);$('dClose').onclick=closeDlg}
 function endlessDlg(){openDlg(`<h2>Endless road</h2><p>No finish line. A boss after every eight stretches, then the next area. How far can you get?</p>${P.bestM?`<p>Your best: <b>${fmt(P.bestM)} m</b></p>`:''}${heroPick()}<div class="dact"><button id="dClose">Back</button><button class="acc" id="mGo">Run</button></div>`);wireHeroes(endlessDlg);$('dClose').onclick=closeDlg;$('mGo').onclick=()=>{closeDlg();startEndless()}}
