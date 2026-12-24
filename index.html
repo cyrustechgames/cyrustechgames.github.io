@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#15254d">
 <meta name="description" content="Free classic games from CyrusTech. No ads, no payments, no sign-up. Play on iPhone, iPad, Android or computer, even offline.">
 <title>CyrusTech Games</title>
+<script src="sync.js"></script>
 <script src="prefs.js"></script>
 <script src="season.js"></script>
 <script src="music.js"></script>
@@ -132,6 +133,7 @@ html.big button,html.big .btn{font-size:16px}
 @media (max-width:360px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.game{opacity:1}}
 [hidden]{display:none!important}
+button.syncb{display:flex;flex-direction:column;align-items:center;width:100%;margin:0 0 10px;padding:10px 16px;border-radius:16px;font-size:16px;font-weight:800;line-height:1.25}.syncb small{font-weight:600;font-size:13px;opacity:.85}html.big .syncb{font-size:19px}html.big .syncb small{font-size:16px}
 /* front page v2: slim strips, your games row, small tiles */
 .intro{margin:14px 0 12px}
 .intro h1{margin:0 0 6px;font-size:clamp(22px,3.6vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
@@ -227,15 +229,17 @@ html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 <div class="sect"><h2>All games</h2></div>
 <div class="grid" id="grid"></div>
 
-<p class="note">Your progress stays on this device. Nothing is tracked or sent anywhere.<br>Use Back up to move it to another device. &copy; CyrusTech</p>
+<p class="note"><span data-nosync>Your progress stays on this device. Nothing is tracked or sent anywhere.<br>Use Back up to move it to another device.</span><span data-sync hidden>No tracking. Your progress stays on this device unless you turn on Sync devices.</span> &copy; CyrusTech</p>
 </main>
 
 <dialog id="pdlg" aria-label="Your player profile"><h3 id="pdTitle">Player level 1</h3><p class="rank" id="pdRank"></p><p id="pdStats" class="pdstats"></p>
+<button id="syncBtn" class="acc syncb" type="button" hidden><span>Sync devices</span><small id="syncSt">Phone, tablet and computer in step</small></button>
 <div class="pbtns"><button id="badgeBtn" type="button">Badges</button><button id="saveBtn" type="button">Back up</button><button id="loadBtn" type="button">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
-<p class="small">Your progress stays on this device. Back up saves it to a file, so you can restore it on another device.</p>
+<p class="small"><span data-nosync>Your progress stays on this device. </span>Back up saves it to a file, so you can restore it on another device.</p>
 <form method="dialog" style="text-align:right;margin-top:10px"><button class="acc">Close</button></form></dialog>
 <dialog id="dlg"><div id="dlgBody"></div><form method="dialog" style="text-align:right;margin-top:10px"><button class="acc">Close</button></form></dialog>
 
+<script src="sync-ui.js"></script>
 <script>
 const GAMES = [{"id": "m2048", "slug": "2048", "name": "2048 Merge", "blurb": "Slide and merge tiles to reach 2048.", "keys": ["cyrustech.2048*"], "ready": true}, {"id": "blackjack", "slug": "blackjack", "name": "Blackjack", "blurb": "Race the dealer to 21. No chips, no betting.", "keys": ["cyrustech.blackjack*"], "ready": true}, {"id": "blocks", "slug": "block-puzzle", "name": "Block Puzzle", "blurb": "Fit the shapes, clear the lines.", "keys": ["cyrustech.blocks*"], "ready": true}, {"id": "bubbles", "slug": "bubble-pop", "name": "Bubble Pop", "blurb": "Aim, match three and free your friends. 300 levels.", "keys": ["cyrustech.bubblepop*"], "ready": true}, {"id": "chess", "slug": "chess", "name": "Chess", "blurb": "Play the computer or a friend.", "keys": ["cyrustech.chess*", "ct-chess*"], "ready": true}, {"id": "ccheckers", "slug": "chinese-checkers", "name": "Chinese Checkers", "blurb": "Hop marbles across the star, 2 to 6 players.", "keys": ["cyrustech.chinesecheckers*"], "ready": true}, {"id": "masterbrain", "slug": "code-breaker", "name": "Code Breaker", "blurb": "Crack the hidden colour code.", "keys": ["cyrustech.masterbrain*"], "ready": true}, {"id": "crossword", "slug": "crossword", "name": "Crossword", "blurb": "Mini to giant puzzles, 27 themes or a random mix.", "keys": ["cyrustech.crossword*"], "ready": true}, {"id": "draughts", "slug": "draughts", "name": "Draughts", "blurb": "Jump and crown your pieces.", "keys": ["cyrustech.draughts*", "ct-draughts*"], "ready": true}, {"id": "four", "slug": "four-in-a-row", "name": "Four in a Row", "blurb": "Drop discs, line up four.", "keys": ["ct-four*", "cyrustech.four*"], "ready": true}, {"id": "go", "slug": "go", "name": "Go", "blurb": "Surround territory on 9×9 to 19×19.", "keys": ["cyrustech.go*"], "ready": true}, {"id": "mahjong", "slug": "mahjong", "name": "Mahjong", "blurb": "Match free tiles to clear the stack.", "keys": ["cyrustech.mahjong*"], "ready": true}, {"id": "mallet", "slug": "mallet-garden", "name": "Mallet Garden", "blurb": "Whack the moles, mind the bombs.", "keys": ["cyrustech.malletgarden*"], "ready": true}, {"id": "mines", "slug": "mines", "name": "Mines", "blurb": "Clear the field, flag the mines.", "keys": ["ct-mines*", "ct-profile", "cyrustech.mines*"], "ready": true}, {"id": "neonpipes", "slug": "neon-pipes", "name": "Neon Pipes", "blurb": "Join the lights and watch the tubes glow. 500 levels.", "keys": ["cyrustech.neonpipes*"], "ready": true}, {"id": "pool", "slug": "pool-and-snooker", "name": "Pool & Snooker", "blurb": "8-ball, 9-ball, pub pool, snooker and more on 13 tables.", "keys": ["cyrustech.poolsnooker*"], "ready": true}, {"id": "reversi", "slug": "reversi", "name": "Reversi", "blurb": "Trap a line, flip the discs.", "keys": ["cyrustech.reversi*"], "ready": true}, {"id": "river", "slug": "river-crossing", "name": "River Crossing", "blurb": "Get everyone across without a squabble. 180 levels.", "keys": ["cyrustech.rivercrossing*"], "ready": true}, {"id": "rumpus", "slug": "rooftop-rumpus", "name": "Rooftop Rumpus", "blurb": "Lob bananas, cows and handbags across the rooftops.", "keys": ["cyrustech.rumpus*"], "ready": true}, {"id": "juice", "slug": "slice-and-juice", "name": "Slice & Juice", "blurb": "Slice fruit, fill glasses, discover rare juice blends.", "keys": ["cyrustech.juice*"], "ready": true}, {"id": "snake", "slug": "snake", "name": "Snake", "blurb": "Eat, grow, and don’t bite your tail.", "keys": ["cyrustech.snake*"], "ready": true}, {"id": "solitaire", "slug": "solitaire", "name": "Solitaire", "blurb": "Classic (Klondike), Spider and FreeCell.", "keys": ["cyrustech.solitaire*"], "ready": true}, {"id": "sudoku", "slug": "sudoku", "name": "Sudoku", "blurb": "Number puzzles from easy to expert.", "keys": ["cyrustech.sudoku*"], "ready": true}, {"id": "ttt", "slug": "tic-tac-toe", "name": "Tic Tac Toe", "blurb": "Noughts and crosses: 4 robots, big boards, Ultimate.", "keys": ["cyrustech.tictactoe*"], "ready": true}, {"id": "toybox", "slug": "toybox-defence", "name": "Toybox Defence", "blurb": "Tower defence with toys at midnight: 16 maps, 10 towers.", "keys": ["cyrustech.toybox*"], "ready": true}, {"id": "tarmac", "slug": "turbo-showdown", "name": "Turbo Showdown", "blurb": "Retro racing for one or two, with cars and drivers to unlock.", "keys": ["cyrustech.tinytarmac*"], "ready": true}, {"id": "pour", "slug": "water-sort", "name": "Water Sort", "blurb": "Pour until every bottle is one colour.", "keys": ["cyrustech.colourpour*"], "ready": true}, {"id": "wordgrid", "slug": "word-grid", "name": "Word Grid", "blurb": "Find words in a grid of letters.", "keys": ["cyrustech.wordgrid*"], "ready": true}, {"id": "wordsearch", "slug": "word-search", "name": "Word Search", "blurb": "Find hidden words in 30 themes, plus a secret message.", "keys": ["cyrustech.wordsearch*"], "ready": true}];
 const TINT = {toybox:['#5a4aa8','#1a2a6b'],tarmac:['#e8703a','#6e1f1a'],pool:['#1f8a55','#0a3a24'],river:['#2f9ad6','#0d3a6e'],rumpus:['#d85a8c','#2a1660'],crossword:['#3a62b8','#0f1f4a'],mallet:['#4db4f5','#2f7d34'],bubbles:['#1f9ad6','#0b2f78'],neonpipes:['#5a2bb8','#120a38'],blackjack:['#17894f','#06331b'],pour:['#2f6fd0','#0c1c4a'],juice:['#e0405e','#3a0f22'],ttt:['#2b56a8','#0c1838'],masterbrain:['#2f4fa0','#0e1838'],solitaire:['#1f7a4f','#0b3322'],sudoku:['#2b4c8c','#121f3d'],mines:['#5a6b7a','#1e262e'],mahjong:['#8a2f3a','#3a1016'],snake:['#2f8a5b','#0e3321'],chess:['#6b4a2b','#2a1b0e'],draughts:['#7a2e2e','#2e0f0f'],four:['#1f5fa8','#0b2547'],blocks:['#3b4fa8','#141c47'],m2048:['#c48a1e','#3a2508'],reversi:['#1f8a4c','#0b3320'],wordgrid:['#7a4bb0','#2a1447'],wordsearch:['#1f7a8a','#0b2c3a'],go:['#a8762e','#3a240c'],ccheckers:['#2b4c9c','#101a44']};
@@ -463,6 +467,13 @@ document.getElementById('badgeBtn').onclick=()=>{pdlg.close();
   for(const g of GAMES){const s=(window._per||{})[g.id];if(!s||!s.badges.size)continue;any=true;h+=`<b>${g.name}</b><div class="badges">${[...s.badges].map(b=>`<span>${pretty(b)}</span>`).join('')}</div>`}
   show(any?h:h+'<p>No badges yet. Each game has its own badges to win.</p>');
 };
+// Sync: shown only when the online store is set up (sync.js, sync-ui.js)
+if(window.CTSync&&CTSync.available&&window.CTSyncUI){
+  document.querySelectorAll('[data-sync]').forEach(e=>e.hidden=false);document.querySelectorAll('[data-nosync]').forEach(e=>e.hidden=true);
+  const sb=document.getElementById('syncBtn'),paint=()=>{document.getElementById('syncSt').textContent=CTSyncUI.status()||'Phone, tablet and computer in step'};
+  sb.hidden=false;sb.onclick=()=>{pdlg.close();CTSyncUI.open()};document.getElementById('playerBtn').addEventListener('click',paint);
+  addEventListener('ctsync',e=>{paint();if(e.detail.changed){const y=scrollY;render();scrollTo(0,y)}});
+}
 // Back up and restore: progress lives on the device, so this is how it moves between devices.
 function ourKey(k){return k.startsWith('cyrustech')||k.startsWith('ct-')}
 document.getElementById('saveBtn').onclick=()=>{

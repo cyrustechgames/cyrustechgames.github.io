@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#15254d">
 <meta name="description" content="Settings for all CyrusTech Games: sound, music, rewards, timers, motion, theme, text size and progress.">
 <title>Settings · CyrusTech Games</title>
+<script src="sync.js"></script>
 <script src="prefs.js"></script>
 <script src="music.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -86,6 +87,7 @@ dialog h3{margin:0 0 8px;font-size:21px}
 .dbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(80px);background:var(--acc);color:#1a1405;font-weight:700;padding:10px 18px;border-radius:99px;transition:transform .25s;z-index:9}
 #toast.on{transform:translateX(-50%) translateY(0)}
+[hidden]{display:none!important}
 html.big .row b{font-size:19px}html.big .row span{font-size:17px}
 </style>
 </head>
@@ -120,16 +122,18 @@ html.big .row b{font-size:19px}html.big .row span{font-size:17px}
 
 <div class="group">Your progress</div>
 <div class="card">
+  <div class="row" id="syncRow" hidden><div><b>Sync devices</b><span id="syncSt">Keep your phone, tablet and computer in step with a private code.</span></div><button class="btn2" id="syncBtn">Set up</button></div>
   <div class="row"><div><b>Back up</b><span>Save your progress to a file, to keep or move to another device.</span></div><button class="btn2" id="saveBtn">Back up</button></div>
   <div class="row"><div><b>Restore</b><span>Load progress from a backup file.</span></div><button class="btn2" id="loadBtn">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div>
   <div class="row"><div><b>Reset all progress</b><span>Deletes XP, badges, streaks and saved games in every game. Your settings stay.</span></div><button class="btn2 danger" id="resetBtn">Reset</button></div>
 </div>
 
-<p class="note">Everything is stored on this device only. Nothing is sent anywhere. &copy; CyrusTech</p>
+<p class="note"><span data-nosync>Everything is stored on this device only. Nothing is sent anywhere.</span><span data-sync hidden>Everything is stored on this device only, unless you turn on Sync devices. These settings are never shared, so each device keeps its own.</span> &copy; CyrusTech</p>
 </main>
 
 <dialog id="dlg"><div id="dlgBody"></div><div class="dbtns" id="dlgBtns"></div></dialog>
 <div id="toast" role="status"></div>
+<script src="sync-ui.js"></script>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -179,10 +183,13 @@ file.onchange=async()=>{const f=file.files[0];if(!f)return;
     paint();ask(`<h3>Progress restored</h3><p>Loaded ${n} saved item${n==1?'':'s'} from ${String(d.saved).slice(0,10)}.</p>`,[['OK']]);
   }catch(e){ask('<h3>That file did not work</h3><p>Choose a CyrusTech progress file made with Back up.</p>',[['OK']])}
   file.value='';};
-$('#resetBtn').onclick=()=>ask('<h3>Reset all progress?</h3><p>This deletes XP, levels, badges, streaks and saved games in every CyrusTech game on this device. It can\'t be undone unless you have a backup. Your settings stay.</p>',
+function syncPaint(){if(!window.CTSyncUI)return;const g=CTSync.get();$('#syncRow').hidden=false;$('#syncBtn').textContent=g.on?'Open':'Set up';$('#syncSt').textContent=CTSyncUI.status()||'Keep your phone, tablet and computer in step with a private code.';
+  $$('[data-sync]').forEach(e=>e.hidden=false);$$('[data-nosync]').forEach(e=>e.hidden=true)}
+if(window.CTSyncUI){$('#syncBtn').onclick=()=>CTSyncUI.open();addEventListener('ctsync',syncPaint);syncPaint()}
+$('#resetBtn').onclick=()=>ask('<h3>Reset all progress?</h3><p>'+(window.CTSync&&CTSync.get().on?'<b>Sync is on, so this resets your other devices too.</b> To reset only this one, turn off sync here first. ':'')+'This deletes XP, levels, badges, streaks and saved games in every CyrusTech game on this device. It can\'t be undone unless you have a backup. Your settings stay.</p>',
   [['Cancel'],['Back up first','',()=>$('#saveBtn').click()],['Reset everything','danger',()=>{
     const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k)&&k!=='cyrustech.prefs.v1')ks.push(k)}
-    ks.forEach(k=>localStorage.removeItem(k));toast('All progress reset');}]]);
+    ks.forEach(k=>localStorage.removeItem(k));toast('All progress reset');if(window.CTSync)CTSync.sync();}]]);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
