@@ -495,10 +495,55 @@ const SEA={xmas:[['Christmas catch',6,'Snow on the Arctic ice. Bring up a crate 
 const REC=['Good haul!','Great haul!','Perfect haul!'];
 </script>
 <script>
+/* ================= OUR OWN SEA TUNES =================
+   Three original tunes, played live by a small band: squeezebox, tin whistle, plucked strings, oom-pah bass, stomp, clap and tambourine.
+   One string per bar: chord(s) | notes. CAPITALS are the octave from middle C, small letters the one above, ' one more up, ^ sharp, z rest, number = length in steps. */
+const TUNES={
+ jig:{n:'The Jolly Jig',key:-5,six:1,step:.158,bars:[
+  'G|G2B d2d','Em|e2d B3','C|c2c e2c','G|B2d G3','G|G2B d2d','C|e2^f g3','D7|^f e d c B A','G|G2G G z D',
+  'G|G2B d2d','Em|e2d B3','C|c2c e2c','G|B2d g3','C|e g e c2e','G|d2B G2B','D|A B A ^F E ^F','G|G2G G3',
+  'G|g2g g2d','G|B2d g3','D|a2a a2^f','D|d2^f a3','C|g2e c2e','G|d2B G2B','D|A B c d e ^f','G|g2d B2d',
+  'G|g2g g2d','G|B2d g3','D|a2a a2^f','D|d2^f a3','C|g2e c2e','G|d2B G2B','D7|c2A ^F2A','G|G2G G3']},
+ hall:{n:'The Cheeky Sailor',key:0,swing:1,step:.232,bars:[
+  'C|E F ^F G3 E2','C|c2 G2 E4','F|F G ^G A3 F2','C|G4 E2 z2','C|E F ^F G3 E2','Am|c2 B A3 E2','D7 G7|^F2 A2 G2 B2','C|c2 G E C2 z2',
+  'C|E F ^F G3 E2','C|c2 G2 E4','F|F G ^G A3 F2','C|G4 e2 z2','C|e2 c G3 E2','Am|A B c A3 E2','D7 G7|^F G A2 B A G2','C|c2 G G c2 z2',
+  'F|A3 A c2 A2','C|G3 G c2 G2','G7|F E D E F2 D2','C|E2 G2 c4','F|A3 A c2 A2','C|G3 E G2 c2','G7|d2 c B G2 F D','C|C2 E G c2 z2',
+  'F|A3 A c2 A2','C|G3 G c2 G2','G7|F E D E F2 D2','C|E2 G2 c4','F|a2 f c A2 c2','C|g2 e c G2 E2','D7 G7|^F G A2 B c d2','C|c2 G G c2 z2']},
+ polka:{n:'Shore Leave',key:2,step:.121,bars:[
+  'D|A2 ^f e d2 A2','D|A B A ^F d4','Em|B2 g ^f e2 B2','A|^c d e ^c A4','D|A2 ^f e d2 A2','G|B ^c d B g4','A|e2 g e ^c2 e2','D|d2 A A d2 z2',
+  'D|A2 ^f e d2 A2','D|A B A ^F d4','Em|B2 g ^f e2 B2','A|^c d e ^c A4','D|^f2 a ^f d2 A2','G|B ^c d e g4','A|a g e ^c A2 ^c2','D|d2 d d d2 z2',
+  'G|g2 ^f g d2 B2','D|^f2 ^f e d ^c A2','A|e ^f g e ^c2 A2',"D|d e ^f g a4",'G|b2 a b g2 d2','D|a2 g a ^f2 d2','A|e g ^f e ^c d e ^c','D|d2 A A d2 z2',
+  'G|g2 ^f g d2 B2','D|^f2 ^f e d ^c A2','A|e ^f g e ^c2 A2','D|d e ^f g a4',"G|b2 d' b g2 b2",'D|a2 ^f d A2 d2','A|e ^f g e ^c B A ^c','D|d2 d d d2 z2']}};
+const CHORD={C:[0,4,7],G:[7,11,14],D:[2,6,9],F:[5,9,12],A:[9,13,16],Am:[9,12,16],Em:[4,7,11],D7:[2,6,12],G7:[7,11,17]};
+for(const k in TUNES)TUNES[k].bars=TUNES[k].bars.map(b=>{const [c,m]=b.split('|'),n=[];for(const x of m.matchAll(/(\^?)([A-Ga-gz])('?)(\d?)/g)){const L=x[2],l=+(x[4]||1);n.push([L==='z'?null:{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[L.toLowerCase()]+(L>='a'?12:0)+(x[3]?12:0)+(x[1]?1:0),l])}return{c:c.split(' '),n}});
+/* ctx and out: where to play. Kept apart from the game so that a tune can also be written to a file. */
+function band(ctx,out,nz){const hz=s=>261.63*Math.pow(2,s/12);
+ const env=(t,d,g,a,r)=>{const q=ctx.createGain();q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+a);q.gain.setValueAtTime(g*.8,t+Math.max(a,d-r));q.gain.linearRampToValueAtTime(.0001,t+d);return q};
+ const pluck=(f,t,d,g,type)=>{const x=ctx.createOscillator(),q=ctx.createGain();x.type=type||'triangle';x.frequency.value=f;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+.004);q.gain.exponentialRampToValueAtTime(.0001,t+d);x.connect(q);q.connect(out);x.start(t);x.stop(t+d+.02)};
+ // two reeds a shade out of tune with each other: the squeezebox sound
+ const reed=(f,t,d,g,cut)=>{const q=env(t,d,g,.014,.035),l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=cut||3000;l.Q.value=.8;for(const c of [-7,7]){const x=ctx.createOscillator();x.type='sawtooth';x.frequency.value=f;x.detune.value=c;x.connect(l);x.start(t);x.stop(t+d+.02)}const s=ctx.createOscillator(),sg=ctx.createGain();s.type='square';sg.gain.value=.35;s.frequency.value=f;s.connect(sg);sg.connect(l);s.start(t);s.stop(t+d+.02);l.connect(q);q.connect(out)};
+ const whistle=(f,t,d,g)=>{const q=env(t,d,g,.022,.04),x=ctx.createOscillator(),y=ctx.createOscillator(),yg=ctx.createGain();x.frequency.setValueAtTime(f*.97,t);x.frequency.exponentialRampToValueAtTime(f,t+.03);y.frequency.value=f*2;yg.gain.value=.22;if(d>.3){const v=ctx.createOscillator(),vg=ctx.createGain();v.frequency.value=5.8;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.012,t+d*.7);v.connect(vg);vg.connect(x.frequency);v.start(t);v.stop(t+d)}x.connect(q);y.connect(yg);yg.connect(q);q.connect(out);for(const o of [x,y]){o.start(t);o.stop(t+d+.02)}};
+ const hiss=(t,d,g,f,type)=>{const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),q=ctx.createGain();s.buffer=nz;h.type=type||'highpass';h.frequency.value=f;q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(h);h.connect(q);q.connect(out);s.start(t,Math.random()*.3);s.stop(t+d+.02)};
+ const stomp=t=>{const x=ctx.createOscillator(),q=ctx.createGain();x.frequency.setValueAtTime(150,t);x.frequency.exponentialRampToValueAtTime(55,t+.09);q.gain.setValueAtTime(.2,t);q.gain.exponentialRampToValueAtTime(.0001,t+.14);x.connect(q);q.connect(out);x.start(t);x.stop(t+.16)};
+ const tuba=(s,t,d)=>{const f=hz(s);reed(f,t,d,.05,620);pluck(f,t,d*1.2,.15);pluck(f*2,t,d,.05,'sine')};
+ /* plays one bar at time t and gives back its length. The band builds up: squeezebox, then whistle on top, then everyone up a tone. */
+ return function(T,bar,lap,t,fast){const B=T.bars[bar],e=T.step/(fast||1),N=T.six?6:8,up=lap%4>1?2:0,half=bar>=T.bars.length/2,fin=bar===T.bars.length-1||bar===T.bars.length/2-1,at=p=>T.swing?(p>>1)*2*e+(p%2?e*1.3:0):p*e;let p=0;
+  for(const [n,l] of B.n){if(n!=null){const a=t+at(p),d=(at(p+l)-at(p))*(l===1?.86:l===2?.8:.9),f=hz(n+up),beat=p%(T.six?3:4)===0;
+    if(l>=3&&!fin){reed(hz(n+up+2),a,.04,.05);reed(f,a+.04,d-.04,.085)}else reed(f,a,d,beat?.095:.078);
+    if(lap%2||half&&lap)whistle(f*2,a,d,.045);pluck(f*2,a,.16,.03)}p+=l}
+  const two=B.c.length>1,ch=i=>CHORD[B.c[two?i:0]],low=x=>{let r=x+up-24;while(r<-20)r+=12;while(r>-9)r-=12;return r};
+  const pah=(i,p2)=>{ch(i).forEach(n=>reed(hz((n>11?n-12:n)+up),t+p2*e,e*(T.six?.75:1.15),.026,1900))};
+  if(fin){[0,T.six?3:4].forEach((q,i)=>{tuba(low(ch(i)[i&&!two?2:0]),t+at(q),e*1.6);stomp(t+at(q))});if(!T.six)[2,3].forEach(q=>hiss(t+at(q),.09,.11,1500,'bandpass'));else hiss(t+2*e,.09,.11,1500,'bandpass')}
+  else if(T.six){tuba(low(ch(0)[0]),t,e*1.7);tuba(low(ch(1)[2]),t+3*e,e*1.7);[2,5].forEach(q=>pah(q>2?1:0,q));stomp(t);stomp(t+3*e);hiss(t+2*e,.05,.05,1600,'bandpass');hiss(t+5*e,.08,half?.12:.07,1500,'bandpass')}
+  else{[0,4].forEach((q,i)=>{tuba(low(ch(i)[i&&!two?2:0]),t+q*e,e*1.7);pah(i,q+2);stomp(t+q*e);hiss(t+(q+2)*e,.08,half?.12:.08,1500,'bandpass')})}
+  for(let q=0;q<N;q++)hiss(t+at(q),.035,q%(T.six?3:2)?.012:.026,7000);
+  return N*e}}
+</script>
+<script>
 const $=id=>document.getElementById(id);
 /* ---------------- storage + prefs ---------------- */
 const PKEY='cyrustech.harpoon.profile.v1',PREF='cyrustech.prefs.v1';
-let P={xp:0,played:0,games:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},best:{},lv:{},earned:0,spent:0,gear:{},pw:{bait:2,net:1},own:{},dex:{},bestKg:{},caught:0,junk:0,bestRun:0,bestHaul:0,hist:[],boat:'wood',large:false,hat:'sou',spear:'steel',diff:1,clock:true,jingle:true,aim:true,haptic:true,sound:true,music:false,seen:{}};
+let P={xp:0,played:0,games:0,wins:0,badges:{},streak:0,bestStreak:0,lastDaily:'',daily:{},best:{},lv:{},earned:0,spent:0,gear:{},pw:{bait:2,net:1},own:{},dex:{},bestKg:{},caught:0,junk:0,bestRun:0,bestHaul:0,hist:[],boat:'wood',large:false,hat:'sou',spear:'steel',diff:1,clock:true,jingle:true,tune:'jig',aim:true,haptic:true,sound:true,music:false,seen:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 const readPR=()=>{try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return {}}};
@@ -541,10 +586,18 @@ function noise(dur,f0,f1,vol,q,type){const a=ac();if(!a||!P.sound||!NOISE)return
 function blip(f0,f1,t0,dur,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.02)}
 const PENTA=[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33,36];
 const nf=s=>261.63*Math.pow(2,s/12);
+const WORTH=v=>v<30?0:v<60?1:v<100?2:v<170?3:v<260?4:5;
+function bell(f,t0,dur,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0;[[1,1],[2.76,.22],[2,.3]].forEach(([m,k])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*k,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur/m**.5);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.02)})}
+function brass(f,t0,dur,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0,l=a.createBiquadFilter(),g=a.createGain();l.type='lowpass';l.frequency.setValueAtTime(700,t);l.frequency.linearRampToValueAtTime(2800,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol*.8,t+dur*.6);g.gain.linearRampToValueAtTime(.0001,t+dur);for(const c of [-5,5]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;o.connect(l);o.start(t);o.stop(t+dur+.02)}l.connect(g);g.connect(MASTER)}
 const SFX={
  fire(){noise(.16,900,3200,.12,.8);blip(520,180,0,.12,.08)},
  splash(){noise(.22,1800,500,.06,.7)},
- hit(w){blip(260-w*30,130,0,.09,.14);noise(.07,2200,900,.07,1);tone(nf(PENTA[Math.max(0,7-Math.round(w*1.4))]+12),.02,.25,.05)},
+ /* the thud drops with the weight of the fish; the chime climbs with its price, and gets longer. Always in the key of the tune. */
+ hit(w,v){blip(260-w*30,130,0,.09,.14);noise(.07,2200,900,.07,1);const L=WORTH(v);if(v<10){blip(210,120,.03,.16,.09);return}const b=Jingle.key+[0,2,4,7,9,12][L];(L<2?[0]:L<3?[0,4]:L<4?[0,4,7]:[0,4,7,12]).forEach((s,i)=>bell(nf(b+s+12),.03+i*.06,.3+L*.06,.05))},
+ /* landed on the boat: a short run for small fry, a full fanfare for the finest */
+ land(v,n){const k=Jingle.key,L=WORTH(v);if(v<10){tone(nf(k-5),0,.12,.06);tone(nf(k-12),.12,.22,.07);return}const R=[[7,12],[7,12,16],[7,12,16,19],[12,16,19,24],[12,16,19,24,28],[]][L];R.forEach((s,i)=>bell(nf(k+s+(L>2?0:0)),i*.055,.3,.05));
+  if(L===5){[[7,0],[7,.1],[7,.2],[12,.3],[16,.48],[12,.6],[19,.72]].forEach(([s,t],i,A)=>{for(const q of [0,s===19?-7:-5])brass(nf(k+s+q),t,i===A.length-1?.7:.11,.05)});for(let i=0;i<8;i++)bell(nf(k+24+[0,4,7,12][i%4]+(i>3?12:0)),.75+i*.05,.5,.022)}
+  if(n>1)bell(nf(k+31),R.length*.055+.05,.4,.045)},
  miss(){blip(300,210,0,.12,.03)},
  coin(n){for(let i=0;i<Math.min(6,1+n);i++)tone(nf(PENTA[Math.min(15,7+i)]+12),i*.05,.28,.05)},
  combo(n){[0,4,7,12].slice(0,n).forEach((s,i)=>tone(nf(s+12),i*.06,.35,.05))},
@@ -575,23 +628,13 @@ const SFX={
  click(){tone(nf(24),0,.06,.05)},
  level(){[0,4,7,12,16].forEach((s,i)=>tone(nf(s+12),i*.08,.6,.08))}
 };
-/* ---------------- our own seaside tune, played live: steel drum, ukulele, whistle, bass and shaker, in 6/8 ---------------- */
-const Jingle=(()=>{
- // each bar: chord, then notes as [semitones above D, length in eighths]; null is a rest
- const D=[0,4,7],G=[5,9,12],A=[7,11,14],E=[2,5,9],B=[9,12,16],o=12;
- const T=[[D,4+o,1,7+o,1,o,1,4+o,2,2+o,1],[D,o,2,7,1,o,3],[G,9,1,o,1,5+o,1,4+o,2,2+o,1],[D,4+o,3,null,1,4+o,1,5+o,1],[E,5+o,2,2+o,1,9,1,2+o,1,5+o,1],[A,4+o,1,2+o,1,11,1,2+o,3],[D,4+o,1,7+o,1,4+o,1,o,2,9,1],[A,7,3,null,3],
-  [G,9,1,o,1,5+o,1,9+o,2,7+o,1],[D,4+o,2,o,1,4+o,3],[A,2+o,1,4+o,1,2+o,1,11,2,7,1],[B,o,2,4+o,1,9+o,3],[G,9+o,1,7+o,1,5+o,1,5+o,2,4+o,1],[D,7+o,1,4+o,1,o,1,o,2,2+o,1],[A,4+o,1,2+o,1,o,1,11,2,2+o,1],[D,o,2,7,1,o+o,3]];
- let bar=0,next=0,tm=0,out=null,fast=1,lap=0;const hz=s=>293.66*Math.pow(2,s/12);
- const v=(f,t,d,g,type,vib)=>{const x=AC.createOscillator(),q=AC.createGain();x.type=type||'sine';x.frequency.setValueAtTime(f,t);if(vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=5.5;lg.gain.value=f*.008;l.connect(lg);lg.connect(x.frequency);l.start(t);l.stop(t+d+.1)}q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(g,t+(vib?.05:.006));if(vib)q.gain.setValueAtTime(g,t+d*.75);q.gain.exponentialRampToValueAtTime(.0001,t+d);x.connect(q);q.connect(out);x.start(t);x.stop(t+d+.05)};
- const shake=(t,g)=>{const s=AC.createBufferSource(),h=AC.createBiquadFilter(),q=AC.createGain();s.buffer=NOISE;h.type='highpass';h.frequency.value=6000;q.gain.setValueAtTime(g,t);q.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(h);h.connect(q);q.connect(out);s.start(t,Math.random()*.3);s.stop(t+.07)};
- function play(t){const e=.186/fast,X=T[bar],C=X[0];let p=0;for(let i=1;i<X.length;i+=2){const n=X[i],l=X[i+1];if(n!=null){const f=hz(n),u=t+p*e;v(f,u,.5+l*.12,.11);v(f*2,u,.34,.05);v(f*3.01,u,.13,.02);if(lap%2)v(f*2,u,Math.max(.14,l*e*.95),.018,'triangle',1)}p+=l}
-  v(hz(C[0]-24+(C[0]>6?0:12)),t,.42,.13,'triangle');v(hz(C[2]-24+(C[0]>6?0:12)),t+3*e,.36,.10,'triangle');
-  [0,2,3,5].forEach(k=>C.forEach((n,i)=>v(hz(n-(n>9?12:0)),t+k*e+i*.012,.17,k%3?.022:.034,'triangle')));for(let k=0;k<6;k++)shake(t+k*e,k%3?.012:.03);
-  bar=(bar+1)%T.length;if(!bar)lap++;return 6*e}
+/* ---------------- the tune, from tune.js ---------------- */
+const Jingle=(()=>{let bar=0,next=0,tm=0,out=null,fast=1,lap=0,B=null,now='';const id=()=>TUNES[P.tune]?P.tune:'jig';
  const want=()=>P.jingle&&P.sound&&!P.music&&!document.hidden&&!(PR.sfx===false&&PR.music);
- function sync(){const on=want()&&AC;if(on&&!tm){if(!out){out=AC.createGain();const k=AC.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;out.connect(k);k.connect(AC.destination)}bar=0;lap=0;next=AC.currentTime+.1;out.gain.cancelScheduledValues(0);out.gain.setValueAtTime(1.5,AC.currentTime);tm=setInterval(tick,110);tick()}else if(!on&&tm){clearInterval(tm);tm=0;out.gain.setTargetAtTime(0,AC.currentTime,.05)}}
- function tick(){if(!want())return sync();if(AC.state!=='running')return;if(next<AC.currentTime)next=AC.currentTime+.05;while(next<AC.currentTime+.35)next+=play(next)}
- return{sync,set fast(x){fast=x},get on(){return !!tm},T}})();
+ // each tune gets its own volume knob, so that notes already on their way fall silent when the tune changes
+ function sync(){const on=want()&&AC;if(tm&&(!on||now!==id())){clearInterval(tm);tm=0;out.gain.setTargetAtTime(0,AC.currentTime,.04)}if(on&&!tm){out=AC.createGain();const k=AC.createDynamicsCompressor();k.threshold.value=-16;k.ratio.value=4;out.gain.value=.8;out.connect(k);k.connect(AC.destination);B=band(AC,out,NOISE);now=id();bar=lap=0;next=AC.currentTime+.08;tm=setInterval(tick,110);tick()}}
+ function tick(){if(!want())return sync();if(AC.state!=='running')return;if(next<AC.currentTime)next=AC.currentTime+.05;const T=TUNES[now];while(next<AC.currentTime+.35){next+=B(T,bar,lap,next,fast);bar=(bar+1)%T.bars.length;if(!bar)lap++}}
+ return{sync,set fast(x){fast=x},get on(){return !!tm},get key(){return tm?TUNES[now].key+(lap%4>1?2:0):0}}})();
 /* iPhone and iPad: sound may only start when a finger lifts (not when it lands), and stays silent with the ring switch off
    unless an ordinary audio player is running too. So a silent clip is played alongside, only while the page is showing. */
 let QUIET=null;const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent);
@@ -736,10 +779,10 @@ const say=(t,x,y,c,s)=>{if(TX.length>9)TX.shift();TX.push({t,x:clamp(x,9,S.W.w-9
 /* what the rules report, turned into sound and pictures */
 function onEv(e){const A=S.W,[n,k,p,x,y]=e;switch(n){
  case'fire':SFX.fire();S.kick=1;break;case'busy':S.wait=.35;break;case'no':SFX.clink();break;
- case'hit':{S.hits++;const w=KIND(k)[3];SFX.hit(w);burst(x,y,8,'star',22);bubbles(x,y,5);buzz(18);const C=CAUGHT[k];if(C&&C.on)C.on(x,y);if(e[5]){SFX.rare();burst(x,y,18,'star',36)}if(A.fish.some(f=>f.s===2&&f.au&&Math.abs(f.x-x)<20))award('gold');break}
+ case'hit':{S.hits++;const w=KIND(k)[3];SFX.hit(w,KIND(k)[2]*(A.fish.some(f=>f.s===2&&f.k===k&&f.au&&Math.abs(f.x-x)<20)?5:e[5]&&A.big===k?6:1));burst(x,y,8,'star',22);bubbles(x,y,5);buzz(18);const C=CAUGHT[k];if(C&&C.on)C.on(x,y);if(e[5]){burst(x,y,18,'star',36)}if(A.fish.some(f=>f.s===2&&f.au&&Math.abs(f.x-x)<20))award('gold');break}
  case'short':SFX.miss();bubbles(x,y,3);if(!P.seen.rope){P.seen.rope=1;saveP();toast('That’s as deep as your rope goes. The shop sells <b>longer rope</b>.',5000)}break;
  case'thud':SFX.thud();burst(x,y,10,'star',30);shake=.25;buzz(40);say(p===1?'One more!':'Two more!',x,y-9);break;
- case'coins':{const [,sum,m,cnt,ks]=e,g=gun(A);SFX.coin(Math.min(5,Math.log10(sum+1)*2|0));say('+'+fmt(sum),g[0]+6,-13,'#ffe23a',Math.min(9,5+Math.log10(sum+1)*1.2));for(let i=0;i<Math.min(12,3+sum/40);i++)part('coin',g[0],g[1],(Math.random()-.5)*26,-24-Math.random()*22,.8,1);if(m>1&&A.combo%2===0){say(A.combo+' in a row ×'+m,g[0]-6,12,'#8affd0',4.6);SFX.combo(m>1.9?4:m>1.4?3:2)}if(cnt>1){say(cnt===2?'Double!':cnt===3?'Triple!':cnt+' at once!',g[0]-4,-19,'#ff9ae0',5.4);award('two');if(cnt>2)award('three')}for(const q of ks){const C=CAUGHT[q];C&&C.off&&C.off(g[0],g[1]);if(q==='clam')award('pearl');if(q==='idol')award('idol');if(q==='marlin'||q==='sail')award(q)}part('drop',g[0],0,0,0,.4,1);SFX.splash();break}
+ case'coins':{const [,sum,m,cnt,ks]=e,g=gun(A);SFX.land(sum/Math.max(1,m)/cnt,cnt);say('+'+fmt(sum),g[0]+6,-13,'#ffe23a',Math.min(9,5+Math.log10(sum+1)*1.2));for(let i=0;i<Math.min(12,3+sum/40);i++)part('coin',g[0],g[1],(Math.random()-.5)*26,-24-Math.random()*22,.8,1);if(m>1&&A.combo%2===0){say(A.combo+' in a row ×'+m,g[0]-6,12,'#8affd0',4.6);SFX.combo(m>1.9?4:m>1.4?3:2)}if(cnt>1){say(cnt===2?'Double!':cnt===3?'Triple!':cnt+' at once!',g[0]-4,-19,'#ff9ae0',5.4);award('two');if(cnt>2)award('three')}for(const q of ks){const C=CAUGHT[q];C&&C.off&&C.off(g[0],g[1]);if(q==='clam')award('pearl');if(q==='idol')award('idol');if(q==='marlin'||q==='sail')award(q)}part('drop',g[0],0,0,0,.4,1);SFX.splash();break}
  case'clock':say(A.shots==null?'+8 seconds':'+3 harpoons',gun(A)[0],-20,'#8affd0');SFX.rare();break;
  case'gift':{const o=S.pw||P.pw;o[p]=Math.min(9,(o[p]||0)+1);say(k==='bottle'?'A note, and '+(p==='net'?'a net!':'some bait!'):'Inside: '+(p==='net'?'a net!':'some bait!'),gun(A)[0],-26,'#8affd0',4.6);break}
  case'zap':SFX.zap();S.zap={t:.9,x,y,eel:k==='zap'};shake=RM()?0:.4;buzz([30,30,60]);say(k==='zap'?'ZAP!':'Ouch!',x,y-10,'#fff23a',7.5);if(k==='zap')award('zap');break;
@@ -941,9 +984,9 @@ function howDlg(){const I=k=>`<img src="${img(k,44)}" alt="">`;openDlg(`${X}<h2>
  <h3>Bait and net</h3><p>Tap <b>Bait</b>, then tap the water to draw fish to that spot. <b>Net</b> scoops up the small fish right under your boat.</p>
  <h3>Boosters</h3><p>Before a voyage dive you can buy one-off boosters with your coins, such as a turbo reel or spare air. They’re optional, and every dive can be won without them.</p>
  <h3>Modes</h3><ul><li><b>The voyage:</b> 50 dives in 10 waters. Every fifth dive has a Big One.</li><li><b>High Tide:</b> 90 seconds with everyone’s kit the same. Four difficulties.</li><li><b>Calm:</b> no clock, no goal, no dangers. Tap Finish when you’re done.</li><li><b>Daily dive:</b> a new one every day.</li><li><b>No clock:</b> choose it on the menu to get a number of harpoons instead of 60 seconds.</li></ul><p class="sub">Keys: move with A and D, aim with the arrows or the mouse, Space fires, 1 bait, 2 net, L let go, P pause, M mute.</p>`)}
-function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`,has=!!window.CTMusic,th=PR.theme||'auto';openDlg(`${X}<h2>Settings</h2><div class="setrow"><span>Seaside tune<small>Harpoon Ahoy’s own music</small></span>${t('sJin',P.jingle)}</div><div class="setrow"><span>Sound</span>${t('sSnd',P.sound)}</div>${has?`<div class="setrow"><span>Background music instead<small>The same tunes as our other games</small></span>${t('sMus',P.music)}</div>${CTMusic.tracks?`<div class="setrow" style="display:block"><span>Music track<small>Tap one to hear it</small></span><div class="tabs" id="sTrack" style="margin:8px 0 0;justify-content:flex-start">${CTMusic.tracks.map(x=>`<button data-v="${x.id}" class="${(PR.musicTrack||CTMusic.tracks[0].id)===x.id?'on':''}">${x.name}</button>`).join('')}</div></div>`:''}`:''}
+function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`,has=!!window.CTMusic,th=PR.theme||'auto';openDlg(`${X}<h2>Settings</h2><div class="setrow"><span>Seaside tune<small>Harpoon Ahoy’s own music</small></span>${t('sJin',P.jingle)}</div><div class="setrow" style="display:block"><span>Which tune<small>Tap one to hear it</small></span><div class="tabs" id="sTune" style="margin:8px 0 0;justify-content:flex-start">${Object.keys(TUNES).map(k=>`<button data-v="${k}" class="${P.jingle&&P.tune===k?'on':''}">${TUNES[k].n}</button>`).join('')}</div></div><div class="setrow"><span>Sound</span>${t('sSnd',P.sound)}</div>${has?`<div class="setrow"><span>Background music instead<small>The same tunes as our other games</small></span>${t('sMus',P.music)}</div>${CTMusic.tracks?`<div class="setrow" style="display:block"><span>Music track<small>Tap one to hear it</small></span><div class="tabs" id="sTrack" style="margin:8px 0 0;justify-content:flex-start">${CTMusic.tracks.map(x=>`<button data-v="${x.id}" class="${(PR.musicTrack||CTMusic.tracks[0].id)===x.id?'on':''}">${x.name}</button>`).join('')}</div></div>`:''}`:''}
  <div class="setrow"><span>60 second clock<small>Off: count harpoons instead</small></span>${t('sClk',P.clock)}</div><div class="setrow"><span>Aiming line<small>With a mouse or keyboard</small></span>${t('sAim',P.aim)}</div><div class="setrow"><span>Look</span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-v="${x}" class="${th===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div><div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div><div class="setrow"><span>Reduce motion</span>${t('sRM',RM())}</div><div class="setrow"><span>Show rewards<small>XP, levels and badges</small></span>${t('sRew',REW())}</div><div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div><div class="setrow"><span>Reset Harpoon Ahoy!<small>Clears this game’s progress only</small></span><button id="sReset">Reset</button></div><p class="sub">Look, text size, sound and background music are shared by all CyrusTech games.</p>`);
- const re=f=>()=>{f();const y=$('dlgBody').scrollTop;settingsDlg();$('dlgBody').scrollTop=y};$('sJin').onclick=re(setJ);$('sSnd').onclick=re(toggleMute);if(has){$('sMus').onclick=re(toggleMusic);document.querySelectorAll('#sTrack button').forEach(b=>b.onclick=re(()=>{setPR({musicTrack:b.dataset.v});ac();try{P.music&&P.sound?CTMusic.sync():CTMusic.preview(b.dataset.v,8)}catch(_){}}))}
+ const re=f=>()=>{f();const y=$('dlgBody').scrollTop;settingsDlg();$('dlgBody').scrollTop=y};$('sJin').onclick=re(setJ);document.querySelectorAll('#sTune button').forEach(b=>b.onclick=re(()=>{P.tune=b.dataset.v;P.jingle=true;if(!P.sound)toggleMute();if(P.music)toggleMusic();saveP();ac();Jingle.sync()}));$('sSnd').onclick=re(toggleMute);if(has){$('sMus').onclick=re(toggleMusic);document.querySelectorAll('#sTrack button').forEach(b=>b.onclick=re(()=>{setPR({musicTrack:b.dataset.v});ac();try{P.music&&P.sound?CTMusic.sync():CTMusic.preview(b.dataset.v,8)}catch(_){}}))}
  $('sClk').onclick=re(()=>{P.clock=!P.clock;saveP();if(inMenu())homeUI();else toast('This changes from the next dive.')});$('sAim').onclick=re(()=>{P.aim=!P.aim;saveP()});document.querySelectorAll('#sLook button').forEach(b=>b.onclick=re(()=>{setPR({theme:b.dataset.v==='auto'?undefined:b.dataset.v});applyPrefs()}));$('sBig').onclick=re(()=>{setPR({big:!PR.big});applyPrefs()});$('sRM').onclick=re(()=>{setPR({reduceMotion:!RM()});applyPrefs()});$('sRew').onclick=re(()=>{setPR({rewards:!REW()});applyPrefs()});$('sHap').onclick=re(()=>{P.haptic=!P.haptic;saveP()});$('sReset').onclick=()=>{if(confirmReset()){try{localStorage.removeItem(PKEY);localStorage.removeItem(SK)}catch(e){}S=null;location.reload()}}}
 
 /* ---------------- buttons ---------------- */
