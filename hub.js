@@ -24,7 +24,7 @@
     'header a.ct-home,header button.ct-back{flex:none}' +
     '@media (max-width:520px),(max-height:500px){header .brand:has(.ct-home){gap:6px}header a.ct-home,header button.ct-back{width:44px!important;padding:0!important;justify-content:center;gap:0}header a.ct-home span,header button.ct-back span{display:none}header a.ct-home svg,header button.ct-back svg{width:21px!important;height:21px!important}}' +
     // light mode: pale gold on white is too faint to read
-    (/^(bubble-pop|mallet-garden|water-sort)$/.test(slug) ? '' : // these keep dark scenery behind the buttons in light mode too
+    (/^(bubble-pop|mallet-garden|water-sort|starfish-cove)$/.test(slug) ? '' : // these keep dark scenery behind the buttons in light mode too
     ':is(body,html):is(.light,[data-mode=light]) :is(a.ct-home,button.ct-back){color:#7a4a00!important}') +
     'a.ct-home:hover,button.ct-back:hover{background:color-mix(in srgb,currentColor 24%,transparent)}a.ct-home:active,button.ct-back:active{transform:scale(.95)}' +
     'a.ct-home:focus-visible,button.ct-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}';
