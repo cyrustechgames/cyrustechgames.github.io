@@ -11,7 +11,7 @@
    State is in "ctsync.v1"; the name keeps it out of Back up, Restore and Reset. */
 (function (root) {
   'use strict';
-  var API = 'https://sync.cyrustechgames.workers.dev/', GAMES = {"frequent-flier": ["cyrustech.flier*"], "solitaire": ["cyrustech.solitaire*"], "sudoku": ["cyrustech.sudoku*"], "mines": ["ct-mines*", "ct-profile", "cyrustech.mines*"], "mahjong": ["cyrustech.mahjong*"], "snake": ["cyrustech.snake*"], "chess": ["cyrustech.chess*", "ct-chess*"], "draughts": ["cyrustech.draughts*", "ct-draughts*"], "four-in-a-row": ["ct-four*", "cyrustech.four*"], "go": ["cyrustech.go*"], "block-puzzle": ["cyrustech.blocks*"], "2048": ["cyrustech.2048*"], "reversi": ["cyrustech.reversi*"], "chinese-checkers": ["cyrustech.chinesecheckers*"], "code-breaker": ["cyrustech.masterbrain*"], "word-search": ["cyrustech.wordsearch*"], "tic-tac-toe": ["cyrustech.tictactoe*"], "slice-and-juice": ["cyrustech.juice*"], "water-sort": ["cyrustech.colourpour*"], "neon-pipes": ["cyrustech.neonpipes*"], "bubble-pop": ["cyrustech.bubblepop*"], "crossword": ["cyrustech.crossword*"], "river-crossing": ["cyrustech.rivercrossing*"], "rooftop-rumpus": ["cyrustech.rumpus*"], "pool-and-snooker": ["cyrustech.poolsnooker*"], "turbo-showdown": ["cyrustech.tinytarmac*"], "toybox-defence": ["cyrustech.toybox*"], "word-grid": ["cyrustech.wordgrid*"], "mallet-garden": ["cyrustech.malletgarden*"], "blackjack": ["cyrustech.blackjack*"], "starfish-cove": ["cyrustech.rockpool*"]}, SK = 'ctsync.v1', TK = 'ctsync.t';
+  var API = 'https://sync.cyrustechgames.workers.dev/', GAMES = {"frequent-flier": ["cyrustech.flier*"], "solitaire": ["cyrustech.solitaire*"], "sudoku": ["cyrustech.sudoku*"], "mines": ["ct-mines*", "ct-profile", "cyrustech.mines*"], "mahjong": ["cyrustech.mahjong*"], "snake": ["cyrustech.snake*"], "chess": ["cyrustech.chess*", "ct-chess*"], "draughts": ["cyrustech.draughts*", "ct-draughts*"], "four-in-a-row": ["ct-four*", "cyrustech.four*"], "go": ["cyrustech.go*"], "block-puzzle": ["cyrustech.blocks*"], "2048": ["cyrustech.2048*"], "reversi": ["cyrustech.reversi*"], "chinese-checkers": ["cyrustech.chinesecheckers*"], "code-breaker": ["cyrustech.masterbrain*"], "word-search": ["cyrustech.wordsearch*"], "tic-tac-toe": ["cyrustech.tictactoe*"], "slice-and-juice": ["cyrustech.juice*"], "water-sort": ["cyrustech.colourpour*"], "neon-pipes": ["cyrustech.neonpipes*"], "bubble-pop": ["cyrustech.bubblepop*"], "crossword": ["cyrustech.crossword*"], "river-crossing": ["cyrustech.rivercrossing*"], "rooftop-rumpus": ["cyrustech.rumpus*"], "pool-and-snooker": ["cyrustech.poolsnooker*"], "turbo-showdown": ["cyrustech.tinytarmac*"], "toybox-defence": ["cyrustech.toybox*"], "word-grid": ["cyrustech.wordgrid*"], "mallet-garden": ["cyrustech.malletgarden*"], "blackjack": ["cyrustech.blackjack*"], "starfish-cove": ["cyrustech.rockpool*"], "last-squad": ["cyrustech.lastsquad*"]}, SK = 'ctsync.v1', TK = 'ctsync.t';
 
   /* ---------------- combining two copies ---------------- */
   var words = function (s) { var o = Object.create(null); s.split(' ').forEach(function (w) { o[w] = 1; }); return o; };
@@ -22,9 +22,9 @@
     'lines perfects popped dropped shots hops pass fruits glasses calmFruits hits taps golds bombs kings safe berries bottles bigW mystW pours ' +
     'joined metres perfect trips pots sher zen duo duoN pzSolved capTot flipTot bonus secrets pure zenBoards stars hearts bosses km ot two md sp spAll cups no winsD lands soft air rings');
   // tables where every number inside is a running total
-  var ADDMAP = words('games rec tiles days dist bwins ds dl lens kills rides solves st sliced found weak vs cups winsD dd plays friends sw modes q packs');
+  var ADDMAP = words('games rec tiles days dist bwins ds dl lens kills rides solves st sliced found weak vs cups winsD dd plays friends sw modes q packs hw');
   // choices that only make sense together: the newest set wins whole
-  var WHOLE = words('opts cfg custom as gset sel names cup ghost dpar pw tb pre o');
+  var WHOLE = words('perks opts cfg custom as gset sel names cup ghost dpar tb pre o');
   var RUN = words('row cleanRow run ws cur row3 rating next id');
   var LOW = { 'ct-mines': words('best'), 'cyrustech.sudoku.profile.v1': words('best'), 'cyrustech.masterbrain.profile.v1': words('best g'), 'cyrustech.tinytarmac.profile.v1': words('best'), 'cyrustech.chinesecheckers.profile.v1': words('solo mv'), '*': words('bt bestT') };
   var EACH = words('best wins up winsD dd done sea s'); // lists where each place has its own meaning
@@ -51,13 +51,16 @@
   function num(ctx, path, b, l, r) {
     var leaf = path[path.length - 1], top = path.length === 1, inMap = path[0] !== 'daily' && path.slice(0, -1).some(function (p) { return ADDMAP[p]; });
     if (low(ctx, path)) return l > 0 && r > 0 ? Math.min(l, r) : Math.max(l, r); // records where less is better; 0 = none yet
-    if (/best|max|top|hi$|^hi|long|^bs$|^cs$|^ls$/i.test(leaf) || /^(best|hi|bestW|bestTile)$/.test(path[0])) return Math.max(l, r);
+    if (path[0] === 'pw') return typeof b === 'number' ? Math.max(0, Math.min(9, l + r - b)) : Math.max(l, r); // tools in stock, 9 at most
+    if (path[0] === 'wk' && path[1] === 'p' && typeof b === 'number' && !/^(long|score)$/.test(leaf)) return Math.max(0, l + r - b); // this week's goals
+    // whole words only: "hits" and "octopus" are not records
+    if (/^(best|max|top|hi|long)(?![a-z])|^longest$|(Best|Max)$|^(bs|cs|ls|wsb)$/.test(leaf) || /^(best|hi|bestW|bestTile)$/.test(path[0])) return Math.max(l, r);
     if (RUN[leaf]) return ctx.pick(l, r);
     if (inMap || (ADD[leaf] && path[0] !== 'daily' && path[0] !== 'lv')) {
       if (typeof b === 'number') return Math.max(0, Math.round((l + r - b) * 1e6) / 1e6);
       return ctx.mode === 'max' ? Math.max(l, r) : Math.round((l + r) * 1e6) / 1e6;
     }
-    return top && !/^(jmax|mzMax|memR|tut|pz|bookMs|seaAll|clean|expert|unlockZ)$/.test(leaf) ? ctx.pick(l, r) : Math.max(l, r);
+    return top && !/^(jmax|mzMax|memR|tut|pz|bookMs|seaAll|clean|expert|unlockZ|up)$/.test(leaf) ? ctx.pick(l, r) : Math.max(l, r);
   }
   function list(ctx, path, b, l, r) {
     var leaf = path[path.length - 1], nums = function (a) { return a.every(function (x) { return typeof x === 'number'; }); };
@@ -119,6 +122,22 @@
     }
     return ctx.pick(l, r);
   }
+  // Toybox Defence gained chapters on 2026-12-24 and its 16 maps moved. A copy from before that is renumbered first, as the game itself does.
+  var MOVED = [0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19];
+  function renew(key, o) {
+    if (key !== 'cyrustech.toybox.profile.v1' || !isO(o) || o.ch) return o;
+    var n = Object.assign({}, o, { ch: 2, scn: Object.assign({}, o.scn) }), won = {};
+    ['lv', 'ez', 'hard', 'endl'].forEach(function (f) { var m = {}; for (var i in o[f] || {}) if (MOVED[i] != null) { m[MOVED[i]] = o[f][i]; if (f !== 'endl' && o[f][i]) won[MOVED[i]] = 1; } n[f] = m; });
+    for (var w in won) { n.scn['s' + Math.floor(w / 5)] = 1; if (w % 5 === 4) n.scn['e' + Math.floor(w / 5)] = 1; } // chapters already played: no need to show their opening again
+    return n;
+  }
+  // Turbo Showdown: spanners buy upgrades. Count what was earned, so two devices buying the same upgrade are charged once.
+  var STEP = [8, 16, 28, 42, 60];
+  function wallet(b, l, r, o, mode) {
+    var spent = function (p) { return (p && Array.isArray(p.up) ? p.up : []).reduce(function (a, v) { for (var i = 0; i < v; i++) a += STEP[i] || 0; return a; }, 0); };
+    var worth = function (p) { return p ? (+p.sp || 0) + spent(p) : 0; };
+    o.sp = Math.max(0, (b ? worth(l) + worth(r) - worth(b) : mode === 'max' ? Math.max(worth(l), worth(r)) : worth(l) + worth(r)) - spent(o));
+  }
   /* One saved item, in shared form (string, or null when it is not there).
      b = as last shared, l = this device, r = the other side. tl/tr = when each last changed. mode 'max' = the two overlap. */
   function merge3(key, b, l, r, tl, tr, mode) {
@@ -134,7 +153,10 @@
       var last = pick(pl.last, pr.last); return JSON.stringify({ last: all[last] ? last : Object.keys(all)[0] || null, all: all });
     }
     if (ATOMIC.test(key) || pl === undefined || pr === undefined) return pick(l, r);
-    return stable(deep({ key: key, pick: pick, mode: mode }, [], pb, pl, pr));
+    pl = renew(key, pl); pr = renew(key, pr); if (pb !== undefined) pb = renew(key, pb);
+    var out = deep({ key: key, pick: pick, mode: mode }, [], pb, pl, pr);
+    if (key === 'cyrustech.tinytarmac.profile.v1' && isO(out)) wallet(pb, pl, pr, out, mode);
+    return stable(out);
   }
   // Shared form back to what the game stores: this device's own fields are kept.
   function restore(key, val, cur) {
@@ -150,7 +172,8 @@
   var LS = root.localStorage, setRaw = Storage.prototype.setItem, delRaw = Storage.prototype.removeItem;
   var ours = function (k) { return (k.indexOf('cyrustech') === 0 || k.indexOf('ct-') === 0) && k !== 'cyrustech.prefs.v1'; };
   var slug = (root.location.pathname.match(/\/([^\/]+)\/(?:index\.html)?$/) || [])[1] || '';
-  if (!has(GAMES, slug)) slug = '';
+  // A page this list does not know is still treated as a game, so nothing is changed under it while it runs.
+  var me = has(GAMES, slug) ? slug : '', SHARED = /^cyrustech\.(hub|home|season)\.v1$/;
   function gameOf(k) { for (var s in GAMES) if (GAMES[s].some(function (p) { return p.slice(-1) === '*' ? k.indexOf(p.slice(0, -1)) === 0 : k === p; })) return s; return ''; }
   function getSt() { var s = parse(LS.getItem(SK) || 'null'); return isO(s) ? s : null; }
   function putSt(s) { setRaw.call(LS, SK, JSON.stringify(s)); }
@@ -183,7 +206,7 @@
   }
 
   var st0 = getSt(), live = !!(st0 && st0.on);
-  if (live && slug) try { apply(st0, function (k) { var g = gameOf(k); return g === slug || !g; }); } catch (e) {}
+  if (live && slug) try { apply(st0, function (k) { var g = gameOf(k); return g === me || !g; }); } catch (e) {}
 
   var supported = !!(API && API.indexOf('http') === 0 && root.crypto && crypto.subtle && root.CompressionStream && root.DecompressionStream && navigator.locks && root.fetch);
 
@@ -336,14 +359,14 @@
   /* ---------------- when it runs ---------------- */
   if (!supported) return;
   var held = false;
-  function hold() { if (!slug || !live || held) return; held = true; try { navigator.locks.request('ctgame:' + slug, { mode: 'shared' }, function () { return new Promise(function () {}); }); } catch (e) {} }
+  function hold() { if (!slug || !live || held) return; held = true; try { navigator.locks.request('ctgame:' + me, { mode: 'shared' }, function () { return new Promise(function () {}); }); } catch (e) {} }
   hold();
   root.addEventListener('storage', function (e) { if (e.key === SK) { var s = getSt(); live = !!(s && s.on); hold(); if (!slug) tell({ state: live ? 'ok' : 'off' }); } });
   var born = Date.now(), lastGo = 0;
   // In a game: news for this very game is shown at once if the player is still on its menu.
   function freshen() {
     var st = getSt(), g = root.CTGame; if (!slug || !st || !st.on || !g || typeof g.inMenu !== 'function') return;
-    if (!Object.keys(st.inbox).some(function (k) { return gameOf(k) === slug; })) return;
+    if (!Object.keys(st.inbox).some(function (k) { return gameOf(k) === me && !SHARED.test(k); })) return;
     try { if (!g.inMenu() || document.querySelector('dialog[open]')) return; if (Date.now() - (+sessionStorage.getItem('ctsync.r') || 0) < 20000) return; sessionStorage.setItem('ctsync.r', Date.now()); } catch (e) { return; }
     root.location.reload();
   }
