@@ -900,11 +900,15 @@ function drawSnake(sn,pv0,dr,bul,sk,dead,now){
   cx.save();cx.translate(hx,hy);cx.rotate(ang);
   if(!dead&&now%2400<260){cx.strokeStyle='#e8344f';cx.lineWidth=px*.05;const tl=px*(.25+.15*Math.sin((now%2400)/260*Math.PI));
     cx.beginPath();cx.moveTo(px*.4,0);cx.lineTo(px*.4+tl,0);cx.lineTo(px*.4+tl+px*.1,-px*.07);cx.moveTo(px*.4+tl,0);cx.lineTo(px*.4+tl+px*.1,px*.07);cx.stroke()}
-  cx.fillStyle='rgba(2,6,22,.35)';cx.beginPath();cx.ellipse(px*.05,px*.14,px*.58,px*.5,0,0,7);cx.fill();
-  cx.fillStyle='rgba(30,10,5,.45)';cx.beginPath();cx.ellipse(0,0,px*.64,px*.55,0,0,7);cx.fill();
-  cx.fillStyle=sk.c(0,Math.max(1,n-1));cx.beginPath();cx.ellipse(0,0,px*.58,px*.5,0,0,7);cx.fill();
-  const hg=cx.createRadialGradient(-px*.15,-px*.18,px*.02,0,0,px*.5);hg.addColorStop(0,'rgba(255,255,255,.45)');hg.addColorStop(.6,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(0,0,0,.18)');
-  cx.fillStyle=hg;cx.beginPath();cx.ellipse(0,0,px*.58,px*.5,0,0,7);cx.fill();
+  // the head grows out of the neck (same width as the body behind it), so it reads as one snake, not a ball on a stick
+  const nh=(n>1?W[1]:W[0])/2,NB=n>1?-px*.8:-px*.2;
+  const hpath=(h,R,F,ox=0,oy=0)=>{cx.beginPath();cx.moveTo(NB+ox,-h+oy);cx.bezierCurveTo(NB*.35+ox,-h+oy,-px*.22+ox,-R+oy,px*.05+ox,-R+oy);cx.bezierCurveTo(F*.62+ox,-R+oy,F+ox,-R*.62+oy,F+ox,oy);
+    cx.bezierCurveTo(F+ox,R*.62+oy,F*.62+ox,R+oy,px*.05+ox,R+oy);cx.bezierCurveTo(-px*.22+ox,R+oy,NB*.35+ox,h+oy,NB+ox,h+oy);cx.closePath()};
+  cx.fillStyle='rgba(2,6,22,.3)';hpath(nh,px*.47,px*.6,px*.05,px*.12);cx.fill();
+  cx.fillStyle='rgba(30,10,5,.45)';hpath(nh+px*.05,px*.52,px*.65);cx.fill();
+  cx.fillStyle=sk.c(0,Math.max(1,n-1));hpath(nh,px*.47,px*.6);cx.fill();
+  const hg=cx.createRadialGradient(px*.05,-px*.2,px*.02,px*.05,0,px*.55);hg.addColorStop(0,'rgba(255,255,255,.42)');hg.addColorStop(.6,'rgba(255,255,255,0)');hg.addColorStop(1,'rgba(0,0,0,.12)');
+  cx.fillStyle=hg;hpath(nh,px*.47,px*.6);cx.fill();
   cx.fillStyle='rgba(60,20,10,.5)';for(const s of[1,-1]){cx.beginPath();cx.arc(px*.38,s*px*.1,px*.025,0,7);cx.fill()}
   cx.fillStyle='rgba(255,110,130,.35)';for(const s of[1,-1]){cx.beginPath();cx.ellipse(px*.02,s*px*.3,px*.1,px*.06,0,0,7);cx.fill()}
   const blink=!dead&&now%3700<130;let lx=0,ly=0;
