@@ -613,7 +613,7 @@ function bit(c,k,s,col){if(k==='bub'){c.strokeStyle='rgba(255,255,255,.95)';c.li
 </script>
 <script>
 /* ---------------- dialogs, badges, shared little helpers ---------------- */
-function award(id){if(P.badges[id])return;P.badges[id]=today();const b=BADGES.find(x=>x[0]===id);if(S)(S.nb=S.nb||[]).push(id);P.xp+=50;saveP();if(REW()&&b)toast(b[1]+' Badge: '+b[2]+' (+50 XP)')}
+function award(id){if(P.badges[id])return;P.badges[id]=today();const b=BADGES.find(x=>x[0]===id);if(S)(S.nb=S.nb||[]).push(id);P.xp+=50;saveP();if(REW()&&b&&(!S||S.over||S.mode==='calm'))toast(b[1]+' Badge: '+b[2]+' (+50 XP)')}
 function addXP(n){const before=lvInfo(P.xp).l;P.xp+=Math.round(n);const after=lvInfo(P.xp).l;saveP();if(after>before&&REW()){setTimeout(()=>{SFX.level();toast('⬆️ Level '+after+'!');const un=[...STY,...SCENES,...FXS,...FRAMES].filter(x=>x.lv>before&&x.lv<=after);un.forEach(x=>toast('🎁 Unlocked: '+x.n))},900)}return after>before}
 function openDlg(h){$('dlgBody').innerHTML=h;const d=$('dlg');if(!d.open)d.showModal();const x=$('dlgBody').querySelector('.x');x&&(x.onclick=closeDlg)}
 function closeDlg(){const d=$('dlg');if(d.open)d.close()}
@@ -674,11 +674,13 @@ function newState(o){S=Object.assign({score:0,used:0,undone:false,extra:0,bestCh
 const pwOf=()=>S.mode==='j'?P.pw:S.pw;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function startJ(L){const q=LV[L-1],s=levelSpec(L,q[0],q[1]);newState({mode:'j',L,big:s.big,s3:q[2],s2:q[3],max:q[4]});S.B=build(s);S.B.r=rng((Math.random()*1e9)|0);begin();
- let k=0;const has=Object.keys(KINDS).filter(z=>z==='chest'?s.goal.chest:s.put[z==='weed'?'weed1':z==='crate'?'crate1':z]&&s.put[z==='weed'?'weed1':z==='crate'?'crate1':z].length);for(const z of has)if(!P.seen[z]){P.seen[z]=1;setTimeout(()=>{if(S&&S.L===L&&!inMenu())toast('<b>'+KINDS[z][0]+'.</b> '+KINDS[z][2],6000,img(KINDS[z][1],34))},500+900*k++)}
+ newTips(s);
  if(L===1&&!P.lv[1])toast('Swap two neighbours to line up three. Drag one, or tap one and then the other.',6500);if(L===3&&!P.seen.p4){P.seen.p4=1;toast('Line up <b>four</b> to make a jet. Tap it to set it off.',6000,img('jet',34))}if(L===5&&!P.seen.p5){P.seen.p5=1;toast('Four in a <b>square</b> makes a darter that swims to what you need.',6000,img('dart',34))}saveP()}
+/* a short tip for anything on this board that has not been met before */
+function newTips(s){const me=S;let k=0;const at={weed:'weed1',crate:'crate1'},has=Object.keys(KINDS).filter(z=>z==='chest'?s.goal.chest:s.put[at[z]||z]&&s.put[at[z]||z].length);for(const z of has)if(!P.seen[z]){P.seen[z]=1;setTimeout(()=>{if(S===me&&!inMenu())toast('<b>'+KINDS[z][0]+'.</b> '+KINDS[z][2],5200,img(KINDS[z][1],34))},500+5400*k++)}saveP()}
 /* daily and seasonal boards: the robot plays them here first, to set a fair number of moves */
 /* dailies and seasonal boards were tried out by a robot beforehand: days.js holds the layout number and the move limits */
-function tuned(o,T,st){const s=trySpec(o,T[0]);newState(Object.assign({s3:T[1],s2:T[2],max:T[3]},st));S.B=build(s);S.B.r=rng(s.seed^0x77);S.pw={claw:1,jets:1,mix:1};begin()}
+function tuned(o,T,st){const s=trySpec(o,T[0]);newState(Object.assign({s3:T[1],s2:T[2],max:T[3]},st));S.B=build(s);S.B.r=rng(s.seed^0x77);S.pw={claw:1,jets:1,mix:1};begin();newTips(s)}
 function startDaily(day){const n=dayNo(day);tuned(dailyCfg(n),DAYT[n],{mode:'daily',day})}
 function startEndless(mode,df){const D=DIFF[df],col=mode==='calm'?Math.min(6,D.col):D.col,cs=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,col),put={};if(mode==='forty'&&D.x){put.murk=[59,60];put.crate2=[24,31,32,39,48,55]}newState({mode,df,max:mode==='forty'?40:null,pw:mode==='calm'?{claw:3,jets:3,mix:3}:{claw:1,jets:1,mix:1}});S.B=build({w:8,h:8,col,cs,put,goal:{},seed:(Math.random()*1e9)|0});begin()}
 function begin(){const B=S.B;S.goal0=clone(B.goal);S.goalS=clone(B.goal);S.hasChest=!!B.goal.chest;closeDlg();$('home').classList.remove('on');sync();loadSheet(sty().id);setHud(true);layout();SFX.click();intro=RM()?0:1;try{window.CTMusic&&CTMusic.sync()}catch(e){}save();idleT=now()}
