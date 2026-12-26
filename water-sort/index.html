@@ -318,9 +318,9 @@ function toggleMute(){setPR({mute:!PR.mute});applyPrefs();if(P.sound)SFX.click()
 function toggleMusic(){setPR({music:!PR.music});applyPrefs()}
 
 /* per journey level: deal try number + best known move count, two base-36 digits each (made by gen.js) */
-const LT="00040007000m000m000n010v000r000t0010001i01190213001d000t011c00170016000t001c0321001p001i001q001e011t011l001q011k011t0037001r031k011o0017001m021w002600200026013m0024001z0222011q0021001x0020001y0025003w0125011y001y001o0028011v0228002601240152002j002e002k0128002f002a002f002i002l0042002b002a002j0020012k0029012k002j002c024y002i002b002j0021002q032c012g012j002l004w002h012a012h0025012l012f012g002m002f004r002z002p002y002d002y002l002w002m002w0144002q0032002x002d003k002l002w032x002t003x002z002t002q002e002u002l002z002s0034004k002y002j012x002j002n002l0032002p012z0054002m002k002z002n022s012e002s002t032u0057002s002k0037022m002m002o00330232002w004b002u002n022p002l0131012k012u012u01320145002m002i012v002b0038002k002w012u0031014l0236002t0038002n003604390034002t0035004x02370131003d002n0235002s0038002r003a004n0333013g0032012m0031023a013e002z0038004k003h0030013a012s00330135012y012u0037003u003500320031012s003k002x003d0033003a004m0133002x003o002v023700300031012w003a00520037002s0041012o023a00310038002z0034014j003a002z0031002v00330338003603320038004o0038002s003e002s00340036013300300134014a003c002y003a002y0037002u003500320033014k043401310037002m023700330138002n003d004m003e012q013c002i003e0032013h002t0034004s003o0139003f002x003f003f0038012w0035014b0038002v0035002t013f013c0133002r003g023s003l00320035002r01370031003f002z043a014u013600310037002v003a003f0033002v01360359003a0033003b002n0335003a003e012q003c004t0034012w003h012k003501350137023b003h004j003o012z0036002u003c0031013e012u0532013u013d012q023h002t0137002x0137012r01350250013j0032023y002z023y012q003i002s013d014x002x002r0232012r003m00310036002w00360057003900350031002s00320134003a002y023603490038003a003b002o03350033003a032t013b013p0131002z0139012o003a00300035002p003k024h003m002y00370030003d022w013d0031013n014q013g013i003e012p0136002z00370031003200510037003b002z022n003f0030003d002s0036014i0236003b003g002o003200310034002s0138013k003c002y003e002k00320036003b002s003a0058003j0030003o0030003802330137002w0035005f013i002y0137032q013d013h0036002y0239005a";
+const LT="02040005000k000l000k000t030w020v000z001e001i0315001d000s001b00110017000v021c0226001s021l001s0019011v011h001v001r021t002l001v001f001u001f011r001v002300220021003f002700220125011l001z001w002100290121023w002201220027001o0127001u002300260026014c002l002f002g001z002f002a002e012m002e003x002i002b002j0027002f0029002j002s012g0045002t002m002j001w002k002e002f0230002g014i002b0026002g011z012f002d002f052h022t004z002t022u002q012c002x002l002v022w002s004m022r012f002r012d012u002r012s022m002q003v002t002o03310028002u002l002r012q003b004l022y002j0132002f002x002n002q002y002v004q002o032w002w002b0032012o002s012n012p004k022q012j002t002h0031002m012n022q002w014i012s002k002s002a012s012q003i002u012q003r002q012j003300290231012l002w002v002o004i022z012y0039002n01360230013c002u0038004l003b002v0038002l0236032r0130012o0031004r0339032y0138002h0232012x0035002r0031004j003100360238002l003501350038012o0032003v003800320037012n003c012r003c002l002z014g003e012t0034012o03320034002z002r002x014t00370030043e002s0233012u01330531013g014f0035012u013d002l0038002y013f002s01380042003f002x003b002o033e023l0235002y002x003y003a002u0032002p003800350032002o0136004e013700350134022r0033002y0036002r003c014i0231022u0036002s003300310239022u013b064s002w022v0138002j0035002r0033022w003700460039002v0237002k003600310035002w0136023s0037002x003c012p033b0037003b002l003a004o0030002w0036002i002y002w0036002n003700500032002w003a012o013i002v0030002s003b004s0133002x0137012e0034012v002y002x023f0044012y012q033c002j003301310337012s003k003l01310139003b002s043d002n0033022r0030014901390030002z002v002y003701350034003f004q0036012x003d002n003b002u003c032r042y034w003f002s003b002c0138002s0132002q0038004d013900360031002n002y00320032002o0131013r0239002s0034022p0038002v01350030012v034a02360131003b002l0536002t0033002n013l004p003c01340038002j00390137003h002p013c014l0035002r0031002j0033002u003202340134034k0037002y0034012n023a002y002z022o0038023u003100350134002r0035002w013c002w0232004a003a0133002z012m022y013b003h002m0032004q0131002s0039002r0039013c00380033003d0059";
 /* centre-bottle version of each level: try number, spare bottles, best known move count, in base 36 (made by genbig.js) */
-const BT="02000200020n020n020o020x020s020v0213021l011b0114011f010u011e01190118010v011c0223021s021i021q011g021w021o021s011o021s0232021s021l021q011a021p0221022a0221022a023f022402220224021p0225021z022102220227033t0226021y021y021p022c021x02290226022h034p022j022h022k0221022h022d022h022m022l033v022g022a022h0221022p022d022i022j022h0346022n022g022h0225022n022c022i022j022n0359022m022d022g0220022l022e022h022o022l024z022u022u0236022p022y022l022z022p02300246022n022w0233022f023h022l022z0230022w023z0234022l022x022d022w022q023a022u0236024r022t022n022u022k022s022l022y022p022x025u022k022m022u022d022y022n022r0231022z0256022w022m0231022g022s022n022x0234022x024d022v022n022t022m0233022m022y022x02330247022u022m022z022d023d022m0231022o0237024t023o022w0236022p023c0235023g022t023g024v023q0239023c022t023a0239023d022s0236024t023h023c022y022u02360237023w02320235024d023c0232023e022s0233022y023202300231023v023f023002300230023f0230023a0231023a024g02360236023d022t023j0232023h0234023j02580238022q0241022v023d023b023o022w0235024u0238022x0235022y02370234023b02340239024o023f022y0239022s023a0231023g022u02380241023a02310236022t023d022x0238022y0238024q023g023s023b022p023b0237023f022o023m024w023l022w023d022j023a022u0238022s023f024s023d0237023o022x023r0234023a0234023f024b0236022q023i022q023i02360236022z023e0242023c02320239022s02380238023x022s023e025d023c022w023y022s023c0234023f022w02360252023c023g023c022o023b023j023e0234023j02520239022v023b022p023d023002370232023v024f023l022z023b022y023f022x0235023002370247023c022x023f022u023302320238022z0235024s023r0231023e022w023j022w023l0232023l02560237022u0233022s023a0235023a022t023c025902380238023b022r023g02320239022v023r024e02370231023c022n023e0231023c022q023f023t0237023a023c022s023c02300239022s023d0252023c022y023h022u0239022y023s0231023d0253023k023m023e022r02370235023b02340231025h023602360235022p023q0235023e022w0238024p023c0233023c022n023a0235023g022v0234023q023l0238023o022p023402330233022s0235024w023c0232023e022x023f02330238022p0235025f023i02360238022q023i023d023k022q02320252";
+const BT="02000200020k020n020l020v020y020y0211021h011l0118011g010u011d0113011a010y011f0229021t021l021v011c021v021j021x011t021v022p0221021e021x011i021r021y022502260226023a022b0220022c021p0223021w0228022b0224033y0226021z0229021o0229021t022702280227034h022k022f022n0222022h022d022k022q022h0344022f022f022i0227022h0228022m022p022h034b022l022h022i021z022o022d022o022x022h034x022f0229022h0221022l022h022o022i022o024u0230022u022s022g022x022q0234022z022s024m023h022d022w022e0234022s022w022r022v023v022y022n02350228022r022t0232022l0231024l022t022o0230022j0238022q022u022y0230024z022u022o0230022b0231022u022t022s022v024v022z022q022w022i0237022g022t022s022x024k0230022m022z022d022u022r0237022y022s0246022t022q022z022d0231022n022y022v022v024k02320239023b022t023a0231023j022o023j024w023f0238023a022m023802310234022u0238024s023b022x0235022m0235022z023b022y023b025202320234023d022w023502340236022r02360243023d0233023d022p0236022v023f022q023h024j023e022w023a022p023702320237022w02310254023402390238022s0239022z02370230023n024q023d02320239022l023a022v0238022w0237024d023b02360237022n023c0238023c022y0233023z0236022t0233022v023502350236022q0235024l0237024h0235022r023a022x023d022p0238024q022z022z0237022u02310238023j022r0238024u02310232023g022n023802340236022z0235024a023h022x023b022o023e0232023b022x0238024102380233023o022o023d022z023e022n023a024n023g0232023c022o023302350235022n02380259023f0232023i022r023d022x0239022u023902500237022y023h022n023f022y0235022z023b024b023i022t023i022n023a0232023d022q023a023x0239023p023a022w023a022u0235022q0232024d023i02360239022o0231023002380231023j024x02330231023e022o023e0230023i022u022w025102340232023d022i023a022u023h022s023b024h023a02320232022t0233022r0236022o023a02470232022q0234022q023b022x023a022v0231025202370236023h022p023c022w0239022u023d024r0237023a0236022l023b0231023g022p023k024t023b022v0236022l0237022s02360231023s024l023a02320234022k023n02300232022o023m023t0237022v0236022q023402380237022u0234024c023b02300230022o022y023b023j022p0239024y0234022z023f022y023e022u02350238023a0254";
 
 /* ================= rules + solver =================
    A state is an array of bottles; each bottle is an array of colour numbers, bottom first. */
@@ -390,7 +390,7 @@ const winRate=(st,cap,seed,n)=>{const R=rng(seed);let w=0;for(let i=0;i<n;i++)if
 /* spec: {n colours, f filled bottles (default n, so one bottle a colour), cap, sp spare bottles, lo..hi share of casual games that win} */
 const DEALS={};
 function shuffled(seed,sp,t){const h=hashStr(seed+'#'+t),R=rng(h);
-  const pal=[0,1,2,3,5,6,7,8,9,11];for(let i=9;i>0;i--){const j=R()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}
+  const pal=[0,1,2,3,5,7,8,9,11];for(let i=8;i>0;i--){const j=R()*(i+1)|0;[pal[i],pal[j]]=[pal[j],pal[i]]}
   // lime with yellow, and blue with purple, are the hard ones for colour-blind eyes: leave one out whenever there is a colour to spare
   for(const[a,b]of[[2,3],[7,8]]){const i=pal.indexOf(a),j=pal.indexOf(b),hi=Math.max(i,j);if(hi>=sp.n)continue;const k=pal.findIndex((c,q)=>q>=sp.n&&!([2,3].includes(c)&&[7,8].includes(a)));if(k>0)[pal[hi],pal[k]]=[pal[k],pal[hi]]}
   const u=[];const F=sp.f||sp.n;for(let i=0;i<F;i++)for(let j=0;j<sp.cap;j++)u.push(pal[i%sp.n]);
@@ -429,10 +429,10 @@ const sparesFor=(f,n)=>f<18?2:f<44?3:n<100?4:3;
 function levelSpec(n){
   if(n<=2)return{n:n+1,cap:4,sp:n===1?1:2,lo:0,hi:1};
   const boss=n%10===0,myst=n>=15&&n%5===0&&!boss,tall=n>=28&&n%10===8;
-  let c=n<=5?4:n<=10?5:n<=20?6:n<=35?7:n<=55?8:n<=85?9:10;
+  let c=n<=5?4:n<=10?5:n<=20?6:n<=35?7:n<=55?8:9;
   let f=n<=5?8:n<=10?12:n<=20?17:n<=35?22:n<=60?26:n<=100?30:n<=180?34:38;
   if(n>10)f-=[0,0,3,0,6,0,3,0,6,0][n%10];             // smaller levels in between, so it breathes
-  if(boss){c=Math.min(10,c+1);f=n<=50?[18,28,34,40,46][n/10-1]:n%50===0?58:[46,52,46,52,58][n/10%5]}
+  if(boss){c=Math.min(9,c+1);f=n<=50?[18,28,34,40,46][n/10-1]:n%50===0?58:[46,52,46,52,58][n/10%5]}
   if(tall){f=Math.min(f,26);c=Math.max(5,c-2)}
   const ease=Math.max(.1,.6-n*.004);
   return{n:c,f,cap:tall?5:4,sp:sparesFor(f,n),lo:boss?.04:ease*.6,hi:boss?.35:1,myst,boss,tall}}
@@ -442,16 +442,16 @@ const hasBig=n=>n>=7&&n%4===3;   // centre-bottle levels when the setting is 'so
 const DIFFS=[
  {id:'easy',name:'Easy',sub:'14 bottles',mult:1,sp:{n:6,f:12,cap:4,sp:2,lo:.55,hi:1}},
  {id:'normal',name:'Normal',sub:'25 bottles',mult:1.5,sp:{n:8,f:22,cap:4,sp:3}},
- {id:'hard',name:'Hard',sub:'40 bottles',mult:2,sp:{n:10,f:37,cap:4,sp:3}},
- {id:'expert',name:'Expert',sub:'60 bottles',mult:3,sp:{n:10,f:57,cap:4,sp:3}}];
+ {id:'hard',name:'Hard',sub:'40 bottles',mult:2,sp:{n:9,f:37,cap:4,sp:3}},
+ {id:'expert',name:'Expert',sub:'60 bottles',mult:3,sp:{n:9,f:57,cap:4,sp:3}}];
 const DAILY0='2026-12-01';
-function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,7,8,8,9,9,10][w],f=[32,18,22,24,28,32,40][w];return{n,f,cap:4,sp:3,lo:.25,hi:1,myst:w===0}}
+function dailySpec(ds){const w=new Date(ds+'T12:00').getDay();const n=[9,7,8,8,9,9,9][w],f=[32,18,22,24,28,32,40][w];return{n,f,cap:4,sp:3,lo:.25,hi:1,myst:w===0}}
 
 /* ================= looks: waters, bottles, scenes ================= */
 // colours: red orange yellow lime mint aqua sky blue purple pink peach white
-/* ten neon colours, chosen by measuring so that no two can be mistaken for each other (colcheck.js). Puzzles only deal these ten:
-   mint (4) and peach (10) are here for games started before the neon set */
-const HUES=[[356,100,56],[31,100,54],[54,100,51],[114,100,51],[150,100,82],[174,100,51],[194,100,50],[218,100,56],[280,100,52],[326,100,68],[29,100,80],[229,92,99]];
+/* nine neon colours, chosen by measuring so that no two can be mistaken for each other, also on a dim phone at night (colcheck.js). Only one is blue.
+   Puzzles only deal these nine: mint (4), sky blue (6) and peach (10) are here for games started before */
+const HUES=[[352,100,50],[32,100,51],[55,100,52],[105,100,52],[150,100,82],[181,100,51],[203,100,76],[214,100,50],[284,100,50],[320,100,72],[29,100,80],[229,92,99]];
 const CNAME=['red','orange','yellow','lime green','mint','aqua','sky blue','blue','purple','pink','peach','white'];
 const WATERS=[
  {id:'fresh',name:'Fresh water',lv:0,f:c=>c},
@@ -849,7 +849,7 @@ function countUp(el,to,ms){if(!el)return;const t0=performance.now();const f=t=>{
 /* ---------------- confetti ---------------- */
 const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;
 function confetti(nP){if(RM())return;const W=innerWidth,H=innerHeight,dp=Math.min(2,devicePixelRatio||1);fx.width=W*dp;fx.height=H*dp;fctx.setTransform(dp,0,0,dp,0,0);
-  const cs=['#f5b942','#ffe08a','#ffffff',hsl(COL[0]),hsl(COL[6]),hsl(COL[4]),hsl(COL[9])];
+  const cs=['#f5b942','#ffe08a','#ffffff',hsl(COL[0]),hsl(COL[5]),hsl(COL[3]),hsl(COL[9])];
   for(let i=0;i<nP;i++)parts.push({x:W/2+(Math.random()-.5)*160,y:H*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,life:0,max:90+Math.random()*70,c:cs[i%cs.length],s:6+Math.random()*7,sh:i%3,r:Math.random()*6,vr:(Math.random()-.5)*.4});
   if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
 function fxLoop(){const W=innerWidth,H=innerHeight;fctx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life<p.max&&p.y<H+40);
@@ -974,15 +974,15 @@ function helpDlg(){
    <h3 class="rew">Rewards</h3><p class="rew">Fewer pours earn more stars. A pour you undo doesn’t count. For 3 stars, finish close to the target with no hints or spare bottles. Points give XP, and levels unlock new bottles, waters and scenes.</p>
    <p><small>Hard to tell colours apart? Turn on <b>Symbols on the water</b> in Settings. Keys: Tab and Enter, U undo, H hint, M mute, Esc menu.</small></p>
    <div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg;
-  $('hp1').append(pic(76,104,[{x:20,u:[0,6,0,6],w:32},{x:57,u:[6,0,6,0],w:32}]),Object.assign(document.createElement('b'),{textContent:'→'}),pic(76,104,[{x:20,u:[0,0,0,0],w:32,cork:1},{x:57,u:[6,6,6,6],w:32,cork:1}]));
-  $('hp2').append(pic(150,126,[{x:104,u:[3,9],w:36,y:116},{x:40,u:[8,6,9],w:36,y:98,a:.62,g:0}]));
+  $('hp1').append(pic(76,104,[{x:20,u:[0,7,0,7],w:32},{x:57,u:[7,0,7,0],w:32}]),Object.assign(document.createElement('b'),{textContent:'→'}),pic(76,104,[{x:20,u:[0,0,0,0],w:32,cork:1},{x:57,u:[7,7,7,7],w:32,cork:1}]));
+  $('hp2').append(pic(150,126,[{x:104,u:[3,9],w:36,y:116},{x:40,u:[8,5,9],w:36,y:98,a:.62,g:0}]));
   $('hp4').append(bigPic(110,112,'heart',3),bigPic(110,112,'star',7));
   $('hp3').append(pic(112,104,[{x:20,u:[-1,-1,-1,2],w:32},{x:57,u:[-1,-1,-1,8],w:32},{x:94,u:[-1,-1,3],w:32}]))}
 function styleDlg(tab){tab=tab||'shape';const T={shape:['Bottles',SHAPES],water:['Water',WATERS],centre:['Centre',[{id:'mix',name:'Surprise me',lv:0},...BIGS]],scene:['Scenes',SCENES]},top=$('dlg').open&&$('dlg').querySelector('.sty')?$('dlg').scrollTop:0;
   openDlg(`<h2>Your style</h2><div class="seg" id="stT">${Object.keys(T).map(k=>`<button data-t="${k}" class="${k===tab?'on':''}">${T[k][0]}</button>`).join('')}</div><div class="sty">${T[tab][1].map(s=>{const ok=unlocked(s);return `<button data-s="${s.id}" class="${(P[tab]||'mix')===s.id?'on':''}" ${ok?'':'disabled'}><span class="pv"></span>${s.name}${ok?'':`<small>${s.sea?seaE(s.sea)+' '+seaN(s.sea)+' prize':'🔒 '+(s.streak?s.streak+'-day streak':'Level '+s.lv)}</small>`}</button>`}).join('')}</div><div class="dact"><button class="acc" id="dClose">Done</button></div>`);
   $('dlg').scrollTop=top;document.querySelectorAll('.sty button').forEach((b,i)=>{const s=T[tab][1][i],pv=b.querySelector('.pv');
-    if(tab==='shape')pv.append(pic(60,112,[{shape:s.id,x:30,u:[6,2,0],w:34}]));
-    else if(tab==='water'){const c=HUES.map((q,k)=>s.f(q,k));pv.append(pic(92,108,[{x:25,u:[7,2,9],w:33,water:s,cols:c,seed:4},{x:66,u:[3,0,6],w:33,water:s,cols:c,seed:9}]))}
+    if(tab==='shape')pv.append(pic(60,112,[{shape:s.id,x:30,u:[5,2,0],w:34}]));
+    else if(tab==='water'){const c=HUES.map((q,k)=>s.f(q,k));pv.append(pic(92,108,[{x:25,u:[7,2,9],w:33,water:s,cols:c,seed:4},{x:66,u:[3,0,5],w:33,water:s,cols:c,seed:9}]))}
     else if(tab==='centre')pv.append(bigPic(100,104,s.id));
     else{const c=document.createElement('canvas');paintScene(c,104,70,s.id,[{x:10,y:52,w:84,h:6}],1);c.style.cssText='width:104px;height:70px;border-radius:12px';pv.append(c)}
     b.onclick=()=>{P[tab]=s.id;saveP();setWater();SFX.click();if(tab==='centre'&&S&&S.big&&s.id!=='mix')S.big.shape=s.id;if(S&&!inMenu())layout();else homeUI();styleDlg(tab)}});
@@ -1035,12 +1035,12 @@ function heroLoop(t){hr=0;if(!inMenu())return;const c=$('heroC'),w=c.clientWidth
   const pour=Math.max(0,Math.min(1,(T-1.1)/1)),back=k(2.3,3),away=k(5.4,6.2);const U=(l)=>l.filter(z=>z[1]>.01).map(([c,v])=>({c,h:0,v}));
   let g=x.createRadialGradient(cx,h*.55,0,cx,h*.55,Math.min(w,h)*.52);g.addColorStop(0,'rgba(90,140,255,.35)');g.addColorStop(1,'rgba(90,140,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
   const gp=B*1.42,d=(i,u,o)=>drawBottle(x,GG,Object.assign({x:cx+i*gp,y:by,w:B,u,light,t:t/1000,seed:i+5},o));
-  d(-2,U([[6,4]]).flatMap(()=>[0,1,2,3].map(()=>({c:6,h:0,v:1}))),{cork:1});d(-1,U([[8,1],[3,1],[3,1]]));d(2,U([[2,1],[2,1],[9,1]]));
+  d(-2,U([[5,4]]).flatMap(()=>[0,1,2,3].map(()=>({c:5,h:0,v:1}))),{cork:1});d(-1,U([[8,1],[3,1],[3,1]]));d(2,U([[2,1],[2,1],[9,1]]));
   const a0=pourAngle(GG,4),a1=pourAngle(GG,3),up=k(.3,1.1)*(1-back),v=pour*(1-away),dst=U([[0,1],[0,1],[0,1],[0,v]]),a=-(T<1.1?a0*.985*Math.pow(k(.3,1.1),1.5):T<2.3?a0+(a1-a0)*pour:a1*(1-back));
   const sx=cx+gp,Lx=(sx-GG.mouth*B)*(1-up)+(cx+GG.mouth*B*.4)*up,Ly=(by-GG.H*B)*(1-up)+(by-GG.H*B-B*.22)*up-Math.sin(Math.PI*up)*B*.1,lx=-GG.mouth*B,ly=-GG.H*B,ca=Math.cos(a),sa=Math.sin(a);
   if(pour>0&&pour<1){const y1=by-levelFor(GG.poly,(3+v)*GG.unit)*B,q=B*.09,hd=Math.min(1,pour*9);x.fillStyle=hsl(COL[0],6);x.beginPath();x.moveTo(Lx+q*.4,Ly-q*.2);x.quadraticCurveTo(cx-q*.8,Ly-q*.1,cx-q*.7,Ly+B*.4);x.lineTo(cx-q*.5,Ly+(y1-Ly)*hd);x.lineTo(cx+q*.5,Ly+(y1-Ly)*hd);x.lineTo(cx+q*.6,Ly+B*.45);x.quadraticCurveTo(cx+q*.6,Ly+q*.8,Lx+q*.6,Ly+q*.7);x.fill()}
   d(0,dst,{cork:v>=1?Math.min(1,(T-2.1)*4)*(1-away):0});
-  drawBottle(x,GG,{x:Lx-(lx*ca-ly*sa),y:Ly-(lx*sa+ly*ca),w:B,a:Math.abs(a)<.002?0:a,g:0,u:U([[7,1],[2,1],[6,1],[0,1-v]]),light,t:t/1000,seed:3});
+  drawBottle(x,GG,{x:Lx-(lx*ca-ly*sa),y:Ly-(lx*sa+ly*ca),w:B,a:Math.abs(a)<.002?0:a,g:0,u:U([[7,1],[2,1],[5,1],[0,1-v]]),light,t:t/1000,seed:3});
   if(!RM()&&!document.hidden)hr=requestAnimationFrame(heroLoop)}
 function pause(on){if(!S)return;$('paused').classList.toggle('on',on);if(on)saveGame()}
 $('mute').onclick=toggleMute;$('hmute').onclick=toggleMute;$('music').onclick=toggleMusic;$('hmusic').onclick=toggleMusic;
