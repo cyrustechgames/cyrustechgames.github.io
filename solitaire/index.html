@@ -122,6 +122,12 @@ body[data-back=royal]{--b1:#58309c;--b2:#6a3fb5;--b3:#c9962e}
 .diff button{text-align:left;padding:10px 14px;min-height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .diff button small{font-weight:400;font-size:14px;opacity:.75}
 .diff button.on{outline:3px solid var(--acc)}
+/* New game: the deal button stays in view while the list scrolls */
+.panel:has(>.nd)>.bar{position:sticky;bottom:-20px;margin:12px -20px -20px;padding:12px 20px 16px;flex-wrap:nowrap;background:#111d3d;border-top:1px solid rgba(245,185,66,.25);z-index:2}
+body.light .panel:has(>.nd)>.bar{background:#fbfaf6;border-color:#e3d6b5}
+.panel:has(>.nd)>.bar button{width:auto;padding:0 14px}
+.panel:has(>.nd)>.bar .pri{flex:1 1 auto;min-height:50px;font-size:17px}
+.dnum{margin-top:14px}.dnum summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 .stars{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}
 .stars svg{width:54px;height:54px;fill:#22386e}
 .stars svg.on{fill:#ffb020;animation:star .45s cubic-bezier(.3,1.6,.5,1) both}
@@ -1537,27 +1543,27 @@ function showWin(first){
     });
 }
 
+/* Tapping a level only picks it. The gold button deals fresh random cards at that level */
 function newDlg(tab){
   const inProg=S&&S.started&&!S.won,md=tab||me.mode||'k';
   const tabs='<div class="seg" style="margin-bottom:10px">'+[['k','Classic <small style="display:block;font-size:11px;opacity:.75">(Klondike)</small>'],['s','Spider'],['f','FreeCell']].map(x=>'<button data-m="'+x[0]+'"'+(x[0]===md?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
-  let body='';
-  if(md==='k')body='<h3>How many cards to turn over?</h3><div class="diff">'+DIFF.map((d,i)=>'<button data-d="'+i+'"'+(i===me.diff?' class="on"':'')+'>'+d.t+'<small>'+d.d+'</small></button>').join('')+'</div>'+
+  let body='',lvl=md==='k'?me.diff||0:md==='s'?me.ds||0:0;
+  if(md==='k')body='<h3>How many cards to turn over?</h3><div class="diff" id="o-lv">'+DIFF.map((d,i)=>'<button data-d="'+i+'"'+(i===me.diff?' class="on"':'')+'>'+d.t+'<small>'+d.d+'</small></button>').join('')+'</div>'+
     '<label class="set"><span>Winnable deals only<small>Every deal is checked by a solver first, so it can be won (on Draw 3 hard, only if you use your passes well)</small></span><input type="checkbox" id="o-win"'+(me.winnable?' checked':'')+'></label>'+
     '<div class="diff" style="margin-top:12px"><button data-daily="1">Daily challenge<small>Same winnable Draw 3 deal for everyone today, +100 XP</small></button></div>';
-  if(md==='s')body='<p class="small">Two decks, ten columns. Build down from King to Ace in one suit to clear a whole run. Tap the deck to deal a new card onto every column.</p><div class="diff">'+
+  if(md==='s')body='<p class="small">Two decks, ten columns. Build down from King to Ace in one suit to clear a whole run. Tap the deck to deal a new card onto every column.</p><div class="diff" id="o-lv">'+
     SPD.map((d,i)=>'<button data-sd="'+i+'"'+(i===(me.ds||0)?' class="on"':'')+'>'+['1 suit (easier)','2 suits (medium)','4 suits (hard)'][i]+'<small>'+['All spades. Great to learn on','Spades and hearts','Every suit. A real challenge'][i]+'</small></button>').join('')+'</div>';
-  if(md==='f')body='<p class="small">Every card is dealt face up. Use the four free cells at the top left to park cards. Almost every deal can be won.</p><div class="diff"><button data-fd="0">Deal FreeCell<small>Eight columns, four free cells</small></button></div>';
-  body+='<h3>Deal numbers</h3><p class="small">Every deal has a number, shown at the bottom of the game. Type one to play that exact deal, or share yours with a friend.</p>'+
+  if(md==='f')body='<p class="small">Every card is dealt face up. Use the four free cells at the top left to park cards. Almost every deal can be won.</p>';
+  body+='<details class="dnum"><summary>Play or share a deal number (optional)</summary><p class="small">Every deal has a number, shown above the cards. Type one to play that exact deal, or share yours with a friend.</p>'+
     '<div class="dno"><input id="o-dno" inputmode="numeric" placeholder="Deal number" aria-label="Deal number"><button id="o-go">Play</button></div>'+
-    (S&&S.dealNo?'<div class="dno"><button id="o-shr" style="flex:1">Share this deal (#'+S.dealNo+')</button></div>':'');
-  const rs=INIT&&S&&S.started?'<div class="diff" style="margin-bottom:10px"><button id="o-rst">Restart this deal<small>Same cards, back to the start</small></button></div>':'';
-  dialog('<h2>New game</h2>'+rs+(inProg?'<p class="small">Your current game ends and you keep XP for cards already home.</p>':'')+tabs+body,
-    [{t:'Cancel'}],p=>{
+    (S&&S.dealNo?'<div class="dno"><button id="o-shr" style="flex:1">Share this deal (#'+S.dealNo+')</button></div>':'')+'</details>';
+  const rs=INIT&&S&&S.started?'<div class="diff" style="margin-top:12px"><button id="o-rst">Restart this deal<small>Same cards, back to the start</small></button></div>':'';
+  dialog('<h2 class="nd">New game</h2>'+(inProg?'<p class="small">Your current game ends and you keep XP for cards already home.</p>':'')+tabs+body.replace('<details',rs+'<details'),
+    [{t:'Cancel'},{t:'Deal new random cards',pri:1,f:()=>md==='k'?deal(lvl):dealMode(md,md==='s'?lvl:0)}],p=>{
       p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>newDlg(b.dataset.m));
       const w=$('o-win');if(w)w.onchange=e=>{me.winnable=e.target.checked;saveMe()};
-      p.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;deal(+b.dataset.d)});
-      p.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;dealMode('s',+b.dataset.sd)});
-      p.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{$('dlg').hidden=true;dealMode('f',0)});
+      const lv=p.querySelectorAll('#o-lv button'),mark=()=>lv.forEach(b=>{const on=+(b.dataset.d??b.dataset.sd)===lvl;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});mark();
+      lv.forEach(b=>b.onclick=()=>{lvl=+(b.dataset.d??b.dataset.sd);mark()});
       const dl=p.querySelector('[data-daily]');if(dl)dl.onclick=()=>{$('dlg').hidden=true;deal(1,dayStr(0))};
       if($('o-rst'))$('o-rst').onclick=restart;
       $('o-go').onclick=()=>playNo($('o-dno').value);$('o-dno').onkeydown=e=>{if(e.key==='Enter')playNo(e.target.value)};
