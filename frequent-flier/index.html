@@ -2358,7 +2358,7 @@ Object.assign(YMK,{
   /* the brown brick front with a great arched window, the dome over it */const[p]=ypl('markazi',[[3,14]]);const x=p[0],z=p[1]-1;kblock(m,x,z,0,17,15,0,[{h:12.4,b:2.4,wh:9.6,w:6.4,ar:1,n:1,c:B,rec:.6,tr:'#4e2a23',hood:1,mul:5,mc:'#2f2a29',seg:9}],[{h:12.4,b:4,wh:7,w:1.3,c:B,n:3,rec:.3,tr:'#4e2a23',sill:1}],{base:7});m.at(x,0,z,0);kpar(m,17,15,12.4,.7,B,6);kflat(m,16,14,12.6,'#5b5d5e');m.at();ydome(m,x,12.6,z-2,4.6,1.6,4.6,G,'#cfd3cc',{n:14,rib:16});
   yseg(m,[x-19,z+1],[x-8,z+1],9,[{h:6.4,b:1.8,wh:4.4,w:1.3,c:B,s:3.4,rec:.25,tr:'#4e2a23',sill:1}],0,{base:7,rc:'#5b5d5e'});
   ymin(m,x-11.5,z-3,[[12,1.75,1.6,-6,18.4,'#dedfd8'],[12,1.72,1.72,18.6,20.4,G],[12,1.25,1.2,21,23.4,'#dedfd8']],[[18.2,2.2,'#e9e9e2'],[20.6,2.1,G]],[23.4,1.8,1.25,8,'#e9e9e2'],[25.6,1.3,1.9,G]);return m},{nb:1}),6000]});
-Object.assign(YNAME,{madnih:'Madni Mosque, Halifax',madnib:'Madni Mosque, Bradford',hopw:'Hopwood Lane Mosque',almah:'Al Mahdi Mosque',makkah:'Makkah Masjid, Leeds',leedgm:'Leeds Grand Mosque',markazi:'Markazi Mosque, Dewsbury'});
+Object.assign(YNAME,{madnih:'Madni Mosque, Halifax',madnib:'Madni Mosque, Bradford',almah:'Al Mahdi Mosque',makkah:'Makkah Masjid, Leeds',leedgm:'Leeds Grand Mosque',markazi:'Markazi Mosque, Dewsbury'});
 /* ================= the Halifax Building Society's head office, Trinity Road (now Lloyds): a dark glass diamond held up on four stone towers, after photographs ================= */
 /* an outline moved inwards by d metres */
 const yinset=(P,d)=>P.map((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],n=(u,v)=>{const l=Math.hypot(v[0]-u[0],v[1]-u[1]);return[-(v[1]-u[1])/l,(v[0]-u[0])/l]},A=n(a,p),B=n(p,b),k=1+A[0]*B[0]+A[1]*B[1],s=-d/Math.max(.25,k);return[p[0]+(A[0]+B[0])*s,p[1]+(A[1]+B[1])*s]});
@@ -2462,7 +2462,7 @@ Object.assign(YMK,{
  blmk:[9911,-1928,0,[70,44,25],Object.assign((m,lo)=>{const P=[[-206,-49],[-200,-31],[-196,-5],[-141,-15],[-144,-32],[-151,-53],[-180,-55]].map(p=>[p[0]+169,p[1]+38]),C='#a3947a';yglaz(m,P,[[-5,.3,0],[.3,4.4,1],[4.4,5.4,0]],3.4,{s:2,v:C,d:C});const Q=yinset(P,-.7);for(let k=0;k<5;k++)yglaz(m,Q,[[5.4+k*3.5,6.3+k*3.5,0],[6.3+k*3.5,8.9+k*3.5,1]],2.2,{s:3+k,v:C,d:'#2b2f33'});m.t(.2);yband(m,Q,22.9,Q,24.1,C);yband(m,yinset(P,-.9),4.4,yinset(P,-.9),5.4,C);ylid(m,Q,24,'#85888a');m.t(0);m.box(-6,24,0,24,3,12,'#8f9496',.2);return m},{nb:1}),4500]
 });
 delete YMK.bmirror;
-Object.assign(YNAME,{bcpark:'City Park, Bradford',bprud:'The Prudential, Bradford',bbrit:'Britannia House',blmk:'Landmark House'});
+Object.assign(YNAME,{bcpark:'City Park, Bradford',bprud:'The Prudential, Bradford',bbrit:'Britannia House'});
 
 /* ================= local places: churches, mosques, gurdwaras, temples, synagogues, schools, hospitals, stations and pitches =================
    where they stand, how big they are and what they are called comes from the open map; the shapes are typical ones, drawn here.
