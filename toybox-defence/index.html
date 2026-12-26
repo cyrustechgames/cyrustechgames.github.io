@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Toybox Defence">
 <meta name="theme-color" content="#15254d">
 <meta name="color-scheme" content="dark light">
-<title>CyrusTech Toybox Defence: Toys at midnight</title>
+<title>CGR Toybox Defence: Toys at midnight</title>
 <meta name="claude:search" content="A free toy tower defence game. Ten towers with two upgrade paths each, one consistent horde in five ranks, 16 maps, bosses, heroes, endless mode and daily challenges.">
 <meta name="description" content="Free, ad-free tower defence. Guard the toy chest at midnight with cork soldiers, crayon cannons and rocket racks. 16 maps, 100 upgrades, bosses, heroes, endless mode and dailies. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -366,7 +366,7 @@ body.room .tw em,body.room .up em{display:none}
 </head>
 <body>
 <header id="ghead">
-  <div class="brand">CyrusTech</div>
+  <div class="brand">CGR</div>
   <div id="stats"><span id="sLife" class="chip"></span><span id="sCash" class="chip"></span><span id="sScore" class="chip" title="Score"></span><span id="sWave" class="chip"></span></div>
   <button class="ib" id="keyB" aria-label="Key: which tower beats which toy">Key</button><button class="ib" id="again" aria-label="Restart this level">Restart</button><button class="ib" id="music" aria-label="Music"></button><button class="ib" id="mute" aria-label="Sound"></button>
   <button class="ib" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -384,7 +384,7 @@ body.room .tw em,body.room .up em{display:none}
 
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CGR</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero" aria-hidden="true"><canvas id="heroC"></canvas></div>
   <div class="title"><h2 class="gname"></h2><small class="gsub"></small></div>
   <p class="tagl">Midnight Jack has stolen Luna, the little night-light. Follow the trail and bring her home.</p>
@@ -394,7 +394,7 @@ body.room .tw em,body.room .up em{display:none}
   <div class="card"><h3>Daily challenge <span class="pill" id="dpill"></span></h3><p id="dtext"></p><div class="two"><button class="acc" id="playD">Play today</button><button id="dcal">Calendar</button></div></div>
   <div class="card"><h3>More ways to play</h3><div class="mwp"><button id="playRm"><b>Playroom</b><small id="rmT"></small></button><button id="playBn"><b>Boss night</b><small id="bnT"></small></button></div></div>
   <div class="grid4"><button id="bShop"><svg viewBox="0 0 24 24"><path d="m14 6 4-3 3 3-3 4zM15 9 5 19l-2 2M4 4l5 5M3 7l4-4"/></svg>Workshop<b id="wsN"></b></button><button id="bTow"><svg viewBox="0 0 24 24"><path d="M5 21V10l-1-5h4v2h3V5h2v2h3V5h4l-1 5v11zM10 21v-5h4v5"/></svg>Towers</button><button id="bHorde"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="5" cy="6" r="2.500"/><circle cx="19" cy="6" r="2.500"/><path d="M9.500 12h.01M14.500 12h.01M9 16q3 2 6 0"/></svg>Horde</button><button id="bStyle"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM4 11c0-7 16-7 16 0M10 11h4v4h-4z"/></svg>Style</button><button id="bStats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button><button id="bBadges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Badges</button><button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>How to play</button><button id="bSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>

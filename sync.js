@@ -1,4 +1,4 @@
-/* CyrusTech Games sync: keeps progress in step between a player's devices. Off unless the player turns it on.
+/* CGR sync: keeps progress in step between a player's devices. Off unless the player turns it on.
    Loaded first in every page (build.py), before a game reads its saved data.
 
    How it works

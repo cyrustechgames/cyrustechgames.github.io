@@ -1,12 +1,12 @@
 {
- "name": "CyrusTech Games",
- "short_name": "CyrusTech",
+ "name": "CGR: Cyrus Games Room",
+ "short_name": "CGR",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#060b1a",
- "theme_color": "#15254d",
+ "background_color": "#160a40",
+ "theme_color": "#3a2292",
  "description": "Free classic games. No ads, no payments, no sign-up.",
  "icons": [
   {

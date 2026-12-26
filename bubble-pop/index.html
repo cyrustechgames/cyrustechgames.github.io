@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bubble Pop">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Bubble Pop</title>
+<title>CGR Bubble Pop</title>
 <meta name="claude:search" content="A free bubble shooter game: aim a cannon, match three or more bubbles and free animal friends across 300 levels. Also has Classic, Calm and a daily puzzle. Glossy bubbles over painted scenes such as a lagoon, mountains and space.">
 <meta name="description" content="A free, ad-free bubble popping game. Aim, match three and free your friends across 300 levels. No ads, no payments, no lives, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,7 +200,7 @@ body.norew .rew{display:none!important}
 <canvas id="bgc"></canvas>
 <canvas id="fx" aria-label="Drag to aim, let go to shoot"></canvas>
 <div id="hud">
- <div class="row"><div class="brand">CyrusTech</div>
+ <div class="row"><div class="brand">CGR</div>
   <div class="hr"><button class="ib" id="music"></button><button class="ib" id="mute"></button><button class="ib" id="menu" aria-label="Pause and options"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
  <div id="bar"><div class="c1"><small id="lname"></small><b id="score">0</b></div><div class="c2"><div id="goal"></div></div><div class="c3"><small id="rlab"></small><div id="str"></div></div></div>
 </div>
@@ -208,7 +208,7 @@ body.norew .rew{display:none!important}
 <button id="fin" class="acc">Finish</button>
 <div id="toasts"></div>
 <div id="home">
- <div class="brand">CyrusTech</div>
+ <div class="brand">CGR</div>
  <div class="tr"><button class="ib" id="hmusic"></button><button class="ib" id="hmute"></button><button class="ib" id="hset" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
  <div class="hwrap">
   <canvas id="hero"></canvas>
@@ -834,7 +834,7 @@ function howDlg(){const I=(k,s)=>`<img src="${img(k,42,s)}" alt="">`;openDlg(`${
  <h3>Fair play</h3><ul><li>You only ever get colours that are still on the board, and never three of the same in a row.</li><li>No lives and no waiting. If you run out of bubbles, take 5 more for free.</li><li>Hints and undo are free. Using them caps a level at 2 stars.</li></ul>
  <h3>Modes</h3><ul><li><b>Journey:</b> 300 levels in 15 places. Use fewer bubbles for more stars.</li><li><b>Classic:</b> miss too often and a new row pushes down. Keep the bubbles above the gold line. You have 3 undos.</li><li><b>Calm:</b> goes on as long as you like. Tap Finish when you’re done.</li><li><b>Daily:</b> one puzzle a day, the same for everyone.</li></ul><p class="sub">Keys: ← → aim, Space shoot, S swap, H hint, U undo, 1 2 3 powers, M mute.</p>`)}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`,has=!!window.CTMusic,th=PR.theme||'auto';openDlg(`${X}<h2>Settings</h2><div class="setrow"><span>Sound effects</span>${t('sSnd',P.sound)}</div>${has?`<div class="setrow"><span>Music<small>Off by default</small></span>${t('sMus',P.music)}</div>${CTMusic.tracks?`<div class="setrow" style="display:block"><span>Music track<small>Tap one to hear it</small></span><div class="tabs" id="sTrack" style="margin:8px 0 0;justify-content:flex-start">${CTMusic.tracks.map(x=>`<button data-v="${x.id}" class="${(PR.musicTrack||CTMusic.tracks[0].id)===x.id?'on':''}">${x.name}</button>`).join('')}</div></div>`:''}`:''}
- <div class="setrow"><span>Shapes on bubbles<small>A different shape for each colour, if colours are hard to tell apart</small></span>${t('sSym',P.sym)}</div><div class="setrow"><span>Look</span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-v="${x}" class="${th===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div><div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div><div class="setrow"><span>Reduce motion</span>${t('sRM',RM())}</div><div class="setrow"><span>Show rewards<small>XP, levels and badges</small></span>${t('sRew',REW())}</div><div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div><div class="setrow"><span>Reset Bubble Pop<small>Clears this game’s progress only</small></span><button id="sReset">Reset</button></div><p class="sub">Look, text size, sound and music are shared by all CyrusTech games.</p>`);
+ <div class="setrow"><span>Shapes on bubbles<small>A different shape for each colour, if colours are hard to tell apart</small></span>${t('sSym',P.sym)}</div><div class="setrow"><span>Look</span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-v="${x}" class="${th===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div><div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div><div class="setrow"><span>Reduce motion</span>${t('sRM',RM())}</div><div class="setrow"><span>Show rewards<small>XP, levels and badges</small></span>${t('sRew',REW())}</div><div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div><div class="setrow"><span>Reset Bubble Pop<small>Clears this game’s progress only</small></span><button id="sReset">Reset</button></div><p class="sub">Look, text size, sound and music are shared by all CGR games.</p>`);
  const re=f=>()=>{f();const y=$('dlgBody').scrollTop;settingsDlg();$('dlgBody').scrollTop=y};$('sSnd').onclick=re(toggleMute);if(has){$('sMus').onclick=re(toggleMusic);document.querySelectorAll('#sTrack button').forEach(b=>b.onclick=re(()=>{setPR({musicTrack:b.dataset.v});ac();try{P.music&&P.sound?CTMusic.sync():CTMusic.preview(b.dataset.v,8)}catch(_){}}))}
  $('sSym').onclick=re(()=>{P.sym=!P.sym;saveP();setHud()});document.querySelectorAll('#sLook button').forEach(b=>b.onclick=re(()=>{setPR({theme:b.dataset.v==='auto'?undefined:b.dataset.v});applyPrefs()}));$('sBig').onclick=re(()=>{setPR({big:!PR.big});applyPrefs();if(S)layout()});$('sRM').onclick=re(()=>{setPR({reduceMotion:!RM()});applyPrefs()});$('sRew').onclick=re(()=>{setPR({rewards:!REW()});applyPrefs()});$('sHap').onclick=re(()=>{P.haptic=!P.haptic;saveP()});$('sReset').onclick=()=>{if(confirmReset()){try{localStorage.removeItem(PKEY);localStorage.removeItem(SK)}catch(e){}S=null;location.reload()}}}
 

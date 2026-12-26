@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CyrusTech">
-<meta name="theme-color" content="#15254d">
-<meta name="description" content="Free classic games from CyrusTech. No ads, no payments, no sign-up. Play on iPhone, iPad, Android or computer, even offline.">
-<title>CyrusTech Games</title>
+<meta name="apple-mobile-web-app-title" content="CGR">
+<meta name="theme-color" content="#3a2292">
+<meta name="description" content="Free classic games from CGR, the Cyrus Games Room. No ads, no payments, no sign-up. Play on iPhone, iPad, Android or computer, even offline.">
+<title>CGR: Cyrus Games Room</title>
 <script src="sync.js"></script>
 <script src="prefs.js"></script>
 <script src="season.js"></script>
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg0:#060b1a;--bg1:#0c1631;--bg2:#15254d;--orb2:#3b6cff;--orb2a:rgba(59,108,255,.2);--deep1:#22386e;--deep2:#0a1330;--dlg:#111d3d;--ink:#f6f2ea;--mute:#b8c3dc;--acc:#f5b942;--acc2:#ffe08a;--gold:#f5c542;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+:root{color-scheme:dark;--bg0:#160a40;--bg1:#24136a;--bg2:#3a2292;--orb2:#b06bff;--orb2a:rgba(176,107,255,.2);--deep1:#5233b8;--deep2:#1c0d52;--dlg:#2c1878;--ink:#f6f2ea;--mute:#cfc4ee;--acc:#f5b942;--acc2:#ffe08a;--gold:#f5c542;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg0)}
 body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -97,21 +97,21 @@ button.icon{width:40px;height:40px;padding:0;display:grid;place-items:center;fon
 #prefBig{display:flex;align-items:center;justify-content:center;gap:1px;font-weight:800;line-height:1}
 #prefBig[aria-pressed=true]{background:var(--acc);color:#1a1405;border-color:transparent}
 html.light{color-scheme:light}
-html.light body{--ink:#121a33;--mute:#4a5578;--line:rgba(18,26,51,.14);--glass:rgba(18,26,51,.05);--acc:#c98a12;--acc2:#9a6a00}
-html.light{background:#eef1f8}
-html.light body{background:radial-gradient(60% 40% at 85% 0%,rgba(245,185,66,.22),transparent 70%),radial-gradient(50% 35% at 0% 20%,rgba(59,108,255,.12),transparent 70%),linear-gradient(180deg,#f8f9fd,#eef1f8);background-attachment:fixed}
+html.light body{--ink:#26125e;--mute:#574a80;--line:rgba(38,18,94,.14);--glass:rgba(38,18,94,.05);--acc:#c98a12;--acc2:#9a6a00}
+html.light{background:#f0eaff}
+html.light body{background:radial-gradient(60% 40% at 85% 0%,rgba(245,185,66,.22),transparent 70%),radial-gradient(50% 35% at 0% 20%,rgba(176,107,255,.12),transparent 70%),linear-gradient(180deg,#fbf8ff,#f0eaff);background-attachment:fixed}
 html.light body::before{opacity:.03}
 html.light .orb{opacity:.18}
-html.light button:hover,html.light .btn:hover{background:rgba(18,26,51,.09)}
+html.light button:hover,html.light .btn:hover{background:rgba(38,18,94,.09)}
 html.light .chips span{background:#fff}
-html.light .player{background:linear-gradient(160deg,#fff,#f3f5fb);box-shadow:0 18px 40px rgba(18,26,51,.12)}
-html.light .lvl b{background:radial-gradient(circle at 35% 30%,#fff,#e6ebf7);color:#121a33}
-html.light .game{background:#fff;box-shadow:0 12px 30px rgba(18,26,51,.12)}
-html.light .game:hover{box-shadow:0 22px 44px rgba(18,26,51,.18),0 0 0 1px rgba(18,26,51,.12)}
-html.light .play{background:rgba(18,26,51,.08)}
+html.light .player{background:linear-gradient(160deg,#fff,#f6f1ff);box-shadow:0 18px 40px rgba(38,18,94,.12)}
+html.light .lvl b{background:radial-gradient(circle at 35% 30%,#fff,#e6dcff);color:#26125e}
+html.light .game{background:#fff;box-shadow:0 12px 30px rgba(38,18,94,.12)}
+html.light .game:hover{box-shadow:0 22px 44px rgba(38,18,94,.18),0 0 0 1px rgba(38,18,94,.12)}
+html.light .play{background:rgba(38,18,94,.08)}
 html.light .game:hover .play{color:#1a1405}
-html.light dialog{background:#fff;color:#121a33}
-html.light .badges span{color:#121a33}
+html.light dialog{background:#fff;color:#26125e}
+html.light .badges span{color:#26125e}
 html.big body{font-size:19px}
 html.big .hero p{font-size:20px}
 .season{position:relative;display:flex;align-items:center;gap:18px;margin:0 0 24px;padding:24px 22px 18px;border-radius:24px;color:#fff;background:radial-gradient(120% 160% at 0 0,#d23140,#9a1426 46%,#6d1020 62%,#0f5a3a 100%);box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,216,120,.55)}
@@ -169,16 +169,16 @@ button.player .pstats{font-size:13px;white-space:nowrap;overflow:hidden;text-ove
 .mini .art{aspect-ratio:4/3}.mini .art svg{width:86%}
 .mini b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:6px 8px 8px;font-size:13px;font-weight:700;line-height:1.15;min-height:calc(2.3em + 14px)}
 .mini b i{font-style:normal;color:var(--acc)}
-html.light .mini{background:#fff;box-shadow:0 8px 20px rgba(18,26,51,.12)}
-html.light button.player{background:linear-gradient(160deg,#fff,#f3f5fb);box-shadow:0 10px 24px rgba(18,26,51,.1)}
+html.light .mini{background:#fff;box-shadow:0 8px 20px rgba(38,18,94,.12)}
+html.light button.player{background:linear-gradient(160deg,#fff,#f6f1ff);box-shadow:0 10px 24px rgba(38,18,94,.1)}
 .sect{margin:0 0 10px}.sect h2{font-size:20px}
 .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .cell{position:relative;display:flex}.cell>.game{flex:1}
 .game p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .game h3{font-size:17px}.info{padding:10px 12px 12px}
-.star{position:absolute;left:6px;top:6px;z-index:3;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:22px;line-height:1;color:#ffd36b;background:rgba(6,11,26,.55);border:1.5px solid rgba(255,211,107,.7);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.star{position:absolute;left:6px;top:6px;z-index:3;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:22px;line-height:1;color:#ffd36b;background:rgba(22,10,64,.55);border:1.5px solid rgba(255,211,107,.7);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .star[aria-pressed=true]{color:#1a1405;background:linear-gradient(135deg,var(--acc),#ffd36b);border-color:transparent}
-.star:hover{background:rgba(6,11,26,.65)}.star[aria-pressed=true]:hover{background:linear-gradient(135deg,var(--acc),#ffd36b)}
+.star:hover{background:rgba(22,10,64,.65)}.star[aria-pressed=true]:hover{background:linear-gradient(135deg,var(--acc),#ffd36b)}
 html.big .intro .chips span{font-size:14px}html.big button.player .ptitle{font-size:19px}html.big button.player .pstats,html.big .season small{font-size:15px}html.big .season h2{font-size:20px}html.big .mini{width:128px}html.big .mini b{font-size:16px}
 html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 @media (max-width:720px){
@@ -193,7 +193,7 @@ html.big .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 }
 @media (max-width:360px){.grid{grid-template-columns:repeat(3,1fr)}}
 /* v3: calmer tiles, tabs, New tag, Surprise me */
-.star{left:6px;top:6px;width:30px;height:30px;font-size:17px;background:rgba(6,11,26,.28);border:1px solid rgba(255,211,107,.55);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.star{left:6px;top:6px;width:30px;height:30px;font-size:17px;background:rgba(22,10,64,.28);border:1px solid rgba(255,211,107,.55);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .star[aria-pressed=false]{opacity:.8}
 .game .sea{right:6px;top:6px;padding:2px 7px 2px 5px;gap:3px;font-size:11px;background:rgba(120,14,30,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,224,138,.45)}
 .game .sea svg{width:11px;height:13px}
@@ -208,13 +208,16 @@ html.big .newtag{font-size:13px}
 .surprise{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;font-weight:700}
 html.big .tabs button,html.big .surprise{font-size:17px}
 @media (max-width:720px){.star{left:4px;top:4px;width:27px;height:27px;font-size:15px}.game .sea{right:4px;top:4px;font-size:10.5px;padding:1px 6px 1px 4px}.game .sea svg{width:10px;height:12px}}
+@font-face{font-family:CGR;src:url(data:font/woff2;base64,d09GMgABAAAAAAQQABAAAAAAB2wAAAO0AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbgQwcMAZgP1NUQVRAAEQRCAqDeIM9ATYCJAMQCwoABCAFg2gHIAwHGxMGyI7RS89DUqZIKBN0PP/8vZ9rn3enFvo0nSpQTSzgod6o8RDFEgwHuBUNSHiuD59nvd92lHRAJiOidGYB+7w+yfN/Ob2x9OPZ2A3teZZluBed9bK0bE6zNFoTKNCxLcHsAKWXeabTaJmW/GZmJLIupu7XmwlmASViEMG0fTl4l8tqWuBwT8Tp4UUA/T9wLCbIXZlZD1setKbYMm2nclZDLP8MVbZ/UyVt1QcjAUzRP7q7WIiHI7jbQnyUwO2WTGxGAA0ZEIcebhXIOwUr6pzXAbhyjs5VJCUOsBc/5+lTqQznUKxpuNPdYPjnDwL5X6cAawQiJhVW8bCF91Kh5Ah4eY1TEoJoFhHIOO8UIKLigGuAwoBVfMEqgUMwaVLhknJN/f9wwOJMP9n3I7RIlHOEHABgrPI94AeAux0ihqNCH0oomvFEARn/9AT0zMfX3Tcfx7hlbtuOUTO2RCzZcoSace3WI4x7fPs6PfPoVs+lW+mZx6OXL8e4Y2GLjj1KOsQjto+j4SOhRxJ8LNpRT2IctYOM33mUpg9vXw28PZex6dqj1hkn1hCr8WtP0p8zjzHukU5OofB21THJqSsJbe2t7xK75PY/sHXnSjJ+zwmKGuoS2e81kNrQyg6tr2Et9c0DySKv6ORaL6o5J8HHfuee7Ghn+5GUtKcr0OdCR3ARw4YUdlzw9sm4e3TrSntn37h1u4Te8dmSl7WemOBSMSZTJEubXFOZPkY8MD6tKqiSLvOaX8t4CU/uje1wptXZzX7vfZjauPhaNpFpqktKcAl2v9RW5fItPzKy3915r/GXzP22369Js+6V2eLVRHzXCA+Bx/CuhOsR7QG1+Yn9RQk+9SkFVezf9SLrjTnP8zlPj/686z1yS87WZmmR3m5Kwwd3d5bnpgUgKGcXn7pG9zvmfLXl898Cn2tfPQP4W2aq+j+qu7VW/mswrkDYzUR7HFAX/u4xxPbrCkk1FA51V2j1IBRB84qNawSzxYNgxvlV0ezAO6CJMbJNLPM+iYND9/pbLI4ZBcFxYD5mBGaTIhJMp0C0xmSqgg74rCYUMzAazkxFQYkTJAkrUZogLZRkgpQxk5Ey0BAJ0sDMQE1GghOk0CCOkoGZRZAoShyOkUUWBkNBVfU2SCyBhIEOQ0lEzkCPoyLCLBk/Xj09mejl8RrWYJPHKgzSFpolScCyq7NZWEitZffHJ6G2IN40FUFfULbdeai9/mZVpDi2iIE2WNe/ykxHRIsP9FWSaP5H8n/yB8FsAAA=)}
+.word{line-height:1}.word b{display:block;font:700 29px/.95 CGR,Outfit,sans-serif;letter-spacing:.01em}.word small{display:block;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1;letter-spacing:0;color:var(--mute);white-space:nowrap}.logo img{width:50px;height:50px;border-radius:13px}
+@media (max-width:440px){.logo img{width:46px;height:46px}.word b{font-size:26px}}html.big .word small{font-size:14px}
 </style>
 </head>
 <body>
 <div class="orb a"></div><div class="orb b"></div>
 <main>
 <header>
-  <div class="logo"><img src="icons/icon-192.png" alt=""><div class="word">Cyrus<span>Tech</span> Games</div></div>
+  <div class="logo"><img src="icons/cgr-logo.png" alt=""><div class="word"><b>CGR</b><small>Cyrus Games Room</small></div></div>
   <div class="tools"><a class="btn icon" href="settings.html" aria-label="Settings" title="Settings" style="display:grid;place-items:center;padding:0;width:40px;height:40px;font-size:19px">&#9881;&#xFE0E;</a><button id="installBtn" type="button">Install</button></div>
 </header>
 
@@ -241,7 +244,7 @@ html.big .tabs button,html.big .surprise{font-size:17px}
 <div class="sect"><h2>All games</h2><button type="button" class="surprise" id="surprise" aria-label="Surprise me: open a random game"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>Surprise me</button></div>
 <div class="grid" id="grid"></div>
 
-<p class="note"><span data-nosync>Your progress stays on this device. Nothing is tracked or sent anywhere.<br>Use Back up to move it to another device.</span><span data-sync hidden>No tracking. Your progress stays on this device unless you turn on Sync devices.</span> &copy; CyrusTech</p>
+<p class="note"><span data-nosync>Your progress stays on this device. Nothing is tracked or sent anywhere.<br>Use Back up to move it to another device.</span><span data-sync hidden>No tracking. Your progress stays on this device unless you turn on Sync devices.</span> &copy; Cyrus Games Room</p>
 </main>
 
 <dialog id="pdlg" aria-label="Your player profile"><h3 id="pdTitle">Player level 1</h3><p class="rank" id="pdRank"></p><p id="pdStats" class="pdstats"></p>
@@ -607,7 +610,7 @@ file.onchange=async()=>{
     if(d.app!=='cyrustech-games'||!d.items)throw 0;
     let n=0;for(const [k,v] of Object.entries(d.items)){if(ourKey(k)&&typeof v==='string'){localStorage.setItem(k,v);n++}}
     render();pdlg.close();show(`<h3>Progress restored</h3><p>Loaded ${n} saved item${n==1?'':'s'} from ${String(d.saved).slice(0,10)}.</p>`);
-  }catch(e){pdlg.close();show('<h3>That file did not work</h3><p>Choose a CyrusTech progress file made with Back up.</p>')}
+  }catch(e){pdlg.close();show('<h3>That file did not work</h3><p>Choose a CGR progress file made with Back up.</p>')}
   file.value='';
 };
 // Install: Android and desktop get the browser prompt; iPhone and iPad need Share, then Add to Home Screen.
@@ -618,7 +621,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 ib.onclick=async()=>{
   if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  show(ios?'<h3>Add to your Home Screen</h3><ol><li>Tap the Share button <b>&#x2191;</b> in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>CyrusTech Games then opens full screen and works offline.</p>':'<h3>Install CyrusTech Games</h3><p>Use your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. The games then work offline.</p>');
+  show(ios?'<h3>Add to your Home Screen</h3><ol><li>Tap the Share button <b>&#x2191;</b> in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>CGR then opens full screen and works offline.</p>':'<h3>Install CGR</h3><p>Use your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>. The games then work offline.</p>');
 };
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

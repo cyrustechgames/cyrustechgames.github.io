@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Turbo Showdown">
 <meta name="theme-color" content="#15254d">
 <meta name="color-scheme" content="dark light">
-<title>CyrusTech Turbo Showdown: Retro racing for one or two</title>
+<title>CGR Turbo Showdown: Retro racing for one or two</title>
 <meta name="description" content="Free, ad-free retro racing game for one or two players. Behind the car or top-down, six tracks, funny drivers and cars to unlock, a Grand Prix and a daily race. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,7 +209,7 @@ dialog h3{margin:14px 0 4px;font-size:17px}dialog .seg{margin:0 0 4px}
 <div id="split"></div>
 <div id="huds"></div>
 <header id="ghead">
-  <div><div class="brand">CyrusTech</div></div>
+  <div><div class="brand">CGR</div></div>
   <div class="hr">
     <button id="view" class="wb"><svg viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Top view</span></button>
     <button class="ib" id="mute" aria-label="Sound"></button>
@@ -221,7 +221,7 @@ dialog h3{margin:14px 0 4px;font-size:17px}dialog .seg{margin:0 0 4px}
 
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CGR</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero" aria-hidden="true"><canvas id="heroC"></canvas><div class="title"><h2 class="gname"></h2><small class="gsub"></small></div></div>
   <p class="tagl">Old-school racing, brand new tarmac.</p>
   <p id="nogl" style="display:none">This browser can’t show 3D pictures, which this game needs. Try updating it, or open the game in Safari or Chrome.</p>
@@ -235,7 +235,7 @@ dialog h3{margin:14px 0 4px;font-size:17px}dialog .seg{margin:0 0 4px}
     <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.500 2.300c-.7.3-1 1-1 1.700M12 17h.01"/></svg>How to play</button>
   </div>
   <div style="display:flex;justify-content:center;margin-top:10px"><button id="bSet"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
@@ -692,7 +692,7 @@ const SIGN={gantry:[0,0,1,.25],free:[0,.25,.5,.375],cyrus:[.5,.25,1,.375],tyre:[
 function signTex(){const[c,x]=mkC(1024,1024),t=(s,a,b,f,col,mw)=>{x.font=f;x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.fillText(s,a,b,mw)};x.clearRect(0,0,1024,1024);
   let g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1d3a86');g.addColorStop(1,'#0c1631');x.fillStyle=g;x.fillRect(0,0,1024,256);for(let i=0;i<32;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#fff':'#11141f';x.fillRect(i*32,j*20,32,20);x.fillRect(i*32,216+j*20,32,20)}GAME_NAME.toUpperCase().split(' ').forEach((w,i)=>t(w,512,90+i*82,'900 86px Outfit,system-ui,sans-serif','#ffcf52',830));
   const bd=(k,bg,s,col,sub)=>{const q=SIGN[k].map(v=>v*1024);x.fillStyle=bg;x.fillRect(q[0],q[1],q[2]-q[0],q[3]-q[1]);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=6;x.strokeRect(q[0]+6,q[1]+6,q[2]-q[0]-12,q[3]-q[1]-12);t(s,(q[0]+q[2])/2,(q[1]+q[3])/2-(sub?14:0),'900 54px Outfit,system-ui,sans-serif',col,470);if(sub)t(sub,(q[0]+q[2])/2,(q[1]+q[3])/2+32,'700 28px Outfit,system-ui,sans-serif',col,470)};
-  bd('free','#f5b942','NO ADS HERE','#1a1206','not even this one');bd('cyrus','#15254d','CyrusTech','#ffe08a','games');bd('tyre','#d62839','SQUEAK TYRES','#fff','grip like a hug');bd('tea','#1f8a5b','PIT STOP TEA','#fff','two sugars');
+  bd('free','#f5b942','NO ADS HERE','#1a1206','not even this one');bd('cyrus','#15254d','CGR','#ffe08a','games');bd('tyre','#d62839','SQUEAK TYRES','#fff','grip like a hug');bd('tea','#1f8a5b','PIT STOP TEA','#fff','two sugars');
   for(let i=0;i<32;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#fff':'#15171f';x.fillRect(i*32,512+j*32,32,32)}
   x.save();x.translate(0,640);g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#1366d8');g.addColorStop(1,'#19d3ff');x.fillStyle=g;x.beginPath();x.roundRect?x.roundRect(8,8,240,240,30):x.rect(8,8,240,240);x.fill();x.strokeStyle='#fff';x.lineWidth=26;x.lineJoin='round';for(let i=0;i<3;i++){x.globalAlpha=.55+i*.22;x.beginPath();x.moveTo(40+i*64,50);x.lineTo(92+i*64,128);x.lineTo(40+i*64,206);x.stroke()}x.restore();
   x.save();x.translate(384,768);x.fillStyle='rgba(16,14,26,.94)';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=88+Math.sin(a*3+1)*16+Math.sin(a*5)*10;x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.fill();for(const[a,b,q,col]of [[-24,-26,34,'rgba(120,80,220,.8)'],[-20,-24,24,'rgba(60,160,220,.8)'],[-16,-22,14,'rgba(120,220,140,.8)'],[34,30,14,'rgba(200,90,180,.7)']]){x.fillStyle=col;x.beginPath();x.ellipse(a,b,q,q*.6,-.6,0,7);x.fill()}x.restore();
@@ -1154,7 +1154,7 @@ const SEAP={xmas:[['Stocking sprint','Finish in the top three in Tinsel Town',{t
 function seaGo(s,i,key){const[n,d,o]=SEAP[s][i],t=trk(o.track);if(t.sea)P.seaT[t.id]=1;saveP();startRace(Object.assign({mode:'sea',pl:1,rev:0,rain:0,laps:lapsFor(t),name:n,key,seed:hash(s+i),ok:(r,c)=>o.need?c.span>=o.need:o.kind==='trial'?r.stars>0:c.pos<=(o.top||3)},o))}
 
 /* ---------------- init ---------------- */
-document.querySelectorAll('.gname').forEach(e=>e.textContent=GAME_NAME);document.querySelectorAll('.gsub').forEach(e=>e.textContent=GAME_SUB);document.title='CyrusTech '+GAME_NAME+': '+GAME_SUB;
+document.querySelectorAll('.gname').forEach(e=>e.textContent=GAME_NAME);document.querySelectorAll('.gsub').forEach(e=>e.textContent=GAME_SUB);document.title='CGR '+GAME_NAME+': '+GAME_SUB;
 $('home').classList.add('on');
 function noGL(){lost=true;$('nogl').style.display='block';['playJ','play1','play2','cupB','playD','levels','bGar'].forEach(i=>$(i).disabled=true)}
 try{if(!initGL(cvs))noGL()}catch(e){console.error(e);noGL()}

@@ -1,4 +1,4 @@
-/* CyrusTech Games hub helper: injected into every game page by build.py.
+/* CGR hub helper: injected into every game page by build.py.
    Adds a link back to the games home, records the last game played, and
    registers the offline service worker. No tracking: everything stays on the device. */
 (function () {
@@ -9,7 +9,7 @@
     h.recent = [slug].concat((h.recent || []).filter(function (x) { return x !== slug; })).slice(0, 8);
     localStorage.setItem(k, JSON.stringify(h));
   } catch (e) {}
-  var LINK = '<a class="ct-home" href="../" aria-label="Back to all CyrusTech games"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></a>' +
+  var LINK = '<a class="ct-home" href="../" aria-label="Back to all CGR games"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></a>' +
     '<button type="button" class="ct-back" hidden aria-label="Back to this game\'s menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back</span></button>' +
     '<button type="button" class="ct-fav" hidden aria-pressed="false" aria-label="Add this game to your favourites" title="Favourite"><span class="ct-st">\u2606</span></button>';
   var css = document.createElement('style');
@@ -173,11 +173,11 @@
   function addHome() {
     if (!linkAll()) {
       var a = document.createElement('a');
-      a.href = '../'; a.textContent = '\u2039 Games'; a.setAttribute('aria-label', 'All CyrusTech games');
+      a.href = '../'; a.textContent = '\u2039 Games'; a.setAttribute('aria-label', 'All CGR games');
       a.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:8px;z-index:9999;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font:600 13px Outfit,system-ui,sans-serif;text-decoration:none';
       document.body.appendChild(a);
     }
-    // Games may add title screens later; link their CyrusTech labels too.
+    // Games may add title screens later; link their CGR labels too.
     new MutationObserver(function () { linkAll(); }).observe(document.body, { childList: true, subtree: true });
     updateBack(); labelSpeakers(); setInterval(function () { updateBack(); labelSpeakers(); }, 400);
   }

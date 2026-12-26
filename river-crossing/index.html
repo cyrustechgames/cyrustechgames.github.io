@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="River Crossing">
 <meta name="theme-color" content="#15254d">
 <meta name="color-scheme" content="dark light">
-<title>CyrusTech River Crossing: Get everyone across</title>
+<title>CGR River Crossing: Get everyone across</title>
 <meta name="claude:search" content="River Crossing, a free logic puzzle game. Ferry people and animals across the river without leaving the wrong ones together, like the fox, the chicken and the grain. Has 180 levels, ten classic puzzles, a daily puzzle, weights, islands and a lantern bridge.">
 <meta name="description" content="Free, ad-free river crossing puzzles. Get everyone over in a small boat without leaving the fox alone with the chicken. 180 levels, ten famous classics and a daily puzzle. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body.rm .bod,body.rm .go.pulse{animation:none!important}body.rm .go.pulse{outlin
 </head>
 <body>
 <header id="ghead">
-  <div><div class="brand">CyrusTech</div><h1><span class="gname"></span></h1></div>
+  <div><div class="brand">CGR</div><h1><span class="gname"></span></h1></div>
   <div class="hr">
     <button class="ib" id="music" aria-label="Music"></button>
     <button class="ib" id="mute" aria-label="Sound"></button>
@@ -250,7 +250,7 @@ body.rm .bod,body.rm .go.pulse{animation:none!important}body.rm .go.pulse{outlin
 
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CGR</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero" aria-hidden="true"><canvas id="heroC"></canvas><div id="heroB"></div></div>
   <div class="title"><h2 class="gname"></h2><small class="gsub"></small></div>
   <p class="tagl">Small boat, big appetites. Who goes first?</p>
@@ -266,7 +266,7 @@ body.rm .bod,body.rm .go.pulse{animation:none!important}body.rm .go.pulse{outlin
     <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>How to play</button>
   </div>
   <div style="display:flex;justify-content:center;margin-top:10px"><button id="bSet"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
@@ -1047,7 +1047,7 @@ function seaHas(id,k){return !!(window.CTSeason&&CTSeason.owns(id,k))}
 
 /* ---------------- init ---------------- */
 document.querySelectorAll('.gname').forEach(e=>e.textContent=GAME_NAME);document.querySelectorAll('.gsub').forEach(e=>e.textContent=GAME_SUB);
-document.title='CyrusTech '+GAME_NAME+': '+GAME_SUB;
+document.title='CGR '+GAME_NAME+': '+GAME_SUB;
 $('home').classList.add('on');applyPrefs();if(!loadGame()){S=null;L=null}showHome();
 if(window.CTSeason){const mk=(l,s)=>l.map((x,i)=>({n:x[0],d:x[1],go(k){closeDlg();begin({mode:'q',kind:s,tier:x[2]||'m',sea:k})}})),im=s=>el=>{const c=new Image();c.src=s();c.alt='';c.style.cssText='width:100%;height:100%;object-fit:contain;display:block';el.appendChild(c)};
   CTSeason.game({id:'river',home:'#home',after:'.tagl',packs:{

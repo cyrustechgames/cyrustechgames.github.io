@@ -1,4 +1,4 @@
-/* CyrusTech seasons: festive look, challenge packs and prizes, shared by the home page and every game.
+/* CGR seasons: festive look, challenge packs and prizes, shared by the home page and every game.
    Injected into each game by build.py. Nothing leaves the device.
    - prefs "cyrustech.prefs.v1".season === false switches the festive look off (challenges stay available).
    - "cyrustech.season.v1" = {done:{game:{xmas26:[1,0,1]}}, own:{game:{xmas:1}}}

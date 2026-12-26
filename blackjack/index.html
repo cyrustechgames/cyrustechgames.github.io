@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Blackjack">
 <meta name="theme-color" content="#15254d">
 <meta name="color-scheme" content="dark light">
-<title>CyrusTech Blackjack: Race to 21</title>
+<title>CGR Blackjack: Race to 21</title>
 <meta name="description" content="Free, ad-free Blackjack with no chips and no betting. Beat four dealers, follow a friendly strategy coach, train your moves and play a daily challenge. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,7 +254,7 @@ body.light .title h2{background:linear-gradient(180deg,#c98a1a,#7a4a00);-webkit-
 <symbol id="bk" viewBox="0 0 100 142"><rect x="5" y="5" width="90" height="132" rx="8" fill="url(#bpat)"/><rect x="5" y="5" width="90" height="132" rx="8" fill="url(#bsh)"/><rect x="9.5" y="9.5" width="81" height="123" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".6"/><circle cx="50" cy="71" r="24" fill="none" stroke="#fff" stroke-opacity=".7" stroke-dasharray="2 2.6"/><circle cx="50" cy="71" r="19" style="fill:var(--b3)" stroke="#fff" stroke-width="2"/><text x="50" y="76.5" text-anchor="middle" class="mono">21</text></symbol>
 </defs></svg>
 <header id="ghead">
-  <div><div class="brand">CyrusTech</div><h1><span class="gname"></span></h1></div>
+  <div><div class="brand">CGR</div><h1><span class="gname"></span></h1></div>
   <div class="hr">
     <button class="ib" id="music" aria-label="Music"></button>
     <button class="ib" id="mute" aria-label="Sound"></button>
@@ -290,7 +290,7 @@ body.light .title h2{background:linear-gradient(180deg,#c98a1a,#7a4a00);-webkit-
 
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CGR</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero" id="hero" aria-hidden="true"></div>
   <div class="title"><h2 class="gname"></h2></div>
   <p class="tagl">Get closer to 21 than the dealer. No chips, no betting, just the cards.</p>
@@ -321,7 +321,7 @@ body.light .title h2{background:linear-gradient(180deg,#c98a1a,#7a4a00);-webkit-
     <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 1-1 1.700M12 17h.01"/></svg>How to play</button>
   </div>
   <div style="display:flex;justify-content:center;gap:8px;margin-top:10px"><button id="bChart">Strategy chart</button><button id="bSet"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
@@ -523,7 +523,7 @@ function sim(o,noise,r){const G=newGame(o);
     while(dealerStep(G));settle(G);if(ended(G)||(early(G)&&goalMet(G)))return G}}
 function fairSeed(base,o){for(let k=0;k<4000;k++){const seed=(base+k*104729)>>>0,q=Object.assign({},o,{seed});
     if(!goalMet(sim(q)))continue;const r=shoeRng(seed^99);let w=0;for(let j=0;j<12;j++)if(goalMet(sim(q,.2,r)))w++;if(w>=7)return seed}return base}
-/* ---------------- cards: court figures and backs shared with CyrusTech Solitaire (our own art) ---------------- */
+/* ---------------- cards: court figures and backs shared with CGR Solitaire (our own art) ---------------- */
 const RK=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const fs=f=>Math.floor(f/13)%4,fr=f=>f%13+1,fred=f=>fs(f)===1||fs(f)===2;
 function buildBacks(){
@@ -1130,7 +1130,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 $('dlg').addEventListener('close',()=>{if(S&&!inMenu()&&S.phase==='over'&&!busy&&!S.fin&&P.auto&&S.mode!=='train'&&!ended(S)){clearTimeout(nextT);nextT=setTimeout(()=>{if(!busy&&S&&S.phase==='over'&&!inMenu()&&!$('dlg').open)nextRound()},900)}});
 
 /* ---------------- start ---------------- */
-document.querySelectorAll('.gname').forEach(e=>e.textContent=GAME_NAME);document.title='CyrusTech '+GAME_NAME+': '+GAME_SUB;
+document.querySelectorAll('.gname').forEach(e=>e.textContent=GAME_NAME);document.title='CGR '+GAME_NAME+': '+GAME_SUB;
 $('c1').querySelector('.av').innerHTML=YOU;
 $('home').classList.add('on');applyPrefs();applyLook();loadGame();showHome();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(S&&!inMenu())render(true)});

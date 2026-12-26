@@ -3,8 +3,8 @@
   'use strict';
   var S = window.CTSync; if (!S || !S.available) return;
   var css = document.createElement('style');
-  css.textContent = '#ctsy{--g:var(--acc,#f5b942);border:1.5px solid rgba(245,185,66,.55);border-radius:22px;background:#111d3d;color:#f6f2ea;width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px;font:17px/1.45 Outfit,system-ui,sans-serif;box-sizing:border-box}' +
-    '#ctsy::backdrop{background:rgba(3,8,20,.72)}html.light #ctsy{background:#fff;color:#121a33}html.big #ctsy{font-size:20px}#ctsy *{box-sizing:border-box}' +
+  css.textContent = '#ctsy{--g:var(--acc,#f5b942);border:1.5px solid rgba(245,185,66,.55);border-radius:22px;background:#2c1878;color:#f6f2ea;width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px;font:17px/1.45 Outfit,system-ui,sans-serif;box-sizing:border-box}' +
+    '#ctsy::backdrop{background:rgba(3,8,20,.72)}html.light #ctsy{background:#fff;color:#26125e}html.big #ctsy{font-size:20px}#ctsy *{box-sizing:border-box}' +
     '#ctsy .h{display:flex;align-items:center;gap:10px;margin:0 0 10px}#ctsy h3{margin:0;flex:1;font-size:1.35em;font-weight:800;line-height:1.15}#ctsy p{margin:0 0 12px;color:inherit;opacity:.88}#ctsy .s{font-size:.86em;opacity:.78}' +
     '#ctsy button{font:700 1em Outfit,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:1.5px solid color-mix(in srgb,currentColor 24%,transparent);background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;cursor:pointer;touch-action:manipulation}' +
     '#ctsy button.x{width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;font-size:24px;line-height:1}#ctsy button.go{background:linear-gradient(135deg,#f5b942,#ffd36b);border-color:transparent;color:#1a1405}#ctsy button.bad{color:#ff8a8a}html.light #ctsy button.bad{color:#b3261e}#ctsy button:disabled{opacity:.5;cursor:default}' +
@@ -60,7 +60,7 @@
   }
   function on(fresh) {
     var g = S.get(); if (!g.on) return first('', g.err === 'none' ? 'The online copy was deleted, so sync is off here. Your progress is still on this device.' : '');
-    page('on', fresh ? 'Your sync code' : 'Sync is on', (fresh ? '<p>On your other device, open CyrusTech Games, tap your player level, then <b>Sync devices</b> and <b>I have a code</b>.</p>' : '<div class="ok"><span class="dot' + (g.err ? ' w' : '') + '"></span><span id="syS">' + status() + '</span></div><p class="s" style="margin-bottom:4px">Your code, for adding another device:</p>') +
+    page('on', fresh ? 'Your sync code' : 'Sync is on', (fresh ? '<p>On your other device, open CGR, tap your player level, then <b>Sync devices</b> and <b>I have a code</b>.</p>' : '<div class="ok"><span class="dot' + (g.err ? ' w' : '') + '"></span><span id="syS">' + status() + '</span></div><p class="s" style="margin-bottom:4px">Your code, for adding another device:</p>') +
       '<span class="code" id="syK">' + S.pretty(g.code) + '</span><div class="two"><button type="button" id="syY">Copy code</button><button type="button" class="go" id="syG">Sync now</button></div><p class="er" role="status"></p>' +
       '<p class="s"><b>Keep this code somewhere safe, and private.</b> Anyone who has it can see and change your progress, and we can\u2019t recover it if it\u2019s lost.</p>' +
       '<p class="s">On iPhone, the Home Screen app and Safari count as two devices.</p><div class="two"><button type="button" id="syO">Turn off here</button><button type="button" class="bad" id="syD">Delete online copy</button></div>');

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mahjong">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Mahjong</title>
+<title>CGR Mahjong</title>
 <meta name="claude:search" content="A free, ad-free mahjong tile matching solitaire game with original tile art. Match pairs of free tiles to clear the board. Every deal can be cleared. Illustrated ivory tiles on a moonlit midnight navy table with gold accents and lanterns, soft chime sounds with a mute button, optional calm music, light and dark looks, large text, seasonal tile sets and an endless Zen mode. A 40 level journey, eight layouts, three difficulty levels, an optional timer, scores, combos, stars, XP levels, badges, a daily challenge with a streak, and unlockable tile and table styles, plus picture tile sets of fruit, animals, flowers, sweets and big clear symbols, a sticker album to fill, shareable deal codes, auto-finish and zoom for big layouts. Sized for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -291,7 +291,7 @@ html.norew .xp,html.norew #lvl .lb,html.norew .hlv{display:none}
 <g class="lan"><circle cx="640" cy="90" r="24" fill="url(#lg)"/><rect x="633" y="80" width="14" height="20" rx="6" fill="#ffe08a"/></g>
 </g></svg></div>
 <header>
-  <div class="top"><svg class="logo" viewBox="0 0 38 46" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffef9"/><stop offset="1" stop-color="#eadfc6"/></linearGradient></defs><rect x="5" y="5" width="30" height="38" rx="5" fill="#15254d"/><rect x="4" y="4" width="30" height="38" rx="5" fill="#c9b48a"/><rect x="2" y="2" width="30" height="38" rx="5" fill="url(#lg1)"/><text x="17" y="30" font-size="21" text-anchor="middle" font-weight="700" font-family="'Songti SC','Noto Serif SC',serif" fill="#d23a2a">中</text></svg><div><div class="brand">CyrusTech</div><h1>Mahjong</h1></div><div class="stats" id="stats"></div></div>
+  <div class="top"><svg class="logo" viewBox="0 0 38 46" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffef9"/><stop offset="1" stop-color="#eadfc6"/></linearGradient></defs><rect x="5" y="5" width="30" height="38" rx="5" fill="#15254d"/><rect x="4" y="4" width="30" height="38" rx="5" fill="#c9b48a"/><rect x="2" y="2" width="30" height="38" rx="5" fill="url(#lg1)"/><text x="17" y="30" font-size="21" text-anchor="middle" font-weight="700" font-family="'Songti SC','Noto Serif SC',serif" fill="#d23a2a">中</text></svg><div><div class="brand">CGR</div><h1>Mahjong</h1></div><div class="stats" id="stats"></div></div>
   <div class="xp" title="XP to next level"><i id="xpbar"></i></div>
   <div class="bar">
     <button id="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lb">New</span></button>
@@ -886,7 +886,7 @@ function help(){
   '<p>Every new deal can be cleared. If you run out of matches, Shuffle mixes the tiles left so they can be cleared again, or Undo goes back.</p>'+
   '<h3>Scoring</h3><ul><li>Each match scores 10, ×2 on Normal and ×3 on Hard.</li><li>Match again quickly to build a combo up to ×5.</li><li>Hints and shuffles cost points on Normal and Hard.</li><li>Winning adds a time bonus and a bonus for using no help.</li><li>Stars: 1 for a win, 2 with two helps or fewer, 3 with no help and under par time (or no help at all when the timer is off).</li><li>Journey: 40 levels in 5 chapters, each clear opens the next.</li><li>Zen mode: endless boards with no clock and no penalties. Each cleared board gives XP.</li><li>Seasonal tiles: each season has its own tile set. Win a game with it during its season to keep it.</li><li>Auto-finish: once every tile left is free, the game clears them for you (you can turn this off in Settings).</li><li>Sticker album: play with Fruit, Animals, Flowers or Sweets tiles and every new picture you match becomes a sticker. Fill a page of 12 for +100 XP and a badge.</li><li>Deal codes: every Quick play deal has a code like TU-N-7K3F9Q. Share it, and anyone who types it in New game gets the same board.</li><li>Zoom: on big layouts use the + and − buttons, or pinch, then drag to move around.</li></ul>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
-  '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
+  '<p class="small">Free from CGR. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }
 
 /* ---------- shared prefs (site-wide), settings, music ---------- */
@@ -951,7 +951,7 @@ function settings(){
     o('s-rw',RW(),'Rewards '+(RW()?'on':'off'),RW()?'XP, levels and badges shown':'Progress kept quietly')+
     o('s-af',PR.autoFin!==false,'Auto-finish '+(PR.autoFin!==false?'on':'off'),'Clears the last tiles for you once all are free')+
     o('s-rm',RM(),'Motion: '+(PF.reduceMotion===undefined?'Auto':PF.reduceMotion?'Reduced':'Full'),'Reduced means simple fades only')+
-    '</div>'+trackPicker()+'<p class="small">These settings are shared with the other CyrusTech games on this device.</p><h3>This game</h3><div class="grid"><button class="opt" id="s-rst"><b>Reset Mahjong stats</b><small>Clears level, XP, badges, Journey, best scores and the saved game here</small></button></div>',[{t:'Done',pri:1}]);
+    '</div>'+trackPicker()+'<p class="small">These settings are shared with the other CGR games on this device.</p><h3>This game</h3><div class="grid"><button class="opt" id="s-rst"><b>Reset Mahjong stats</b><small>Clears level, XP, badges, Journey, best scores and the saved game here</small></button></div>',[{t:'Done',pri:1}]);
   $('s-rst').onclick=()=>dialog('<h2>Reset Mahjong stats?</h2><p>This clears your Mahjong level, XP, badges, Journey stars, streak, best scores, unlocked styles and the saved game on this device. Your site settings and other games are not touched. This can’t be undone.</p>',[{t:'Cancel',f:settings},{t:'Reset',pri:1,f:resetStats}]);
   $('pan').querySelectorAll('[data-trk]').forEach(b=>b.onclick=()=>{setPF({musicTrack:b.dataset.trk,music:true,mute:false});settings()});
   $('s-snd').onclick=()=>{toggleSound();settings()};
@@ -1015,7 +1015,7 @@ function home(){
   const tile=(k,x,y,r,d)=>'<div class="t" style="left:'+x+'px;top:'+y+'px;--rot:'+r+'deg;animation-delay:'+d+'s">'+ART[k]+'</div>';
   const ic=(t,c)=>'<span class="ic"'+(c?' style="background:'+c+'"':'')+'>'+t+'</span>';
   h.innerHTML='<div class="hero">'+tile(0,14,26,-12,0)+tile(32,128,26,12,-1.5)+tile(31,72,6,0,-.8)+'</div>'+
-   '<div class="htitle"><span class="brand">CyrusTech</span><b>Mahjong</b></div>'+
+   '<div class="htitle"><span class="brand">CGR</span><b>Mahjong</b></div>'+
    '<div class="hlv"><span><b>Level '+lv+'</b><span>'+(b-PR.xp)+' XP to level '+(lv+1)+'</span></span><div class="lvbar" style="background:rgba(0,0,0,.3)"><i style="width:'+((PR.xp-a)/(b-a)*100)+'%"></i></div></div>'+
    '<div class="menu">'+
    (cont?'<button class="pri" id="h-c">'+ic('▶︎')+'<span class="tx">Continue<small>'+S.alive.filter(Boolean).length+' tiles left · '+S.score.toLocaleString()+' pts</small></span></button>':'')+

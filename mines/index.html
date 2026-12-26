@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mines">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Mines</title>
+<title>CGR Mines</title>
 <meta name="claude:search" content="A free, ad-free mine-finding puzzle in the classic style. Tap tiles to dig, long-press or switch to flag mode to mark mines, and clear easy, medium, hard or daily boards for a score, stars, XP levels, badges and unlockable tile colours. Deep teal board with white tiles and coral flags, sized for phones. Also known as minesweeper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -346,7 +346,7 @@ body[data-th=newyear7] #grid .c.o,.sty-newyear7 .c.o{background-color:#fff6dc}
 <symbol id="flagI" viewBox="0 0 32 32"><ellipse cx="11" cy="27.3" rx="7" ry="2.2" fill="#000" opacity=".3"/><path d="M6.5 27c0-2.2 2-3.4 4.5-3.4s4.5 1.2 4.5 3.4z" fill="#3a4a52"/><rect x="9.7" y="4" width="2.6" height="22" rx="1.3" fill="url(#fP)"/><path d="M12.3 5.2c4.5-2 7.5 2.2 13.2.3-1.6 2.3-1.6 4.6.4 7-5.6 2.4-8.8-1.8-13.6.3z" fill="url(#fC)"/><path d="M12.3 5.2c4.5-2 7.5 2.2 13.2.3" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><circle cx="11" cy="4" r="2.3" fill="url(#fK)"/></symbol><linearGradient id="sG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#f09a12"/></linearGradient></defs></svg>
 <header><div class="hud">
   <div class="top"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16)"><g fill="url(#mS)"><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(45)"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(90)"/><rect x="-1.7" y="-14.5" width="3.4" height="29" rx="1.7" transform="rotate(135)"/></g><circle r="10" fill="url(#mB)"/><circle r="3.4" fill="url(#mC)"/><ellipse cx="-3.6" cy="-4.4" rx="3.2" ry="1.9" fill="#fff" opacity=".6" transform="rotate(-35 -3.6 -4.4)"/></g></svg>
-    <div><div class="brand">CyrusTech</div><h1>Mines</h1></div>
+    <div><div class="brand">CGR</div><h1>Mines</h1></div>
     <div class="stats"><span class="chip" aria-label="Mines left"><svg viewBox="0 0 32 32"><use href="#flagI"/></svg><b id="left"></b></span><button class="chip" id="tchip" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="time">0:00</b><span id="pzi" class="pzi"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></span></button>
     <button id="lvl" aria-label="Your profile"><span class="badge" id="lvn">1</span><span class="xb"><i id="lvx"></i></span></button></div></div>
   <div class="bar">
@@ -397,7 +397,7 @@ const SOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 // ---------- saved data ----------
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-const PROF=rd('ct-profile',{xp:0}); // shared CyrusTech player XP
+const PROF=rd('ct-profile',{xp:0}); // shared CGR player XP
 const D=Object.assign({ng:true,look:'auto',big:false,music:false,timer:true,lv:0,th:'lagoon',snd:true,best:{},hi:{},stars:{},badges:{},played:0,won:0,run:0,bestRun:0,dDate:'',dStreak:0,dBest:0},rd('ct-mines',{}));
 // carry over best times from the first version
 const old=rd('ct-mines-best',null);if(old)for(const k in old)if(!D.best[k]||old[k]<D.best[k])D.best[k]=old[k];
@@ -588,7 +588,7 @@ function settings(){
   <div class="srow"><div>Double tap to dig<small>First tap highlights a tile, second tap digs it. Stops accidental digs.</small></div>${onoff('dbl')}</div>
   <div class="srow"><div>Timer<small>Off hides the clock and skips the speed bonus</small></div>${onoff('timer')}</div>
   <div class="srow"><div>Sound effects</div>${onoff('snd')}</div>
-  ${window.CTMusic?`<div class="srow"><div>Music<small>Calm background music, shared by all CyrusTech games</small></div>${onoff('music')}</div>
+  ${window.CTMusic?`<div class="srow"><div>Music<small>Calm background music, shared by all CGR games</small></div>${onoff('music')}</div>
   <div class="srow"><div>Music track</div><select id="mtr" aria-label="Music track">${CTMusic.tracks.map(t=>`<option value="${t.id}" ${t.id===(PR.musicTrack||'piano')?'selected':''}>${t.name}</option>`).join('')}</select></div>`:''}
   <div class="srow"><div>Look</div>${seg('look',[['auto','Auto'],['light','Light'],['dark','Dark']])}</div>
   <div class="srow"><div>Larger text</div>${onoff('big')}</div>
@@ -623,7 +623,7 @@ function confirmReset(){
     save();header();newGame(false);hide();toast('Mines stats reset');
   };
 }
-// ---------- music: shared CyrusTech engine (../music.js) ----------
+// ---------- music: shared CGR engine (../music.js) ----------
 function music(){try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 addEventListener('storage',e=>{if(e.key!=='cyrustech.prefs.v1')return;loadPrefs();applyLook();header();music();if(state==='ready')newGame(daily,custom)});
 function header(){
@@ -827,12 +827,12 @@ function home(){
   const h=$('home'),L=lvlOf(PROF.xp),ds=D.dDate===today()||D.dDate===yesterday()?D.dStreak:0;
   const card=(l,i)=>`<button class="mode" data-m="${i}"><b>${l.n}</b><span>${l.w}×${l.h} · ${l.m} mines</span><span>${D.hi[l.n]?'Best '+D.hi[l.n].toLocaleString():'Not won yet'}</span><span class="st">${'★'.repeat(D.stars[l.n]||0)}${'☆'.repeat(3-(D.stars[l.n]||0))}</span></button>`;
   h.innerHTML=`<div class="hm">${document.querySelector('.logo').outerHTML.replace('class="logo"','class="heroMine"')}
-  <div class="brand hb">CyrusTech</div><div style="text-align:center"><div class="brand2">CyrusTech</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
+  <div class="brand hb">CGR</div><div style="text-align:center"><div class="brand2">CGR</div><h1>Mines</h1></div><div class="tag">Dig fast, flag smart, clear the field.</div>
   <div class="lvcard"><span class="badge">${L.l}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Level ${L.l}</span><span style="opacity:.75;font-weight:400">${L.need-L.cur} XP to next</span></div><div class="xb"><i style="width:${100*L.cur/L.need}%"></i></div></div></div>
   ${state==='play'?`<button class="pri contb" id="hcont">Continue game<small>${daily?'Daily':cur().n} · ${Math.round(100*opened/(W*H-M))}% cleared${timed&&D.timer!==false?' · '+fmt(secs()):''}</small></button>`:''}
   <div class="modes">${LV.map(card).join('')}<button class="mode dly" data-m="d"><b>Daily</b><span>${today()}</span><span>${D.dDate===today()?'Cleared today':'New board waiting'}</span><span class="st">${ds?ds+' day streak':'Start a streak'}</span></button><button class="mode cus" data-m="c"><span><b>Custom</b><br><span>${CUS().w}×${CUS().h} · ${CUS().m} mines</span></span><span class="st" style="margin:0">Choose size ›</span></button></div>
   <div class="hrow"><button id="hs">Settings</button><button id="hst">Stats</button><button id="hty">Tile styles</button><button id="hp">Profile</button><button id="hh">How to play</button></div>
-  <div class="foot">Free from CyrusTech. No ads, no payments, no tracking.</div></div>`;
+  <div class="foot">Free from CGR. No ads, no payments, no tracking.</div></div>`;
   h.hidden=false;h.classList.remove('out');
   h.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ac();const m=b.dataset.m;if(m==='c'){customDlg();return}if(m==='d')newGame(true);else{D.lv=+m;save();newGame(false)}closeHome();S.flag()});
   if($('hcont'))$('hcont').onclick=()=>{ac();closeHome();resume()};
@@ -943,7 +943,7 @@ function zoomTo(z,cx,cy){
 function help(){
   show(`<h2>How to play</h2><ul><li>Dig every tile that is not a mine. Your first tap is always safe.</li><li>A number tells you how many mines touch that tile, including corners.</li><li>Worried about stray taps? Turn on <b>Double tap to dig</b> in Settings. The first tap highlights a tile and the second tap digs it.</li><li>Long-press (or right-click) to plant a flag. Or turn on <b>Flag</b> and tap.</li><li>Tap a number once all its mines are flagged to dig the rest of its neighbours.</li></ul>
   <h3>Score and rewards</h3><ul><li>Each win scores points for the board size, plus a speed bonus and a bonus for using no flags. Daily boards score 1.5×.</li><li>Stars: 3 for beating par time, 2 for under twice par, 1 for any win. Par is ${LV.map(l=>l.n+' '+fmt(l.par)).join(', ')}.</li><li><b>No-guess boards</b> (on by default in Settings) can always be solved by logic, so you never have to gamble.</li><li>Need a break? Tap the clock (or press P) to <b>pause</b>. The board hides until you resume.</li><li>Prefer to relax? Turn the <b>timer off</b> in Settings. Untimed games skip the speed bonus, and stars go by hints instead: 3 stars with no hints, one less for each hint used.</li><li>Big board? <b>Pinch</b> to zoom and drag to move around, or use the + and − buttons. On a computer, Ctrl plus the mouse wheel zooms too.</li><li>Hit a mine? You can <b>Undo</b> once per game. That mine gets flagged for you, and the win scores 25% less.</li><li><b>Custom</b> on the home screen lets you choose the width, height and number of mines.</li><li>Stuck? <b>Hint</b> lights up a safe tile. You get 3 per game, and each one used takes 15% off that game's score.</li><li>Every game earns XP, even a loss. Levels unlock new tile colours.</li><li><b>Daily</b> is the same Medium board for everyone each day. Clear it on back-to-back days to grow your streak and earn bonus XP.</li></ul>
-  <p class="small">Free from CyrusTech. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
+  <p class="small">Free from CGR. No ads, no payments, no tracking.</p><div class="bar"><button class="pri" id="cl">Got it</button></div>`);
 }
 
 // ---------- input ----------

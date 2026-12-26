@@ -1,4 +1,4 @@
-/* CyrusTech shared background music. Original, generated live with Web Audio: no files, nothing copyrighted.
+/* CGR shared background music. Original, generated live with Web Audio: no files, nothing copyrighted.
    Include once per page:  <script src="../music.js"></script>  (games)  or  <script src="music.js"></script>  (site pages).
    It follows localStorage "cyrustech.prefs.v1": music (bool, default false), mute (bool), musicTrack, musicVolume (0..1, default 0.4).
    Browsers only allow sound after a tap or key press, so music starts on the first interaction.

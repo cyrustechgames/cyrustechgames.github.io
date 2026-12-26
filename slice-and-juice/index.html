@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Slice &amp; Juice">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Slice &amp; Juice</title>
+<title>CGR Slice &amp; Juice</title>
 <meta name="description" content="A free, ad-free fruit slicing game. Swipe to slice fruit, fill glasses of juice, discover rare blends and recipes. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,7 +194,7 @@ body.rm *{animation:none!important;transition:none!important}
 <canvas id="fx" aria-label="Playfield: swipe across fruit to slice it"></canvas>
 <div id="hud">
  <div class="row">
-  <div class="brand">CyrusTech</div><h1>Slice &amp; Juice</h1>
+  <div class="brand">CGR</div><h1>Slice &amp; Juice</h1>
   <div class="hr"><span id="timer"></span><button class="ib" id="music"></button><button class="ib" id="mute"></button><button class="ib" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
  </div>
  <div class="row2">
@@ -206,7 +206,7 @@ body.rm *{animation:none!important;transition:none!important}
 <button id="finish" class="acc">Finish</button>
 <div id="paused"><h2>Paused</h2><button class="acc" id="resume">Resume</button><button id="pmenu">Main menu</button></div>
 <div id="home">
- <div class="brand">CyrusTech</div>
+ <div class="brand">CGR</div>
  <div class="tr"><button class="ib" id="hmusic"></button><button class="ib" id="hmute"></button><button class="ib" id="hset" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
  <div class="hwrap">
   <canvas id="hero"></canvas>
@@ -1303,7 +1303,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
  <div class="setrow"><span>Fizz bombs<small>Off: no bombs in Classic, Rush or Daily (XP x0.75)</small></span>${t('sBomb',P.bombs!==false)}</div>
  <div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div>
  <div class="setrow"><span>Reset Slice &amp; Juice<small>Clears this game's progress only</small></span><button id="sReset">Reset</button></div>
- <p class="sub">Look, text size, sound and music are shared by all CyrusTech games.</p>`);
+ <p class="sub">Look, text size, sound and music are shared by all CGR games.</p>`);
  $('sSnd').onclick=()=>{toggleMute();settingsDlg()};
  if(has){$('sMus').onclick=()=>{toggleMusic();settingsDlg()};$('sTrack')&&($('sTrack').onchange=e=>{setPR({musicTrack:e.target.value});try{CTMusic.sync();if(!P.music)CTMusic.preview(e.target.value,8)}catch(er){}})}
  document.querySelectorAll('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.v==='auto'?undefined:b.dataset.v});applyPrefs();settingsDlg()});

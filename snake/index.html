@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Snake">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Snake</title>
+<title>CGR Snake</title>
 <meta name="claude:search" content="A free, ad-free game of classic Snake. Steer a coral snake around a teal grid with swipes, an on-screen pad or the arrow keys, eat fruit to grow and chain combos for points. Earn stars, XP, player levels, badges and new snake skins, and keep a daily challenge streak going. Easy, normal and hard levels, walls or wrap-around edges. Also known as a nibbles or serpent arcade game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,7 +204,7 @@ body.rm .panel,body.rm .toast{animation:fade .2s ease!important}
 </head>
 <body>
 <header>
-  <div class="top"><div><div class="brand">CyrusTech</div><h1>Snake</h1></div><div class="stats"><b id="score">0</b> <span id="combo"></span><br><span id="best">Best 0</span></div></div>
+  <div class="top"><div><div class="brand">CGR</div><h1>Snake</h1></div><div class="stats"><b id="score">0</b> <span id="combo"></span><br><span id="best">Best 0</span></div></div>
   <div class="row"><button class="lv" id="prof" aria-label="Your level, badges and skins"><i id="lvl">Lv 1</i><div class="xpb"><div id="xpf"></div></div><span class="st" id="streak"></span></button><button class="mus" id="mus"></button><button class="mute" id="mute"></button><button id="help" aria-label="Help">?</button></div>
   <div class="bar">
     <button id="menu" class="big1" aria-label="Back to the Snake menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Menu</button>
@@ -668,7 +668,7 @@ let masRaf=0;
 function home(){
   if(state==='run')pause();
   const L=lvOf(P.xp),st=streakNow(),d=dailySpec(),dd=P.daily.done===today(),H=$('home');
-  H.innerHTML='<div class="brand hbrand">CyrusTech</div><div class="logo"><h1>Snake</h1></div>'+
+  H.innerHTML='<div class="brand hbrand">CGR</div><div class="logo"><h1>Snake</h1></div>'+
    '<canvas id="mas" aria-hidden="true"></canvas>'+
    '<button class="chip" id="hp" style="width:100%;min-height:52px;color:var(--ink)"><span class="lvb">Lv '+L.l+'</span><div class="xpb"><div style="width:'+(100*L.cur/L.need)+'%"></div></div><span class="st">'+P.badges.length+'/'+BADGES.length+' badges</span></button>'+
    '<button class="pri play" id="hplay">Play'+(P.calm?'<span class="tag">Calm</span>':'')+'</button>'+
@@ -738,8 +738,8 @@ function settings(){
    row('s_mus',P.music,'Background music','Calm, soft tunes while you play')+
    (CTM()?'<label><span>Music track</span><select id="s_trk" style="margin-left:auto;font:inherit;font-size:16px;padding:6px;border-radius:8px">'+CTM().tracks.map(t=>'<option value="'+t.id+'"'+((PR.musicTrack||'piano')===t.id?' selected':'')+'>'+t.name+'</option>').join('')+'</select></label>':'')+
    row('s_calm',P.calm,'Calm mode','The snake can\'t crash: it slides through walls and its own tail, and turns away from rocks. Tap Finish to end a round. Switches off when you close the game. Half XP, and the daily challenge always uses normal rules.')+
-   row('s_light',isLight(),'Light mode','Shared across all CyrusTech games')+
-   row('s_big',!!PR.big,'Larger text','Shared across all CyrusTech games')+
+   row('s_light',isLight(),'Light mode','Shared across all CGR games')+
+   row('s_big',!!PR.big,'Larger text','Shared across all CGR games')+
    row('s_pow',P.pow!==false,'Power-ups','Slow-mo, magnet, shield and double points appear now and then. Not in the daily challenge.')+
    '<label style="flex-wrap:wrap"><span>Snake speed <b id="s_spdv">'+(P.spd||100)+'%</b><small>70% is gentler, 130% is faster. Points scale with speed. The daily challenge always runs at 100%.</small></span><input type="range" id="s_spd" min="70" max="130" step="5" value="'+(P.spd||100)+'" style="width:100%;height:28px;accent-color:#f5b942"></label>'+
    row('s_std',!!P.steady,'Steady speed','The snake stays at the same speed instead of getting faster.')+

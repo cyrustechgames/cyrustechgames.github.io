@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Last Squad">
 <meta name="theme-color" content="#15254d">
 <meta name="color-scheme" content="dark light">
-<title>CyrusTech Last Squad: Steel Horde</title>
+<title>CGR Last Squad: Steel Horde</title>
 <meta name="description" content="Free, ad-free squad shooter. Lead your soldiers up the road against a robot army: 40 levels, 10 heroes, 8 bosses, an endless road and a daily run. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,7 +229,7 @@ body.side #hint{top:46px}
 <body>
 <div id="stage"><canvas id="gl" aria-label="The road ahead. Slide left and right to move the squad"></canvas></div>
 <header id="ghead">
-  <div class="brand">CyrusTech</div>
+  <div class="brand">CGR</div>
   <div class="hr"><button id="restart" class="wb" aria-label="Restart this level"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></svg><span>Restart</span></button><button class="ib" id="mute" aria-label="Sound"></button><button id="pauseB" class="wb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span>Pause</span></button></div>
 </header>
 <div id="pbarW"><span id="prog"></span><div id="pbar"><div id="pfill"></div></div><span id="score" aria-label="Score"></span></div>
@@ -238,7 +238,7 @@ body.side #hint{top:46px}
 <div id="paused"><div class="pbx"><h2>Paused</h2><p id="pName"></p><button class="acc" id="resume">Resume</button><button id="pRe">Restart level</button><button id="pSet">Settings</button><button id="pHelp">How to play</button><button id="pQuit">Leave</button></div></div>
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CGR</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero"><img id="heroI" alt="The squad facing the robot horde"><div class="title"><h2 class="gname"></h2><small class="gsub"></small></div></div>
   <p class="tagl">The robots have turned. One squad is left.</p>
   <div class="two pq"><button class="acc" id="playJ">Play</button><button id="maps">Map</button></div>
@@ -248,7 +248,7 @@ body.side #hint{top:46px}
   <div class="card"><h3>Rescue runs <span class="pill" id="rpill"></span></h3><p id="rtext"></p><div class="two"><button class="acc" id="playR">Choose</button></div></div>
   <div class="card"><h3>Endless road</h3><p id="etext"></p><div class="two"><button class="acc" id="playE">Run</button></div></div>
   <div class="grid4"><button id="bHero"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500"/><path d="m18 4 1 2.200 2.400.3-1.800 1.600.5 2.400L18 9.300l-2.100 1.200.5-2.400-1.800-1.600 2.400-.3z"/></svg>Heroes</button><button id="bRob"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2.500"/><path d="M12 8V4.500M9 13h.01M15 13h.01M3 12v3M21 12v3"/></svg>Robots</button><button id="bShop"><svg viewBox="0 0 24 24"><path d="m14 6 4-3 3 3-3 4zM15 9 5 19l-2 2M4 4l5 5M3 7l4-4"/></svg>Workshop<b id="wsN"></b></button><button id="bStyle"><svg viewBox="0 0 24 24"><path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2-7 2-8 0z"/></svg>Style</button><button id="bStats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button><button id="bBadges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Badges</button><button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>How to play</button><button id="bSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>

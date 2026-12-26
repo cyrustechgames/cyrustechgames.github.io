@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Four in a Row">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Four in a Row</title>
+<title>CGR Four in a Row</title>
 <meta name="claude:search" content="A free, ad-free four-in-a-row game: drop discs into a seven-column grid and be first to line up four across, down or diagonally. Play the computer at easy, medium or hard, or pass the phone between two players, earning points, stars, levels, badges, a daily challenge streak and new disc colours. Deep teal board with original disc art. Also known as a vertical drop-disc connect game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -278,7 +278,7 @@ body.replaying #hit{pointer-events:none}body.replaying #wrap{padding-bottom:120p
 </head>
 <body>
 <header>
-  <div class="top"><div><div class="brand">CyrusTech</div><h1>Four in a Row</h1></div>
+  <div class="top"><div><div class="brand">CGR</div><h1>Four in a Row</h1></div>
     <button id="help" class="ib" aria-label="How to play" title="How to play">?</button>
     <button id="set" class="ib" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <button id="lvl" aria-label="Progress and rewards"><span class="badge" id="lvn">1</span><span class="xp"><span id="lvt">Level 1</span><span class="track"><span class="fill" id="lvf" style="width:0"></span></span></span></button></div>
@@ -839,7 +839,7 @@ function logoSVG(){const d=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="13" fill="${
   ${[0,1,2].map(i=>`<circle cx="${22+i*28}" cy="46" r="10" fill="#030712"/><circle cx="${22+i*28}" cy="72" r="10" fill="#030712"/>`).join('')}
   ${d(22,72,'#f5b942')}${d(50,72,'#fffdf8')}${d(78,72,'#f5b942')}${d(50,46,'#f5b942')}${d(30,14,'#fffdf8')}${d(70,10,'#3b6cff')}</svg>`}
 function openMenu(){setTimeout(applySkin,0);const m=$('menu'),L=lvlInfo(P.xp),inGame=S&&!S.over&&(S.moves>0||S.mode==='puzzle'),done=P.daily.last===today();
-  m.innerHTML=`<div class="brand mbrand">CyrusTech</div><button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><h2>Four in a Row</h2><div class="small rwline" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
+  m.innerHTML=`<div class="brand mbrand">CGR</div><button class="msnd" id="msnd" aria-label="Sound on or off">${SPK[+P.sound]}</button><div class="mwrap"><div class="logo">${logoSVG()}<div><h2>Four in a Row</h2><div class="small rwline" style="opacity:.8;margin-top:4px">Level ${L.n} · ${P.stars} stars · ${ACH.filter(a=>P.ach[a.id]).length} badges</div></div></div>
    ${inGame?`<button class="pri" id="cont">Continue game</button>`:''}
    <div class="mlabel">Board</div><div class="opts vsel">${Object.entries(VARS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${(cfg.v||'classic')===k}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
    <div class="mlabel">Rules</div><div class="opts vsel rsel">${[['std','Standard','Drop discs'],['pop','PopOut','Drop, or pop your own disc out of the bottom'],['anvil','Anvil','One anvil each smashes a whole column']].map(([k,n,d])=>`<button data-r="${k}" aria-pressed="${(cfg.rule||'std')===k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
@@ -902,7 +902,7 @@ function help(){dialog(`<h2>How to play</h2>
   <li>Points become XP. Level up to unlock new disc colours; badges unlock two more.</li>
   <li>A new daily challenge every day. Keep your streak going.</li></ul>
   <h3>Rules</h3><ul><li><b>PopOut:</b> on your turn, drop a disc or pop one of your own discs out of the bottom row with the ▼ buttons. The column slides down. If a pop makes lines for both players, the player who popped wins.</li><li><b>Anvil:</b> each player has one anvil. It smashes every disc in a column and your disc lands at the bottom.</li><li><b>Hint</b> shows a good move, but that game can’t earn the no-undo star.</li><li><b>Replay</b> after a game steps through every move and marks the turning point.</li><li><b>Puzzles</b> give you a position with a forced win in 2 or 3 moves.</li></ul><h3>Boards</h3><ul><li>Pick a board on the menu: Classic, Large, Huge, or Five in a Row, where you need five in a line. Bigger boards earn bonus points.</li></ul><h3>Controls</h3><ul><li>Tap or click a column. Keyboard: number keys, or arrows and Enter.</li><li>Who goes first swaps each game.</li></ul>
-  <p class="small">Free from CyrusTech. No ads, no payments, no tracking. Everything is kept only on this device.</p>`,[{t:'Got it',pri:true}]);}
+  <p class="small">Free from CGR. No ads, no payments, no tracking. Everything is kept only on this device.</p>`,[{t:'Got it',pri:true}]);}
 
 // ---------- settings: theme, text size, music ----------
 const mq=matchMedia('(prefers-color-scheme: light)');
@@ -932,11 +932,11 @@ function resetDialog(){dialog(`<h2>Reset stats?</h2><p>This permanently clears y
 function settingsDialog(){const th=PR.theme||'auto';
   const row=(lab,key,opts,cur)=>`<h3>${lab}</h3><div class="opts">${opts.map(([v,t])=>`<button data-${key}="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
   dialog(`<h2>Settings</h2>${row('Sound effects','s',[['on','On'],['off','Off']],P.sound?'on':'off')}
-   ${row('Background music','mu',[['on','On'],['off','Off']],P.music?'on':'off')}${window.CTMusic&&P.music?row('Music track','tr',CTMusic.tracks.map(t=>[t.id,t.name]),PR.musicTrack||CTMusic.tracks[0].id):''}<p class="small">Calm, quiet music, shared by every CyrusTech game. Off unless you turn it on.</p>
+   ${row('Background music','mu',[['on','On'],['off','Off']],P.music?'on':'off')}${window.CTMusic&&P.music?row('Music track','tr',CTMusic.tracks.map(t=>[t.id,t.name]),PR.musicTrack||CTMusic.tracks[0].id):''}<p class="small">Calm, quiet music, shared by every CGR game. Off unless you turn it on.</p>
    ${row('Theme','t',[['auto','Match device'],['dark','Dark'],['light','Light']],th)}
    ${row('Text size','b',[['n','Normal'],['y','Larger']],PR.big?'y':'n')}
    ${row('Reduce motion','rm',[['auto','Match device'],['on','On'],['off','Off']],PR.reduceMotion===undefined?'auto':PR.reduceMotion?'on':'off')}
-   ${row('Rewards and pop-ups','rw',[['on','Show'],['off','Hide']],rw()?'on':'off')}<p class="small">These settings apply to every CyrusTech game on this device. With rewards hidden, your progress is still saved quietly.</p>
+   ${row('Rewards and pop-ups','rw',[['on','Show'],['off','Hide']],rw()?'on':'off')}<p class="small">These settings apply to every CGR game on this device. With rewards hidden, your progress is still saved quietly.</p>
    <h3>This game</h3>${row('Symbols on discs','sy',[['on','On'],['off','Off']],P.sym?'on':'off')}<p class="small">Adds a star and a square so the two players are easy to tell apart, whatever the colours.</p><button id="rst" style="margin-top:10px">Reset Four in a Row stats</button><p class="small">Clears your level, XP, stars, badges, unlocked colours, daily streak and scores for this game only.</p>`,[{t:'Done',pri:true}]);
   $('rst').onclick=resetDialog;
   $('pan').querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{P.sym=b.dataset.sy==='on';saveP();applySkin();settingsDialog()});

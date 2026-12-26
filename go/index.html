@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Go">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Go</title>
+<title>CGR Go</title>
 <meta name="description" content="Free, ad-free Go (Weiqi, Baduk). Play the computer or a friend on 9x9, 13x13 or 19x19, solve puzzles and learn the rules. No ads, no payments, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,7 +228,7 @@ body.light .tnote{color:#8a5a00}
 </head>
 <body>
 <header id="ghead">
-  <div><div class="brand">CyrusTech</div><h1>Go</h1></div>
+  <div><div class="brand">CGR</div><h1>Go</h1></div>
   <div class="hr">
     <button class="ib" id="music" aria-label="Music"></button>
     <button class="ib" id="mute" aria-label="Sound"></button>
@@ -249,7 +249,7 @@ body.light .tnote{color:#8a5a00}
 
 <section id="home" aria-label="Main menu">
  <div class="hwrap">
-  <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
+  <div class="htop"><div class="brand">CGR</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero" aria-hidden="true"><svg viewBox="0 0 360 200" id="heroSvg"></svg></div>
   <div class="title"><h2>Go</h2></div>
   <p class="tag">The ancient game of surrounding territory. Simple rules, endless depth.</p>
@@ -290,7 +290,7 @@ body.light .tnote{color:#8a5a00}
     <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>How to play</button>
   </div>
   <div style="display:flex;justify-content:center;margin-top:10px"><button id="bSet"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:6px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
@@ -298,7 +298,7 @@ body.light .tnote{color:#8a5a00}
 <canvas id="fx"></canvas>
 <script src="../music.js"></script>
 <script type="text/plain" id="eng">
-/* CyrusTech Go engine: rules, Monte Carlo tree search, tactical reader. Shared by the page and its worker. */
+/* CGR Go engine: rules, Monte Carlo tree search, tactical reader. Shared by the page and its worker. */
 function Board(n){
   this.n=n;var W=this.W=n+2;this.L=W*W;
   this.c=new Int8Array(this.L).fill(3);
@@ -1046,7 +1046,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
   $('sRew').onclick=()=>{setPR({rewards:!REW()});applyPrefs();settingsDlg()};
   $('sReset').onclick=()=>{openDlg(`<h2>Reset Go stats?</h2><p>This clears your Go XP, level, badges, puzzle stars, lessons and records on this device. Other games are not affected.</p><div class="dact"><button id="dNo">Cancel</button><button class="acc" id="dYes">Reset</button></div>`);$('dNo').onclick=settingsDlg;$('dYes').onclick=()=>{try{localStorage.removeItem(PKEY);localStorage.removeItem(SKEY)}catch(e){}location.reload()}}}
 function sgf(){const n=G.n,b0=new Board(n),c=p=>{const q=b0.rc(p);return String.fromCharCode(97+q[1])+String.fromCharCode(97+q[0])},nm=col=>G.bot>=0?(col===G.human?'You':BOTS[G.bot].name):COLN[col];
-  let s=`(;GM[1]FF[4]CA[UTF-8]AP[CyrusTech Go]SZ[${n}]KM[${komiOf(G)}]RU[${G.rules==='cn'?'Chinese':'Japanese'}]PB[${nm(1)}]PW[${nm(2)}]DT[${today()}]`;
+  let s=`(;GM[1]FF[4]CA[UTF-8]AP[CGR Go]SZ[${n}]KM[${komiOf(G)}]RU[${G.rules==='cn'?'Chinese':'Japanese'}]PB[${nm(1)}]PW[${nm(2)}]DT[${today()}]`;
   if(G.hpts.length)s+=`HA[${G.hpts.length}]AB`+G.hpts.map(p=>`[${c(p)}]`).join('');
   if(G.result){const r=G.result;s+=`RE[${r.winner===1?'B':'W'}+${r.by==='resign'?'R':r.by==='time'?'T':r.margin}]`}
   for(const [p,col] of G.moves)s+=`;${col===1?'B':'W'}[${p?c(p):''}]`;return s+')'}

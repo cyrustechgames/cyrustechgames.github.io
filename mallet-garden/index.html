@@ -126,7 +126,7 @@ body.rm *{animation:none!important;transition:none!important}
    <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.300c-.7.3-1 1-1 1.700M12 17h.01"/></svg>Help</button>
    <button id="bSet"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
   </div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; CyrusTech · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Your progress stays on this device. &copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog><div id="toasts" role="status"></div>
@@ -136,7 +136,7 @@ body.rm *{animation:none!important;transition:none!important}
 /* ===== Name: change this line to rename the game everywhere ===== */
 const GAME_NAME='Mallet Garden';
 const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)];
-/* ---------- storage and shared CyrusTech preferences ---------- */
+/* ---------- storage and shared CGR preferences ---------- */
 const PKEY='cyrustech.malletgarden.profile.v1',PREF='cyrustech.prefs.v1';
 const P={xp:0,played:0,hits:0,taps:0,golds:0,bombs:0,kings:0,bestCombo:0,badges:{},lv:{},sea:{},own:{},best:{},daily:{},streak:0,bestStreak:0,lastDaily:'',seen:{},qm:'classic',spd:'normal',mallet:'wood',scene:'meadow',haptic:true,sound:true,music:false};
 try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY)||localStorage.getItem('cyrustech.molebonk.profile.v1'))||{})}catch(e){}
@@ -558,7 +558,7 @@ function settingsDlg(){const t=(i,on,l)=>`<button class="tg ${on?'on':''}" id="$
  openDlg(`<h2>Settings</h2>${row('Sound effects','','sSnd',P.sound)}${window.CTMusic?row('Music','','sMus',P.music)+tr:''}<div class="setrow"><span>Look<small>Menus only</small></span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-l="${x}" class="${look===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div>${row('Larger text','','sBig',PR.big)}${row('Show rewards','XP, stars and badge messages','sRew',REW())}${row('Seasonal outfits','Dresses up the menu and the moles','sSea',!P.seaOff)}${row('Reduce motion','No shaking or flashing','sRm',RM())}${row('Vibration','Where the phone allows it','sHap',P.haptic)}<div class="setrow"><span>Reset ${GAME_NAME}<small>Clears scores, stars and badges for this game</small></span><button id="sReset">Reset</button></div>${done('Done')}`);
  const S=(i,f)=>{const b=$(i);if(b)b.onclick=()=>{f();const y=$('dlg').scrollTop;settingsDlg();$('dlg').scrollTop=y;$(i)&&$(i).focus()}};S('sSnd',()=>setPR({mute:!PR.mute}));S('sMus',()=>setPR({music:!PR.music}));S('sBig',()=>setPR({big:!PR.big}));S('sRew',()=>setPR({rewards:!REW()}));S('sRm',()=>setPR({reduceMotion:!RM()}));S('sSea',()=>{P.seaOff=!P.seaOff;saveP();WEAR=(G&&G.sea?seaBy(G.sea):dressed()||{}).hat||''});S('sHap',()=>{P.haptic=!P.haptic;saveP()});
  $$('#sTrack button').forEach(b=>b.onclick=()=>{const y=$('dlg').scrollTop;setPR({musicTrack:b.dataset.v});settingsDlg();$('dlg').scrollTop=y});$$('#sLook button').forEach(b=>b.onclick=()=>{setPR({theme:b.dataset.l==='auto'?undefined:b.dataset.l});settingsDlg()});
- $('sReset').onclick=()=>{openDlg(`<h2>Reset ${GAME_NAME}?</h2><p>This clears your scores, stars, XP and badges for this game on this device. Your other CyrusTech games are not touched.</p><div class="dact"><button id="rNo">Cancel</button><button class="acc" id="rYes">Reset</button></div>`);$('rNo').onclick=settingsDlg;$('rYes').onclick=()=>{try{localStorage.removeItem(PKEY)}catch(e){}location.reload()}};bindDone()}
+ $('sReset').onclick=()=>{openDlg(`<h2>Reset ${GAME_NAME}?</h2><p>This clears your scores, stars, XP and badges for this game on this device. Your other CGR games are not touched.</p><div class="dact"><button id="rNo">Cancel</button><button class="acc" id="rYes">Reset</button></div>`);$('rNo').onclick=settingsDlg;$('rYes').onclick=()=>{try{localStorage.removeItem(PKEY)}catch(e){}location.reload()}};bindDone()}
 /* ---------- input ---------- */
 /* pick the hole under the finger; a hole with something in it wins a close call */
 function holeAt(X,Y){let b=-1,bd=1e9;H.forEach((h,i)=>{const dx=Math.abs(X-h.x)/h.w,dy=(Y-h.y)/h.w,up=h.e&&h.e.st!=='hit'?1:0;if(dx>.62||dy>.42||dy<(up?-1.25:-.62))return;const d=dx+Math.abs(dy+(up?.45:.05))-(up?.7:0);if(d<bd){bd=d;b=i}});return b}

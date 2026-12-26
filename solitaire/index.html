@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Solitaire">
 <meta name="theme-color" content="#15254d" id="tc">
-<title>CyrusTech Solitaire</title>
+<title>CGR Solitaire</title>
 <meta name="claude:search" content="A free, ad-free game of classic Klondike solitaire with original card art, scoring, three difficulty levels and a daily challenge with streaks. Players earn XP and levels, collect badges and unlock card backs and table colours. Tap or drag cards, get hints, undo and finish automatically, with win animations and sounds. Also known as patience.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -244,7 +244,7 @@ body.norew #lvl{display:none}
 <header>
   <div class="top">
     <button id="menu" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div><div class="brand">CyrusTech</div><h1 id="gt">Solitaire</h1></div>
+    <div><div class="brand">CGR</div><h1 id="gt">Solitaire</h1></div>
     <div class="score"><b id="sc">0</b></div>
     <button id="pause" aria-label="Pause" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     <button id="mute" aria-label="Sound on" aria-pressed="false"></button>
@@ -706,7 +706,7 @@ function winSolver(q,budget,cap){
   return{mv,w:best.w,ms:Date.now()-t0};
 }
 
-/* ---------- prefs (shared across CyrusTech games) ---------- */
+/* ---------- prefs (shared across CGR games) ---------- */
 const PREF='cyrustech.prefs.v1';
 function getPrefs(){try{return JSON.parse(localStorage.getItem(PREF))||{}}catch(e){return{}}}
 function setPrefs(o){const p=Object.assign(getPrefs(),o);try{localStorage.setItem(PREF,JSON.stringify(p))}catch(e){}applyPrefs()}
@@ -782,7 +782,7 @@ function faceStory(id){
     for(let k=0;k<8;k++){const a=k*Math.PI/4,x=(50+Math.cos(a)*33).toFixed(1),y=(88+Math.sin(a)*33).toFixed(1);g+='<circle cx="'+x+'" cy="'+y+'" r="2" fill="'+GOLD+'"/>'}
     for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;g+='<path d="M'+(50+Math.cos(a)*26).toFixed(1)+' '+(88+Math.sin(a)*26).toFixed(1)+'L'+(50+Math.cos(a)*31).toFixed(1)+' '+(88+Math.sin(a)*31).toFixed(1)+'" stroke="'+GOLD+'" stroke-width="1.4" stroke-linecap="round"/>'}
     g+=U(s,50,88,44);
-    if(s===0)g+=U(s,50,88,18,0,'#fffdf8')+U(s,50,88,10)+'<text x="50" y="134" text-anchor="middle" fill="'+GOLD+'" style="font:700 6.5px Outfit,system-ui;letter-spacing:1.6px">CYRUSTECH</text>';
+    if(s===0)g+=U(s,50,88,18,0,'#fffdf8')+U(s,50,88,10)+'<text x="50" y="134" text-anchor="middle" fill="'+GOLD+'" style="font:700 6.5px Outfit,system-ui;letter-spacing:1.6px">CGR</text>';
   }else if(r>10)g+=court(r,s);
   else{const X=[30,50,70];PIPS[r].forEach(([cx,t])=>{const y=52+t*74;g+=U(s,X[cx],y,r>8?17:19,t>.5)})}
   return '<svg viewBox="0 0 100 142" preserveAspectRatio="none" fill="'+c+'">'+g+'</svg>';
@@ -975,7 +975,7 @@ function playNo(n){
 function dealName(n){const g=GT[[0,1,2,3,4,5,6].indexOf(n%10)];return g?g[1]:''}
 function shareDeal(won){
   const n=S.dealNo;if(!n)return;
-  const txt=(won?'I won ':'Try ')+'CyrusTech Solitaire deal #'+n+' ('+dealName(n)+')'+(won?' with '+S.score+' points. Can you beat it?':'.')+' Free, no ads: https://cyrustechgames.github.io';
+  const txt=(won?'I won ':'Try ')+'CGR Solitaire deal #'+n+' ('+dealName(n)+')'+(won?' with '+S.score+' points. Can you beat it?':'.')+' Free, no ads: https://cyrustechgames.github.io';
   const fb=()=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste it to a friend'),()=>toast('Deal number: <b>'+n+'</b>'))}catch(e){toast('Deal number: <b>'+n+'</b>')}};
   if(navigator.share)navigator.share({text:txt}).catch(e=>{if(e&&e.name!=='AbortError')fb()});else fb();
 }
@@ -1596,7 +1596,7 @@ function settings(){
       p.querySelectorAll('#o-asp button').forEach(b=>b.onclick=()=>{me.autoMs=+b.dataset.a;me.auto=me.autoMs>0;saveMe();p.querySelectorAll('#o-asp button').forEach(x=>x.classList.toggle('on',x===b));if(me.auto)after()});
       $('o-dbl').onchange=e=>{me.dbl=e.target.checked;saveMe()};
       $('o-left').onchange=e=>{me.lefty=e.target.checked;saveMe();layout()};
-      $('o-reset').onclick=()=>dialog('<h2>Reset Solitaire stats?</h2><p>This clears your level, XP, wins, badges, best scores and daily streak for Solitaire. It can\u2019t be undone. Other CyrusTech games and your settings are not affected.</p>',
+      $('o-reset').onclick=()=>dialog('<h2>Reset Solitaire stats?</h2><p>This clears your level, XP, wins, badges, best scores and daily streak for Solitaire. It can\u2019t be undone. Other CGR games and your settings are not affected.</p>',
         [{t:'Cancel',f:settings},{t:'Reset stats',pri:1,f:resetStats}]);
     });
 }
@@ -1604,7 +1604,7 @@ function home(){
   demoEnd();
   const inProg=S&&S.started&&!S.won,sk=streakNow(),i=lv(me.xp);
   const fan=[12,24,36,0].map((id,k)=>'<div class="hc" style="--k:'+(k-1.5)+'"><div class="face">'+faceSVG(id)+'</div></div>').join('');
-  $('home').innerHTML='<div class="hw"><div class="brand">CyrusTech</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
+  $('home').innerHTML='<div class="hw"><div class="brand">CGR</div><h2 class="ht">Solitaire</h2><div class="fan">'+fan+'</div>'+seasBan()+
     '<div class="hm">'+(S&&S.won&&S.wv?'<button class="pri" data-h="win">View win screen<small>'+gameLab()+' · '+S.wv.final+' points</small></button>':'')+(inProg?'<button class="pri" data-h="cont">Continue game<small>'+gameLab()+' · '+S.score+' points · '+mmss(S.t|0)+'</small></button>':'')+(inProg?'<button data-h="show">Show me how to win<small>Watch a winning way to play these cards</small></button>':'')+(INIT&&S.started?'<button data-h="rst">Restart this deal<small>Play the same cards again from the start</small></button>':'')+
     '<button'+(inProg||(S&&S.won&&S.wv)?'':' class="pri"')+' data-h="new">New game<small>Classic (Klondike), Spider or FreeCell</small></button>'+
     '<button data-h="daily">Daily challenge<small>'+(me.daily.last===dayStr(0)?'Done today':'New deal today')+(sk?' · '+sk+' day streak':'')+'</small></button>'+
@@ -1693,7 +1693,7 @@ function help(){
   '<h3>Scoring</h3><div class="rows"><span>Card to a suit pile</span><span>+10</span><span>Quick follow-ups (combo)</span><span>+5 each</span><span>Turn over a card</span><span>+5</span><span>Deck card to a column</span><span>+5</span><span>Card back off a suit pile</span><span>−15</span><span>Recycle the deck (Medium, Hard)</span><span>−20</span><span>Hint (Medium, Hard)</span><span>−10</span></div>'+
   '<p>Winning adds a bonus for the difficulty, plus a speed bonus when the timer is on. You can turn the timer off in Settings. You earn up to 3 stars: one for winning, one for beating the target time (or for winning in few moves with the timer off), one for no hints and 3 undos or fewer.</p>'+
   '<h3>Put it on your iPhone</h3><ol><li>Open this page in Safari.</li><li>Tap the Share button (square with an arrow).</li><li>Tap Add to Home Screen, then Add.</li></ol>'+
-  '<p class="small">Free from CyrusTech. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
+  '<p class="small">Free from CGR. No ads, no purchases, no tracking. Your games and progress are saved on this device only.</p>',[{t:'Got it',pri:1}]);
 }
 
 /* ---------- input ---------- */

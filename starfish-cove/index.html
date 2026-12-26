@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Starfish Cove">
 <meta name="theme-color" content="#15254d">
-<title>CyrusTech Starfish Cove</title>
+<title>CGR Starfish Cove</title>
 <meta name="claude:search" content="A free match three game: swap crabs, turtles, whales and other sea creatures to line up three or more, across 300 levels. Also has Forty Moves, Calm and a daily puzzle, and a rockpool to fill with corals and friends.">
 <meta name="description" content="A free, ad-free match three game. Swap sea creatures, set off chain reactions and rescue a whole rockpool across 300 levels. No ads, no payments, no lives, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@ body:has(#home.on) :is(#tray,#hud,#fx){visibility:hidden}
 <canvas id="bgc"></canvas>
 <canvas id="fx" aria-label="Swap two neighbours to line up three"></canvas>
 <div id="hud">
- <div class="row"><div class="brand">CyrusTech</div>
+ <div class="row"><div class="brand">CGR</div>
   <div class="hr"><button class="ib" id="music"></button><button class="ib" id="mute"></button><button class="ib" id="menu" aria-label="Pause and options"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
  <div id="bar"><div class="c1"><small id="lname"></small><b id="score">0</b><div id="str"></div></div><div class="c2" id="goal"></div><div class="c3"><small id="rlab"></small><b id="mv"></b></div></div>
 </div>
@@ -235,7 +235,7 @@ body:has(#home.on) :is(#tray,#hud,#fx){visibility:hidden}
 <button id="fin" class="acc">Finish</button>
 <div id="toasts"></div>
 <div id="home">
- <div class="brand">CyrusTech</div>
+ <div class="brand">CGR</div>
  <div class="tr"><button class="ib" id="hmusic"></button><button class="ib" id="hmute"></button><button class="ib" id="hset" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
  <div class="hwrap">
   <canvas id="hero"></canvas>
@@ -1003,7 +1003,7 @@ function howDlg(){let TH;const I=k=>`<img src="${img(k,42)}" alt="">`,R=(cl,n,k)
  <h3>Fair play</h3><ul><li>No lives and no waiting. If you run out of moves, take 5 more for free.</li><li>Hints are free. Undo is free too, but caps a level at 2 stars.</li><li>If there are no moves left on the board, it mixes itself.</li></ul>
  <h3>Modes</h3><ul><li><b>Journey:</b> 300 levels in 15 places. Use fewer moves for more stars, and spend the stars on your own rockpool.</li><li><b>Forty Moves:</b> no goals, just the best score you can get.</li><li><b>Calm:</b> goes on as long as you like. Tap Finish when you’re done.</li><li><b>Daily:</b> one puzzle a day, the same for everyone.</li></ul><p class="sub">Keys: arrows move, Space picks up, then an arrow swaps. Enter sets off a power piece. H hint, U undo, 1 2 3 tools, M mute.</p>`)}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`,has=!!window.CTMusic,th=PR.theme||'auto';openDlg(`${X}<h2>Settings</h2><div class="setrow"><span>Sound effects</span>${t('sSnd',P.sound)}</div>${has?`<div class="setrow"><span>Music<small>Off by default</small></span>${t('sMus',P.music)}</div>${CTMusic.tracks?`<div class="setrow" style="display:block"><span>Music track<small>Tap one to hear it</small></span><div class="tabs" id="sTrack" style="margin:8px 0 0;justify-content:flex-start">${CTMusic.tracks.map(x=>`<button data-v="${x.id}" class="${(PR.musicTrack||CTMusic.tracks[0].id)===x.id?'on':''}">${x.name}</button>`).join('')}</div></div>`:''}`:''}
- <div class="setrow"><span>Show me a move<small>Points out a match when you pause for a while. Free, no stars lost</small></span>${t('sIdle',P.idle)}</div><div class="setrow"><span>Quicker animations</span>${t('sQk',P.quick)}</div><div class="setrow"><span>Look</span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-v="${x}" class="${th===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div><div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div><div class="setrow"><span>Reduce motion</span>${t('sRM',RM())}</div><div class="setrow"><span>Show rewards<small>XP, levels and badges</small></span>${t('sRew',REW())}</div><div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div><div class="setrow"><span>Reset Starfish Cove<small>Clears this game’s progress only</small></span><button id="sReset">Reset</button></div><p class="sub">Look, text size, sound and music are shared by all CyrusTech games.</p>`);
+ <div class="setrow"><span>Show me a move<small>Points out a match when you pause for a while. Free, no stars lost</small></span>${t('sIdle',P.idle)}</div><div class="setrow"><span>Quicker animations</span>${t('sQk',P.quick)}</div><div class="setrow"><span>Look</span><div class="seg" id="sLook">${['auto','light','dark'].map(x=>`<button data-v="${x}" class="${th===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div><div class="setrow"><span>Larger text</span>${t('sBig',!!PR.big)}</div><div class="setrow"><span>Reduce motion</span>${t('sRM',RM())}</div><div class="setrow"><span>Show rewards<small>XP, levels and badges</small></span>${t('sRew',REW())}</div><div class="setrow"><span>Vibration</span>${t('sHap',P.haptic)}</div><div class="setrow"><span>Reset Starfish Cove<small>Clears this game’s progress only</small></span><button id="sReset">Reset</button></div><p class="sub">Look, text size, sound and music are shared by all CGR games.</p>`);
  const re=f=>()=>{f();const y=$('dlgBody').scrollTop;settingsDlg();$('dlgBody').scrollTop=y};$('sSnd').onclick=re(toggleMute);if(has){$('sMus').onclick=re(toggleMusic);document.querySelectorAll('#sTrack button').forEach(b=>b.onclick=re(()=>{setPR({musicTrack:b.dataset.v});ac();try{P.music&&P.sound?CTMusic.sync():CTMusic.preview(b.dataset.v,8)}catch(_){}}))}
  $('sIdle').onclick=re(()=>{P.idle=!P.idle;saveP()});$('sQk').onclick=re(()=>{P.quick=!P.quick;saveP()});document.querySelectorAll('#sLook button').forEach(b=>b.onclick=re(()=>{setPR({theme:b.dataset.v==='auto'?undefined:b.dataset.v});applyPrefs()}));$('sBig').onclick=re(()=>{setPR({big:!PR.big});applyPrefs();if(S)layout()});$('sRM').onclick=re(()=>{setPR({reduceMotion:!RM()});applyPrefs()});$('sRew').onclick=re(()=>{setPR({rewards:!REW()});applyPrefs()});$('sHap').onclick=re(()=>{P.haptic=!P.haptic;saveP()});$('sReset').onclick=()=>{if(confirmReset()){try{localStorage.removeItem(PKEY);localStorage.removeItem(SK)}catch(e){}S=null;location.reload()}}}
 
