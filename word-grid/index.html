@@ -660,7 +660,7 @@ function resultsDlg(r){const zen=S.diff==='zen',tg=starTargets();const L=lvInfo(
    <div style="font-size:13px;color:var(--mut)">Longest word here: <b>${esc(UP(longest))}</b> · tap any word to see it on the grid</div>
    <div class="tabs"><button data-t="found">Found ${S.found.length}</button><button data-t="missed">Missed ${missed.length}</button></div>
    <div class="wl" id="wl"></div></div>
-   <div class="dact c"><button id="rMenu">Menu</button>${S.mode==='daily'?'':`<button id="rSame">Same grid again</button>`}<button class="acc" id="rAgain">${S.mode==='daily'?'Play a new grid':'New grid'}</button></div>`,true);
+   <div class="dact c"><button id="rMenu">Menu</button>${S.mode==='daily'||S.sea?'':`<button id="rSame">Same grid again</button>`}<button class="acc" id="rAgain">${S.mode==='daily'?'Play a new grid':S.sea?(r.stars>=S.need?'Play again':'Try again'):'New grid'}</button></div>`,true);
   const mi=$('mini');styleVars(mi,stNow());
   countUp($('rsc'),r.score,900);if(!zen)animStars(r.stars);
   setTimeout(()=>{const x=$('rxp');if(x){const lv=lvInfo(P.xp);x.style.width=(lv.l>lvInfo(r.before).l?100:Math.round(lv.into/lv.need*100))+'%'}},300);
@@ -672,7 +672,7 @@ function resultsDlg(r){const zen=S.diff==='zen',tg=starTargets();const L=lvInfo(
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{resTab=b.dataset.t;draw();SFX.click()});
   $('wl').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#wl .chip').forEach(x=>x.classList.toggle('on',x===c));const p=SOL.get(c.dataset.w)||findPath(G,S.n,c.dataset.w);if(p)miniTrace(p)};
   $('rMenu').onclick=()=>{closeDlg();showHome()};
-  $('rAgain').onclick=()=>{closeDlg();startClassic(S.n,S.diff,S.mode==='daily'?P.time:S.time)};
+  $('rAgain').onclick=()=>{closeDlg();if(S.sea){newState(S.n,S.diff,0,'classic',null,{k:S.sea,t:S.need});beginPlay(true);return}/* a challenge stays a challenge */startClassic(S.n,S.diff,S.mode==='daily'?P.time:S.time)};
   if($('rSame'))$('rSame').onclick=()=>{closeDlg();const g=G.slice(),n=S.n,d=S.diff,t=S.time;newState(n,d,t,'classic');G=g;analyse();beginPlay(true)}}
 function miniTrace(p){const m=MI,c=i=>[m.pad+(i%S.n)*(m.cs+m.gap)+m.cs/2,m.pad+Math.floor(i/S.n)*(m.cs+m.gap)+m.cs/2];
   document.querySelectorAll('#mini .die').forEach((e,i)=>e.classList.toggle('trace',p.includes(i)));

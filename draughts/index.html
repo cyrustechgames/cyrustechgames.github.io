@@ -534,7 +534,7 @@ function commit(m){
   if(mode==='puzzle'){
     const side=G.turn;sfx(m.caps.length?(m.caps.length>1?'combo':'cap'):'move');
     G.b=apply(G.b,m);G.ids[f]=0;for(const c of m.caps)G.ids[c]=0;G.ids[t]=id;G.last=[f,t];busy=false;
-    if(side===1){G.turn=-1;render();setTimeout(()=>pzAfterMove(m,b0),350)}else{G.turn=1;render();if(!gen(G.b,1).length){sfx('lose');dialog('<h2>Stuck</h2><p>No moves left. Try again.</p>',[{t:'Try again',pri:1,f:()=>puzzle(G.puz.id,G.puz.daily)}])}}
+    if(side===1){G.turn=-1;render();setTimeout(()=>pzAfterMove(m,b0),350)}else{G.turn=1;render();if(!gen(G.b,1).length){sfx('lose');dialog('<h2>Stuck</h2><p>No moves left. Try again.</p>',[{t:'Try again',pri:1,f:()=>puzzle(G.puz.id,G.puz.daily,G.puz.sea)}])}}
     return;
   }
   if(mode==='learn'){
