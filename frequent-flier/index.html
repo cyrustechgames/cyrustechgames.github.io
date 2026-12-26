@@ -292,6 +292,11 @@ body.tch #swG .swk button{width:42px;min-width:42px;height:42px;min-height:42px}
 body.cks #labB,body.cks #navL,body.cks #navR{display:none!important}#ckSk{width:100%;margin-top:12px;font-size:14px}
 @media (max-height:460px){body.ck.tch:not(.free):not(.port):not(.noc) #coach{left:calc(var(--sl) + 272px);transform:none;max-width:calc(100vw - 376px)}body.ck.tch:not(.free):not(.port):not(.noc) #coach.pop{animation:none}body.ck.tch.lft:not(.free):not(.port):not(.noc) #coach{left:calc(var(--sl) + 272px)}}
 
+/* Play comes straight under the name, before anything else */
+.pq{margin:0 0 14px}.pq .acc{min-height:54px;font-size:20px;font-weight:900}.pq button:last-child{min-height:54px}
+@media (max-height:600px){.hero2{height:190px}}
+@media (max-height:500px){.hero2{height:128px}}
+
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../sync.js"></script><script src="../season.js"></script><script src="../hub.js" defer></script>
 </head>
@@ -327,8 +332,9 @@ body.cks #labB,body.cks #navL,body.cks #navR{display:none!important}#ckSk{width:
  <div class="hwrap">
   <div class="htop"><div class="brand">CyrusTech</div><div class="hr"><button class="ib" id="hmusic" aria-label="Music"></button><button class="ib" id="hmute" aria-label="Sound"></button><button class="ib xp rew" id="hxp" style="width:auto" aria-label="Your progress"><span class="streak" id="hstreak"></span><span class="lvb" id="hlvb">Lv 1</span></button></div></div>
   <div class="hero2"><h2 class="gname"></h2><small class="gsub"></small></div>
+  <div class="two pq"><button class="acc" id="playJ">Start</button><button id="levels">All lessons</button></div>
   <p id="nogl" style="display:none">This browser can’t show 3D pictures, which this game needs. Try updating it, or open the game in Safari or Chrome.</p>
-  <div class="card"><h3>Flying school <span class="pill rew" id="jpill"></span></h3><p id="jtext"></p><div class="jb rew"><i id="jbar"></i></div><div class="two"><button class="acc" id="playJ">Start</button><button id="levels">All lessons</button></div></div>
+  <div class="card"><h3>Flying school <span class="pill rew" id="jpill"></span></h3><p id="jtext"></p><div class="jb rew"><i id="jbar"></i></div></div>
   <div class="card" id="ckCard" style="display:none"><h3>Cockpit school <span class="pill rew" id="ckPill"></span></h3><p id="ckText"></p><div class="jb rew"><i id="ckBar"></i></div><div class="two"><button class="acc" id="ckPlay">Start</button><button id="ckList">All planes</button></div></div>
   <div class="card"><h3>Journey <span class="pill rew" id="mpill"></span></h3><p id="mtext"></p><div class="jb rew"><i id="mbar"></i></div><div class="two"><button class="acc" id="playM">Open the map</button><button id="playD">Daily flight</button></div></div>
   <div class="card"><h3>Free flight</h3><p id="freeT"></p><div class="two"><button class="acc" id="playF">Choose map</button><button id="playG">Sights guide</button></div></div>
@@ -3065,7 +3071,7 @@ function fireworks(dt){const f=G.o.fw;if(!f||RM())return;G.fwT=(G.fwT||0)-dt;if(
  for(let i=0;i<n;i++){const u=1-2*(i+.5)/n,q=Math.sqrt(1-u*u),a=i*2.39996,v=(112+Math.random()*16)*big;G.fx.push({x,y,z,s:9*big,a0:1,a:1,c,g:1.2,t:0,L:2+Math.random()*.7,v:[Math.cos(a)*q*v,u*v,Math.sin(a)*q*v],glow:1})}}
 const seaGo=(s,i,key)=>{ac();begin(Object.assign({sea:key,seaS:s,seaI:i},SEAF[s][i]))};
 if(window.CTSeason){const mk=s=>SEAF[s].map((x,i)=>({n:x.n,d:x.d,go(k){seaGo(s,i,k)}})),pv=k=>{const l=LIV[k];return`<svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fc0"/><stop offset="1" stop-color="#a9d6f5"/></linearGradient></defs><rect width="100" height="100" rx="14" fill="url(#g)"/><g transform="rotate(-24 50 52)"><path d="M46 14q4-6 8 0l3 26-2 40q-5 5-10 0l-2-40z" fill="${l[0]}"/><path d="M44 34 6 40q-3 5 0 11l38 3z" fill="${l[0]}"/><path d="M56 34 94 40q3 5 0 11l-38 3z" fill="${l[0]}"/><path d="M20 38 6 40q-3 5 0 11l14 1zM80 38l14 2q3 5 0 11l-14 1z" fill="${l[1]}"/><path d="M45 70 30 77v7l20 1 20-1v-7l-15-7z" fill="${l[1]}"/><path d="M47.500 56h5v26h-5z" fill="${l[2]}"/><path d="M45 28h10l1 10H44z" fill="#14283f"/><circle cx="50" cy="13" r="4" fill="${l[2]}"/><path d="M36 11q14-4 28 0" stroke="rgba(255,255,255,.7)" stroke-width="2" fill="none"/></g></svg>`},use=k=>()=>{P.livery=k;saveP()},pz=k=>({n:LIV[k].n+' colours',k:'plane paint',pv:pv(k),use:use(k)});
- CTSeason.game({id:'flier',home:'#home',after:'.hero2',packs:{xmas:{puzzles:mk('xmas'),prize:pz('xmas')},newyear:{puzzles:mk('newyear'),prize:pz('newyear'),grand:pz('newyear7')}}})}
+ CTSeason.game({id:'flier',home:'#home',after:'.pq',packs:{xmas:{puzzles:mk('xmas'),prize:pz('xmas')},newyear:{puzzles:mk('newyear'),prize:pz('newyear'),grand:pz('newyear7')}}})}
 
 /* ================= labels: a switch that writes the names of things on the ground you can see =================
    GEO.names rows: kind, x, z, importance 0-3, name. Kinds: M motorway A main road v river c canal w lake b bay h hill g park, wood or point i islet s station; added here: D town L landmark p local place P airport.
