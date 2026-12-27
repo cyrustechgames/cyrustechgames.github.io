@@ -194,10 +194,17 @@
     setTimeout(function () { celebrate(i, num, P, won, sid); }, wait == null ? 2300 : wait);
   }
   function celebrate(i, n, P, won, sid) {
-    var t = P.puzzles.length, nx = NOW ? nextOpen() : -1;
-    if (won) dlg('<div class="top">' + TRIM() + '<h2 style="margin-top:8px">You won ' + (won.at < t ? 'a prize' : P.grand ? 'the special prize' : 'the prize') + '!</h2><p>' + (n >= t ? 'All ' + t : n + ' of ' + t) + ' ' + esc(SEASONS[sid].name) + ' challenges done.' + (n < t ? ' Finish all ' + t + ' for the special prize.' : '') + '</p></div><div class="in c"><div class="pv big"></div><b style="font-size:1.25em;font-weight:800">' + esc(won.p.n) + '</b><div style="color:var(--mut)">This ' + esc(won.p.k) + ' is yours to keep.</div><div class="act"><button class="l">Later</button><button class="p">Use it now</button></div></div>', function (r, close) {
-      putPreview(r.querySelector('.pv'), won.p); r.querySelector('.l').onclick = close; r.querySelector('.p').onclick = function () { useIt(won); close(); }; });
-    else dlg('<div class="top">' + TRIM() + '<div class="tr">' + ICON() + '</div><h2>Challenge done!</h2><p>' + n + ' of ' + t + '. ' + (function () { var q = prizes(P, sid).filter(function (q) { return q.at > n; })[0], m = q ? q.at - n : 0; return q ? (m === 1 ? 'One more' : m + ' more') + ' to win the ' + (P.grand && q.at === t ? 'special ' : '') + 'prize.' : ''; })() + '</p></div><div class="in c"><div class="dots" style="justify-content:center;margin:2px 0 0">' + P.puzzles.map(function (z, k) { return '<i class="' + (doneOf(G.id)[k] ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="act"><button class="l">Close</button>' + (nx >= 0 ? '<button class="p">Next challenge</button>' : '') + '</div></div>', function (r, close) {
+    var t = P.puzzles.length, nx = NOW && NOW.id === sid ? nextOpen() : -1, d = doneOf(G.id), left = t - n;
+    var after = prizes(P, sid).filter(function (q) { return q.at > n; })[0]; // the prize still to play for
+    var dots = '<div class="dots" style="justify-content:center;margin:2px 0 0">' + P.puzzles.map(function (z, k) { return '<i class="' + (d[k] ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+    // winning the first prize is not the end: show what waits at the end and offer the next challenge
+    if (won) dlg('<div class="top">' + TRIM() + '<h2 style="margin-top:8px">You won ' + (won.at < t ? 'a prize' : P.grand ? 'the special prize' : 'the prize') + '!</h2><p>' + (n >= t ? 'All ' + t : n + ' of ' + t) + ' ' + esc(SEASONS[sid].name) + ' challenges done.</p></div><div class="in c"><div class="pv big"></div><b style="font-size:1.25em;font-weight:800">' + esc(won.p.n) + '</b><div style="color:var(--mut)">This ' + esc(won.p.k) + ' is yours to keep.</div><button class="use">Use it now</button>' +
+      (after ? '<div class="prize" style="text-align:left"><div class="pv nxp"></div><div><b>Next: the special prize</b><span>' + esc(after.p.n) + '. ' + (left === 1 ? 'One more challenge' : left + ' more challenges') + ' to win it.</span></div></div>' + dots : '') +
+      '<div class="act"><button class="l">' + (nx >= 0 ? 'Later' : 'Close') + '</button>' + (nx >= 0 ? '<button class="p">Next challenge</button>' : '') + '</div></div>', function (r, close) {
+      putPreview(r.querySelector('.pv.big'), won.p); if (after) putPreview(r.querySelector('.nxp'), after.p);
+      var u = r.querySelector('.use'); u.onclick = function () { useIt(won); u.textContent = 'In use ✓'; };
+      r.querySelector('.l').onclick = close; var p = r.querySelector('.act .p'); if (p) p.onclick = function () { start(nx); }; });
+    else dlg('<div class="top">' + TRIM() + '<div class="tr">' + ICON() + '</div><h2>Challenge done!</h2><p>' + n + ' of ' + t + '. ' + (after ? (after.at - n === 1 ? 'One more' : after.at - n + ' more') + ' to win the ' + (P.grand && after.at === t ? 'special ' : '') + 'prize.' : '') + '</p></div><div class="in c">' + dots + '<div class="act"><button class="l">Close</button>' + (nx >= 0 ? '<button class="p">Next challenge</button>' : '') + '</div></div>', function (r, close) {
       r.querySelector('.l').onclick = close; var p = r.querySelector('.p'); if (p) p.onclick = function () { start(nx); }; });
   }
   function drawCard() {
