@@ -364,9 +364,7 @@ function paintMatte(g,s,ci,skin){
 /* New Year: glossy confetti tiles, or (fw) a firework bursting over a midnight tile */
 function paintParty(g,s,ci,fw){const col=NCOL[ci]||'#ff5fa8',m=Math.max(1,s*.03),w=s-2*m,h=w-s*.06,r=s*.17,c=s/2,R=rngP(ci*97+(fw?5:1));g.save();
   rrect(g,m,m+s*.05,w,w-s*.05,r);g.fillStyle=fw?'#04031a':shade(col,-.5);g.fill();rrect(g,m,m,w,h,r);g.save();g.clip();let gr;
-  if(fw){gr=g.createRadialGradient(c,c*.9,s*.04,c,c,s*.75);gr.addColorStop(0,shade(col,-.25));gr.addColorStop(.55,shade(col,-.72));gr.addColorStop(1,'#0b0a2c');g.fillStyle=gr;g.fillRect(m,m,w,h);g.lineCap='round';
-    for(let k=0;k<12;k++){const a=k*Math.PI/6+.13,q=s*(k%2?.27:.37),X=c+Math.cos(a)*q,Y=c*.96+Math.sin(a)*q;gr=g.createLinearGradient(c,c,X,Y);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.35,shade(col,.35));gr.addColorStop(1,col);g.strokeStyle=gr;g.lineWidth=Math.max(1,s*.042);g.beginPath();g.moveTo(c+Math.cos(a)*s*.07,c*.96+Math.sin(a)*s*.07);g.lineTo(X,Y);g.stroke();g.fillStyle=k%2?'#ffe9a3':'#fff';g.beginPath();g.arc(X,Y,s*.026,0,7);g.fill()}
-    g.fillStyle='#fff';g.beginPath();g.arc(c,c*.96,s*.05,0,7);g.fill()}
+  if(fw){gr=g.createRadialGradient(c,c*.9,s*.04,c,c,s*.75);gr.addColorStop(0,shade(col,-.25));gr.addColorStop(.55,shade(col,-.72));gr.addColorStop(1,'#0b0a2c');g.fillStyle=gr;g.fillRect(m,m,w,h);(window.CTSeason&&CTSeason.burst||{svg(){return ''},draw(){}}).draw(g,c,c*.96,s*.42,shade(col,.12),{bold:1,core:'#fff'})}
   else{gr=g.createLinearGradient(m,m,m+w*.6,m+h);gr.addColorStop(0,shade(col,.35));gr.addColorStop(.5,col);gr.addColorStop(1,shade(col,-.18));g.fillStyle=gr;g.fillRect(m,m,w,h);
     for(let k=0;k<11;k++){g.save();g.translate(m+w*(.1+R()*.8),m+h*(.1+R()*.8));g.rotate(R()*3);g.fillStyle=['#fff','#ffe27a','#fff','rgba(40,20,90,.55)'][k%4];if(k%3===2){g.beginPath();g.arc(0,0,s*.032,0,7);g.fill()}else g.fillRect(-s*.055,-s*.022,s*.11,s*.044);g.restore()}
     gr=g.createLinearGradient(0,m,0,m+h*.5);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;rrect(g,m+s*.07,m+s*.05,w-s*.14,h*.36,r*.7);g.fill()}

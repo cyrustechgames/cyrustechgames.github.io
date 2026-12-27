@@ -69,11 +69,49 @@
     return enc('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200">' + o + '</svg>');
   }
   /* New Year: fireworks, falling confetti, a lit city and bunting */
-  function rays(x, y, R, c, n, seed) { var s = seed || 7, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, o = '<circle cx="' + x + '" cy="' + y + '" r="' + (R * .9).toFixed(1) + '" fill="' + c + '" opacity=".1"/><g stroke="' + c + '" stroke-linecap="round" fill="none">', tip = '';
-    for (var i = 0; i < n; i++) { var a = (i + r() * .4) * 2 * Math.PI / n, q = R * (.78 + r() * .24), X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q + R * .1, f = function (v) { return v.toFixed(1); };
-      o += '<path d="M' + f(x + Math.cos(a) * R * .22) + ' ' + f(y + Math.sin(a) * R * .22) + 'Q' + f(x + Math.cos(a) * R * .65) + ' ' + f(y + Math.sin(a) * R * .62) + ' ' + f(X) + ' ' + f(Y) + '" stroke-width="' + f(Math.max(.8, R / 34)) + '" opacity=".8"/>';
-      tip += '<circle cx="' + f(X) + '" cy="' + f(Y) + '" r="' + f(Math.max(1, R / 24)) + '" fill="#fff" opacity=".95"/><circle cx="' + f(x + Math.cos(a + .2) * R * .5) + '" cy="' + f(y + Math.sin(a + .2) * R * .5) + '" r="' + f(R / 40 + .4) + '" fill="' + c + '"/>'; }
-    return o + '</g>' + tip; }
+  /* One firework, drawn the same way everywhere: fine trails that droop as they fall, glow from white through the colour, and end
+     in twinkling four-point stars. No round dots. o: n trails, seed, tip (star colour), core (colour in the middle), glow 0-1,
+     bold (small badges on discs and tiles: a few thick, even trails), hole 0-1 (leave the middle
+     clear, for a letter), w (thicker or thinner trails). parts() gives the shapes; svg() and draw() put them on a
+     page or a canvas. Games use them through CTSeason.burst. */
+  var BURST = (function () {
+    var F = function (v) { return Math.abs(v) < .005 ? '0' : String(+v.toFixed(2)); }, uid = 0;
+    function star(x, y, s, t, k) { // t = turn, k = waist: thin arms, like a glint on glass
+      var o = '', i, a, q = s * (k || .13); for (i = 0; i < 8; i++) { a = t + i * Math.PI / 4; o += (i ? 'L' : 'M') + F(x + Math.sin(a) * (i % 2 ? q : s)) + ' ' + F(y - Math.cos(a) * (i % 2 ? q : s)); } return o + 'Z';
+    }
+    function parts(x, y, R, c, o) {
+      var b = o.bold, n = o.n || (b ? 12 : R < 14 ? 16 : R < 40 ? 26 : 48), s = (o.seed || 7) * 7919 % 2147483647, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; r();
+      var trail = '', tip = '', fleck = '', drop = b ? 0 : .2 * R, big = b ? 0 : Math.max(3, Math.round(n / 5));
+      var at = function (a, q, t) { return [x + Math.cos(a) * q * t, y - drop * .35 + Math.sin(a) * q * t + drop * t * t * (q / R)]; };
+      var streak = function (a, q, t0, t1, w) { // a fine lens shape, bent by the fall
+        var A = at(a, q, t0), M = at(a, q, (t0 + t1) / 2), B = at(a, q, t1), X = -Math.sin(a) * w, Y = Math.cos(a) * w, cx = 2 * M[0] - (A[0] + B[0]) / 2, cy = 2 * M[1] - (A[1] + B[1]) / 2;
+        return 'M' + F(A[0]) + ' ' + F(A[1]) + 'Q' + F(cx + 2 * X) + ' ' + F(cy + 2 * Y) + ' ' + F(B[0]) + ' ' + F(B[1]) + 'Q' + F(cx - 2 * X) + ' ' + F(cy - 2 * Y) + ' ' + F(A[0]) + ' ' + F(A[1]) + 'Z'; };
+      for (var i = 0; i < n; i++) {
+        var a = -Math.PI / 2 + (i + (b ? 0 : r() * .7 - .35)) * 2 * Math.PI / n, k = b ? i % 2 : i % 3, q = R * (b ? (k ? (o.hole ? .72 : .56) : .82) : k === 0 ? .84 + r() * .12 : k === 1 ? .62 + r() * .16 : .4 + r() * .16), e = at(a, q, 1);
+        trail += streak(a, q, o.hole ? o.hole * R / q : b ? .2 : .1 + r() * .08, 1, R * (o.w || 1) * (b ? .06 : n < 20 ? .02 : .0125) * (k === 2 ? .8 : 1));
+        tip += star(e[0], e[1], R * (b ? (k ? .13 : .18) : k === 0 ? .055 + r() * .025 : .035 + r() * .02), 0, b ? .24 : .2);
+        if (!b && r() < .55) { var g = at(a + Math.PI / n, R * (.45 + r() * .6), 1); fleck += star(g[0], g[1], R * (.02 + r() * .025), 0, .22); }
+      }
+      for (i = 0; i < big; i++) { var f = at(-Math.PI / 2 + (i + .15 + r() * .6) * 2 * Math.PI / big, R * (.62 + r() * .3), 1); tip += star(f[0], f[1], R * (.11 + r() * .07), 0, .1); }
+      var y0 = y - drop * .35; return { y: y0, trail: trail, tip: tip + (o.hole ? '' : star(x, y0, R * (b ? .25 : .2), 0, .15) + star(x, y0, R * (b ? .15 : .1), Math.PI / 4, .28)), fleck: fleck };
+    }
+    var rgba = function (c, v) { return 'rgba(' + [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }).join() + ',' + F(v) + ')'; };
+    function look(c, o) { return { tip: o.tip || '#ffffff', core: o.core || (o.bold ? c : '#fff4cf'), glow: o.glow == null ? (o.bold ? 0 : .38) : o.glow }; }
+    function svg(x, y, R, c, o) {
+      o = o || {}; var L = look(c, o), P = parts(x, y, R, c, o), id = 'fwg' + (++uid), at = '" gradientUnits="userSpaceOnUse" cx="' + F(x) + '" cy="' + F(P.y) + '" r="' + F(R) + '">';
+      return (L.glow ? '<radialGradient id="' + id + 'a' + at + '<stop stop-color="' + c + '" stop-opacity="' + L.glow + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient><path d="M' + F(x - R) + ' ' + F(P.y - R) + 'h' + F(2 * R) + 'v' + F(2 * R) + 'h' + F(-2 * R) + 'z" fill="url(#' + id + 'a)"/>' : '') +
+        (o.bold ? '' : '<radialGradient id="' + id + 'b' + at + '<stop offset=".12" stop-color="' + L.core + '"/><stop offset=".55" stop-color="' + c + '"/></radialGradient><path d="' + P.trail + '" fill="none" stroke="' + c + '" stroke-width="' + F(R * .035) + '" opacity=".22"/>') +
+        '<path d="' + P.trail + '" fill="' + (o.bold ? c : 'url(#' + id + 'b)') + '"/>' + (P.fleck ? '<path d="' + P.fleck + '" fill="' + (o.tip || '#fff0b8') + '" opacity=".85"/>' : '') + '<path d="' + P.tip + '" fill="' + L.tip + '"/>';
+    }
+    function draw(k, x, y, R, c, o) {
+      o = o || {}; var L = look(c, o), P = parts(x, y, R, c, o), a0 = k.globalAlpha, q; k.save();
+      if (L.glow) { q = k.createRadialGradient(x, P.y, 0, x, P.y, R); q.addColorStop(0, rgba(c, L.glow)); q.addColorStop(1, rgba(c, 0)); k.fillStyle = q; k.fillRect(x - R, P.y - R, 2 * R, 2 * R); }
+      var T = new Path2D(P.trail); if (!o.bold) { k.globalAlpha = a0 * .22; k.strokeStyle = c; k.lineWidth = R * .035; k.stroke(T); }
+      q = k.createRadialGradient(x, P.y, 0, x, P.y, R); q.addColorStop(.12, L.core); q.addColorStop(.55, c); k.globalAlpha = a0; k.fillStyle = q; k.fill(T);
+      if (P.fleck) { k.globalAlpha = a0 * .85; k.fillStyle = o.tip || '#fff0b8'; k.fill(new Path2D(P.fleck)); } k.globalAlpha = a0; k.fillStyle = L.tip; k.fill(new Path2D(P.tip)); k.restore();
+    }
+    return { svg: svg, draw: draw, star: star };
+  })();
   function confetti(size, n, big, seed) { var s = seed, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, o = '', C = ['#ffd24a', '#ff6fae', '#5fd0ff', '#b48cff', '#7ff0b8', '#ffffff'];
     for (var i = 0; i < n; i++) { var x = (r() * (size - 20) + 10).toFixed(1), y = (r() * (size - 20) + 10).toFixed(1), c = C[i % 6], a = Math.round(r() * 180), k = big * (.7 + r() * .6);
       o += '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ')" opacity="' + (.45 + r() * .5).toFixed(2) + '">' + (i % 4 === 3 ? '<circle r="' + (k * .42).toFixed(1) + '" fill="' + c + '"/>' : i % 4 === 2 ? '<path d="M' + (-k) + ' 0q' + k / 2 + ' ' + (-k) + ' ' + k + ' 0t' + k + ' 0" fill="none" stroke="' + c + '" stroke-width="' + (k * .3).toFixed(1) + '"/>' : '<rect x="' + (-k / 2).toFixed(1) + '" y="' + (-k / 4).toFixed(1) + '" width="' + k.toFixed(1) + '" height="' + (k / 2).toFixed(1) + '" rx="1" fill="' + c + '"/>') + '</g>'; }
@@ -90,7 +128,7 @@
     // the clock tower, a minute to twelve
     o += '<path d="M572 200V74L600 30 628 74V200Z" fill="' + (lt ? '#97a2dc' : '#2c2570') + '"/><path d="M572 74 600 30 628 74Z" fill="' + (lt ? '#7d89cf' : '#3b3290') + '"/><circle cx="600" cy="98" r="20" fill="#fff6d8" stroke="#e0a93a" stroke-width="3"/><path d="M600 98V84M600 98 597 83" stroke="#23205a" stroke-width="2.6" stroke-linecap="round"/><circle cx="600" cy="98" r="2" fill="#23205a"/>';
     return enc('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200">' + o + '</svg>'); }
-  function works(lt) { return enc('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><g opacity="' + (lt ? .55 : .8) + '">' + rays(110, 130, 74, '#ffc83d', 18, 3) + rays(530, 110, 88, lt ? '#e04f98' : '#ff6fae', 20, 5) + rays(610, 330, 46, '#a982ff', 14, 12) + rays(30, 330, 42, lt ? '#2fb87e' : '#7ff0b8', 14, 21) + '</g></svg>'); }
+  function works(lt) { var B = function (x, y, R, c, s) { return BURST.svg(x, y, R, c, lt ? { seed: s, tip: '#c97a00', core: '#f0a020', glow: .3 } : { seed: s }); }; return enc('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><g opacity="' + (lt ? .55 : .7) + '">' + B(110, 130, 86, lt ? '#e09a1c' : '#ffc83d', 3) + B(530, 118, 98, lt ? '#e04f98' : '#ff6fae', 5) + B(596, 330, 52, '#a982ff', 12) + B(44, 330, 48, lt ? '#2fb87e' : '#7ff0b8', 21) + '</g></svg>'); }
   var art = {};
   function css() {
     var lt = light(), ny = NOW && NOW.id === 'newyear', k = (ny ? 'n' : '') + (lt ? 'l' : 'd');
@@ -132,7 +170,7 @@
   var CAP = '<svg class="cap" viewBox="0 0 600 26" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0H600V9Q588 20 574 11Q556 26 536 12Q520 18 506 10Q486 25 462 11Q444 17 430 10Q404 28 380 11Q362 17 348 10Q326 23 304 11Q286 18 270 10Q246 27 222 11Q204 16 190 10Q168 24 146 11Q128 18 112 10Q90 26 66 11Q50 17 36 10Q18 22 0 11Z" fill="#fff"/><path d="M0 9Q18 20 36 8M66 9Q90 24 112 8M146 9Q168 22 190 8M222 9Q246 25 270 8M304 9Q326 21 348 8M380 9Q404 26 430 8M462 9Q486 23 506 8M536 10Q556 24 574 9" fill="none" stroke="#b9cdf0" stroke-width="2"/></svg>';
   var GIFT = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#a3121f"/></linearGradient><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#d9962a"/></linearGradient></defs><rect x="9" y="28" width="46" height="30" rx="4" fill="url(#a)"/><rect x="6" y="20" width="52" height="12" rx="3" fill="url(#a)" stroke="rgba(0,0,0,.2)"/><path d="M28 20h8v38h-8z" fill="url(#b)"/><path d="M32 20C22 2 8 12 20 20ZM32 20C42 2 56 12 44 20Z" fill="none" stroke="url(#b)" stroke-width="5" stroke-linejoin="round"/></svg>';
   // New Year icon: a gold clock striking twelve in front of a firework
-  var CLOCK = '<svg viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".45" stop-color="#f5b942"/><stop offset="1" stop-color="#a5650c"/></linearGradient><radialGradient id="r" cx=".4" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9bd"/></radialGradient></defs>' + rays(45, 34, 33, '#ff8fc4', 14, 4) + rays(20, 26, 17, '#7fd8ff', 10, 6) + rays(72, 22, 16, '#ffe27a', 10, 8) +
+  var CLOCK = '<svg viewBox="0 0 90 100" aria-hidden="true"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".45" stop-color="#f5b942"/><stop offset="1" stop-color="#a5650c"/></linearGradient><radialGradient id="r" cx=".4" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9bd"/></radialGradient></defs>' + BURST.svg(45, 36, 36, '#ff8fc4', { seed: 4, n: 26, w: 1.6 }) + BURST.svg(18, 24, 18, '#7fd8ff', { seed: 6, n: 16, w: 1.7 }) + BURST.svg(74, 20, 17, '#ffd24a', { seed: 8, n: 16, w: 1.7 }) +
     '<ellipse cx="45" cy="95" rx="28" ry="4" fill="rgba(0,0,0,.28)"/><path d="m27 88-5 7M63 88l5 7" stroke="#a5650c" stroke-width="5" stroke-linecap="round"/><circle cx="29" cy="36" r="8" fill="url(#t)" stroke="#8a5208" stroke-width=".8"/><circle cx="61" cy="36" r="8" fill="url(#t)" stroke="#8a5208" stroke-width=".8"/><circle cx="45" cy="63" r="30" fill="url(#t)" stroke="#8a5208" stroke-width="1"/><circle cx="45" cy="63" r="23.500" fill="url(#r)" stroke="#a5650c" stroke-width="1"/><g stroke="#3a2a6a" stroke-linecap="round"><path d="M45 42.500v4M45 79.500v4M24.500 63h4M61.500 63h4" stroke-width="2.400"/><path d="M45 63V48" stroke-width="3.200"/><path d="m45 63-1.500-18" stroke-width="1.800"/></g><circle cx="45" cy="63" r="2.800" fill="#c0357f"/></svg>';
   var FLAGS = '<svg class="cap" viewBox="0 0 600 26" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 1Q60 9 120 1T240 1T360 1T480 1T600 1" fill="none" stroke="#f5d489" stroke-width="2"/>' + Array.from({ length: 30 }, function (_, i) { var x = 10 + i * 20, y = 1 + 4 * Math.abs(Math.sin(x / 120 * Math.PI)); return '<path d="M' + (x - 7) + ' ' + y.toFixed(1) + 'h14l-7 15z" fill="' + ['#ffd24a', '#ff6fae', '#5fd0ff', '#b48cff', '#7ff0b8'][i % 5] + '"/><path d="M' + (x - 7) + ' ' + y.toFixed(1) + 'h7v15z" fill="#fff" opacity=".3"/>'; }).join('') + '</svg>';
   var ICON = function () { return NOW && NOW.id === 'newyear' ? CLOCK : TREE; }, TRIM = function () { return NOW && NOW.id === 'newyear' ? FLAGS : CAP; };
@@ -229,7 +267,7 @@
   D.addEventListener('visibilitychange', function () { if (D.hidden) return; var n = current(); if ((n && n.yr) === (NOW && NOW.yr)) return; if (G && window.CTGame && !CTGame.inMenu()) return; location.reload(); });
   // prefs changed inside the page itself do not fire "storage", so look again now and then
   var last = ''; setInterval(function () { var p = rd(PK), s = [p.season, light(), calm(), p.big].join(); if (s !== last) { var f = last; last = s; if (f) paint(); } }, 1000);
-  window.CTSeason = { now: function () { return NOW && { id: NOW.id, yr: NOW.yr, name: NOW.s.name, title: NOW.s.title, ends: NOW.s.ends, hello: NOW.s.hello, gifts: NOW.s.gifts, per: NOW.s.per, prizes: NOW.s.prizes }; }, name: function (k) { var m = SEASONS[String(k).match(/^[a-z]*/)[0]]; return m ? m.name : 'Season'; }, emoji: function (k) { var m = SEASONS[String(k).match(/^[a-z]*/)[0]]; return m ? m.emoji : '🏅'; }, game: game, win: win, owns: owns, count: count, on: lookOn, setLook: setLook, open: openEvent, start: start, art: { get tree() { return ICON(); }, get cap() { return TRIM(); }, gift: GIFT },
+  window.CTSeason = { burst: BURST, now: function () { return NOW && { id: NOW.id, yr: NOW.yr, name: NOW.s.name, title: NOW.s.title, ends: NOW.s.ends, hello: NOW.s.hello, gifts: NOW.s.gifts, per: NOW.s.per, prizes: NOW.s.prizes }; }, name: function (k) { var m = SEASONS[String(k).match(/^[a-z]*/)[0]]; return m ? m.name : 'Season'; }, emoji: function (k) { var m = SEASONS[String(k).match(/^[a-z]*/)[0]]; return m ? m.emoji : '🏅'; }, game: game, win: win, owns: owns, count: count, on: lookOn, setLook: setLook, open: openEvent, start: start, art: { get tree() { return ICON(); }, get cap() { return TRIM(); }, gift: GIFT },
     homePage: function () { HOMEPAGE = true; dress(true); } };
   if (D.body) dress(HOMEPAGE); else D.addEventListener('DOMContentLoaded', function () { if (!G) dress(HOMEPAGE); });
 })();
