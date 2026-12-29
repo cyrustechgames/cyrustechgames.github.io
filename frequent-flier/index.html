@@ -319,6 +319,9 @@ body.rp #emP,body:not(.fly) #emP{display:none!important}
 /* tilt to steer */
 .tilt #stick{border-style:dashed}.tilt #stick:not(.dn) .u::after,.tilt #stick[data-inv=up]:not(.dn) .u::after{content:"tilt"}.tilt #stick:not(.dn) .d::after,.tilt #stick[data-inv=up]:not(.dn) .d::after{content:"tap to centre"}
 body.emg:not(.emg1) #ap{display:none!important}body.emg1 #apB,body.emg1 #apM{visibility:hidden}
+/* four maps to choose from */
+.mapc{grid-template-columns:repeat(4,1fr)}@media (max-width:480px){.mapc{grid-template-columns:repeat(2,1fr)}.mapc button{flex-direction:row;justify-content:center;min-height:52px;padding:6px}}
+@media (max-width:374px),(max-height:460px){.jp.seg.wr{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}.jp.seg.wr button{min-height:44px}}
 
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../sync.js"></script><script src="../season.js"></script><script src="../hub.js" defer></script>
@@ -373,7 +376,7 @@ body.emg:not(.emg1) #ap{display:none!important}body.emg1 #apB,body.emg1 #apM{vis
     <button id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.500 2.300c-.7.3-1 1-1 1.700M12 17h.01"/></svg>How to play</button>
   </div>
   <div style="display:flex;justify-content:center;margin-top:10px"><button id="bSet">Settings</button></div>
-  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Bora Bora, London and West Yorkshire are made from modified Copernicus Sentinel data and the Copernicus DEM. Map data &copy; OpenStreetMap contributors and Overture Maps. London and West Yorkshire heights &copy; Environment Agency copyright and/or database right 2022. All rights reserved.<br>&copy; Cyrus Games Room · hello@cyrustech.net</p>
+  <p class="foot">Free for everyone. No ads, no payments, no sign-up.<br>Bora Bora, London, West Yorkshire and Everest are made from modified Copernicus Sentinel data and the Copernicus DEM. Map data &copy; OpenStreetMap contributors and Overture Maps. London and West Yorkshire heights &copy; Environment Agency copyright and/or database right 2022. All rights reserved.<br>&copy; Cyrus Games Room · hello@cyrustech.net</p>
  </div>
 </section>
 <dialog id="dlg"><div id="dlgBody"></div></dialog>
@@ -570,26 +573,26 @@ function stepPlane(s,inp,easy,wind){
   /* lift and drag */
   const qS=.5*1.225*V*V*c.S,ge=clamp(1-agl/(9*c.size),0,1);const as=c.as-.02*s.flapP;let cl=c.cl0+fl+c.cla*al,over=Math.abs(al)-as;const st=sstep(0,.12,over);
   const peak=c.cl0+fl+c.cla*as;if(al>as)cl=lerp(peak,.95,st);if(al<-as)cl=lerp(c.cl0-c.cla*as,-.7,st);s.stall=al>as-.045?clamp((al-as+.045)/.045,0,2):0;if(V<8)s.stall=0;
-  const cd=c.cd0+fd+c.k*(1-.4*ge)*cl*cl+st*.35+Math.abs(be)*.25+(c.gd?c.gd*s.gear:0)+s.sb*.1,T=s.off?0:(c.jet?c.tmax*Math.max(.2,1-vf*.0022):Math.min(c.tmax,c.pow/Math.max(8,vf)))*s.thr*(s.ef?.5:1);
+  const cd=c.cd0+fd+c.k*(1-.4*ge)*cl*cl+st*.35+Math.abs(be)*.25+(c.gd?c.gd*s.gear:0)+s.sb*.1,T=s.off?0:(c.jet?c.tmax*Math.max(.2,1-vf*.0022):Math.min(c.tmax,c.pow/Math.max(8,vf)))*s.thr*(s.ef?.5:1)*thinAir(s);
   const rev=c.jet&&!s.off&&on&&V>18&&(inp.brake||s.autoB)?c.m*2.4:0,vh=norm(va),lh=norm(cross(s.r,vh)),F=[0,-c.m*GR,0],L=qS*cl*(1+.07*ge)*fast,D=qS*cd,Y=-qS*.95*be*fast;
   for(let i=0;i<3;i++)F[i]+=lh[i]*L-vh[i]*D+s.f[i]*(T-rev)+s.r[i]*Y;s.g=L/(c.m*GR);
   /* wheels */
   const Mo=[0,0,0];/* q, y, p */let touch=false;const skid=s.bel&&s.gear<.5,noseIn=s.gj==='nose';const steer=easy?clamp(inp.sx+inp.rud,-1,1):clamp(inp.rud+(on?inp.sx*.5:0),-1,1);
   let wet=0;const ms=c.m/1050;for(let k=0;k<3;k++){const wv=skid||noseIn&&k===0?[c.wheels[k][0],c.wheels[k][1]*(c.size>3?.55:.58),c.wheels[k][2]]:c.wheels[k],drag=wv!==c.wheels[k],P=[0,1,2].map(i=>s.r[i]*wv[0]+s.u[i]*wv[1]+s.f[i]*wv[2]),gx=s.x[0]+P[0],gz=s.x[2]+P[2],g0=landH(gx,gz),sea=c.sea&&g0<=.4,gh=sea?.16*Math.sin(gx*.11+s.t*1.3)*Math.sin(gz*.13+s.t)-.45:g0,cmp=gh-(s.x[1]+P[1]);
     if(cmp<=0){s.wl[k]=0;continue}if(g0<=.4&&!sea)continue;touch=true;
-    const om=[0,1,2].map(i=>s.r[i]*s.q-s.u[i]*s.y+s.f[i]*s.p),rv=cross(om,P),vel=[s.v[0]+rv[0],s.v[1]+rv[1],s.v[2]+rv[2]];
-    if(!s.wl[k]&&s.air){s.tdV=Math.max(s.tdV,-s.v[1]);s.touch={v:-s.v[1],x:s.x[0],z:s.x[2],bank:phi,t:s.t,ias:V,wet:sea};s.air=false}
-    s.wl[k]=cmp;const N=ms*(sea?clamp(17000*cmp-4200*vel[1],0,40000):clamp(38000*cmp-5200*vel[1],0,60000)),pave=onPave(gx,gz);
+    const om=[0,1,2].map(i=>s.r[i]*s.q-s.u[i]*s.y+s.f[i]*s.p),rv=cross(om,P),vel=[s.v[0]+rv[0],s.v[1]+rv[1],s.v[2]+rv[2]],gs=groundSlope(gx,gz),vyg=gs?vel[1]-gs[0]*vel[0]-gs[1]*vel[2]:vel[1];/* on a sloping strip, speed is measured into the slope */
+    if(!s.wl[k]&&s.air){const vd=gs?gs[0]*s.v[0]+gs[1]*s.v[2]-s.v[1]:-s.v[1];s.tdV=Math.max(s.tdV,vd);s.touch={v:vd,x:s.x[0],z:s.x[2],bank:phi,t:s.t,ias:V,wet:sea};s.air=false}
+    s.wl[k]=cmp;const N=ms*(sea?clamp(17000*cmp-4200*vel[1],0,40000):clamp(38000*cmp-5200*vyg,0,60000)),pave=onPave(gx,gz);
     let fd2=norm([s.f[0],0,s.f[2]]);if(k===0&&!sea&&!drag){const a=(c.tail?-1:1)*steer*lerp(.55,.05,clamp(V/28,0,1)),ca=Math.cos(a),sa=Math.sin(a);fd2=[fd2[0]*ca-fd2[2]*sa,0,fd2[2]*ca+fd2[0]*sa]}
-    const rt=[-fd2[2],0,fd2[0]],vl=dot(vel,fd2),vs=dot(vel,rt),br=k&&!sea&&(inp.brake||s.autoB||s.pb)?c.brk*(s.pb?3:1):0,mu=sea?.035+.1*Math.exp(-(((V-10)/5)**2))+(V<8?.05:0)+(inp.thr<.12?.1:0):drag?skid?.30:.26:(pave?.018:.05)+br;if(sea)wet++;
+    const rt=[-fd2[2],0,fd2[0]],vl=dot(vel,fd2),vs=dot(vel,rt),br=k&&!sea&&(inp.brake||s.autoB||s.pb)?c.brk*(s.pb?s.pb*3:1):0,mu=sea?.035+.1*Math.exp(-(((V-10)/5)**2))+(V<8?.05:0)+(inp.thr<.12?.1:0):drag?skid?.30:.26:(pave?.018:.05)+br;if(sea)wet++;
     const fl2=-N*mu*clamp(vl/.4,-1,1),fs=-N*(sea?clamp(vs*.4,-.5,.5):clamp(vs*.9,c.tail?-.42:-.75,c.tail?.42:.75)),Q=[fd2[0]*fl2+rt[0]*fs,N,fd2[2]*fl2+rt[2]*fs];
-    for(let i=0;i<3;i++)F[i]+=Q[i];const M=cross(P,Q);Mo[0]+=dot(M,s.r);Mo[1]-=dot(M,s.u);Mo[2]+=dot(M,s.f)}
+    if(gs&&(V>1.5||s.thr>.05)){Q[0]-=N*gs[0];Q[2]-=N*gs[1]}/* rolls downhill; holds itself once stopped at idle */for(let i=0;i<3;i++)F[i]+=Q[i];const M=cross(P,Q);Mo[0]+=dot(M,s.r);Mo[1]-=dot(M,s.u);Mo[2]+=dot(M,s.f)}
   s.gnd=touch;s.wet=wet;if(c.gear){const dn=s.gj==='all'?0:s.gearM!=null?s.gearM:touch||(agl<260&&V<c.vmin*2.1);s.gear=clamp(s.gear+(dn?DT:-DT)*.4,0,1)}if(c.sea){/* the small wheels fold into the floats over water */const dn=s.gearM!=null&&(!touch||wet)?s.gearM:landH(s.x[0],s.x[2])>.4||landH(s.x[0]+s.f[0]*160,s.x[2]+s.f[2]*160)>.4;s.gear=clamp(s.gear+(dn?DT:-DT)*.4,0,1)}if(touch){if(s.air0>0)s.airL=s.air0;s.air0=0}else{s.air0+=DT;if(s.air0>.8&&agl>2)s.air=true}
   /* turning forces */
   const k1=V/c.vr,k2=k1*k1;let ap,aq,ay;
   if(easy&&(V>c.vmin*.7||!on)){
     const bL=Math.min(c.bank||.8,.1+Math.max(0,agl+.8)/c.hard[0][0]*.75)/* low down, the wing tips stay clear of the ground */,bankT=on?0:clamp(inp.sx*(c.bank||.8)+(inp.aidX||0),-bL,bL),vv=Math.max(18,V),nm=c.nim;
-    let gT=inp.sy>0?inp.sy*.17:inp.sy*.15;gT+=inp.aidY||0;if(!on){/* without an engine, speed is kept back for the last pull before the ground */const vg=s.off?c.vmin*(1+.3*clamp(agl/(11*Math.sqrt(c.size))-.5,0,1)-.22*clamp(1-agl/(8*Math.sqrt(c.size)),0,1)):c.vmin;gT=Math.min(gT,(V-vg-1)*.035*27/c.vmin);const fk=Math.sqrt(c.size);if(agl<(c.jet?30:16)*fk&&gT<0){const lim=-((c.jet?.7:.55)+Math.max(0,agl-.6)*(c.jet?.19:.24)/fk)/vv;gT=Math.max(gT,lim)}}
+    let gT=inp.sy>0?inp.sy*.17:inp.sy*.15;gT+=inp.aidY||0;if(!on){/* without an engine, speed is kept back for the last pull before the ground */const vg=s.off?c.vmin*(1+.3*clamp(agl/(11*Math.sqrt(c.size))-.5,0,1)-.22*clamp(1-agl/(8*Math.sqrt(c.size)),0,1)):c.vmin;gT=Math.min(gT,(V-vg-1)*.035*27/c.vmin);const fk=Math.sqrt(c.size);const sl=stripUp(s);if(agl<(c.jet?30:16)*fk+sl*70&&gT<sl){const lim=sl-((c.jet?.7:.55)+Math.max(0,agl-.6)*(c.jet?.19:.24)/fk)/vv;gT=Math.max(gT,lim)}}
     const psi=on?0:GR*Math.tan(clamp(phi,-1.25,1.25))/vv;let qd=clamp((gT-gam)*(nm>1.5?2.6:1.5)*Math.min(1,.4+nm*.6),-.3*nm,.3*nm)*(on?(inp.sy>.1&&V>c.rot*.88?1:0):1)+psi*Math.sin(phi);
     if(on&&inp.sy>.1&&V>c.rot*.88)qd=clamp((.16+(c.gp?.08:0)-pitchOf(s))*1.2,-.2,.2);
     const amax=as-.075;if(al>amax-.03&&!on)qd=Math.min(qd,(amax-al)*2.2);
@@ -3347,7 +3350,7 @@ function begin(o){const pl=o.pl||'bora';if(pl!==PLC){closeDlg();travel(pl).then(
  Object.assign(INP,{sx:0,sy:0,rud:0,brake:false,flap:!G.easy&&o.land&&!st.ground&&!o.rings&&!o.tasks?2:0,thr:st.ground?0:st.thr});s.flapP=INP.flap;s.wl=[0,0,0];if(o.rings&&o.gates===undefined&&!G.easy)INP.thr=.62;
  setEnv(o.time,o.wx);G.stN=TNOW;if(o.init)o.init();P.played++;saveP();closeDlg();emUI();tlMid();document.body.classList.add('fly');$('home').classList.remove('on');$('paused').classList.remove('on');$('crash').classList.remove('on');if($('fact'))$('fact').classList.remove('on');relayout();coach();dropUI();apUI();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 const startLesson=i=>{const L=LESSONS[i];begin(Object.assign({li:i},L))};
-function startFree(){const f=P.free;if(f.time==='night')P.nln=((P.nln||0)+1)%360;const w=[0,8,16][f.wind]||0;const pl=curPlane(),c=PLANES[pl],place=PLACES[P.place]?P.place:'bora',at=(PLACES[place].pts||[]).some(p=>p[0]===f.port)?f.port:'',rwp=()=>{AR=portByK(at).rw[0];return AR},loc=(a,y,b,v,th)=>{const r=rwp(),[x,z]=fromR(r,a,b);return inAir(x,y+r.y-(at?0:RWY.y),z,r.a*57.29578,v,th)},fr=f.from==='water'&&(!c.sea||PLACES[place].land===2)?'runway':f.from,fd=c.jet?3800:2600;let by=null;const st=()=>fr==='air'&&(by=startPlace())?(rwp(),by.k==='P'?startBy(by,c,pl==='trainer'):startRing(by,c,pl==='trainer')):fr==='runway'?(r=>{const[x,z]=fromR(r,0,r.z0-(pl==='trainer'?45:27));return{ground:true,x,z,hdg:r.a*57.29578}})(rwp()):fr==='water'?(isCity()?{ground:true,x:-700,z:1300}:{ground:true,x:-1000,z:4400}):fr==='final'?loc(pl==='trainer'?22:0,pathR(rwp(),AR.aim+fd)-(at?AR.y:0)+c.ride+5,AR.aim+fd,pl==='trainer'?38:c.vmin*1.32,.34):at?loc(-700,330,3200,pl==='trainer'?48:c.vmin*1.75,pl==='trainer'?.6:.5):inAir(...PLACES[PLC].air,pl==='trainer'?48:c.vmin*1.75,pl==='trainer'?.6:.5);begin({free:1,pl:place,plane:pl,n:'Free flight',st,time:f.time,wx:f.wx,wind:w?{dir:310,kt:w,gust:w/5}:null,land:fr==='final',by:()=>by,init(){if(by&&by.k!=='P')ringGo(by)}})}
+function startFree(){const f=P.free;if(f.time==='night')P.nln=((P.nln||0)+1)%360;const w=[0,8,16][f.wind]||0;const pl=curPlane(),c=PLANES[pl],place=PLACES[P.place]?P.place:'bora',at=(PLACES[place].pts||[]).some(p=>p[0]===f.port)?f.port:'',rwp=()=>{AR=portByK(at).rw[0];return AR},loc=(a,y,b,v,th)=>{const r=rwp(),[x,z]=fromR(r,a,b);return inAir(x,y+r.y-(at?0:RWY.y),z,r.a*57.29578,v,th)},alp=!!PLACES[place].alp,fr=alp&&c.jet?'air':f.from==='water'&&(!c.sea||PLACES[place].land===2)?'runway':f.from,/* a mountain strip is too short for jets */fd=c.jet?3800:2600;let by=null;const st=()=>fr==='air'&&(by=startPlace())?(rwp(),by.k==='P'?startBy(by,c,pl==='trainer'):startRing(by,c,pl==='trainer')):fr==='runway'&&alp?{ground:true,x:0,z:RWY.z1+35,hdg:180}/* take off downhill */:fr==='runway'?(r=>{const[x,z]=fromR(r,0,r.z0-(pl==='trainer'?45:27));return{ground:true,x,z,hdg:r.a*57.29578}})(rwp()):fr==='water'?(isCity()?{ground:true,x:-700,z:1300}:{ground:true,x:-1000,z:4400}):fr==='final'?loc(pl==='trainer'?22:0,pathR(rwp(),AR.aim+fd)-(at?AR.y:0)+c.ride+5,AR.aim+fd,pl==='trainer'?38:c.vmin*1.32,.34):at?loc(-700,330,3200,pl==='trainer'?48:c.vmin*1.75,pl==='trainer'?.6:.5):inAir(...(c.jet&&PLACES[PLC].jetAir||PLACES[PLC].air),pl==='trainer'?48:c.vmin*1.75,pl==='trainer'?.6:.5);if(alp&&c.jet&&f.from!=='air')toast('Lukla is too short for a jet, so you start in the air.');begin({free:1,pl:place,plane:pl,n:'Free flight',st,time:f.time,wx:f.wx,wind:w?{dir:310,kt:w,gust:w/5}:null,land:fr==='final',by:()=>by,init(){if(by&&by.k!=='P')ringGo(by)}})}
 function goHome(){engine(false);G=null;emUI();RP=null;document.body.classList.remove('rp');radStop();TR.list.length=0;apUI();tagsOff();labOff();document.body.classList.remove('fly','ck');$('paused').classList.remove('on');$('crash').classList.remove('on');$('home').classList.add('on');setEnv(HOME.time||'day','clear');saveP();homeUI();relayout();try{window.CTMusic&&CTMusic.sync()}catch(e){}}
 function pause(on){if(!G||G.over)return;G.paused=on;$('paused').classList.toggle('on',on);if(on){try{speechSynthesis.cancel()}catch(e){}$('pName').textContent=G.o.n;engine(false)}}
 window.CTGame={menu(){goHome()},inMenu(){return !G}};
@@ -3360,7 +3363,7 @@ function crash(k){const s=G.s,w=k==='water';G.over=true;G.crash=k;engine(false);
 function tick(dt){const s=G.s;G.t+=dt;portTick();trafTick(dt);towerTick();radTick(dt);recTick(dt);fireworks(dt);G.acc+=dt;readKeys(dt);INP.autoRud=P.autoRud||!TOUCH;if(G.ap&&readKeys.on)apOff('You have control');INP.aidX=0;if(G.ap){autoFly(dt);if(G.s!==s)return}else if(G.easy)landAid(s,INP);const ez=G.easy||!!G.ap;s.autoB=(ez||ckAuto('brk')&&(G.td||G.t>25))&&(INP.thr<.12||s.off);if(INP.brake&&!ez)(G.man=G.man||{}).brk=1;ckFlaps(s);
  let n=0;while(G.acc>=DT&&n<30){stepPlane(s,INP,ez,G.wind);G.acc-=DT;n++;if(s.crash)break}if(n>=30)G.acc=0;
  if(s.touch)onTouch();emTick(dt);if(s.crash){crash(s.crash);return}
- const sp=len(s.v);if(G.ap){}else if(!s.gnd){G.air+=dt;P.air+=dt;P.km+=sp*dt/1000;G.maxBank=Math.max(G.maxBank,Math.abs(bankOf(s)));if(s.stall>1)G.stalled=true}else if(sp>8&&!G.free)G.maxOff=Math.max(G.maxOff,Math.abs(s.x[0]));if(!G.ap&&!isCity()&&s.x[1]>760&&Math.hypot(s.x[0]-PEAK.x,s.x[2]-PEAK.z)<900)award('peak');
+ const sp=len(s.v);if(G.ap){}else if(!s.gnd){G.air+=dt;P.air+=dt;P.km+=sp*dt/1000;G.maxBank=Math.max(G.maxBank,Math.abs(bankOf(s)));if(s.stall>1)G.stalled=true}else if(sp>8&&!G.free)G.maxOff=Math.max(G.maxOff,Math.abs(s.x[0]));if(!G.ap&&PLC==='bora'&&s.x[1]>760&&Math.hypot(s.x[0]-PEAK.x,s.x[2]-PEAK.z)<900)award('peak');
  if(s.wet&&sp>5&&G.t-(G.spr||0)>.045){G.spr=G.t;for(const k of [-1,1])puff(s.x[0]+s.r[0]*k*1.35-s.f[0]*1.5,.25,s.x[2]+s.r[2]*k*1.35-s.f[2]*1.5,.4,clamp(sp/40,.12,.45),[.93,.97,1],1.3,[s.r[0]*k*2.5+(Math.random()-.5)*2,1.6+Math.random()*2,s.r[2]*k*2.5+(Math.random()-.5)*2])}
  if(s.id==='fighter'&&!s.gnd&&s.g>2.6&&G.t-(G.spr||0)>.02){G.spr=G.t;const t=GEO3.fighter.tip;for(const k of [-1,1])puff(...[0,1,2].map(i=>s.x[i]+s.r[i]*t[0]*k+s.f[i]*t[2]),.25,clamp((s.g-2.6)*.25,0,.5),[.96,.98,1],.8,[0,.3,0])}
  if(G.o.smoke)smokeTick();if(G.o.tasks){taskTick(dt);if(G.over)return}if(G.o.rings&&G.rHit==null&&G.ri>=G.o.rings.length)G.rHit=G.hit;
@@ -3371,7 +3374,7 @@ function tick(dt){const s=G.s;G.t+=dt;portTick();trafTick(dt);towerTick();radTic
  if(!G.free&&!L.ck&&G.td&&s.gnd&&sp<1.5&&G.step<L.steps.length&&L.land&&G.t>20){finish();return}
  if(G.free&&G.td&&!G.rated&&s.gnd&&sp<14&&G.td.on){G.rated=true;if(!G.td.ap){const q=rateLanding(G.td);if(G.td.wet)q.stars=q.fpm<200?3:q.fpm<400?2:1;landed(q);P.lands++;toast(q.w+' '+'★'.repeat(q.stars)+'☆'.repeat(3-q.stars));addXP(15+q.stars*10);SFX.small();saveP();headerUI()}}
  if(G.free){if(G.t-(G.lookA||0)>.25){G.lookA=G.t;lookAround()}if(G.factT&&G.t>G.factT){G.factT=0;$('fact').classList.remove('on')}}
- const cw=ckWarn();if(cw){coach(cw);G.cw=1}else if(G.cw){G.cw=0;coach()}else if(RAD.now)coach('📻 '+RAD.now);else if(G.free&&G.factT)coach('');else if(G.free&&G.em)coach(emSay());else if(L.ck||L.em)coach();else if(G.ap)coach(apSay());else if(G.port&&portSay()!=null)coach(portSay());else if(G.free&&G.t<(G.rk&&G.rk.g?13:7))coach(G.o.by&&G.o.by()?`You have control. ${G.o.by().n} is straight ahead.`:G.o.st.ground?`${Cap(powW(1))}. At ${Math.round(G.s.c.rot*KT/5)*5} knots, ${climbWord()}.`:foundIn()<sights().length?'You have control. Follow the gold arrow to the next sight.':'You have control. Enjoy the view.');else if(G.free&&(G.txt||G.far)&&G.t>9)coach(G.far?(isCity()?'You’re leaving London. Turn back towards the river.':'You’re heading out to sea. The island is behind you.'):'');
+ const cw=ckWarn();if(cw){coach(cw);G.cw=1}else if(G.cw){G.cw=0;coach()}else if(RAD.now)coach('📻 '+RAD.now);else if(G.free&&G.factT)coach('');else if(G.free&&G.em)coach(emSay());else if(L.ck||L.em)coach();else if(G.ap)coach(apSay());else if(G.port&&portSay()!=null)coach(portSay());else if(G.free&&G.t<(G.rk&&G.rk.g?13:7))coach(G.o.by&&G.o.by()?`You have control. ${G.o.by().n} is straight ahead.`:G.o.st.ground?`${Cap(powW(1))}. At ${Math.round(G.s.c.rot*KT/5)*5} knots, ${climbWord()}.`:foundIn()<sights().length?'You have control. Follow the gold arrow to the next sight.':'You have control. Enjoy the view.');else if(G.free&&(G.txt||G.far)&&G.t>9)coach(G.far?({london:'You’re leaving London. Turn back towards the river.',yorkshire:'You’re leaving West Yorkshire. Use the map to turn back.',everest:'You’re leaving the Khumbu. Use the map to turn back.'}[PLC]||'You’re heading out to sea. The island is behind you.'):'');
  if(G.free&&!P.rudT&&!G.ap&&!s.gnd&&!G.port&&G.t>11&&!RAD.now){P.rudT=1;saveP();toast(TOUCH?'New: slide Rudder for small changes without banking':'New: Q and E are the rudder, for small changes without banking')}
  G.far=Math.hypot(s.x[0]-PLACES[PLC].mid[0],s.x[2]-PLACES[PLC].mid[1])>(PLACES[PLC].lim||(s.c.jet?17000:12500))&&!G.port;if(G.far&&!G.ap&&G.t-G.gone>25){G.gone=G.t;toast('That’s a long way out. Turn back with the map.')}}
 function checkPlanes(){for(const id of PORD)if(PINFO[id].need&&planeOK(id)&&!P['pl_'+id]){P['pl_'+id]=1;saveP();setTimeout(()=>toast((id==='fighter'?'Special prize! ':'New plane! ')+PLANES[id].name+'. Choose it in the Hangar'),2600);SFX.badge()}}
@@ -3921,7 +3924,7 @@ function apUI(){const b=document.body.classList,on=!!(G&&G.ap);b.toggle('free',!
 function apWake(on){try{if(on&&!apWake.l&&navigator.wakeLock&&!document.hidden){apWake.l=1;navigator.wakeLock.request('screen').then(l=>{if(G&&(G.ap||P.tilt)){apWake.l=l;l.addEventListener('release',()=>{if(apWake.l===l)apWake.l=null})}else{apWake.l=null;l.release()}}).catch(()=>{apWake.l=null})}else if(!on&&apWake.l&&apWake.l.release){apWake.l.release();apWake.l=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.ap)apWake(true)});
 function apMode(m,g){if(!G||!G.free&&!G.o.ck||G.over||G.paused)return;const s=G.s;if(G.em){toast('Not in an emergency. This one is yours');return}if(s.off){toast('Start the engine first');return}
- const dest=G.port&&G.dest&&!(s.gnd&&nearPort(s)===G.dest)?G.dest:null;if(m==='land'&&s.gnd&&!dest){toast('You’re already on the ground');return}
+ const dest=G.port&&G.dest&&!(s.gnd&&nearPort(s)===G.dest)?G.dest:null;if(m==='land'&&s.gnd&&!dest){toast('You’re already on the ground');return}if(m==='land'&&!portOk(dest||nearPort(s,s.c),s.c)){toast('No runway here is long enough for this plane');return}
  const A=G.ap||{done:new Set(),up:0};A.m=m;A.g=g||null;A.cir=0;A.lv=0;A.rg=null;A.side=0;A.dest=null;A.pn='';if(m==='land'){A.dest=dest||nearPort(s,s.c);usePort(A.dest);if(PT.length>1)A.pn=A.dest.sn}if(s.gnd)AR=rwyAt(s.x[0],s.x[2])||bestRw(nearPort(s),s);A.t=0;A.q=null;A.ph=0;A.think=0;A.hdg=trackOf(s);A.alt=Math.max(s.x[1],apG(s.x[0],s.x[2])+150);A.v=clamp(len(s.v),s.c.vmin*1.4,s.c.vmax*.85);A.to=A.hdg;A.ty=A.alt;A.back=0;
  if(s.gnd&&!A.up){apLine();A.up=1;A.h0=trackOf(s);A.hdg=A.to=A.h0;A.alt=AR.y+320;A.v=s.c.vmin*1.65}
  const was=G.ap;G.ap=A;s.pb=0;if(m!=='hold'){s.gearM=null;s.sbT=0}G.o.land=m==='land';G.port=0;portBtn();G.brk=0;if(m!=='tour')G.goal=null;if(g)G.goal=['to','📍',g.n,'',()=>[g.x,g.z],g.b||150,null,g.h||25];if(G.factT){G.factT=0;$('fact').classList.remove('on')}if(!was)SFX.step();buzz(12);apUI()}
@@ -3937,7 +3940,7 @@ const apTap=()=>{ac();if(!G||G.paused||G.over)return;if(document.body.classList.
 /* the words under the dials */
 function apSay(){const A=G.ap;if(A.up)return A.g?`Autopilot is taking off for ${A.g.n}.`:A.dest&&A.pn?`Autopilot is taking off for ${A.pn}.`:'Autopilot is taking off. Touch the controls to take over.';if(A.m==='goto')return A.cir?A.lv||A.t-A.cir>60?A.t-A.lt<8?['Back out for the wide view.','A little closer and lower now.','Now a close look.'][A.lv]:'':A.t-A.cir<12?`This is ${A.g.n}. ${A.st?'Autopilot is going round it. Touch the controls to take over.':'Circling so you can look around.'}`:'':A.t<6?A.st?`${A.g.n} is straight ahead. Autopilot is taking you there.`:`Taking you to ${A.g.n}, ${navDist(Math.hypot(A.g.x-G.s.x[0],A.g.z-G.s.x[2]))} away.`:'';if(A.t<5)return{tour:'Sit back. Touch the controls to take over.',hold:A.back?'Turning back before the edge of the map.':'Holding this height and heading.',land:A.pn?`Autopilot is taking you in to land at ${A.pn}.`:'Autopilot is taking you in to land.'}[A.m];if(A.back)return'Turning back before the edge of the map.';if(A.m==='tour'&&A.q&&A.qt<6)return'Next: '+A.q[2];return''}
 /* could we fly this heading without meeting the ground? follows the turn, then a gentle climb. gives the height needed, or null */
-function apPath(s,h,V,w,cl){let x=s.x[0],z=s.x[2],a=trackOf(s),top=0;const y=s.x[1],n=22,dt=1.6;for(let i=1;i<=n;i++){const e=wrap(h-a);a+=clamp(e,-w*dt,w*dt);x+=Math.sin(a)*V*dt;z-=Math.cos(a)*V*dt;const sx=Math.cos(a)*55,sz=Math.sin(a)*55,g=Math.max(apG(x,z),apG(x+sx,z+sz),apG(x-sx,z-sz));if(g+cl*.62>y+Math.max(0,i*dt-2)*V*.1)return null;top=Math.max(top,g+cl)}return top}
+function apPath(s,h,V,w,cl){const up=apClimb(s);let x=s.x[0],z=s.x[2],a=trackOf(s),top=0;const y=s.x[1],n=22,dt=1.6;for(let i=1;i<=n;i++){const e=wrap(h-a);a+=clamp(e,-w*dt,w*dt);x+=Math.sin(a)*V*dt;z-=Math.cos(a)*V*dt;const sx=Math.cos(a)*55,sz=Math.sin(a)*55,g=Math.max(apG(x,z),apG(x+sx,z+sz),apG(x-sx,z-sz));if(g+cl*.62>y+Math.max(0,i*dt-2)*V*up)return null;top=Math.max(top,g+cl)}return top}
 function apFree(A,s,V,w,want,base,cl){for(let k=0;k<=14;k++)for(const q of k?[1,-1]:[1]){const h=want+q*k*.21,t=apPath(s,h,V,w,cl);if(t!=null){A.to=h;A.ty=Math.max(base,t);return}}A.to=trackOf(s)+1.6;A.ty=s.x[1]+400}
 /* one circle round a place: how wide, how high. level 0 is wide, 1 is the middle one, 2 is close. looks at every hill and roof under the ring first,
    so a crowded or steep spot gets a wider or higher ring, and the height never changes faster than the plane can climb */
@@ -3946,7 +3949,7 @@ function apTall(g){const y=Math.max(0,landH(g.x,g.z)),R=Math.min(45,(g.b||60)*.5
 function apLevel(A,s,lv){const g=A.g,c=s.c,V=c.vmin*(c.jet?1.38:1.6),q=Math.sqrt(c.size),fj=c.bank>1,bk=c.size>3?[.5,.57,.64][lv]:fj?[.62,.8,1][lv]:c.jet?[.55,.7,.88][lv]:[.62,.7,.8][lv],R=V*V/(GR*.93*Math.tan(bk-.1)),gy=Math.max(0,landH(g.x,g.z)),h=g.hh||(g.hh=apTall(g)),b=g.b||60,
   r0=Math.max(R,b*.6+[250,165,95][lv]*q),cl=(lv>1?isCity()?52:62:lv?75:95)+c.size*(c.jet?14:8),t=gy+(lv>1?Math.max(h*.62,Math.min(h,40)+48*q):lv?h+80+r0*.1:h+clamp(r0*.32,110,280)),n=72;let best=null;
  for(const k of lv>1?[1,1.12,1.25,1.45]:[1,1.2]){const r=r0*k,y=[],w=60+r*.09;let m=0;for(let i=0;i<n;i++){const a=i/n*6.28319;let v=0;for(let o=-w;o<=w;o+=30)v=Math.max(v,apG(g.x+Math.sin(a)*(r+o),g.z-Math.cos(a)*(r+o)));y[i]=Math.max(t,v+cl)}
-  const st=6.28319*r/n*(c.size>3?.04:c.jet?.06:.075);for(let p=0;p<2;p++){for(let i=0;i<n*2;i++)y[(i+1)%n]=Math.max(y[(i+1)%n],y[i%n]-st);for(let i=n*2;i>0;i--)y[(i-1)%n]=Math.max(y[(i-1)%n],y[i%n]-st)}for(const v of y)m+=v/n;const cost=m-t+(r-r0)*(lv>1?.9:.55);if(!best||cost<best.cost)best={cost,r,y,n,t,bk,cl,w}}
+  const st=6.28319*r/n*(c.size>3?.04:c.jet?.06:Math.min(.075,apClimb({c,id:c.sea?'seaplane':'trainer',x:[0,t+cl,0]})*.75));for(let p=0;p<2;p++){for(let i=0;i<n*2;i++)y[(i+1)%n]=Math.max(y[(i+1)%n],y[i%n]-st);for(let i=n*2;i>0;i--)y[(i-1)%n]=Math.max(y[(i-1)%n],y[i%n]-st)}for(const v of y)m+=v/n;const cost=m-t+(r-r0)*(lv>1?.9:.55);if(!best||cost<best.cost)best={cost,r,y,n,t,bk,cl,w}}
  A.lv=lv;A.rg=best;A.lt=A.t;A.y0=s.x[1]}
 function autoFly(dt){const A=G.ap,s=G.s,c=s.c,V=Math.max(18,len(s.v)),city=isCity(),bk=A.m==='goto'&&!A.up?c.size>3?.62:c.jet?.78:.55:.5,w=GR*Math.tan(bk)*.85/V,R=V/w,h=trackOf(s),agl=aglOf(s),[x,y,z]=s.x,[lx,lz]=toR(AR,x,z),lh=wrap(h-AR.a);A.t+=dt;A.qt=(A.qt||0)+dt;INP.rud=0;INP.brake=false;
  const pw=v=>{const t=Math.pow(clamp((v-c.vmin-2)/(c.vmax-c.vmin-2),.004,1),1/c.te);INP.thr+=clamp(Math.max(.06,t)-INP.thr,-dt*.5,dt*.5)},
@@ -3966,11 +3969,11 @@ function autoFly(dt){const A=G.ap,s=G.s,c=s.c,V=Math.max(18,len(s.v)),city=isCit
   if((A.think-=dt)<0){A.think=.25;apFree(A,s,V,w,A.back?Math.atan2(mx-x,-(mz-z)):A.hdg,A.alt,cl)}bank(wrap(A.to-h),1.3,bk);climb(clamp((A.ty-y)/(V*6),-.09,.12));pw(A.v);return}
  if(A.m==='goto'){/* straight there, then round and round it with the place on the inside of the turn: a wide circle, a middle one, a close one, and again */
   const g=A.g,d=Math.hypot(g.x-x,g.z-z),br=Math.atan2(g.x-x,-(g.z-z)),rel=wrap(br-h),vs=c.vmin*(c.jet?1.38:1.6);if(!A.rg)apLevel(A,s,0);const rg=A.rg,Ro=rg.r;if(!A.side&&(d<Ro*4||A.t>2))A.side=rel>0?-1:1;const sd=A.side||1;
-  if(!A.cir&&d<Ro*1.25){A.cir=A.t;A.lap=0;A.br=br;apUI()}
-  if(A.cir){A.lap+=wrap(br-A.br);A.br=br;if(Math.abs(A.lap)>(A.st===1?3.5:6.283)){A.lap=0;if(A.st)A.st=2;apLevel(A,s,(A.lv+1)%3)}}
+  if(!A.cir&&d<Ro*1.25&&(!apSlow(c)||y>Math.max(...rg.y)-40)){A.cir=A.t;A.lap=0;A.br=br;apUI()}
+  if(A.cir){A.lap+=wrap(br-A.br);A.br=br;if(Math.abs(A.lap)>(A.st===1?3.5:6.283)){A.lap=0;if(A.st)A.st=2;if(!apSlow(c))apLevel(A,s,(A.lv+1)%3)}}
   const near=A.cir&&Math.abs(d-Ro)<rg.w-25,slot=k=>rg.y[((Math.round((br+Math.PI-sd*k*V/Ro)/6.28319*rg.n)%rg.n)+rg.n)%rg.n];
   if((A.think-=dt)<0){A.think=.2;const want=d<Ro*.55&&!A.cir?h:A.st===1&&!A.cir&&d>Ro*1.9?br:d>Ro*1.5?br+sd*Math.asin(Math.min(1,Ro/d)):br+sd*(Math.PI/2-clamp((d-Ro)/Ro*1.5,-.6,.85));
-   if(near){/* on the ring: its heights are already worked out, all the way round */A.to=want;A.av=0;A.ty=Math.max(slot(1),slot(3))}else{/* between two circles: stay up, and come down once on the new one */apFree(A,s,V,w,want,A.cir?Math.max(slot(1),slot(4),A.lv?Math.min(y,A.y0):0):rg.t,cl);A.av=Math.abs(wrap(A.to-want))>.1/* a hill in the way: steer round it first */}
+   if(near){/* on the ring: its heights are already worked out, all the way round */A.to=want;A.av=0;A.ty=Math.max(slot(1),slot(3))}else{/* between two circles: stay up, and come down once on the new one */apFree(A,s,V,w,want,A.cir?Math.max(slot(1),slot(4),A.lv?Math.min(y,A.y0):0):apSlow(c)?Math.max(...rg.y):rg.t,cl);A.av=Math.abs(wrap(A.to-want))>.1/* a hill in the way: steer round it first */}
    if(A.cir){/* and a last look at what is really ahead in this turn */let X=x,Z=z,a=h;const tr=clamp(GR*.95*Math.tan(Math.atan2(-s.r[1],s.u[1]))/V,-.4,.4);for(let k=0;k<(c.jet?26:16);k++){a+=tr*.6;X+=Math.sin(a)*V*.6;Z-=Math.cos(a)*V*.6;A.ty=Math.max(A.ty,Math.max(apG(X,Z),apG(X+Math.cos(a)*35,Z+Math.sin(a)*35),apG(X-Math.cos(a)*35,Z-Math.sin(a)*35))+rg.cl*.85)}}}
   /* lean into the circle, and correct from there */const ff=A.cir&&!A.av?-sd*Math.atan(V*V/(GR*.93*Ro))*clamp(1.7-Math.abs(d-Ro)/Ro*2,0,1):0,sag=A.cir?A.ty-y:0,lb=lerp(rg.bk,Math.min(rg.bk,.4),A.av?0:clamp((sag-22)/25,0,1)),lean=clamp(ff+wrap(A.to-h)*1.5,-lb,lb);INP.sx=clamp(lean/(c.bank||.8),-1,1);climb(clamp((A.ty-y)/(V*(near?3.5:6)),-.1,near&&A.ty>y+15?.17:.12));pw(lerp(vs,Math.max(vs,c.vmax*.8),clamp((d-Ro*2)/4000,0,1))+clamp(sag*.5-2,0,c.jet?14:6));
   /* keep the place in the middle of the view: over the wing from outside, through the side window from the cockpit */
@@ -3979,7 +3982,7 @@ function autoFly(dt){const A=G.ap,s=G.s,c=s.c,V=Math.max(18,len(s.v)),city=isCit
    else{const C=G.cam||{h:h,p:0};a=wrap(br-Math.sign(rel)*.09-C.h);b=(C.p||0)-.13+Math.atan2(-T[1],d)+.1}
    G.look[0]+=(a*f-G.look[0])*k;G.look[1]+=(b*f-G.look[1])*k;G.lookT=.1+dt}return}
  /* tour */const far=q=>{const p=whereIs(q);return Math.hypot(p[0]-x,p[1]-z)};
- if(!A.q){let l=sights().filter(q=>!A.done.has(q[0]));if(!l.length){A.done.clear();l=sights().slice();toast('You’ve seen every sight. Round we go again')}const cost=q=>{const p=whereIs(q);return far(q)+Math.abs(wrap(Math.atan2(p[0]-x,-(p[1]-z))-h))*R*1.3};A.q=l.find(q=>q[0]===P.goal)||l.sort((a,b)=>cost(a)-cost(b))[0];A.qt=0;A.seen=0;A.side=0;A.think=0}
+ if(!A.q){let l=sights().filter(q=>!A.done.has(q[0])&&!sightHigh(q,c));if(!l.length){A.done.clear();l=sights().filter(q=>!sightHigh(q,c));toast('You’ve seen every sight. Round we go again')}const cost=q=>{const p=whereIs(q);return far(q)+Math.abs(wrap(Math.atan2(p[0]-x,-(p[1]-z))-h))*R*1.3};A.q=l.find(q=>q[0]===P.goal)||l.sort((a,b)=>cost(a)-cost(b))[0];A.qt=0;A.seen=0;A.side=0;A.think=0}
  const q=A.q,p=whereIs(q),d=Math.hypot(p[0]-x,p[1]-z),br=Math.atan2(p[0]-x,-(p[1]-z)),rel=wrap(br-h),off=Math.min(q[5]*.5,190)+c.size*14;G.goal=q;
  if(!A.side)A.side=rel>0?-1:1;if(!A.seen&&d<Math.max(q[5]*.85,off+170)){A.seen=A.t;fact(q,foundIn(),1)}
  if((A.seen&&(Math.abs(rel)>1.9||A.t-A.seen>14)&&A.t-A.seen>4)||A.qt>200){A.done.add(q[0]);if(P.goal===q[0])P.goal='';A.q=null}
@@ -3996,11 +3999,11 @@ function goList(){if(goList.k===SC.tags&&goList.v)return goList.v;const o=[],S=n
  goList.k=SC.tags;return goList.v=o}
 /* starred places, kept for each map */const favs=()=>{const f=P.fav&&typeof P.fav==='object'?P.fav:P.fav={};return f[PLC]&&typeof f[PLC]==='object'?f[PLC]:f[PLC]={}};
 /* with `pick` it chooses where to start instead: the best known places first, no distances */
-function goDlg(pick){if(!pick&&(!G||!G.free||G.over||G.paused))return;const s=pick?{c:PLANES[curPlane()]}:G.s,all=goList(),L=pick?startOrder(all):all.map(q=>({q,d:Math.hypot(q.x-s.x[0],q.z-s.x[2])})).sort((a,b)=>a.d-b.d);let kind='',txt='';const RK={L:0,P:1,D:2,i:3,h:4,w:4,g:5,b:4,s:6,p:7},W8=e=>(e.d+500)*(e.q.k==='D'?e.q.r>1?.8:1.5:e.q.k==='P'?.9:.6);const FV=favs(),isF=e=>FV[e.q.id]===1,G4=[['','All'],['*','★ Favourites'],['L','Landmarks'],['D','Towns'],['P','Airports'],['wbhgi','Nature'],['sp','Schools and more']].filter(k=>!k[0]||k[0]==='*'||L.some(e=>k[0].includes(e.q.k)));
+function goDlg(pick){if(!pick&&(!G||!G.free||G.over||G.paused))return;const s=pick?{c:PLANES[curPlane()]}:G.s,all=goList(),L=pick?startOrder(all).sort((a,b)=>tooHigh(a.q,s.c)-tooHigh(b.q,s.c)):all.map(q=>({q,d:Math.hypot(q.x-s.x[0],q.z-s.x[2])})).sort((a,b)=>a.d-b.d);let kind='',txt='';const RK={L:0,P:1,D:2,i:3,h:4,w:4,g:5,b:4,s:6,p:7},W8=e=>(e.d+500)*(e.q.k==='D'?e.q.r>1?.8:1.5:e.q.k==='P'?.9:.6);const FV=favs(),isF=e=>FV[e.q.id]===1,G4=[['','All'],['*','★ Favourites'],['L','Landmarks'],['D','Towns'],['P','Airports'],['wbhgi','Nature'],['sp','Schools and more']].filter(k=>!k[0]||k[0]==='*'||L.some(e=>k[0].includes(e.q.k)));
  openDlg(`<h2>${pick?'Start at':'Take me to'}</h2><input id="goQ" type="search" placeholder="Search for a place" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search for a place"><div class="goK">${G4.map(k=>`<button data-k="${k[0]}"${k[0]?'':' class="on"'}>${k[1]}</button>`).join('')}</div><div class="ptl goL" id="goL"></div><div class="dact"><button id="dClose">${pick?'Back':'Close'}</button></div>`);
  const nrm=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’'.]/g,''),draw=()=>{const t=nrm(txt).trim();let l=L.filter(e=>kind==='*'?isF(e):kind?kind.includes(e.q.k):t||isF(e)||!'sp'.includes(e.q.k));if(t){l=l.filter(e=>nrm(e.q.n).includes(t));l.sort((a,b)=>(nrm(b.q.n).startsWith(t)?1:0)-(nrm(a.q.n).startsWith(t)?1:0)||RK[a.q.k]-RK[b.q.k]||a.d-b.d)}else if(kind==='*');else if(pick){if(!kind)l=l.filter(e=>isF(e)||'LP'.includes(e.q.k)||e.q.k==='D'&&e.q.r);else l.sort((a,b)=>'LP'.includes(kind)?0:b.q.r-a.q.r||(a.q.n<b.q.n?-1:1))}else if(!kind)/* landmarks, towns and airports before every little wood */l=l.filter(e=>isF(e)||'LP'.includes(e.q.k)||e.q.k==='D'&&e.q.r).sort((a,b)=>W8(a)-W8(b));else if(kind==='D')l=l.filter(e=>e.q.r);if(!t&&!kind)l=[...l.filter(isF),...l.filter(e=>!isF(e))];l=l.slice(0,pick?120:40);if(pick&&!kind&&!t)l.unshift(null);
   const star=(e,i,h)=>`<div class="goR">${h}<button class="goF" data-f="${i}" aria-pressed="${isF(e)}" aria-label="Favourite: ${e.q.n}">${isF(e)?'★':'☆'}</button></div>`;
-  $('goL').innerHTML=l.length?l.map((e,i)=>!e?`<button data-i="0"${pick.cur?'':' class="on"'}><b>🛫 The usual start</b><span>In the air near the airport</span></button>`:star(e,i,pick?`<button data-i="${i}"${pick.cur===e.q.id?' class="on"':''}><b>${GOK[e.q.k][0]} ${e.q.n}</b><span>${GOK[e.q.k][1]}</span></button>`:`<button data-i="${i}"${e.q.p&&!portOk(e.q.p,s.c)?' disabled':''}><b>${GOK[e.q.k][0]} ${e.q.n}</b><span>${e.q.p?portOk(e.q.p,s.c)?'Fly there and land':'Too short for this plane':GOK[e.q.k][1]} · ${navDist(e.d)}</span></button>`)).join(''):kind==='*'&&!t?'<p>No favourites yet. Tap the ☆ beside any place to keep it here.</p>':'<p>No place found with that name on this map.</p>';
+  $('goL').innerHTML=l.length?l.map((e,i)=>!e?`<button data-i="0"${pick.cur?'':' class="on"'}><b>🛫 The usual start</b><span>In the air near the airport</span></button>`:star(e,i,pick?`<button data-i="${i}"${tooHigh(e.q,s.c)?' disabled':''}${pick.cur===e.q.id?' class="on"':''}><b>${GOK[e.q.k][0]} ${e.q.n}</b><span>${tooHigh(e.q,s.c)?'Too high for this plane':GOK[e.q.k][1]}</span></button>`:`<button data-i="${i}"${e.q.p&&!portOk(e.q.p,s.c)||tooHigh(e.q,s.c)?' disabled':''}><b>${GOK[e.q.k][0]} ${e.q.n}</b><span>${e.q.p?portOk(e.q.p,s.c)?'Fly there and land':'Too short for this plane':tooHigh(e.q,s.c)?'Too high for this plane':GOK[e.q.k][1]} · ${navDist(e.d)}</span></button>`)).join(''):kind==='*'&&!t?'<p>No favourites yet. Tap the ☆ beside any place to keep it here.</p>':'<p>No place found with that name on this map.</p>';
   $('goL').querySelectorAll('.goF').forEach(b=>b.onclick=()=>{const e=l[+b.dataset.f],on=!isF(e);if(on)FV[e.q.id]=1;else delete FV[e.q.id];saveP();b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on)});
   $('goL').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(pick){pick.go(l[+b.dataset.i]?l[+b.dataset.i].q:null);return}const q=l[+b.dataset.i].q;closeDlg();if(q.p){if(s.gnd&&nearPort(s)===q.p){toast('You’re already there');return}portSet(q.p);apMode('land')}else apMode('goto',q)})};
  $('goQ').oninput=e=>{txt=e.target.value;draw()};$('goQ').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};document.querySelectorAll('.goK button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;document.querySelectorAll('.goK button').forEach(q=>q.classList.toggle('on',q===b));draw()});$('dClose').onclick=pick?()=>pick.go():closeDlg;draw()}
@@ -4016,7 +4019,7 @@ function startBy(q,c,trainer,D0){const V=D0?c.vmin*(c.jet?1.38:1.6):trainer?48:c
 /* begin a short way out with the place straight ahead and the autopilot flying: it goes up to it, then circles it, closer each time. airports keep the plain start */
 function startRing(q,c,tr){const A={g:q,t:0};apLevel(A,{c,x:[q.x,0,q.z]},1);const o=startBy(q,c,tr,A.rg.r+c.vmin*(c.jet?1.38:1.6)*14),hi=Math.max(...A.rg.y);/* a tower stands on the circle: begin high enough to clear it */if(hi-A.rg.t>60&&o.y<hi-30)o.y=hi-30;return o}
 function ringGo(q){apMode('goto',q);const A=G.ap;if(!A)return;A.st=1;apLevel(A,G.s,1)}
-/* the place chosen for this map, if it is still there */const startPlace=()=>{const id=(P.free.sp||{})[PLC];return id?goList().find(q=>q.id===id):null};
+/* the place chosen for this map, if it is still there */const startPlace=()=>{const id=(P.free.sp||{})[PLC];return id?goList().find(q=>q.id===id&&!tooHigh(q,PLANES[curPlane()])):null};
 async function startDlg(back){const pl=P.place||'bora';if(pl!==PLC){closeDlg();if(!await travel(pl)||G){if(!G)back();return}}const sp=P.free.sp||(P.free.sp={});goDlg({cur:(sp[pl]||''),go(q){if(q===null){delete sp[pl];delete (P.free.sn||{})[pl]}else if(q){sp[pl]=q.id;(P.free.sn||(P.free.sn={}))[pl]=q.n}saveP();back()}})}
 
 /* ================= Christmas and New Year flights (CTSeason comes from ../season.js on the site) ================= */
@@ -4548,6 +4551,181 @@ const emNext=c=>c.id==='any'?null:EMG[(EMG.findIndex(q=>q.id===c.id)+1)%EMG.leng
 function emDraw(G_,nt,put){const r=G&&G.fire;if(!r)return;if(!SC.m_fire){const m=new Mesh();m.box(0,.55,0,2.5,2.3,5.6,'#c2201c',.5);m.box(0,.55,-3.7,2.5,2.5,2,'#c2201c',.5);m.box(0,1.75,-4.74,2.2,1,.1,'#14202e',.9);m.box(0,1.2,0,2.56,.45,5.6,'#f2d23a',.4);m.box(0,2.95,.3,.7,.3,4.6,'#c9ced2',.5);for(const x of [-.8,.8])m.box(x,3.05,-3.6,.5,.3,.5,'#2f6bff',.8);for(const s of [-1,1])for(const z of [-3.4,.6,2])m.tube([s*1,.5,z],[s*1.3,.5,z],.5,.5,'#17191d',.1,10);SC.m_fire=upload(m)}
  for(let i=0;i<4;i++){const s=i%2?-1:1,[x,z]=fromR(r,s*(r.w/2+16),r.aim-330-(i>>1)*46),y=r.y;if(put)put(x,y,z,-r.a+(s>0?-.5:.5));else for(const q of [-1,1])if((TNOW*3.2+i*.7)%2<1===(q>0))G_(x+q*.9,y+3.7,z,[.15,.35,1],2.6,.95)}}
 const emFire=()=>!!(G&&G.fire);
+
+/* ================= Everest and the Khumbu (Nepal): real heights and satellite colours, the sloping airstrip at Lukla, villages, trails, rivers and bridges.
+   Fetched the first time you visit (everest/). Everything here only acts when PLC is 'everest'. geo/everest-scripts makes the files. =================
+   local frame: middle of the Lukla runway 0,0; you land towards -z (runway 06, uphill); x right; y is true height above the sea, metres */
+const EV={back:null,prog:null,bprog:null,far:null,lines:[],osm:null,warned:0};
+const isAlp=()=>PLC==='everest';
+/* longitude and latitude to the game's x, z */
+const evll=(lon,lat)=>{const E=(lon-86.729453)*98570,N=(lat-27.686834)*110850;return[E*.5015-N*.8652,-(E*.8652+N*.5015)]};
+const EVR={half:254.1,y0:2784,y1:2846};/* as geo/everest-scripts/prep.py shapes the ground */EVR.sl=(EVR.y1-EVR.y0)/(2*EVR.half);
+const rwyY=z=>(EVR.y0+EVR.y1)/2-clamp(z,-EVR.half-70,EVR.half+60)*EVR.sl;
+PLACES.everest={n:'Everest',i:'🏔️',port:'Lukla Airport',land:2,alp:1,ms:.012,lim:36000,hd:59.9,w:[-33792,-41984,49152],y:2815,rw:[EVR.half,30],ends:['06','24'],
+ ap:[18,66,-262,-190],tx:[0,20,-228,14],tw:[62,-205],sock:[24,-150],pk:[],az:{morning:100,day:185,sunset:262,night:150},mid:[-10000,-14000,1],
+ air:[-700,3400,-700,-62],jetAir:[-1500,6200,2500,-28],home:[-500,-200,1500,3350]};
+
+/* ---- thin air: engines lose pull with height, so each plane has a ceiling much like the real one (metres) ---- */
+const EVCEIL={trainer:[5900,.41],seaplane:[6600,.33],jet:[13700,.5],airliner:[12500,.5],fighter:[16000,.4]};
+function thinAir(s){if(!isAlp())return 1;const c=EVCEIL[s.id]||EVCEIL.trainer,h=Math.max(0,s.x[1]),k=Math.max(0,1-(1-c[1])*h/c[0]);
+ if(!EV.warned&&h>c[0]-500&&c[0]<9000&&G&&G.s===s){EV.warned=1;toast('The air is too thin here for this plane to climb much higher. A jet can.')}else if(EV.warned&&h<c[0]-1200)EV.warned=0;return k}
+/* how steeply the autopilot may count on climbing up here (a tenth everywhere else) */
+const apClimb=s=>isAlp()&&!s.c.jet?clamp(((EVCEIL[s.id]||EVCEIL.trainer)[0]-s.x[1])/36000,.004,.1):.1;
+/* up here a plane first climbs to the height of the whole circle, then keeps to that one circle */
+const apSlow=c=>isAlp();
+/* places whose circle would be above what a propeller plane can reach */
+function tooHigh(q,c){if(!isAlp()||c.jet||!q||q.p)return false;const id=c.sea?'seaplane':'trainer',k='hi_'+id;if(q[k]==null){let m=0;for(const lv of [0,1,2]){const A={g:q,t:0};apLevel(A,{c,x:[q.x,0,q.z]},lv);m=Math.max(m,...A.rg.y)}q[k]=m>EVCEIL[id][0]-250}return q[k]}
+const sightHigh=(q,c)=>{if(!isAlp()||c.jet)return false;const p=whereIs(q);return landH(p[0],p[1])>EVCEIL[c.sea?'seaplane':'trainer'][0]-300};
+/* how the ground tips at a spot, for wheels on a sloping strip */
+function groundSlope(x,z){return isAlp()?[(landH(x+3,z)-landH(x-3,z))/6,(landH(x,z+3)-landH(x,z-3))/6]:null}
+
+/* how steeply the strip at Lukla climbs along the way you are flying (minus: falls). 0 anywhere else, so other landings are as they were */
+function stripUp(s){if(!isAlp()||Math.abs(s.x[0])>45||s.x[2]>EVR.half+70||s.x[2]<-EVR.half-50)return 0;return-s.v[2]/Math.max(8,Math.hypot(s.v[0],s.v[2]))*EVR.sl}
+
+/* ---- the far country: a coarse second land, 164 km across ---- */
+function evBackH(x,z){const b=EV.back;if(!b)return 3000;const u=clamp((x-b.x)/b.s*(b.n-1),0,b.n-1.001),v=clamp((z-b.z)/b.s*(b.n-1),0,b.n-1.001),i=u|0,j=v|0,f=u-i,g=v-j,n=b.n,H=b.h;return lerp(lerp(H[j*n+i],H[j*n+i+1],f),lerp(H[(j+1)*n+i],H[(j+1)*n+i+1],f),g)}
+/* rock, snow, ice, scree and forest floor from the satellite's colour, with detail that the pictures are too coarse to hold */
+const EVG=`vec3 alp(vec3 p,vec3 N,vec3 A,float d){mat2 m1=mat2(.8,.6,-.6,.8),m2=mat2(.28,.96,-.96,.28);float near=exp(-d/500.),mid=exp(-d/3500.),h=p.y,slope=1.-N.y;
+vec4 n1=texture(uNo,p.xz/1300.),n2=texture(uNo,m1*p.xz/233.),n3=texture(uNo,m2*p.xz/41.),n4=texture(uNo,p.xz/6.3);
+vec4 wx=texture(uNo,vec2(p.x+n2.r*60.,h*3.1)/310.),wz=texture(uNo,vec2(p.z+n2.g*60.,h*3.1)/310.);vec2 aw=abs(N.xz)+1e-4;float wall=(wx.g*aw.y+wz.g*aw.x)/(aw.x+aw.y);
+float L=dot(A,vec3(.3,.6,.1)),mx=max(A.r,max(A.g,A.b)),mn=min(A.r,min(A.g,A.b)),sat=(mx-mn)/(mx+.01);
+float snow=smoothstep(.20,.40,L+(n3.r-.5)*.10)*(1.-smoothstep(.34,.55,sat))*smoothstep(4300.,4900.,h+(n1.r-.5)*500.);
+/* shaded snow looks blue from space: give it back its white */snow=max(snow,smoothstep(.1,.25,A.b)*smoothstep(1.08,1.35,A.b/(A.r+.01))*smoothstep(5000.,5600.,h));
+float veg=smoothstep(.02,.18,(A.g-max(A.r,A.b))/(A.g+.01))*(1.-smoothstep(4400.,5000.,h));
+vec3 g=mix(vec3(L),A,1.1)*1.18+.008;g*=1.+(n3.g-.5)*.55*mid+(n4.r-.5)*.6*near+(n2.b-.5)*.25;
+vec3 rock=mix(vec3(.085,.074,.064),vec3(.23,.2,.165),clamp((wall-.5)*2.2+.5,0.,1.));rock=mix(rock,rock*vec3(1.3,1.1,.8),smoothstep(.58,.7,texture(uNo,vec2((p.x+p.z)/2900.,h/420.)).r)*smoothstep(7400.,7900.,h));
+float rk=smoothstep(.22,.46,slope+(n2.g-.5)*.2)*(1.-snow)*(1.-veg*.7);g=mix(g,mix(g,rock*(.55+1.3*clamp(L*2.,0.,.6)),.6),rk);
+/* steep faces shed their snow in ribs and gullies */float bare=snow*smoothstep(.40,.62,slope+(wall-.5)*.55);g=mix(g,rock,bare*.85);
+vec3 sn=mix(vec3(max(L,.54)),vec3(.73,.77,.84),.6)*(1.+(n2.r-.5)*.10+(n3.b-.5)*.08*mid);g=mix(g,sn,snow*(1.-bare));
+g=mix(g,g*vec3(.62,.72,.5)*(.75+n3.r*.55),veg*(1.-smoothstep(3900.,4300.,h))*.6);return g;}`;
+const EVFS=()=>HEAD+`in vec3 vP;out vec4 O;uniform sampler2D uN,uNo,uMap;uniform vec4 uW;${ENV}${EVG}
+void main(){vec2 uv=(vP.xz-uW.xy)/(uW.z*uW.w);vec4 t=texture(uN,(uv*uW.w+.5)/(uW.w+1.));vec3 N=vec3(t.x*2.-1.,0.,t.y*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));float d=length(uEye-vP);
+vec3 A=texture(uMap,uv).rgb;A*=A;vec3 g=alp(vP,N,A,d);float near=exp(-d/700.);vec3 B=vec3(texture(uNo,vP.xz/29.).r-.5+(texture(uNo,vP.xz/7.).r-.5)*near,0.,texture(uNo,vP.xz/29.).g-.5+(texture(uNo,vP.xz/7.).g-.5)*near)*.7*exp(-d/2500.);N=normalize(N+B);
+vec3 c=g*(hemi(N)*.9+uSunC*(max(dot(N,uSun),0.)*.8+max(uSun.y,0.)*.16));O=vec4(tone(fog(c,vP)),1.);}`;
+const EVBV=()=>HEAD+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;uniform mat4 uVP;out vec3 vP,vN;out vec2 vU;void main(){vP=aP;vN=aN;vU=aU;gl_Position=uVP*vec4(aP,1.);}`;
+const EVBF=()=>HEAD+`in vec3 vP,vN;in vec2 vU;out vec4 O;uniform sampler2D uNo,uMap;uniform vec4 uW;${ENV}${EVG}
+void main(){vec2 a=vP.xz-uW.xy;float S=uW.z*uW.w;if(a.x>80.&&a.y>80.&&a.x<S-80.&&a.y<S-80.)discard;float d=length(uEye-vP);vec3 N=normalize(vN),A=texture(uMap,vU).rgb;A*=A;vec3 g=alp(vP,N,A,d);
+vec3 c=g*(hemi(N)*.9+uSunC*(max(dot(N,uSun),0.)*.8+max(uSun.y,0.)*.16));O=vec4(tone(fog(c,vP)),1.);}`;
+function evFar(){const b=EV.back,n=b.n,st=b.s/(n-1),v=new Float32Array(n*n*8),ix=new Uint32Array((n-1)*(n-1)*6);
+ const Y=(x,z)=>{const e=Math.min(x-W0.x,W0.x+W0.size-x,z-W0.z,W0.z+W0.size-z);return e>-st?lerp(evBackH(x,z),landH(clamp(x,W0.x+1,W0.x+W0.size-1),clamp(z,W0.z+1,W0.z+W0.size-1))-(e>st?250:25),sstep(-st,0,e)):evBackH(x,z)};
+ const H=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=Y(b.x+i*st,b.z+j*st);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,N=norm([H[j*n+Math.max(0,i-1)]-H[j*n+Math.min(n-1,i+1)],2*st,H[Math.max(0,j-1)*n+i]-H[Math.min(n-1,j+1)*n+i]]);v.set([b.x+i*st,H[k],b.z+j*st,N[0],N[1],N[2],i/(n-1),j/(n-1)],k*8)}
+ let q=0;for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const k=j*n+i;ix.set([k,k+n,k+1,k+1,k+n,k+n+1],q);q+=6}
+ const o={vao:gl.createVertexArray(),n:ix.length};gl.bindVertexArray(o.vao);const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);[[0,3,0],[1,3,12],[2,2,24]].forEach(([i,m,off])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,m,gl.FLOAT,false,32,off)});const e=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);return o}
+
+/* ---- village buildings: one metre wide and deep, stretched to each real footprint ---- */
+const EVROOF=['#2f6f4a','#2b5f93','#a8382e','#3f7f7a','#8b9298'];
+function evHouse(roof,two){const m=new Mesh(),H=two?5.4:3,W=two?'#d9d2c2':'#cfc8b8',fr=two?'#7a3b28':'#3d6a7a';m.box(0,-2.2,0,.94,H+2.2,.9,W,0);
+ for(let f=0;f<(two?2:1);f++){const y=.9+f*2.5;for(let k=-2;k<=2;k++)for(const s of [-1,1]){m.box(k*.17,y-.08,s*.452,.12,1.26,.004,fr,.05);m.box(k*.17,y,s*.455,.086,1.08,.004,'#1c2833',.7)}for(const s of [-1,1])for(const z of [-.2,.2])m.box(s*.472,y,z,.004,1.1,.2,'#1c2833',.7)}
+ m.box(0,H,0,.97,.16,.93,fr,0);m.roof(0,H+.14,0,.96,1.35,.94,roof,.3,.05);m.box(.28,H+.8,0,.05,.9,.07,'#5a5752',0);m.box(.12,0,.455,.09,1.9,.006,'#5b3a24',0);return m}
+function evGompa(){const m=new Mesh();m.box(0,-4,0,1,8,1,'#e8e2d4',0);m.box(0,4,0,1.02,1.5,1.02,'#7c241c',0);for(let k=-3;k<=3;k++)for(const s of [-1,1])m.box(k*.13,.8,s*.502,.07,1.7,.004,'#241a14',.4);m.roof(0,5.5,0,1.06,1.1,1.06,'#b9892c',.6,.08);m.box(0,6.4,0,.56,2.1,.56,'#8e2c20',0);m.roof(0,8.5,0,.72,1.2,.72,'#d0a030',.7,.08);m.tube([0,9.6,0],[0,11.4,0],.04,.008,'#e0b84a',.8,6);return m}
+/* a stupa: whitewashed steps and dome, the gilded tower with its eyes */
+function evStupa(m,x,y,z,s){m.at(x,y,z,0,s);for(let i=0;i<3;i++)m.box(0,i*.9-(i?0:2),0,9-i*1.6,i?.9:2.9,9-i*1.6,'#e9e6dc',0);m.ball(0,2.7,0,2.7,2.4,2.7,'#f4f1e8',.05,14,8);m.box(0,4.8,0,1.9,1.5,1.9,'#e0b23c',.6);for(const a of [-1,1]){m.box(a*.4,5.5,.96,.45,.16,.02,'#1d3b66',.2);m.box(.96,5.5,a*.4,.02,.16,.45,'#1d3b66',.2)}for(let i=0;i<7;i++)m.box(0,6.3+i*.34,0,1.7-i*.2,.3,1.7-i*.2,'#d9a62e',.7);m.tube([0,8.6,0],[0,9.8,0],.3,.02,'#e8c050',.8,6);m.at(null)}
+const EVFLAG=['#2b62c8','#f4f4ee','#d2322a','#2f9a50','#f0c22a'];
+/* a string of prayer flags between two points, sagging */
+function evFlags(m,a,b,sag){const L=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(3,L/.9|0),dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L,P=t=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-4*sag*t*(1-t),lerp(a[2],b[2],t)];for(let i=0;i<n;i++){const p=P(i/n),q=P((i+.8)/n),c=EVFLAG[i%5];m.quad(p,q,[q[0]-dz*.12,q[1]-.55,q[2]+dx*.12],[p[0]-dz*.12,p[1]-.55,p[2]+dx*.12],c,.1)}}
+function evFlagPole(m,x,z,R){const y=landH(x,z);m.tube([x,y-1,z],[x,y+9,z],.12,.07,'#6a5138',0,5);for(let i=0;i<5;i++){const a=i*1.257+R(),r=7+R()*7,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;evFlags(m,[x,y+8.6,z],[px,landH(px,pz)+.7,pz],.7)}}
+/* a long suspension footbridge: planks, mesh sides, four cables, and flags tied along it */
+function evBridge(m,a,b){const L=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(6,L/3|0),dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L,sag=L*.035,P=(t,s,h)=>[lerp(a[0],b[0],t)-dz*s,lerp(a[1],b[1],t)-4*sag*t*(1-t)+(h||0),lerp(a[2],b[2],t)+dx*s];
+ for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n;m.quad(P(t,-.8),P(t,.8),P(u,.8),P(u,-.8),i%2?'#9aa0a4':'#848a8e',.3);for(const s of [-.85,.85]){m.tube(P(t,s,1.25),P(u,s,1.25),.07,.07,'#aeb4b8',.5,4,1);m.tube(P(t,s,0),P(u,s,0),.07,.07,'#7d8388',.4,4,1);m.tube(P(t,s,0),P(t,s,1.25),.03,.03,'#6d7378',.3,3,1)}}
+ evFlags(m,P(0,.9,1.7),P(1,.9,1.7),sag+.2);for(const e of [a,b])for(const s of [-1,1]){const p=[e[0]-dz*s*1.1,e[1],e[2]+dx*s*1.1];m.box(p[0],p[1]-3,p[2],.7,5,.7,'#8a857a',0)}}
+function evTent(m,x,z,a,c){const y=landH(x,z);m.at(x,y,z,a);m.ball(0,-.1,0,2.7,2.3,3.5,c,.25,8,5);m.at(null)}
+
+/* draped strips for trails and the grey-green glacier rivers, in pieces so that only the near ones are drawn */
+function evStrips(list,w,lift,tx){const cells={};for(const l of list){let L=0,pr=null;const p=[];for(let i=0;i<l.length;i+=2)p.push([l[i]/2,l[i+1]/2]);const q=[];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/14));for(let k=0;k<n;k++)q.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)])}q.push(p[p.length-1]);
+  for(let i=0;i<q.length;i++){const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d*w,nz=(b[0]-a[0])/d*w,[x,z]=q[i];if(i)L+=Math.hypot(x-q[i-1][0],z-q[i-1][1]);const e=[x+nx,landH(x+nx,z+nz)+lift,z+nz,0,L/8],f=[x-nx,landH(x-nx,z-nz)+lift,z-nz,1,L/8];if(pr){const k=Math.floor(x/3072)+','+Math.floor(z/3072),c=cells[k]||(cells[k]={a:[],x:0,z:0});c.a.push(...pr[0],...pr[1],...f,...pr[0],...f,...e);c.x=(Math.floor(x/3072)+.5)*3072;c.z=(Math.floor(z/3072)+.5)*3072}pr=[e,f]}}
+ return Object.values(cells).map(c=>({m:stripMesh(c.a),x:c.x,z:c.z,t:tx}))}
+function evTex(water){const c=mkc(64,128),x=c.getContext('2d'),R=rnd(water?31:32);if(water){x.fillStyle='#6f9a98';x.fillRect(0,0,64,128);for(let i=0;i<260;i++){x.fillStyle=R()<.45?'rgba(235,245,245,.45)':'rgba(40,85,90,.3)';x.fillRect(R()*64,R()*128,1+R()*4,3+R()*12)}x.fillStyle='rgba(120,112,96,.8)';x.fillRect(0,0,5,128);x.fillRect(59,0,5,128)}else{x.fillStyle='#9b8567';x.fillRect(0,0,64,128);for(let i=0;i<420;i++){x.fillStyle=R()<.5?'rgba(60,50,38,.4)':'rgba(215,200,170,.4)';x.fillRect(R()*64,R()*128,1+R()*5,1+R()*4)}}return tex(c,{rep:1,an:8})}
+
+/* ---- everything that stands on the land ---- */
+function evPlace(){const R=rnd(91),Q=rnd(17),K=EV.osm,Z=PLACES.everest;countryLoad();SC.obj=[];SC.city=null;CITY.top=null;SC.mills=[];SC.parked=[];SC.lights=[];SOLID.length=0;OCN=4096;OCC=new Uint8Array(OCN*OCN);
+ const G0={},put=(k,x,z,h,y,d)=>{const cell=k+'|'+Math.floor((x-W0.x)/768)+','+Math.floor((z-W0.z)/768);(G0[cell]=G0[cell]||[]).push([x,y,z,h,[1,1,1],1,d])};
+ const Lt=(x,y,z,c,s)=>SC.lights.push([x,y,z,c,s]);
+ for(const[x2,z2,w,d,a,k]of K.b){const x=x2/2,z=z2/2,W=Math.max(3.5,w/10),D=Math.max(3.5,d/10),y=landH(x,z);if(Math.abs(x)<34&&Math.abs(z)<EVR.half+40)continue;const r=R(),md=k===2?'gompa':(k===1?'l':'h')+(r*EVROOF.length|0);put(md,x,z,a/100,y,[W,1,D]);mark(x,z,Math.max(W,D)/2+3);
+  if(Math.hypot(x,z)<1400)SOLID.push([x,Math.min(W,D)*.55,z,y+(k===2?8:k===1?6.5:4),Math.min(W,D)*.55]);if(R()<.3){/* a lamp by the door, outside the wall so that it shows */const e=D/2+.7;Lt(x+Math.sin(a/100)*e,y+2.6,z+Math.cos(a/100)*e,[1,.76,.42],1.25)}}
+ /* the trails: the classic walk to base camp goes along these */
+ const flat=l=>{for(let i=0;i<l.length-2;i+=2){const a=[l[i]/2,l[i+1]/2],b=[l[i+2]/2,l[i+3]/2],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6);for(let k=0;k<=n;k++)mark(lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n),3)}};K.trail.forEach(flat);K.river.forEach(flat);
+ EV.lines=evStrips(K.river,7,.7,evTex(1)).concat(evStrips(K.trail,1.1,.45,evTex(0)));SC.roadM=stripMesh([]);
+ /* bridges where a trail crosses a river, stupas, flags, the tents of base camp */
+ const T={},tile=(x,z)=>{const k=Math.floor(x/1536)+','+Math.floor(z/1536);if(!T[k]){const cx=(Math.floor(x/1536)+.5)*1536,cz=(Math.floor(z/1536)+.5)*1536,y=landH(cx,cz),m=new Mesh();/* built about its own middle, so that it fades by its own distance */m.B=m.M=M4.tr(-cx,-y,-cz);T[k]={m,x:cx,y,z:cz}}return T[k]};
+ const seg=l=>{const o=[];for(let i=0;i<l.length-2;i+=2)o.push([l[i]/2,l[i+1]/2,l[i+2]/2,l[i+3]/2]);return o},made=[],RG={},near=(x,z)=>RG[Math.floor(x/600)+','+Math.floor(z/600)]||[];for(const q of K.river.flatMap(seg)){const x=Math.floor((q[0]+q[2])/1200),z=Math.floor((q[1]+q[3])/1200);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)(RG[(x+i)+','+(z+j)]=RG[(x+i)+','+(z+j)]||[]).push(q)}
+ for(const l of K.trail)for(const[ax,az,bx,bz]of seg(l))for(const[cx,cz,dx,dz]of near((ax+bx)/2,(az+bz)/2)){const den=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);if(!den)continue;const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/den,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/den;if(t<0||t>1||u<0||u>1)continue;const x=lerp(ax,bx,t),z=lerp(az,bz,t);if(made.some(p=>Math.hypot(p[0]-x,p[1]-z)<220)||made.length>70)continue;made.push([x,z]);const L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,half=clamp(L*.6,28,70),A=[x-ux*half,0,z-uz*half],B=[x+ux*half,0,z+uz*half],wl=landH(x,z);A[1]=Math.max(landH(A[0],A[2])+.6,wl+9);B[1]=Math.max(landH(B[0],B[2])+.6,wl+9);evBridge(tile(x,z).m,A,B)}
+ const at=(lon,lat)=>evll(lon,lat),stupa=(lon,lat,s)=>{const[x,z]=at(lon,lat);evStupa(tile(x,z).m,x,landH(x,z),z,s);mark(x,z,9*s);evFlagPole(tile(x,z).m,x+13*s,z+6,R)};
+ stupa(86.7135,27.8052,1.4)/* Namche */;stupa(86.7642,27.8357,1)/* Tengboche */;stupa(86.7303,27.6893,.7)/* Lukla */;stupa(86.7225,27.8230,.9)/* Khumjung */;stupa(86.7999,27.8610,.7)/* Pangboche */;stupa(86.8312,27.8920,.8)/* Dingboche */;
+ for(const[lon,lat]of [[86.8528,28.0043],[86.8287,27.9958],[86.8114,27.9487],[86.8260,28.0000],[86.8610,27.9930],[86.9250,27.9881],[86.6938,27.9553],[86.7640,27.8362]]){const[x,z]=at(lon,lat);for(let i=0;i<3;i++){const px=x+(R()-.5)*60,pz=z+(R()-.5)*60;evFlagPole(tile(px,pz).m,px,pz,R)}}
+ {const[x,z]=at(86.8570,28.0030),C=['#f2b81e','#e2632a','#c93a30','#2f74c0','#e8e6df','#3a9a5c'];for(let i=0;i<170;i++){const px=x+(R()-.5)*520,pz=z+(R()-.5)*240;evTent(tile(px,pz).m,px,pz,R()*6.28,C[R()*C.length|0])}}
+ /* boulders and mani stones beside the trails */
+ for(const l of K.trail)for(const[ax,az,bx,bz]of seg(l)){if(R()>.05)continue;const x=ax+(R()-.5)*14,z=az+(R()-.5)*14,y=landH(x,z),r=.6+R()*R()*3;tile(x,z).m.ball(x,y+r*.2,z,r,r*.65,r*.85,R()<.5?'#8d8880':'#6f6a62',0,6,4)}
+ /* the airfield: a little control tower, the terminal, the wind sock and the helicopters' pad */
+ {const m=tile(40,-215).m,y=rwyY(-215);m.box(64,y-4,-236,11,8.5,26,'#d9d4c8',0);m.roof(64,y+4.5,-236,11,1.8,26,'#2f6f4a',.3,.4);for(let k=-4;k<=4;k++)m.box(58.4,y+1,-236+k*2.7,.1,1.6,1.6,'#22303c',.7);m.box(62,y-3,-205,5,12,5,'#d9d4c8',0);m.box(62,y+9,-205,6.4,2.4,6.4,'#27414f',.8);m.box(62,y+11.4,-205,7,.5,7,'#a8382e',.2);for(let z=-EVR.half;z<EVR.half;z+=12)for(const s of [-1,1]){const x=s*19;m.box(x,landH(x,z)-.3,z,.25,1.1,11,'#8f8a80',0)}}
+ put('pole',...[Z.sock[0],Z.sock[1]],0,rwyY(Z.sock[1]),[1,1,1]);SC.sock3=[Z.sock[0],rwyY(Z.sock[1])+6.4,Z.sock[1]];
+ for(let z=-EVR.half;z<=EVR.half;z+=EVR.half/8)for(const s of [-1,1])Lt(s*15.5,rwyY(z)+.4,z,[1,.86,.6],1);for(let i=-3;i<=3;i++){Lt(i*4,rwyY(EVR.half)+.5,EVR.half+2,[.15,1,.4],1);Lt(i*4,rwyY(-EVR.half)+.5,-EVR.half-2,[1,.15,.1],1)}
+ /* the mesh of each kind, then each patch of them */
+ const MK={gompa:evGompa,pole:MOD.pole};EVROOF.forEach((c,i)=>{MK['h'+i]=()=>evHouse(c,0);MK['l'+i]=()=>evHouse(c,1)});
+ const by={};for(const k in G0){const md=k.split('|')[0];(by[md]=by[md]||[]).push(G0[k])}
+ for(const md in by){const o=upload(MK[md]()),L=[];let at_=0;for(const g of by[md]){let sx=0,sy=0,sz=0;for(const q of g){L.push(q[0],q[1],q[2],q[3],q[4][0],q[4][1],q[4][2],q[5],...q[6]);sx+=q[0];sy+=q[1];sz+=q[2]}SC.obj.push({o,at:at_,n:g.length,x:sx/g.length,y:sy/g.length,z:sz/g.length,far:md==='gompa'?9000:4200,k:md,sh:1});at_+=g.length}setInst(o,L,11)}
+ for(const k in T){const t=T[k];if(!t.m.d.length)continue;const o=upload(t.m);setInst(o,[t.x,t.y,t.z,0,1,1,1,1,1,1,1],11);SC.obj.push({o,at:0,n:1,x:t.x,y:t.y,z:t.z,far:5200,k:'khumbu',sh:1})}
+ /* forest up to about 4,000 metres: pine, fir and birch, rhododendron in flower, juniper scrub above */
+ const cells={},add=(k,x,z,s,c,y)=>{const key=Math.floor((x-W0.x)/768)+','+Math.floor((z-W0.z)/768),o=cells[key]=cells[key]||{x:0,z:0,y:0,n:0,l:[]};o.x+=x;o.z+=z;o.y+=y;o.n++;o.l.push(x,y-.4,z,Q()*6.28+6.28319*k,c[0],c[1],c[2],s)};
+ let nt=0;const st=30,B8=st*8;/* whole blocks far above or below the tree line are passed over, which is most of the map */for(let bz=W0.z+60;bz<W0.z+W0.size-60;bz+=B8)for(let bx=W0.x+60;bx<W0.x+W0.size-60;bx+=B8){const bh=landH(bx+B8/2,bz+B8/2);if(bh>4800||bh<1300)continue;for(let z=bz;z<bz+B8&&z<W0.z+W0.size-60;z+=st)for(let x=bx;x<bx+B8&&x<W0.x+W0.size-60;x+=st){const px=x+Q()*st,pz=z+Q()*st,h=landH(px,pz);if(h<1800||h>4350)continue;if(OCC[occI(px,pz)]||Math.abs(px)<120&&Math.abs(pz)<EVR.half+420)continue;const c=MAPS(px,pz),s=c[0]+c[1]+c[2],gn=(c[1]-Math.max(c[0]*.96,c[2]*.9))/(c[1]+30),dark=sstep(300,150,s);
+  const dens=clamp(sstep(-.04,.14,gn)*.8+dark*.55,0,1)*sstep(4350,3850,h)*sstep(300,170,s);if(Q()>dens*sstep(.28,.6,vn(px/60,pz/60)*.6+vn(px/230+7,pz/230)*.4)*1.5)continue;if(Math.abs(landH(px+9,pz)-h)+Math.abs(landH(px,pz+9)-h)>24||++nt>265000)continue;
+  const r=Q(),kd=h>4000?4:h>3600?(r<.45?4:r<.75?9:11):h>2900?(r<.6?11:r<.78?9:r<.9?12:4):(r<.45?11:r<.75?0:12);let col=treeTint(kd,Q).map(v=>v*(kd===11?.8:.92));if(kd===4&&h<4000&&Q()<.3)col=[.11,.018,.03];add(kd,px,pz,treeSize(kd,Q)*(h>3900?.6:.82),col,h)}}
+ const all=[],srt=[];SC.cells=[];let nT=0;for(const k in cells){const c=cells[k],s=c.l,n=s.length/8;for(let i=n-1;i>0;i--){const j=Q()*(i+1)|0;for(let q=0;q<8;q++){const w=s[i*8+q];s[i*8+q]=s[j*8+q];s[j*8+q]=w}}const[h,r]=treeSet(s);SC.cells.push({x:c.x/c.n,y:c.y/c.n,z:c.z/c.n,o:nT,n,r});all.push(new Float32Array(s));srt.push(h);nT+=n}
+ const big=L=>{const a=new Float32Array(Math.max(1,nT)*8);let o=0;for(const l of L){a.set(l,o);o+=l.length}const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return b};SC.tbl=big(all);SC.tbh=big(srt);SC.nTrees=nT;treesLoad();groundsLoad();
+ for(const k of ['blades','sock','ring','gate'])SC[k]=upload(MOD[k]());
+ if(!GLC.alpB)GLC.alpB=prog(EVBV(),EVBF());EV.far=evFar();EV.farT=tex(EV.back.img,{an:8});
+ SC.pl={};tagLoad();navLoad();NAV.D=K.places.filter(p=>p[2]==='village'||p[2]==='town').map(p=>({x:p[0],z:p[1],r:p[3]==='Namche Bazaar'||p[3]==='Lukla'?2:1,n:p[3]}));labLoad();planeGPU(P.livery);lifeLoad()}
+
+/* trails, rivers and the far country are drawn here, after the near land */
+function evDraw(v){let u=useP(GLC.alpB);bindT(1,SC.noT,u.uNo);bindT(2,EV.farT,u.uMap);gl.bindVertexArray(EV.far.vao);gl.drawElements(gl.TRIANGLES,EV.far.n,gl.UNSIGNED_INT,0);
+ gl.enable(gl.POLYGON_OFFSET_FILL);u=useP(GLC.d);bindT(1,SC.noT,u.uNo);gl.depthMask(false);for(const[i,l]of EV.lines.entries()){const d=Math.hypot(l.x-v.e[0],l.z-v.e[2]);if(d>9000||!seen(l.x,v.e[1]-200,l.z,6000))continue;gl.polygonOffset(-2,-8);bindT(0,l.t,u.uT);gl.bindVertexArray(l.m.vao);gl.drawArrays(gl.TRIANGLES,0,l.m.n)}gl.depthMask(true);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindVertexArray(null)}
+/* the sloping runway, painted from end to end, and its apron */
+function evPave(){const w=15,quad=(x0,x1,za,zb,va,vb,dy,u0,u1)=>{const A=rwyY(za)+dy,B=rwyY(zb)+dy;return[x0,A,za,u0,va,x1,A,za,u1,va,x1,B,zb,u1,vb,x0,A,za,u0,va,x1,B,zb,u1,vb,x0,B,zb,u0,vb]};
+ const H=EVR.half,a=rwyEnd('06',512,2048),b=rwyEnd('24',512,2048),f=1-H/300;
+ SC.pave=[[stripMesh(quad(18,66,-262,-190,0,4,.04,0,3)),SC.apT],[stripMesh(quad(-w,w,H,0,1,f,.06,0,1)),a],[stripMesh(quad(-w,w,-H,0,1,f,.06,1,0)),b]]}
+
+/* ---- joining on to the rest of the game: each of these leaves the other places exactly as they were ---- */
+/* the autopilot at the two short strips */
+{const _sp=stepPlane;stepPlane=function(s,inp,easy,wind){if(s.pb===.6&&!(G&&G.ap))s.pb=0;/* you have control: brakes off */if(isAlp()&&G&&G.s===s&&G.ap&&G.ap.m==='land'){const h=s.x[1]-landH(s.x[0],s.x[2]),dz=toR(AR,s.x[0],s.x[2])[1]-AR.aim;
+  s.pb=s.gnd&&!s.wet&&len(s.v)<27&&len(s.v)>1.2&&AR.p!==PT[0]?.6:0;if(s.gnd)inp=Object.assign({},inp,{thr:0,brake:true});else if(Math.abs(s.x[0])<60&&dz<EVR.half&&h<22&&AR.p===PT[0])inp=Object.assign({},inp,{thr:h<7?0:.2});
+  /* both strips are short: no spare speed over the edge */if(!s.c.jet)s.sbT=s.gnd||dz<1700&&G.ap.ph===2&&len(s.v)>s.c.vmin*1.3+1?1:0}return _sp(s,inp,easy,wind)}}
+{const _pave=pave;pave=function(){_pave();if(isAlp())evPave()};
+ const _place=place;place=function(){if(!GLC.tOrig)GLC.tOrig=GLC.t;if(!isAlp()){GLC.t=GLC.tOrig;EV.lines=[];return _place()}if(!GLC.alp)GLC.alp=prog(TVS,EVFS());GLC.t=GLC.alp;evPlace()};
+ const _cl=countryLoad;countryLoad=function(){if(!isAlp())return _cl();CC.cells.clear();CC.on=false;CC.tex=SC.noT};
+ const _gd=groundsDraw;groundsDraw=function(v){_gd(v);if(isAlp())evDraw(v)};
+ const _oh=outH;outH=function(x,z){return isAlp()?evBackH(x,z):_oh(x,z)};
+ const _se=setEnv;setEnv=function(t,w){_se(t,w);if(!isAlp())return;const E=SC.env;E.fog*=.4;E.zen=E.zen.map((c,i)=>c*[.62,.72,.9][i]);for(const p of SC.puffs)p.y+=w==='misty'?1700:2500};
+ const _pl=portsLoad;portsLoad=function(){_pl();if(isAlp()){const r=PT[0].rw[0];r.y=rwyY(r.aim)}};
+ const _tr=travel;travel=async function(id){if(id==='everest'&&!GEOS.everest){const load=$('load');load.querySelector('span').textContent='Getting Everest ready';$('ldB').style.width='4%';load.classList.remove('off');
+   try{const u=f=>'everest/'+f+'?v=1',ok=r=>{if(!r.ok)throw Error(r.status);return r},J=f=>fetch(u(f)).then(ok).then(r=>r.json());
+    const[K,ports,back,col]=await Promise.all([J('khumbu.json'),J('ports.json'),readImg(u('back.png')),readImg(u('back.webp'))]);await Promise.all([readImg(u('map.webp')),readImg(u('land.png'))]);
+    const n=back.width,c=mkc(n),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(back,0,0);const px=x.getImageData(0,0,n,n).data,h=new Float32Array(n*n);for(let i=0;i<n*n;i++)h[i]=(px[i*4]*256+px[i*4+1])/4-50;
+    EV.osm=K;EV.back={x:K.back[0],z:K.back[1],s:K.back[2],n,h,img:col};
+    GEOS.everest={map:u('map.webp'),land:u('land.png'),things:{hd:59.9,b:[],r:[],p:[]},ports,names:[],loc:null,hedge:null,walls:null,gnd:null,city:new ArrayBuffer(0),tiles:''};evSights()}
+   catch(e){load.classList.add('off');toast('Everest needs the internet the first time you visit');return false}}
+  const r=await _tr(id);NVS.forEach(n=>n.q=null);/* the edge pointers must not keep names from the last map */return r};
+ /* surprise flights keep to the places with long runways */
+ for(const f of ['chalAny','emAny']){const g=f==='chalAny'?chalAny:emAny,w=function(...a){const k=PLACES.everest;delete PLACES.everest;try{return g(...a)}finally{PLACES.everest=k}};if(f==='chalAny')chalAny=w;else emAny=w}
+ const _mp=mapPic;mapPic=function(pl){return pl==='everest'?'everest/journey.webp':_mp(pl)}}
+
+/* ---- names over the peaks and villages, and the sights to find ---- */
+const EVPEAK=[['Everest',86.9250,27.9881,8849],['Lhotse',86.9333,27.9617,8516],['Nuptse',86.8890,27.9660,7861],['Ama Dablam',86.8614,27.8617,6812],['Pumori',86.8286,28.0147,7161],['Makalu',87.0886,27.8897,8485],['Cho Oyu',86.6608,28.0942,8188],['Thamserku',86.7910,27.7900,6623],['Kangtega',86.8150,27.7940,6782],['Cholatse',86.7650,27.9180,6440],['Kusum Kanguru',86.7850,27.7250,6367]];
+const EVSPOT=[['Lukla',86.7297,27.6880,2870],['Namche Bazaar',86.7130,27.8056,3480],['Tengboche Monastery',86.7640,27.8362,3900],['Everest Base Camp',86.8528,28.0043,5380],['Khumbu Icefall',86.8760,27.9930,5900],['Gokyo Lakes',86.6920,27.9560,4830],['Kala Patthar',86.8286,27.9958,5660],['Dingboche',86.8312,27.8925,4440],['Khumjung',86.7180,27.8230,3830],['Syangboche Airstrip',86.7124,27.8113,3760]];
+TAGX.everest=EVPEAK.concat(EVSPOT).map(([n,lon,lat,y])=>{const[x,z]=evll(lon,lat);return[n,x,y+40,z]});
+const EVSAY={'Everest':'8,849 metres, the highest point on Earth. Nepal is on one side of the summit and Tibet on the other. Only jets can fly over it.',
+ 'Lhotse':'The fourth highest mountain, joined to Everest by the high pass called the South Col.','Ama Dablam':'Its name means “mother’s necklace”, after the hanging glacier on its face.',
+ 'Lukla':'Tenzing–Hillary Airport. The runway is only about 527 metres long and slopes steeply: you land uphill and take off downhill.',
+ 'Namche Bazaar':'The main town of the Sherpa people, built in a bowl on the mountainside. Walkers rest here to get used to the height.',
+ 'Tengboche Monastery':'The best known monastery of the Khumbu, on a ridge with Everest behind it.','Everest Base Camp':'At about 5,300 metres. In spring hundreds of tents stand here on the glacier.',
+ 'Khumbu Icefall':'A river of ice breaking over a steep step. It is the most dangerous part of the southern climbing route.'};
+function evSights(){if(EV.sights)return;EV.sights=1;for(const[n,lon,lat]of EVPEAK.concat(EVSPOT)){if(!EVSAY[n])continue;const p=evll(lon,lat),peak=EVPEAK.some(q=>q[0]===n);SIGHTS.push(['ev_'+n,peak?'🏔️':'📍',n,EVSAY[n],spot(p[0],p[1]),peak?1500:700,undefined,undefined,'everest'])}}
+/* missions */
+{const P3=(lon,lat,y,r)=>{const[x,z]=evll(lon,lat);return[x,y,z,r]},h=(a,b)=>Math.atan2(b[0]-a[0],-(b[1]-a[1]))*57.29578;
+ MIS.push({id:'ev1',pl:'everest',n:'Into Lukla',i:'🛬',p:[66,86],d:'Land on the short, steep strip at Lukla. The runway climbs, so hold her off and let it come up to you.',plane:'trainer',time:'morning',wx:'clear',st:inAir(0,2925,1900,0,40,.4),land:1,hello:'Lukla dead ahead. There is only one way in: keep it steady.'},
+  {id:'ev2',pl:'everest',n:'Up to Namche',i:'🏘️',p:[38,74],d:'Follow the valley of the Milk River to Namche Bazaar.',plane:'seaplane',time:'day',wx:'clear',
+   st:(()=>{const a=evll(86.722,27.720),b=evll(86.718,27.745);return inAir(a[0],3300,a[1],h(a,b),46,.7)})(),rings:[P3(86.718,27.745,3330,90),P3(86.716,27.770,3450,90),P3(86.714,27.790,3620,90),P3(86.713,27.806,3800,100)],need:3,hello:'Stay over the river and climb gently.'},
+  {id:'ev3',pl:'everest',n:'Top of the world',i:'🏔️',p:[22,10],d:'Climb past Ama Dablam and fly over the summit of Everest.',plane:'jet',time:'day',wx:'clear',
+   st:(()=>{const a=evll(86.80,27.82),b=evll(86.85,27.87);return inAir(a[0],7600,a[1],h(a,b),120,.95)})(),rings:[P3(86.850,27.870,7900,180),P3(86.880,27.915,8500,180),P3(86.900,27.950,8950,180),P3(86.925,27.988,9150,180),P3(86.955,28.010,9100,200)],need:4,hello:'Everest is ahead on the left of Lhotse. Climb early.'})}
 
 /* ================= menus ================= */
 const stars=n=>`<span class="sst">${[1,2,3].map(i=>`<u class="${n>=i?'on':''}">★</u>`).join('')}</span>`;
