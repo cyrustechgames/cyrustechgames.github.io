@@ -1245,8 +1245,8 @@ function render(v,o){LLT.p[3]=o.lt&&o.lt.land&&o.plane&&SC.env.night>.05?SC.env.
   gl.uniform2f(u.uFar,0,0);for(const p of SC.parked)if(Math.hypot(p[0]-v.e[0],p[1]-v.e[2])<900){gl.uniform4f(u.uSh,sx,sz,RWY.y,sd);drawOne(planeGPU('red').body,M4.mul(M4.tr(p[0],RWY.y+1.29,p[1]),M4.rot([0,1,0],p[2])))}
   if(pm){const g=Math.max(0,landH(o.plane.x[0],o.plane.x[2])),a=o.plane.x[1]-g;if(a<260){gl.uniform4f(u.uSh,sx,sz,g,sd*clamp(1.1-a/260,0,1));drawPlane(planeGPU(o.livery,pid),o.plane,pm,1)}}
   trafDraw(v,1,sx,sz,sd);gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.STENCIL_TEST);gl.disable(gl.BLEND)}
- /* clouds, far to near */const up=[0,1,0],lit=E.sunC.map((s,i)=>s*.42+lerp(E.hor[i],E.zen[i],.35)*.62),dk=E.sunC.map((s,i)=>s*.13+lerp(E.hor[i],E.zen[i],.5)*.5);const WR=(a,c)=>((a-c+10500)%21000+21000)%21000+c-10500,dr=TNOW*(E.wx==='breezy'?9:3);const L=[];for(const p of SC.puffs){const x=WR(p.x+dr,v.e[0]),z=WR(p.z,v.e[2]),dx=x-v.e[0],dy=p.y-v.e[1],dz=z-v.e[2],d=Math.hypot(dx,dy,dz);if(!seen(x,p.y,z,p.s*1.4))continue;L.push([d,p,x,dx,dy,dz,z])}L.sort((a,b)=>b[0]-a[0]);
- for(const[d,p,x,dx,dy,dz,z]of L){const f=[dx/d,dy/d,dz/d];let rx=norm(cross(f,Math.abs(f[1])>.96?v.u:up)),uy=cross(rx,f);const a=.92*sstep(p.s*.15,p.s*1.1,d)*(1-sstep(8300,10300,Math.max(Math.abs(dx),Math.abs(dz))));if(a<.01)continue;const k=clamp(dot(f,E.sun),0,1),T=lit.map((c,i)=>lerp(dk[i],c,.45+.55*p.l)+E.sunC[i]*Math.pow(k,8)*.25),B=dk.map((c,i)=>lerp(c*.92,lit[i],p.l*.6));quadP([x,p.y,z],p.s,T,B,a,p.t,rx,uy,p.f)}flushQ(false);
+ /* clouds, far to near */const up=[0,1,0],lit=E.sunC.map((s,i)=>s*.42+lerp(E.hor[i],E.zen[i],.35)*.62),dk=E.sunC.map((s,i)=>s*.13+lerp(E.hor[i],E.zen[i],.5)*.5);const WR=(a,c)=>((a-c+10500)%21000+21000)%21000+c-10500,dr=TNOW*(E.wx==='breezy'?9:3);const L=[];for(const p of SC.puffs){const x=p.a?p.x:WR(p.x+dr,v.e[0]),z=p.a?p.z:WR(p.z,v.e[2]),dx=x-v.e[0],dy=p.y-v.e[1],dz=z-v.e[2],d=Math.hypot(dx,dy,dz);if(!seen(x,p.y,z,p.s*1.4))continue;L.push([d,p,x,dx,dy,dz,z])}L.sort((a,b)=>b[0]-a[0]);
+ for(const[d,p,x,dx,dy,dz,z]of L){const f=[dx/d,dy/d,dz/d];let rx=norm(cross(f,Math.abs(f[1])>.96?v.u:up)),uy=cross(rx,f);const a=(p.a||.92)*sstep(p.s*.15,p.s*1.1,d)*(1-(p.a?sstep(30000,45000,d):sstep(8300,10300,Math.max(Math.abs(dx),Math.abs(dz)))));if(a<.01)continue;const k=clamp(dot(f,E.sun),0,1),T=lit.map((c,i)=>lerp(dk[i],c,.45+.55*p.l)+E.sunC[i]*Math.pow(k,8)*.25),B=dk.map((c,i)=>lerp(c*.92,lit[i],p.l*.6));quadP([x,p.y,z],p.s,T,B,a,p.t,rx,uy,p.f)}flushQ(false);
  drawFoam(v);for(const p of o.fx||[])if(!p.glow)quadP([p.x,p.y,p.z],p.s,p.c,p.c,p.a,6,v.r,v.u);flushQ(false);
  /* clear glass goes over all that is behind it */if(pm&&!o.cockpit&&!window.__np){const U=planeGPU(o.livery,pid);if(U.glass){u=useP(GLC.o);gl.uniform4f(u.uSh,0,0,0,0);gl.uniform2f(u.uFar,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawOne(U.glass,pm);gl.depthMask(true);gl.disable(gl.BLEND)}}
  /* lamps and glows */const nt=E.night,G=(x,y,z,c,s,a)=>{const dx=x-v.e[0],dy=y-v.e[1],dz=z-v.e[2],d=Math.hypot(dx,dy,dz);if(d>9000||!seen(x,y,z,30))return;quadP([x-dx/d*.8,y-dy/d*.8+.2,z-dz/d*.8],s*(1+d/160),c,c,a,4,v.r,v.u)};
@@ -4736,24 +4736,24 @@ const EVG=`uniform sampler2D uRk,uSw;
 /* the picture's colour A, the slope N, the height p.y: gives the colour close up, and bends N by the shape of rock and snow */
 vec3 alp(vec3 p,inout vec3 N,vec3 A,float d,out float snow){float L=dot(A,vec3(.3,.6,.1)),mx=max(A.r,max(A.g,A.b)),mn=min(A.r,min(A.g,A.b)),sat=(mx-mn)/(mx+.01);
 vec4 n1=texture(uNo,p.xz/2100.),n2=texture(uNo,mat2(.8,.6,-.6,.8)*p.xz/410.);
-float k1=exp(-d/9000.),k2=exp(-d/2000.)*smoothstep(7000.,5000.,d),k3=exp(-d/300.)*smoothstep(1300.,900.,d),up=N.y*N.y;vec2 aw=abs(N.xz);float sx=step(aw.y,aw.x);/* the side a wall faces most */vec2 w=mix(vec2(p.x,p.y),vec2(p.z,p.y),sx)+n2.rg*13.;
+float k1=exp(-d/9000.),k2=exp(-d/2000.)*smoothstep(4800.,3200.,d),k3=exp(-d/300.)*smoothstep(1300.,900.,d),up=N.y*N.y;vec2 aw=abs(N.xz);float sx=step(aw.y,aw.x);/* the side a wall faces most */vec2 w=mix(vec2(p.x,p.y),vec2(p.z,p.y),sx)+n2.rg*13.;
 /* rock at three sizes, on the wall or on the ground, whichever lies flatter */
 float wl=smoothstep(.80,.62,N.y),lo=mix(.32,1.,smoothstep(3900.,4800.,p.y+(n1.b-.5)*500.));/* soil and bushes soften the lower slopes */vec2 q=p.xz+n2.gb*12.,qa=mat2(.94,.34,-.34,.94)*q;
 float cv=smoothstep(.20,.62,L)*(1.-smoothstep(.22,.45,sat));
 /* only what can be seen is worked out: each part is left out just where it has faded to nothing */
 #define RK(o,f,g) {o=vec3(.5);vec3 a_=vec3(0.),b_=vec3(0.);if(wl<.995)a_=texture(uRk,f).rgb;if(wl>.005)b_=texture(uRk,g).rgb;o=a_*(1.-wl)+b_*wl;if(wl>=.995)o=b_;else if(wl<=.005)o=a_;}
-vec3 ra=vec3(.5),rb=ra,rc=ra;if(cv<.995){RK(ra,qa/330.,w/vec2(330.,-290.))if(d<7000.)RK(rb,q.yx/83.,(w.xy+n1.r*90.)/vec2(83.,-74.))if(d<1300.)RK(rc,qa.yx/17.,w/vec2(17.,-15.))}
+vec3 ra=vec3(.5),rb=ra,rc=ra;if(cv<.995){RK(ra,qa/330.,w/vec2(330.,-290.))if(d<4800.)RK(rb,q.yx/83.,(w.xy+n1.r*90.)/vec2(83.,-74.))if(d<1300.)RK(rc,qa.yx/17.,w/vec2(17.,-15.))}
 vec3 r=(ra-.5)*lo,r2=(rb-.5)*lo,r3=(rc-.5)*lo;float hh=r.b*.9*k1+r2.b*.7*k2+r3.b*.5*k3;
 /* where snow ends and rock begins, sharper than the picture can show: snow lies in the hollows of the rock */
 float bl=max(wl,smoothstep(4600.,5000.,p.y)*smoothstep(.42,.25,sat));/* broken stones on moraines and high ground */snow=mix(cv,smoothstep(.5-.13,.5+.13,cv-hh*4.6*cv*(1.-cv)),max(k1*.9,.0));
 vec3 G=mix(min(A,A*(.34/max(L,.01))),vec3(.160,.150,.141)*(.7+n1.b*.6),smoothstep(.0,.45,cv)),S=A*max(1.,.74/max(L,.05));
-G*=mix(1.,.80,bl*(1.-wl));G*=1.+(r.b*.75*k1+r2.b*.95*k2+r3.b*1.1*k3)*mix(.55,1.,bl)+(n1.g-.5)*.25;if(d<7000.){vec3 f=vec3(texture(uNo,qa/61.).r,texture(uNo,q/17.3).g,texture(uNo,qa/4.7).b)-.5;G*=1.+(f.x*.8*k2+f.y*.7*k3+f.z*.6*k3)*(1.-wl)*mix(1.,.45,bl);}
+G*=mix(1.,.80,bl*(1.-wl));G*=1.+(r.b*.75*k1+r2.b*.95*k2+r3.b*1.1*k3)*mix(.55,1.,bl)+(n1.g-.5)*.25;if(d<4800.){vec3 f=vec3(texture(uNo,qa/61.).r,texture(uNo,q/17.3).g,texture(uNo,qa/4.7).b)-.5;G*=1.+(f.x*.8*k2+f.y*.7*k3+f.z*.6*k3)*(1.-wl)*mix(1.,.45,bl);}
 /* snow: long low drifts, set by the wind, no pattern that comes back */
-vec2 sq=mat2(.9,.43,-.43,.9)*p.xz+n1.rg*140.;vec3 s1=vec3(0.),s2=s1,s3=s1;if(cv>.005){s1=texture(uSw,sq/190.).rgb-.5;if(d<7000.)s2=texture(uSw,sq/41.+n2.r).rgb-.5;if(d<1300.)s3=texture(uSw,sq/7.3).rgb-.5;}
+vec2 sq=mat2(.9,.43,-.43,.9)*p.xz+n1.rg*140.;vec3 s1=vec3(0.),s2=s1,s3=s1;if(cv>.005){s1=texture(uSw,sq/190.).rgb-.5;if(d<4800.)s2=texture(uSw,sq/41.+n2.r).rgb-.5;if(d<1300.)s3=texture(uSw,sq/7.3).rgb-.5;}
 S*=1.+(s1.b*.05*k1+s2.b*.05*k2+s3.b*.05*k3);
 vec2 rb2=(r.rg*1.7*k1+r2.rg*1.3*k2+r3.rg*.9*k3)*mix(.55,1.15,bl),sb=(s1.rg*.30*k1+s2.rg*.26*k2+s3.rg*.22*k3)*up;
 vec3 T=mix(vec3(1.,0.,0.),vec3(0.,0.,1.),sx),B=mix(vec3(rb2.x,0.,rb2.y),T*rb2.x-vec3(0.,rb2.y,0.),wl);N=normalize(N-mix(B,vec3(sb.x,0.,sb.y),snow));
-return mix(G,S,snow);}
+float du=smoothstep(4900.,5600.,p.y)*smoothstep(.50,.80,N.y+(n2.g-.5)*.30+(r3.b+r2.b)*.22)*wl*max(k1*.85,.0)*smoothstep(.0,.12,cv+.10);snow=max(snow,du*.8);return mix(G,S,snow);}
 /* sun, sky and the light thrown back by the snow around */
 vec3 lit(vec3 g,vec3 N,float sh,float ao,float snow){float l=dot(N,uSun),dl=mix(max(l,0.),max((l+.12)/1.12,0.),snow);vec3 sk=mix(uHor,uZen,.62),am=(sk*(.55+.45*N.y)+(uSunC*max(uSun.y,0.)*.16+sk*.10)*(.6-.4*N.y))*ao;return g*(am*mix(.74,.68,snow)+uSunC*dl*sh*mix(.72,.55,snow));}
 float shade(float t){return 1.-smoothstep(.0,.42,t);}`;
@@ -4761,6 +4761,34 @@ const EVFS=()=>HEAD+`in vec3 vP;out vec4 O;uniform sampler2D uNx,uNz,uNo,uMap,uS
 void main(){float S=uW.z*uW.w;vec2 uv=(vP.xz-uW.xy)/S;vec3 N=vec3(texture(uNx,uv).r*2.-1.,0.,texture(uNz,uv).r*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);float d=length(uEye-vP),sn;
 vec3 A=texture(uMap,uv).rgb;A*=A;float sh=shade(texture(uSh,(uv*uW.w+.5)/(uW.w+1.)).r),ao=texture(uSky,uv).r*1.12;vec3 g=alp(vP,N,A,d,sn);
 O=vec4(tone(fog(lit(g,N,sh,ao,sn),vP)),1.);}`;
+/* the high peaks close up: Everest, Lhotse, Nuptse, the icefall and base camp, a height every 6 m (geo/everest-scripts/hero) */
+const EVH={x:-26112,z:-38912,c:6,n:2048,i:320,j:128,k:512};/* i, j, k: where it lies in the 24 m land */
+const EVHV=()=>HEAD+`layout(location=0)in vec3 aP;uniform mat4 uVP;uniform sampler2D uH;uniform vec4 uC,uG;out vec3 vP;void main(){vec2 c=uC.xy+aP.xy*uC.z;float h=texelFetch(uH,ivec2(c),0).r;vP=vec3(uG.x+c.x*uG.z,h-aP.z*uC.w,uG.y+c.y*uG.z);gl_Position=uVP*vec4(vP,1.);}`;
+const EVHF=()=>HEAD+`in vec3 vP;out vec4 O;uniform sampler2D uNo,uMap,uSh,uSky,uHr,uHs;uniform vec4 uW,uG;${ENV}${EVG}
+/* loose stones on the moraines, each with a lit and a shaded side */
+vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+vec4 stones(vec2 p){vec2 c=floor(p);vec4 o=vec4(0.,0.,0.,.5);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=c+vec2(i,j);vec3 r=h3(k);vec2 d=p-k-r.xy;d=mat2(.8,.6,-.6,.8)*d*vec2(1.,1.35);float R=.10+.38*r.z*r.z,l=length(d);if(l<R){float h=sqrt(1.-l*l/R/R);if(h*R>o.z)o=vec4(d/R,h*R,fract(r.x*7.3));}}return o;}
+void main(){float S=uW.z*uW.w;vec2 uv=(vP.xz-uW.xy)/S,hv=((vP.xz-uG.xy)/uG.z+.5)/(uG.w+1.);vec4 t=texture(uHr,hv);vec3 N=vec3(t.x*2.-1.,0.,t.y*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);float d=length(uEye-vP),sn,L=t.z*t.z,cv=smoothstep(.2,.62,L);
+vec3 M=texture(uMap,uv).rgb;M*=M;/* the tint from the picture, the brightness from the close-up piece */vec3 h=M/max(dot(M,vec3(.3,.6,.1)),.02);h=mix(vec3(1.),h,.55);
+float n0=texture(uNo,vP.xz/1300.).g-.5,lh=smoothstep(1700.,2300.,distance(vP.xz,vec2(-19300.,-33500.))),yh=vP.y+n0*110.+lh*(600.+n0*140.+(vP.x+16200.)*.12),yb=smoothstep(8150.,8215.,yh)*smoothstep(8465.,8410.,yh)*(1.-lh*.6);/* the Yellow Band, lower down on Lhotse */
+vec3 rk=mix(vec3(1.09,1.,.90),h,.45)*mix(1.,.80,smoothstep(7200.,7900.,vP.y))*(1.+yb*vec3(.62,.42,.14));vec3 A=L*mix(rk,mix(vec3(.985,1.,1.02),h,.35),cv);
+float hol=(t.w-.5)*48.,ice=smoothstep(6500.,6250.,vP.y);A*=mix(vec3(1.),vec3(.50,.76,.92),clamp(-hol/13.-.06,0.,1.)*ice*cv);
+float sh=min(shade(texture(uSh,(uv*uW.w+.5)/(uW.w+1.)).r),1.-smoothstep(0.,.10,texture(uHs,hv).r)),ao=texture(uSky,uv).r*1.12*clamp(1.+hol*mix(.018,.030,ice),.5,1.08);vec3 g=alp(vP,N,A,d,sn);
+float gr=smoothstep(.70,.84,N.y)*smoothstep(5850.,5600.,vP.y)*(1.-sn);g=mix(g,A*(.98+n0*.5)*(1.+hol*.03),gr*.65);if(gr>.01&&d<1800.){float f1=1.-smoothstep(500.,1800.,d),f2=1.-smoothstep(120.,520.,d);vec4 a=stones(vP.xz/9.);vec3 b=vec3(0.);float k=1.;if(a.z>0.){b.xz+=a.xy*.8*f1;k*=1.+(a.w-.42)*.8*f1;}else k*=1.-.12*f1;if(f2>0.){vec4 e=stones(vP.zx/2.6+a.w);if(e.z>0.){b.zx+=e.xy*.8*f2;k*=1.+(e.w-.42)*.9*f2;}else k*=1.-.22*f2;}g*=mix(1.,k,gr);N=normalize(N+b*gr);}
+O=vec4(tone(fog(lit(g,N,sh,ao,sn),vP)),1.);}`;
+/* puts the close-up heights together: the 24 m land drawn as a smooth sheet, plus what heroh.webp holds */
+function evHero(){if(!EV.hr)return;const N=EVH.n+1,K=EVH.k+3,n=W0.n+1,I0=EVH.i-1,J0=EVH.j-1,W=[0,1,2,3].map(k=>{const f=k/4;return[(1-f)**3/6,(3*f**3-6*f*f+4)/6,(-3*f**3+3*f*f+3*f+1)/6,f**3/6]}),T=new Float32Array(K*N),H=new Float32Array(N*N),D=new Float32Array(256);for(let i=0;i<256;i++){const a=(i-128)/127;D[i]=Math.sign(a)*a*a*100}
+ for(let j=0;j<K;j++)for(let i=0;i<N;i++){const w=W[i&3],o=(J0+j)*n+I0+(i>>2);T[j*N+i]=w[0]*HM[o]+w[1]*HM[o+1]+w[2]*HM[o+2]+(w[3]?w[3]*HM[o+3]:0)}
+ for(let j=0;j<N;j++){const w=W[j&3],q=(j>>2)*N;for(let i=0;i<N;i++){const o=q+i;H[j*N+i]=w[0]*T[o]+w[1]*T[o+N]+w[2]*T[o+2*N]+(w[3]?w[3]*T[o+3*N]:0)+D[EV.hr[j*N+i]]}}EV.H=H}
+{const _lh=landH;landH=function(x,z){if(EV.H&&PLC==='everest'){const u=(x-EVH.x)/6,v=(z-EVH.z)/6;if(u>=0&&v>=0&&u<2048&&v<2048){const i=u|0,j=v|0,f=u-i,g=v-j,k=j*2049+i,H=EV.H,a=H[k],b=H[k+1],c=H[k+2049],d=H[k+2050];return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}}return _lh(x,z)}}
+/* its blocks, big ones made of four smaller ones, so that the ground is finest where you are */
+function evHeroGL(){EV.q=null;if(!EV.H)return;const N=2049,H=EV.H,D=new Uint8Array(N*N*4),R=EV.hr,L=EV.hl;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,l=H[i?k-1:k],r=H[i<N-1?k+1:k],u=H[j?k-N:k],w=H[j<N-1?k+N:k],a=l-r,b=u-w,q=127.5/Math.sqrt(a*a+b*b+144),o=k*4,e=(R[k]-128)/127;D[o]=a*q+127.5;D[o+1]=b*q+127.5;D[o+2]=L[k];D[o+3]=clamp(128+(e<0?-e*e:e*e)*100*255/48,0,255)}
+ EV.hrT=evTexI(null);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,D);gl.generateMipmap(gl.TEXTURE_2D);EV.hsT=evTexI(null);EV.hhT=tex(null,{data:H,w:N,h:N,ifmt:gl.R32F,fmt:gl.RED,type:gl.FLOAT,near:1});EV.hD=new Uint8Array(N*N);
+ const mk=(i,j,s)=>{let lo=1e9,hi=-1e9;const t={i,j,s,x:EVH.x+(i+32*s)*6,z:EVH.z+(j+32*s)*6};if(s>1){t.c=[];for(const[a,b]of [[0,0],[1,0],[0,1],[1,1]]){const q=mk(i+a*32*s,j+b*32*s,s/2);t.c.push(q);lo=Math.min(lo,q.lo);hi=Math.max(hi,q.hi)}}else for(let y=0;y<=64;y++)for(let x=0;x<=64;x++){const h=H[(j+y)*N+i+x];if(h<lo)lo=h;if(h>hi)hi=h}t.lo=lo;t.hi=hi;t.y=(lo+hi)/2;t.r=Math.hypot(64*s*6*.7072,(hi-lo)/2);return t};
+ EV.q=[];for(let j=0;j<2048;j+=256)for(let i=0;i<2048;i+=256)EV.q.push(mk(i,j,4));SC.chunks=SC.chunks.filter(c=>!(c.i>=EVH.i&&c.j>=EVH.j&&c.i<EVH.i+EVH.k&&c.j<EVH.j+EVH.k))}
+function evHeroDraw(v){if(!EV.q)return;if(!GLC.alpH)GLC.alpH=prog(EVHV(),EVHF());const u=useP(GLC.alpH),k=P.qual==='low'||VW.q<.8?.6:Math.min(innerWidth,innerHeight)<500?.8:1,L=[],go=t=>{if(!seen(t.x,t.y,t.z,t.r))return;const d=Math.hypot(t.x-v.e[0],t.y-v.e[1],t.z-v.e[2])-t.r*.7;if(t.c&&d<(t.s===4?2300:680)*k)t.c.forEach(go);else L.push([d,t])};EV.q.forEach(go);L.sort((a,b)=>a[0]-b[0]);
+ bindT(0,EV.hhT,u.uH);bindT(2,SC.noT,u.uNo);bindT(3,EV.mapT,u.uMap);bindT(4,EV.shT,u.uSh);bindT(5,EV.skT,u.uSky);bindT(6,EV.rkT,u.uRk);bindT(8,EV.swT,u.uSw);bindT(7,EV.hrT,u.uHr);bindT(1,EV.hsT,u.uHs);gl.uniform4f(u.uW,W0.x,W0.z,W0.cell,W0.n);gl.uniform4f(u.uG,EVH.x,EVH.z,6,2048);
+ for(const[d,t]of L){const h=d>6500*k?1:0,m=SC.lod[h];gl.bindVertexArray(m.vao);gl.uniform4f(u.uC,t.i,t.j,t.s<<h,10+t.s*9*(1+h));gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}EV.nq=L.length}
 const EVBV=()=>HEAD+`layout(location=0)in vec3 aP;uniform mat4 uVP;out vec3 vP;void main(){vP=aP;gl_Position=uVP*vec4(aP,1.);}`;
 const EVBF=()=>HEAD+`in vec3 vP;out vec4 O;uniform sampler2D uNo,uMap,uN;uniform vec4 uW,uB;${ENV}${EVG}
 void main(){vec2 a=vP.xz-uW.xy;float S=uW.z*uW.w;if(a.x>40.&&a.y>40.&&a.x<S-40.&&a.y<S-40.)discard;float d=length(uEye-vP),sn;vec2 uv=(vP.xz-uB.xy)/uB.z;vec4 t=texture(uN,(uv*uB.w+.5)/(uB.w+1.));vec3 N=vec3(t.x*2.-1.,0.,t.y*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));N=normalize(N);vec3 A=texture(uMap,uv).rgb;A*=A;vec3 g=alp(vP,N,A,d,sn);
@@ -4769,8 +4797,8 @@ O=vec4(tone(fog(lit(g,N,shade(t.a),t.b*1.12,sn),vP)),1.);}`;
 function evCast(H,n,c,sun,out,st,of){const l=Math.hypot(sun[0],sun[2]),m=Math.max(Math.abs(sun[0]),Math.abs(sun[2]))||1,dx=sun[0]/m,dz=sun[2]/m,dr=sun[1]/l*Math.hypot(dx,dz)*c,T=new Float32Array(H),z=Math.abs(dz)>=Math.abs(dx),s=(z?dz:dx)>0?1:-1,e=z?dx:dz;
  for(let a=1;a<n;a++){const j=s>0?n-1-a:a,p=j+s;for(let i=0;i<n;i++){const q=i+e;if(q<0||q>=n-1)continue;const k=q|0,f=q-k,k0=z?p*n+k:k*n+p,k1=z?k0+1:k0+n,v=T[k0]*(1-f)+T[k1]*f-dr,o=z?j*n+i:i*n+j;if(v>T[o])T[o]=v}}
  for(let i=0;i<n*n;i++){const v=(T[i]-H[i])*2.55;out[i*st+of]=v>255?255:v}}
-function evShade(){const s=SC.env.sun,k=s.map(v=>v.toFixed(3)).join();if(EV.shK===k||!EV.far)return;EV.shK=k;const n=W0.n+1,b=EV.back;evCast(HM,n,W0.cell,s,EV.shD,1,0);evCast(b.h,b.n,b.s/(b.n-1),s,EV.bD,4,3);
- const up=(t,w,f,i,d)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,i,w,w,0,f,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)};up(EV.shT,n,gl.RED,gl.R8,EV.shD);up(EV.bT,b.n,gl.RGBA,gl.RGBA,EV.bD)}
+function evShade(){const s=SC.env.sun,k=s.map(v=>v.toFixed(3)).join();if(EV.shK===k||!EV.far)return;EV.shK=k;const n=W0.n+1,b=EV.back;evCast(HM,n,W0.cell,s,EV.shD,1,0);evCast(b.h,b.n,b.s/(b.n-1),s,EV.bD,4,3);if(EV.q)evCast(EV.H,2049,6,s,EV.hD,1,0);
+ const up=(t,w,f,i,d)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,i,w,w,0,f,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)};up(EV.shT,n,gl.RED,gl.R8,EV.shD);up(EV.bT,b.n,gl.RGBA,gl.RGBA,EV.bD);if(EV.q)up(EV.hsT,2049,gl.RED,gl.R8,EV.hD)}
 /* the far land, in blocks so that only those in view are drawn */
 function evFar(){const b=EV.back,m=b.n,q=2,n=(m-1)/q+1,st=b.s/(n-1),v=new Float32Array(n*n*3),ix=[],K=32;
  {const D=EV.bD=new Uint8Array(m*m*4),c=b.s/(m-1),H=b.h,sm=new Float32Array(m*m);/* what each spot sees of the sky, from how deep it lies */for(let j=0;j<m;j++)for(let i=0;i<m;i++){let t=0;for(const[x,y]of [[-5,0],[5,0],[0,-5],[0,5],[-9,-9],[9,9],[-9,9],[9,-9]])t+=H[clamp(j+y,0,m-1)*m+clamp(i+x,0,m-1)];sm[j*m+i]=t/8-H[j*m+i]}
@@ -4784,13 +4812,18 @@ function evTexI(img,one,rep){const t=gl.createTexture();gl.pixelStorei(gl.UNPACK
  const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,rep?4:8);return t}
 /* the near land: heights every 24 m */
 const EVLOD=[4200,11000];
-{const _lm=landMesh;landMesh=function(){SC.ld=null;if(!isAlp())return _lm();SC.ld=EVLOD;const n=W0.n+1,c=W0.cell,Q=64;SC.nT=tex(null,{data:new Uint8Array([128,128,0,255]),w:1,h:1});SC.hT=tex(null,{data:HM,w:n,h:n,ifmt:gl.R32F,fmt:gl.RED,type:gl.FLOAT,near:1});
+{const _lm=landMesh;landMesh=function(){SC.ld=null;if(!isAlp())return _lm();SC.ld=EVLOD;evHero();const n=W0.n+1,c=W0.cell,Q=64;SC.nT=tex(null,{data:new Uint8Array([128,128,0,255]),w:1,h:1});SC.hT=tex(null,{data:HM,w:n,h:n,ifmt:gl.R32F,fmt:gl.RED,type:gl.FLOAT,near:1});
  const mk=q=>{const a=[],ix=[];for(let j=0;j<=q;j++)for(let i=0;i<=q;i++)a.push(i,j,0);for(let j=0;j<q;j++)for(let i=0;i<q;i++){const k=j*(q+1)+i;/* the cut follows landH */ix.push(k,k+q+1,k+1,k+1,k+q+1,k+q+2)}const ed=[];for(let i=0;i<=q;i++)ed.push([i,0]);for(let i=1;i<=q;i++)ed.push([q,i]);for(let i=q-1;i>=0;i--)ed.push([i,q]);for(let i=q-1;i>=0;i--)ed.push([0,i]);const b=a.length/3;for(const e of ed)a.push(e[0],e[1],1);for(let i=0;i<ed.length-1;i++){const p=ed[i][1]*(q+1)+ed[i][0],r=ed[i+1][1]*(q+1)+ed[i+1][0];ix.push(p,r,b+i,r,b+i+1,b+i)}
   const o={vao:gl.createVertexArray(),n:ix.length};gl.bindVertexArray(o.vao);const v=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);const e=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);return o};
  SC.lod=[mk(Q),mk(Q/2),mk(Q/4)];SC.chunks=[];for(let j=0;j<W0.n;j+=Q)for(let i=0;i<W0.n;i+=Q){let lo=1e9,hi=-1e9;for(let y=0;y<=Q;y++)for(let x=0;x<=Q;x++){const h=HM[(j+y)*n+i+x];if(h<lo)lo=h;if(h>hi)hi=h}SC.chunks.push({i,j,x:W0.x+(i+Q/2)*c,z:W0.z+(j+Q/2)*c,y:(lo+hi)/2,r:Math.hypot(c*Q*.7072,(hi-lo)/2)})}
- SC.sea={vao:gl.createVertexArray(),n:0};EV.shD=new Uint8Array(n*n);EV.shK=null;EV.far=null}}
-async function evLook(){const I=await Promise.all(EV.pics.map(readImg));[EV.mapT,EV.nxT,EV.nzT,EV.skT,EV.rkT,EV.swT,EV.farT]=I.map((g,i)=>evTexI(g,i>0&&i<4,i===4||i===5));EV.shT=evTexI(null);EV.bT=evTexI(null)}
+ SC.sea={vao:gl.createVertexArray(),n:0};EV.shD=new Uint8Array(n*n);EV.shK=null;EV.far=null;evHeroGL()}}
+/* a grey picture as plain numbers */
+async function evGrey(f){const i=await readImg(f),n=i.width,c=mkc(n),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const p=x.getImageData(0,0,n,n).data,o=new Uint8Array(n*n);for(let k=0;k<n*n;k++)o[k]=p[k*4];c.width=1;return o}
+async function evLook(){if(!EV.hr){[EV.hr,EV.hl]=await Promise.all(EV.hero.map(evGrey))}const I=await Promise.all(EV.pics.map(readImg));[EV.mapT,EV.nxT,EV.nzT,EV.skT,EV.rkT,EV.swT,EV.farT]=I.map((g,i)=>evTexI(g,i>0&&i<4,i===4||i===5));EV.shT=evTexI(null);EV.bT=evTexI(null)}
 const evBind=u=>{bindT(7,EV.nxT,u.uNx);bindT(1,EV.nzT,u.uNz);bindT(3,EV.mapT,u.uMap);bindT(4,EV.shT,u.uSh);bindT(5,EV.skT,u.uSky);bindT(6,EV.rkT,u.uRk);bindT(8,EV.swT,u.uSw)};
+
+/* the snow that the high wind blows off the top of Everest: a white banner to the south-east */
+function evPlume(){const R=rnd(5);for(let i=0;i<34;i++){const t=i/33,d=70+t*t*1500+R()*60,w=(20+t*210)*(R()-.5);SC.puffs.push({x:-19236+d*.86+w*.5,y:8848+10+t*150+(R()-.4)*(18+t*110),z:-33536-d*.5+w*.86,s:26+t*200,t:R()*4|0,l:.95,f:R()<.5,a:.34*(1-t*.75)})}}
 
 /* ---- village buildings: one metre wide and deep, stretched to each real footprint ---- */
 const EVROOF=['#2f6f4a','#2b5f93','#a8382e','#3f7f7a','#8b9298'];
@@ -4808,7 +4841,28 @@ function evFlagPole(m,x,z,R){const y=landH(x,z);m.tube([x,y-1,z],[x,y+9,z],.12,.
 function evBridge(m,a,b){const L=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(6,L/3|0),dx=(b[0]-a[0])/L,dz=(b[2]-a[2])/L,sag=L*.035,P=(t,s,h)=>[lerp(a[0],b[0],t)-dz*s,lerp(a[1],b[1],t)-4*sag*t*(1-t)+(h||0),lerp(a[2],b[2],t)+dx*s];
  for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n;m.quad(P(t,-.8),P(t,.8),P(u,.8),P(u,-.8),i%2?'#9aa0a4':'#848a8e',.3);for(const s of [-.85,.85]){m.tube(P(t,s,1.25),P(u,s,1.25),.07,.07,'#aeb4b8',.5,4,1);m.tube(P(t,s,0),P(u,s,0),.07,.07,'#7d8388',.4,4,1);m.tube(P(t,s,0),P(t,s,1.25),.03,.03,'#6d7378',.3,3,1)}}
  evFlags(m,P(0,.9,1.7),P(1,.9,1.7),sag+.2);for(const e of [a,b])for(const s of [-1,1]){const p=[e[0]-dz*s*1.1,e[1],e[2]+dx*s*1.1];m.box(p[0],p[1]-3,p[2],.7,5,.7,'#8a857a',0)}}
-function evTent(m,x,z,a,c){const y=landH(x,z);m.at(x,y,z,a);m.ball(0,-.1,0,2.7,2.3,3.5,c,.25,8,5);m.at(null)}
+/* tents, from photos of base camp: small domes with a door and a darker foot, long mess tents with straight walls, a tall narrow one, and big white domes */
+function evTent(m,x,z,a,c,d){const y=landH(x,z)-.25;m.at(x,y,z,a,1.2);m.ball(0,0,0,1.75,1.75,2.15,c,.25,10,6);m.tube([0,.1,0],[0,.42,0],1.82,1.8,d||'#4a4e55',.1,10,1);m.quad([-.55,.1,2.02],[.55,.1,2.02],[.30,1.12,1.72],[-.30,1.12,1.72],'#3a332c',.05);m.tube([-1.2,1.22,-.02],[1.2,1.22,.02],.05,.05,d||'#4a4e55',.1,3,1);m.at(null)}
+function evMess(m,x,z,a,c,top,L){const y=landH(x,z)-.4;m.at(x,y,z,a);m.box(0,0,0,4.4,2.5,L,c,.15,.95);m.roof(0,2.45,0,L,1.15,4.4,top,.2,.12);m.at(null)}
+function evMess2(m,x,z,a,c,top,L){const y=landH(x,z)-.4;m.at(x,y,z,a);m.box(0,0,0,L,2.5,4.4,c,.15,.97);m.roof(0,2.4,0,L,1.2,4.4,top,.2,.15);for(let k=-1;k<=1;k++)m.box(k*L*.29,.95,2.17,.8,.75,.1,'#dfe9ee',.6);m.box(L*.46,.2,2.18,.02,1.9,.1,'#3a332c',0);m.at(null)}
+function evHeli(m,x,z,a,c){const y=landH(x,z);m.at(x,y,z,a);m.tube([0,-1.2,0],[0,.35,0],8.4,7.6,'#a39d92',0,18);m.tube([0,.35,0],[0,.4,0],6.1,6.1,'#e9e6dc',0,20);m.tube([0,.4,0],[0,.44,0],5.4,5.4,'#8f897f',0,20);for(const s of [-1,1])m.box(s*1.3,.45,0,.6,.05,3.8,'#f0ede4',0);m.box(0,.45,0,2.2,.05,.6,'#f0ede4',0);
+ if(c){m.ball(0,2.25,1.1,1.02,1.05,2.5,c,.7,12,8);m.ball(0,2.42,2.05,.9,.82,1.62,'#1b2a36',.95,10,6);m.tube([0,2.55,-.7],[0,3,-7],.42,.13,c,.6,8);m.box(0,2.85,-7,.09,1.75,.75,'#f2f2ee',.5);m.box(0,2.95,-5.8,2.1,.07,.5,c,.5);m.box(0,3.1,.4,.95,.65,2.1,'#dfe3e6',.4);m.tube([0,3.7,.5],[0,4.25,.5],.09,.09,'#444',.4,5);for(let k=0;k<3;k++){const q=k*2.094+.5;m.quad([Math.cos(q+.03)*.3,4.25,.5+Math.sin(q+.03)*.3],[Math.cos(q+.03)*5.3,4.12,.5+Math.sin(q+.03)*5.3],[Math.cos(q-.03)*5.3,4.12,.5+Math.sin(q-.03)*5.3],[Math.cos(q-.09)*.3,4.25,.5+Math.sin(q-.09)*.3],'#33373b',.3)}for(const s of [-1,1]){m.tube([s*1.05,.62,-1.3],[s*1.05,.62,2.9],.07,.07,'#555b60',.5,5);for(const q of [-.2,1.7])m.tube([s*1.05,.62,q],[s*.6,1.5,q],.05,.05,'#555b60',.5,4)}}m.at(null)}
+function evMan(m,x,z,a,c){const y=landH(x,z);m.at(x,y,z,a);m.box(-.12,0,0,.17,.85,.22,'#23262c',0);m.box(.12,0,0,.17,.85,.22,'#23262c',0);m.box(0,.82,0,.52,.66,.34,c,.1,.8);m.ball(0,1.65,0,.15,.18,.16,'#b98a63',0,6,4);m.at(null)}
+/* base camp strings itself out for a kilometre along the edge of the ice: every party has its own ring of tents, a mess tent, a heap of stones with a flag pole */
+function evCamp(tile,R){const C=['#f0b51c','#f2bd2c','#eda71a','#f0b51c','#e8742a','#e9672a','#d8c63a','#c23a30','#2f6fb8'],J=['#c8322c','#2b62c8','#f0a81c','#2f9a50','#1d2430','#d8562a'],X=z=>-24078+34*Math.sin(z/170)+(z+28400)*-.05,used=[];
+ const ok=(x,z,r)=>{if(used.some(u=>Math.hypot(u[0]-x,u[1]-z)<u[2]+r))return false;used.push([x,z,r]);return true};
+ for(const[z,a,c]of [[-28742,.6,'#c8322c'],[-28702,2.3,'#e8e6df'],[-28035,1.1,'#2b62c8']]){const x=X(z)-46;evHeli(tile(x,z).m,x,z,a,c);used.push([x,z,17])}
+ for(let k=0;k<17;k++){const z0=-28850+k*53+R()*16,x0=X(z0)+(k%2?20:-26)+R()*14,big=k%4===1,a0=(R()-.5)*.7+(k%2?0:3.14),col=R()<.7?R()*4|0:4+(R()*5|0);
+  const n=big?2:1;for(let q=0;q<n;q++){const x=x0-6+q*2,z=z0-4+q*8;if(ok(x,z,5))(evMess2)(tile(x,z).m,x,z,a0+1.57*(q%2)*.1,q%2?'#e8e6df':['#e9c33a','#e6b42e','#d9dbd6','#3f7fc0'][k%4],['#2f6fb8','#e6b42e','#e8742a','#2f6fb8'][(k+q)%4],7+R()*3)}
+  if(k%5===2){const x=x0-14,z=z0+9;if(ok(x,z,5)){const m=tile(x,z).m;m.at(x,landH(x,z)-.4,z,0);m.ball(0,0,0,4.2,3.4,4.2,'#eceae2',.3,12,8);m.at(null)}}
+  const rows=2+(R()*2|0);for(let r=0;r<rows;r++)for(let i=0;i<4+(R()*3|0);i++){const x=x0+7+r*5.6+(R()-.5)*1.7,z=z0-13+i*5.3+(R()-.5)*1.7;if(ok(x,z,2.1))evTent(tile(x,z).m,x,z,a0+1.57+(R()-.5)*.5,R()<.82?C[col]:C[R()*C.length|0])}
+  {const x=x0-10-R()*6,z=z0+3+R()*8;if(ok(x,z,1.5)){const m=tile(x,z).m;m.at(x,landH(x,z)-.3,z,R());m.box(0,0,0,1.3,2.5,1.3,R()<.5?'#2f6fb8':'#3f8f5c',.1,.9);m.at(null)}}
+  if(k%2===0){const x=x0+2,z=z0-15,m=tile(x,z).m,y=landH(x,z);m.at(x,y-.6,z,.3);m.box(0,0,0,2.6,1.9,2.6,'#8b867c',0,.8);m.box(0,1.8,0,1.7,.9,1.7,'#9a958a',0,.8);m.at(null);m.tube([x,y+1,z],[x,y+8.5,z],.09,.06,'#7a6248',0,5);for(let i=0;i<6;i++){const a=i*1.047+R()*.5,r=15+R()*15,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;evFlags(m,[x,y+8.2,z],[px,landH(px,pz)+.8,pz],1.2)}}
+  for(let i=0;i<4;i++){const x=x0+(R()-.5)*26,z=z0+(R()-.5)*30;evMan(tile(x,z).m,x,z,R()*6.28,J[R()*6|0]);if(R()<.5){const bx=x0-3+R()*5,bz=z0+7+R()*4,m=tile(bx,bz).m,y=landH(bx,bz);for(let q=0;q<3;q++)m.tube([bx+q*.7,y-.1,bz],[bx+q*.7,y+.85,bz],.29,.29,'#2a5fa8',.3,7)}}}
+ /* boulders all over the rubble */
+ for(let i=0;i<420;i++){const z=-28990+R()*1250,x=X(z)+(R()-.62)*230,r=.5+R()*R()*2.6;if(!ok(x,z,r))continue;const y=landH(x,z),g=R();tile(x,z).m.ball(x,y+r*.15,z,r,r*(.55+R()*.3),r*(.7+R()*.4),g<.4?'#8d8982':g<.75?'#77736c':'#a5a097',0,5,4)}
+ /* the higher camps on the climb: Camp 1 above the icefall, Camp 2 in the Western Cwm, Camp 3 on the Lhotse Face, Camp 4 on the South Col */
+ for(const[x,z,n]of [[-20700,-30050,9],[-18960,-31330,22],[-17240,-32080,8],[-17600,-33020,12]])for(let i=0;i<n;i++){const px=x+(i%6)*5.5+(R()-.5)*3,pz=z+(i/6|0)*6+(R()-.5)*3;evTent(tile(px,pz).m,px,pz,R()*.8,C[R()*5|0])}}
 
 /* draped strips for trails and the grey-green glacier rivers, in pieces so that only the near ones are drawn */
 function evStrips(list,w,lift,tx){const cells={};for(const l of list){let L=0,pr=null;const p=[];for(let i=0;i<l.length;i+=2)p.push([l[i]/2,l[i+1]/2]);const q=[];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/9));for(let k=0;k<n;k++)q.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)])}q.push(p[p.length-1]);
@@ -4824,15 +4878,15 @@ function evPlace(){const R=rnd(91),Q=rnd(17),K=EV.osm,Z=PLACES.everest;countryLo
   if(Math.hypot(x,z)<1400)SOLID.push([x,Math.min(W,D)*.55,z,y+(k===2?8:k===1?6.5:4),Math.min(W,D)*.55]);if(R()<.3){/* a lamp by the door, outside the wall so that it shows */const e=D/2+.7;Lt(x+Math.sin(a/100)*e,y+2.6,z+Math.cos(a/100)*e,[1,.76,.42],1.25)}}
  /* the trails: the classic walk to base camp goes along these */
  const flat=l=>{for(let i=0;i<l.length-2;i+=2){const a=[l[i]/2,l[i+1]/2],b=[l[i+2]/2,l[i+3]/2],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6);for(let k=0;k<=n;k++)mark(lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n),3)}};K.trail.forEach(flat);K.river.forEach(flat);
- EV.lines=evStrips(K.river,7,.7,evTex(1)).concat(evStrips(K.trail,1.1,.45,evTex(0)));SC.roadM=stripMesh([]);
+ /* no path is drawn on the ice above base camp: the climbers' way changes every year */const walk=K.trail.map(l=>{const o=[[]];for(let i=0;i<l.length;i+=2){const x=l[i]/2,z=l[i+1]/2;if(x>-24330&&x<-13824&&z<-27700&&z>-38912||landH(x,z)>5900){if(o[o.length-1].length)o.push([])}else o[o.length-1].push(l[i],l[i+1])}return o.filter(p=>p.length>3)}).flat();EV.lines=evStrips(K.river,7,.7,evTex(1)).concat(evStrips(walk,1.1,.45,evTex(0)));SC.roadM=stripMesh([]);
  /* bridges where a trail crosses a river, stupas, flags, the tents of base camp */
  const T={},tile=(x,z)=>{const k=Math.floor(x/1536)+','+Math.floor(z/1536);if(!T[k]){const cx=(Math.floor(x/1536)+.5)*1536,cz=(Math.floor(z/1536)+.5)*1536,y=landH(cx,cz),m=new Mesh();/* built about its own middle, so that it fades by its own distance */m.B=m.M=M4.tr(-cx,-y,-cz);T[k]={m,x:cx,y,z:cz}}return T[k]};
  const seg=l=>{const o=[];for(let i=0;i<l.length-2;i+=2)o.push([l[i]/2,l[i+1]/2,l[i+2]/2,l[i+3]/2]);return o},made=[],RG={},near=(x,z)=>RG[Math.floor(x/600)+','+Math.floor(z/600)]||[];for(const q of K.river.flatMap(seg)){const x=Math.floor((q[0]+q[2])/1200),z=Math.floor((q[1]+q[3])/1200);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)(RG[(x+i)+','+(z+j)]=RG[(x+i)+','+(z+j)]||[]).push(q)}
  for(const l of K.trail)for(const[ax,az,bx,bz]of seg(l))for(const[cx,cz,dx,dz]of near((ax+bx)/2,(az+bz)/2)){const den=(bx-ax)*(dz-cz)-(bz-az)*(dx-cx);if(!den)continue;const t=((cx-ax)*(dz-cz)-(cz-az)*(dx-cx))/den,u=((cx-ax)*(bz-az)-(cz-az)*(bx-ax))/den;if(t<0||t>1||u<0||u>1)continue;const x=lerp(ax,bx,t),z=lerp(az,bz,t);if(made.some(p=>Math.hypot(p[0]-x,p[1]-z)<220)||made.length>70)continue;made.push([x,z]);const L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L,half=clamp(L*.6,28,70),A=[x-ux*half,0,z-uz*half],B=[x+ux*half,0,z+uz*half],wl=landH(x,z);A[1]=Math.max(landH(A[0],A[2])+.6,wl+9);B[1]=Math.max(landH(B[0],B[2])+.6,wl+9);evBridge(tile(x,z).m,A,B)}
  const at=(lon,lat)=>evll(lon,lat),stupa=(lon,lat,s)=>{const[x,z]=at(lon,lat);evStupa(tile(x,z).m,x,landH(x,z),z,s);mark(x,z,9*s);evFlagPole(tile(x,z).m,x+13*s,z+6,R)};
  stupa(86.7135,27.8052,1.4)/* Namche */;stupa(86.7642,27.8357,1)/* Tengboche */;stupa(86.7303,27.6893,.7)/* Lukla */;stupa(86.7225,27.8230,.9)/* Khumjung */;stupa(86.7999,27.8610,.7)/* Pangboche */;stupa(86.8312,27.8920,.8)/* Dingboche */;
- for(const[lon,lat]of [[86.8528,28.0043],[86.8287,27.9958],[86.8114,27.9487],[86.8260,28.0000],[86.8610,27.9930],[86.9250,27.9881],[86.6938,27.9553],[86.7640,27.8362]]){const[x,z]=at(lon,lat);for(let i=0;i<3;i++){const px=x+(R()-.5)*60,pz=z+(R()-.5)*60;evFlagPole(tile(px,pz).m,px,pz,R)}}
- {const[x,z]=at(86.8570,28.0030),C=['#f2b81e','#e2632a','#c93a30','#2f74c0','#e8e6df','#3a9a5c'];for(let i=0;i<170;i++){const px=x+(R()-.5)*520,pz=z+(R()-.5)*240;evTent(tile(px,pz).m,px,pz,R()*6.28,C[R()*C.length|0])}}
+ for(const[lon,lat]of [[86.8287,27.9958],[86.8114,27.9487],[86.8260,28.0000],[86.6938,27.9553],[86.7640,27.8362]]){const[x,z]=at(lon,lat);for(let i=0;i<3;i++){const px=x+(R()-.5)*60,pz=z+(R()-.5)*60;evFlagPole(tile(px,pz).m,px,pz,R)}}
+ evCamp(tile,rnd(407));/* the flags the climbers leave on the top of the world */{const x=-19236,z=-33536,y=landH(x,z),m=tile(x,z).m;for(const[dx,dz]of [[5,3],[-4,5],[-6,-4],[3,-6]])evFlags(m,[x,y+1.1,z],[x+dx,landH(x+dx,z+dz)+.25,z+dz],.2);m.tube([x,y-1,z],[x,y+1.3,z],.05,.04,'#b9bec2',.5,5)}
  /* boulders and mani stones beside the trails */
  for(const l of K.trail)for(const[ax,az,bx,bz]of seg(l)){if(R()>.05)continue;const x=ax+(R()-.5)*14,z=az+(R()-.5)*14,y=landH(x,z),r=.6+R()*R()*3;tile(x,z).m.ball(x,y+r*.2,z,r,r*.65,r*.85,R()<.5?'#8d8880':'#6f6a62',0,6,4)}
  /* the airfield: a little control tower, the terminal, the wind sock and the helicopters' pad */
@@ -4843,7 +4897,7 @@ function evPlace(){const R=rnd(91),Q=rnd(17),K=EV.osm,Z=PLACES.everest;countryLo
  const MK={gompa:evGompa,pole:MOD.pole};EVROOF.forEach((c,i)=>{MK['h'+i]=()=>evHouse(c,0);MK['l'+i]=()=>evHouse(c,1)});
  const by={};for(const k in G0){const md=k.split('|')[0];(by[md]=by[md]||[]).push(G0[k])}
  for(const md in by){const o=upload(MK[md]()),L=[];let at_=0;for(const g of by[md]){let sx=0,sy=0,sz=0;for(const q of g){L.push(q[0],q[1],q[2],q[3],q[4][0],q[4][1],q[4][2],q[5],...q[6]);sx+=q[0];sy+=q[1];sz+=q[2]}SC.obj.push({o,at:at_,n:g.length,x:sx/g.length,y:sy/g.length,z:sz/g.length,far:md==='gompa'?9000:4200,k:md,sh:1});at_+=g.length}setInst(o,L,11)}
- for(const k in T){const t=T[k];if(!t.m.d.length)continue;const o=upload(t.m);setInst(o,[t.x,t.y,t.z,0,1,1,1,1,1,1,1],11);SC.obj.push({o,at:0,n:1,x:t.x,y:t.y,z:t.z,far:5200,k:'khumbu',sh:1})}
+ for(const k in T){const t=T[k];if(!t.m.d.length)continue;const o=upload(t.m);setInst(o,[t.x,t.y,t.z,0,1,1,1,1,1,1,1],11);SC.obj.push({o,at:0,n:1,x:t.x,y:t.y,z:t.z,far:5200,k:'khumbu',sh:0})}
  /* forest up to about 4,000 metres: pine, fir and birch, rhododendron in flower, juniper scrub above */
  const cells={},add=(k,x,z,s,c,y)=>{const key=Math.floor((x-W0.x)/768)+','+Math.floor((z-W0.z)/768),o=cells[key]=cells[key]||{x:0,z:0,y:0,n:0,l:[]};o.x+=x;o.z+=z;o.y+=y;o.n++;o.l.push(x,y-.4,z,Q()*6.28+6.28319*k,c[0],c[1],c[2],s)};
  /* nothing grows on the grass strip at Syangboche or on the way in and out */const[sx0,sz0,sx1,sz1]=GEOS.everest.ports[0].r[0],sl=Math.hypot(sx1-sx0,sz1-sz0),sux=(sx1-sx0)/sl,suz=(sz1-sz0)/sl,sya=(x,z)=>{const a=(x-sx0)*sux+(z-sz0)*suz;return a>-420&&a<sl+420&&Math.abs((x-sx0)*suz-(z-sz0)*sux)<45};
@@ -4857,7 +4911,7 @@ function evPlace(){const R=rnd(91),Q=rnd(17),K=EV.osm,Z=PLACES.everest;countryLo
  SC.pl={};tagLoad();navLoad();NAV.D=K.places.filter(p=>p[2]==='village'||p[2]==='town').map(p=>({x:p[0],z:p[1],r:p[3]==='Namche Bazaar'||p[3]==='Lukla'?2:1,n:p[3]}));labLoad();planeGPU(P.livery);lifeLoad()}
 
 /* trails, rivers and the far country are drawn here, after the near land */
-function evDraw(v){let u=useP(GLC.alpB);bindT(2,SC.noT,u.uNo);bindT(3,EV.farT,u.uMap);bindT(4,EV.bT,u.uN);bindT(6,EV.rkT,u.uRk);bindT(8,EV.swT,u.uSw);gl.uniform4f(u.uB,EV.back.x,EV.back.z,EV.back.s,EV.back.n-1);gl.bindVertexArray(EV.far.vao);for(const b of EV.far.b)if(seen(b.x,b.y,b.z,b.r))gl.drawElements(gl.TRIANGLES,b.n,gl.UNSIGNED_INT,b.at);
+function evDraw(v){evHeroDraw(v);let u=useP(GLC.alpB);bindT(2,SC.noT,u.uNo);bindT(3,EV.farT,u.uMap);bindT(4,EV.bT,u.uN);bindT(6,EV.rkT,u.uRk);bindT(8,EV.swT,u.uSw);gl.uniform4f(u.uB,EV.back.x,EV.back.z,EV.back.s,EV.back.n-1);gl.bindVertexArray(EV.far.vao);for(const b of EV.far.b)if(seen(b.x,b.y,b.z,b.r))gl.drawElements(gl.TRIANGLES,b.n,gl.UNSIGNED_INT,b.at);
  gl.enable(gl.POLYGON_OFFSET_FILL);u=useP(GLC.d);bindT(1,SC.noT,u.uNo);gl.depthMask(false);for(const[i,l]of EV.lines.entries()){const d=Math.hypot(l.x-v.e[0],l.z-v.e[2]);if(d>9000||!seen(l.x,v.e[1]-200,l.z,6000))continue;gl.polygonOffset(-2,-8);bindT(0,l.t,u.uT);gl.bindVertexArray(l.m.vao);gl.drawArrays(gl.TRIANGLES,0,l.m.n)}gl.depthMask(true);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindVertexArray(null)}
 /* the sloping runway, painted from end to end, and its apron */
 function evPave(){const w=15,quad=(x0,x1,za,zb,va,vb,dy,u0,u1)=>{const A=rwyY(za)+dy,B=rwyY(zb)+dy;return[x0,A,za,u0,va,x1,A,za,u1,va,x1,B,zb,u1,vb,x0,A,za,u0,va,x1,B,zb,u1,vb,x0,B,zb,u0,vb]};
@@ -4874,11 +4928,11 @@ function evPave(){const w=15,quad=(x0,x1,za,zb,va,vb,dy,u0,u1)=>{const A=rwyY(za
  const _cl=countryLoad;countryLoad=function(){if(!isAlp())return _cl();CC.cells.clear();CC.on=false;CC.tex=SC.noT};
  const _gd=groundsDraw;groundsDraw=function(v){_gd(v);if(isAlp())evDraw(v)};
  const _oh=outH;outH=function(x,z){return isAlp()?evBackH(x,z):_oh(x,z)};
- const _se=setEnv;setEnv=function(t,w){_se(t,w);if(!isAlp())return;const E=SC.env;E.fog*=.4;if(!E.night)E.exp*=.78;E.zen=E.zen.map((c,i)=>c*[.62,.72,.9][i]);/* the thin air lets the sun through whiter */if(t==='day')E.sunC=E.sunC.map((c,i)=>c*[.95,1.01,1.14][i]);evShade();for(const p of SC.puffs)p.y+=w==='misty'?1700:2500};
+ const _se=setEnv;setEnv=function(t,w){_se(t,w);if(!isAlp())return;const E=SC.env;E.fog*=.4;if(!E.night)E.exp*=.78;E.zen=E.zen.map((c,i)=>c*[.62,.72,.9][i]);/* the thin air lets the sun through whiter */if(t==='day')E.sunC=E.sunC.map((c,i)=>c*[.95,1.01,1.14][i]);evShade();for(const p of SC.puffs)p.y+=w==='misty'?1700:2500;evPlume()};
  const _pl=portsLoad;portsLoad=function(){_pl();if(isAlp()){const r=PT[0].rw[0];r.y=rwyY(r.aim)}};
  const _tr=travel;travel=async function(id){if(id==='everest'&&!GEOS.everest){const load=$('load');load.querySelector('span').textContent='Getting Everest ready';$('ldB').style.width='4%';load.classList.remove('off');
-   try{const u=f=>'everest/'+f+'?v=2',ok=r=>{if(!r.ok)throw Error(r.status);return r},J=f=>fetch(u(f)).then(ok).then(r=>r.json()),B=(f,p)=>readImg(u(f)).then(i=>{$('ldB').style.width=p+'%';return i});EV.pics=['map','nx','nz','sky','rock','snow','back'].map(f=>u(f+'.webp'));
-    const[K,ports,back]=await Promise.all([J('khumbu.json'),J('ports.json'),B('backh.webp',8)]);let q=8;await Promise.all([...EV.pics,u('land.webp')].map(f=>readImg(f).then(()=>$('ldB').style.width=(q+=2)+'%')));
+   try{const u=f=>'everest/'+f+'?v=3',ok=r=>{if(!r.ok)throw Error(r.status);return r},J=f=>fetch(u(f)).then(ok).then(r=>r.json()),B=(f,p)=>readImg(u(f)).then(i=>{$('ldB').style.width=p+'%';return i});EV.hero=['heroh','herol'].map(f=>u(f+'.webp'));EV.pics=['map','nx','nz','sky','rock','snow','back'].map(f=>u(f+'.webp'));
+    const[K,ports,back]=await Promise.all([J('khumbu.json'),J('ports.json'),B('backh.webp',8)]);let q=8;await Promise.all([...EV.pics,...EV.hero,u('land.webp')].map(f=>readImg(f).then(()=>$('ldB').style.width=(q+=2)+'%')));
     const n=back.width,c=mkc(n),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(back,0,0);const px=x.getImageData(0,0,n,n).data,h=new Float32Array(n*n);for(let i=0;i<n*n;i++)h[i]=(px[i*4]*256+px[i*4+1])/4-50;c.width=1;
     EV.osm=K;EV.back={x:K.back[0],z:K.back[1],s:K.back[2],n,h};
     GEOS.everest={map:u('map.webp'),land:u('land.webp'),things:{hd:59.9,b:[],r:[],p:[]},ports,names:[],loc:null,hedge:null,walls:null,gnd:null,city:new ArrayBuffer(0),tiles:''}}
@@ -4894,7 +4948,7 @@ const EVPEAK=[['Everest',-19236,-33536,8849],
  ['Lhotse',-16284,-32624,8516],
  ['Lhotse Shar',-15431,-33386,8382,'the eastern top of Lhotse’s long, jagged crest.'],
  ['Nuptse',-19080,-29060,7861,'a great wall of rock and ice that hides most of Everest from the valley. Its name means “west peak”.'],
- ['Changtse',-23148,-34616,7543,'just north of Everest, in Tibet. Its name means “north peak”.'],
+ ['Changtse',-23148,-34628,7543,'just north of Everest, in Tibet. Its name means “north peak”.'],
  ['Makalu',-1812,-41948,8485,'the fifth highest mountain in the world, a four-sided pyramid that stands on its own.'],
  ['Chamlang',3804,-26480,7319,'a long, high crest above the Hongu valley.'],
  ['Baruntse',-5400,-31628,7152,'a snow peak with four tops, between Everest and Makalu.'],
@@ -4930,7 +4984,7 @@ const EVPEAK=[['Everest',-19236,-33536,8849],
  ['Chukhung Ri',-15444,-26072,5546,'a walkers’ peak right under the south wall of Lhotse and Nuptse.'],
  ['Gokyo Ri',-28548,-11360,5357,'the hill above the Gokyo lakes, with four of the highest mountains in view.'],
  ['Kala Patthar',-24924,-25688,5645,'“black rock”. Walkers climb it before dawn for the best view of Everest.']];
-const EVSPOT=[['Lukla',86.7297,27.6880,2870],['Namche Bazaar',86.7130,27.8056,3480],['Tengboche Monastery',86.7640,27.8362,3900],['Everest Base Camp',86.8528,28.0043,5380],['Khumbu Icefall',86.8760,27.9930,5900],['Gokyo Lakes',86.6920,27.9560,4830],['Dingboche',86.8312,27.8925,4440],['Khumjung',86.7180,27.8230,3830],['Syangboche Airstrip',86.7124,27.8113,3760]];
+const EVSPOT=[['Lukla',86.7297,27.6880,2870],['Namche Bazaar',86.7130,27.8056,3480],['Tengboche Monastery',86.7640,27.8362,3900],['Everest Base Camp',86.8565,28.0037,5290],['Khumbu Icefall',86.8778,27.9917,5750],['Gokyo Lakes',86.6920,27.9560,4830],['Dingboche',86.8312,27.8925,4440],['Khumjung',86.7180,27.8230,3830],['Syangboche Airstrip',86.7124,27.8113,3760]];
 TAGX.everest=EVPEAK.map(([n,x,z,y])=>[n,x,y+12,z,{pk:1,far:n==='Everest'?60000:n==='Lhotse Shar'?5000:y>8000?30000:y>7000?22000:y>6300?15000:9000}]).concat([['Cho Oyu',...(([x,z])=>[x,8200,z])(evll(86.6608,28.0942)),{pk:1,far:30000}]],EVSPOT.map(([n,lon,lat,y])=>{const[x,z]=evll(lon,lat);return[n,x,y+40,z]}));
 /* can you see the top from here, or does a nearer mountain hide it? */
 function evSeen(t){const e=CAM.e,d=Math.hypot(t.x-e[0],t.z-e[2]);for(let k=1;k<32;k++){const f=k/32;if(d*(1-f)<250)break;if(landH(lerp(e[0],t.x,f),lerp(e[2],t.z,f))>lerp(e[1],t.y,f)+5)return false}return true}
