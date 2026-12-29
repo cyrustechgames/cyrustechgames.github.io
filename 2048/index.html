@@ -58,6 +58,7 @@ body.light .plus{color:#b37400;text-shadow:none}
 @keyframes plus{to{transform:translate(-50%,-36px);opacity:0}}
 #info{width:100%;max-width:680px;margin:0 auto;padding:6px 16px 0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--mut);min-height:28px}
 #info .gbar{flex:1;height:8px;border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden;position:relative}
+#fin{position:relative;flex:none;border:0;border-radius:999px;padding:7px 13px;font:800 13px/1 inherit;font-family:inherit;color:#241a02;background:linear-gradient(180deg,var(--gold2),var(--acc));cursor:pointer}#fin[hidden]{display:none}#fin:after{content:'';position:absolute;inset:-9px -6px}
 body.light #info .gbar{background:#d5ddef}
 #info .gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--gold2));transition:width .4s}
 #info .gbar b{position:absolute;top:0;width:2px;height:8px;background:#fff;opacity:.55}
@@ -240,7 +241,7 @@ body.light .res .sc{color:#b37400}
   <div class="sbox" id="bestbox"><small>Best</small><b id="best">0</b></div>
   <div class="sbox" id="tilebox"><small>Top tile</small><b id="top">2</b></div>
 </div>
-<div id="info"><span id="tag"></span><span class="gbar rew" id="gbar"><i id="gfill"></i><b id="gm1"></b><b id="gm2"></b></span><span id="gtext" class="rew"></span><span id="clock"></span></div>
+<div id="info"><span id="tag"></span><span class="gbar rew" id="gbar"><i id="gfill"></i><b id="gm1"></b><b id="gm2"></b></span><span id="gtext" class="rew"></span><span id="clock"></span><button id="fin" hidden>Finish</button></div>
 <div id="stage">
   <div id="board" aria-label="Game board" role="application"><div id="cells"></div><div id="tiles"></div></div>
   <div id="paused"><div style="text-align:center"><h2 style="margin:0 0 12px">Paused</h2><button class="acc" id="resume">Resume</button></div></div>
@@ -501,7 +502,7 @@ function renderAll(){$('tiles').innerHTML='';layout();G.forEach((t,i)=>{if(t){t.
 
 /* ---------------- moving ---------------- */
 function finalize(){if(pending){clearTimeout(pending.tm);const f=pending.fn;pending=null;f()}}
-function move(dir){
+function move(dir){if(asking)return;
   if(!S||S.over||$('home').classList.contains('on')||$('paused').classList.contains('on')||$('dlg').open)return;
   finalize();
   const n=S.n,before=snap(),NG=new Array(n*n).fill(null),moves=[],mergeList=[];let moved=false,gained=0;
@@ -543,11 +544,12 @@ function afterMove(newTop){
   checkBadges();
   if(S.mode==='daily'){const g=S.goal;
     if(g.type==='tile'&&goalMet()){S.metAt=S.moves;S.over=true;saveP();setTimeout(()=>{if(S&&!S.ended)endDlg()},SPEEDS[P.speed]+450);return}
-    if(g.type==='score'&&goalMet()&&!S.metAt){S.metAt=S.moves;if(REW())toast('🎯 Goal reached! Keep going for more stars')}
+    if(g.type==='score'&&goalMet()){const st=starsFor(),wait=SPEEDS[P.speed]+450,first=!S.metAt;if(first){S.metAt=S.moves;creditGoal(wait+900)}
+      if((first||(st===3&&!S.full))&&S.moves<g.lim&&canMove()){if(st===3)S.full=1;asking=true;saveP();const s=S;setTimeout(()=>{asking=false;if(S===s&&!S.ended)goalDlg()},wait);return}}
     if(S.moves>=g.lim||!canMove()){S.over=true;S.outOfMoves=S.moves>=g.lim;saveP();setTimeout(()=>{if(S&&!S.ended)(S.outOfMoves?endDlg:overDlg)()},SPEEDS[P.speed]+500);return}
     saveP();return}
   const goal=S.mode==='daily'?0:WIN[S.n];
-  if(newTop&&newTop>=goal&&goal&&!S.won){S.won=true;setTimeout(()=>{if(S&&!S.over)winDlg(newTop)},SPEEDS[P.speed]+260);saveP();return}
+  if(newTop&&newTop>=goal&&goal&&!S.won){S.won=true;if(!S.wonP){S.wonP=1;P.wins++;(P.games[S.n]||(P.games[S.n]={p:0,w:0,sum:0})).w++}setTimeout(()=>{if(S&&!S.over)winDlg(newTop)},SPEEDS[P.speed]+260);saveP();return}
   if(newTop>=1024&&!S.shown[newTop]){S.shown[newTop]=1;setTimeout(()=>{SFX.milestone();if(newTop>=2048)confetti(60);toast('✨ '+fmt(newTop)+' tile!')},SPEEDS[P.speed]+120)}
   if(!canMove()){S.over=true;saveP();setTimeout(()=>overDlg(),SPEEDS[P.speed]+500);return}
   saveP();
@@ -576,13 +578,13 @@ function checkBadges(){const s=S,m=s.maxTile;
 function dailyComplete(){const ds=S.date;if(P.daily[ds]&&P.daily[ds].done)return;P.daily[ds]=Object.assign(P.daily[ds]||{},{done:1});
   if(P.lastDaily!==ds){P.streak=P.lastDaily===yesterday()?P.streak+1:1;P.lastDaily=ds;P.bestStreak=Math.max(P.bestStreak,P.streak)}
   const xp=100+20*Math.min(P.streak,10);P.xp+=xp;award('daily1');if(P.streak>=3)award('streak3');if(P.streak>=7)award('streak7');saveP();if(REW())toast('🔥 Daily goal done! Streak '+P.streak+' (+'+xp+' XP)');headerUI()}
-function starsFor(){if(S.mode==='daily'){const g=S.goal;if(g.type==='score')return g.sc.filter(x=>S.score>=x).length;if(!goalMet())return 0;const m=S.metAt||S.moves;return m<=g.s3?3:m<=g.s2?2:1}
+function starsFor(){if(S.mode==='daily'){const g=S.goal;if(g.type==='score')return Math.max(S.metAt?1:0,g.sc.filter(x=>S.score>=x).length);if(!goalMet())return 0;const m=S.metAt||S.moves;return m<=g.s3?3:m<=g.s2?2:1}
   return STARS[S.n].filter(x=>S.maxTile>=x).length}
 function finish(silent){
   if(!S||S.ended)return null;S.ended=true;S.over=true;const lvBefore=lvInfo(P.xp).l,xpBefore=P.xp;if(!silent)pendingBadges=[];
   P.played++;const st=starsFor();const mult=S.mode==='daily'?1.25:DIFF[S.diff].mult;
   const xp=Math.round((10+S.score/120)*mult)+st*15;P.xp+=xp;
-  const g=P.games[S.n]||(P.games[S.n]={p:0,w:0,sum:0});g.p++;g.sum+=S.score;if(S.won)g.w++;if(S.won)P.wins++;
+  const g=P.games[S.n]||(P.games[S.n]={p:0,w:0,sum:0});g.p++;g.sum+=S.score;if(S.won&&!S.wonP){g.w++;P.wins++}
   P.tiles[S.maxTile]=(P.tiles[S.maxTile]||0)+1;
   if(S.sea){if(st&&window.CTSeason)CTSeason.win(S.sea)}
   else if(S.mode==='daily'){const d=P.daily[S.date]||(P.daily[S.date]={});d.s=Math.max(d.s||0,S.score);d.t=Math.max(d.t||0,S.maxTile);d.st=Math.max(d.st||0,st);if(st&&S.metAt)d.mv=Math.min(d.mv||1e9,S.metAt);if(st&&S.date===today())dailyComplete()}
@@ -596,11 +598,22 @@ const STAR0='<svg viewBox="0 0 24 24" class="on"><path d="M12 2.5l2.9 6 6.6.8-4.
 function starsHTML(n){return [0,1,2].map(i=>i<n?STAR.replace('<svg','<svg class="'+(i===1?'mid':'')+'"'):STAR0.replace('class="on"','class="on '+(i===1?'mid':'')+'"')).join('')}
 function animStars(n){document.querySelectorAll('#dlgBody .stars svg').forEach((e,i)=>{if(i<n){e.classList.remove('on');setTimeout(()=>{e.classList.add('on');tone(nf(PENTA[6+i*2]),0,.4,.1)},300+i*280)}})}
 function bigTile(v){const th=curTh();return `<div class="bigtile fin-${th.fin}">${tileHTML(v,'',tileVars(th,lg(v))+';transform:none')}</div>`}
+let asking=false; // the goal window is on its way: hold the next swipe
+/* the win, the season prize and the daily streak are saved the moment the goal is reached, whatever the player does next */
+function creditGoal(wait){if(S.sea){if(window.CTSeason)CTSeason.win(S.sea,wait)}
+  else{const d=P.daily[S.date]||(P.daily[S.date]={});d.s=Math.max(d.s||0,S.score);d.st=Math.max(d.st||0,starsFor());if(S.date===today())dailyComplete();saveP()}}
+function goalDlg(){const st=starsFor(),left=S.goal.lim-S.moves;SFX.win();confetti(st===3?160:100);buzz(40);
+  openDlg(`<div class="res"><div class="ribbon">${S.full?'All three stars!':'Goal reached!'}</div>
+   <div class="stars rew">${starsHTML(st)}</div><div class="sc">${fmt(S.score)}</div>
+   <p>Your win is saved. ${st<3?'Finish now, or play on: '+fmt(S.goal.sc[st])+' points earns another star.':'Finish now, or play on for a higher score.'} You have ${left} move${left===1?'':'s'} left.</p></div>
+   <div class="dact c"><button class="acc" id="gFin">Finish</button><button id="gKeep">Keep playing</button></div>`,true);
+  animStars(st);$('gFin').onclick=()=>{closeDlg();endNow()};$('gKeep').onclick=()=>{closeDlg();infoUI();saveGame()}}
+function endNow(){if(!S||S.ended)return;finalize();S.over=true;endDlg()}
 function winDlg(v){SFX.win();confetti(160);buzz(40);
   openDlg(`<div class="res"><div class="ribbon">You made ${fmt(v)}!</div>${bigTile(v)}
    <p>Brilliant. Keep playing to chase a bigger tile and a higher score, or start fresh.</p></div>
    <div class="dact c"><button class="acc" id="wKeep">Keep playing</button><button id="wNew">End game</button></div>`,true);
-  $('wKeep').onclick=()=>{closeDlg();saveGame()};$('wNew').onclick=()=>{closeDlg();endDlg()}}
+  $('wKeep').onclick=()=>{closeDlg();infoUI();saveGame()};$('wNew').onclick=()=>{closeDlg();endDlg()}}
 function overDlg(){
   const canUndo=S.undoLeft>0&&undoStack.length;
   if(canUndo){openDlg(`<div class="res"><h2>No moves left</h2><p>You can take back your last move and try another way.</p></div><div class="dact c"><button class="acc" id="oUndo">Undo (${S.undoLeft>50?'∞':S.undoLeft} left)</button><button id="oEnd">See results</button></div>`,true);
@@ -639,13 +652,13 @@ function headerUI(){const L=lvInfo(P.xp);$('lvb').textContent=$('hlvb').textCont
 function hudUI(){if(!S)return;$('score').textContent=fmt(S.score);
   const best=S.mode==='daily'?Math.max((P.daily[S.date]||{}).s||0,S.score):Math.max(P.best[S.n]||0,S.score);$('best').textContent=fmt(best);
   $('top').textContent=fmt(S.maxTile);infoUI()}
-function infoUI(){if(!S)return;
+function infoUI(){if(!S)return;$('fin').hidden=S.ended||!(S.metAt||S.won);
   if(S.mode==='daily'){const g=S.goal;$('tag').textContent='🎯 '+goalText(g,true);
     let k,m1,m2,st=starsFor();
     if(g.type==='tile'){const L=Math.log2;k=Math.min(1,(L(S.maxTile)-1)/(L(g.tile)-1));m1=m2=-9}
     else{k=Math.min(1,S.score/g.sc[2]);m1=g.sc[0]/g.sc[2]*100;m2=g.sc[1]/g.sc[2]*100}
     $('gfill').style.width=(k*100)+'%';$('gm1').style.left=m1+'%';$('gm2').style.left=m2+'%';$('gm1').style.display=$('gm2').style.display=m1<0?'none':'';
-    const left=Math.max(0,g.lim-S.moves);$('gtext').textContent=left+' moves left';$('gtext').style.color=left<=20?'#ff8a7a':'';
+    const left=Math.max(0,g.lim-S.moves);$('gtext').textContent=left+(S.metAt?' left':' moves left');$('gtext').style.color=left<=20?'#ff8a7a':'';
     $('clock').textContent=PR.timer?'⏱ '+fmtT(S.t|0):'';return}
   $('gm1').style.display=$('gm2').style.display='';$('gtext').style.color='';
   const goals=STARS[S.n];
@@ -745,7 +758,7 @@ function helpDlg(){openDlg(`<div class="help"><h2>How to play</h2>
   <h3>Scoring</h3><ul><li>Every merge adds the new tile’s value to your score.</li><li>Stars come from your biggest tile. The bar under the scores shows the next star.</li><li>XP comes from your score, stars, badges and daily challenges.</li></ul>
   <h3>Tips</h3><ul><li>Keep your biggest tile in one corner.</li><li>Build a chain of falling numbers along one edge.</li><li>Avoid the move that pulls your big tile out of its corner.</li></ul>
   <h3>Levels</h3><ul><li><b>Relaxed</b>: mostly 2s, unlimited undo.</li><li><b>Default</b>: the usual mix, 3 undos.</li><li><b>Hard</b>: more 4s, no undo, 1.5× XP.</li></ul>
-  <h3>Daily goal</h3><p>Each day has one clear target, such as “Make a 512 tile within 420 moves” or “Score 2,000 points within 200 moves”. Everyone gets the same tiles that day. Reach the goal to keep your streak; fewer moves (or more points) earn more stars. One undo.</p>
+  <h3>Daily goal</h3><p>Each day has one clear target, such as “Make a 512 tile within 420 moves” or “Score 2,000 points within 200 moves”. Everyone gets the same tiles that day. Reach the goal and your win counts straight away. On points goals you can finish there or play on for more stars. Fewer moves (or more points) earn more stars. One undo.</p>
   <p class="kbd">Keys: arrows or WASD to move · Z or Ctrl+Z undo · N new game · M sound · P pause · Esc menu</p>
   </div><div class="dact"><button class="acc" id="dClose">Got it</button></div>`);$('dClose').onclick=closeDlg}
 function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${id}" aria-pressed="${on}"></button>`;const has=!!window.CTMusic;
@@ -775,6 +788,7 @@ function settingsDlg(){const t=(id,on)=>`<button class="tg ${on?'on':''}" id="${
   $('sReset').onclick=()=>{openDlg(`<h2>Reset 2048 Merge?</h2><p>This clears your scores, XP, badges, streak and saved game for 2048 Merge on this device. Other games and settings stay as they are.</p><div class="dact"><button id="rNo">Cancel</button><button class="acc" id="rYes">Reset</button></div>`);
     $('rNo').onclick=settingsDlg;$('rYes').onclick=()=>{localStorage.removeItem(PKEY);localStorage.removeItem(SKEY);location.reload()}};
   $('dClose').onclick=closeDlg}
+$('fin').onclick=()=>{if(!$('dlg').open&&!asking)endNow()};
 function newGameDlg(){if(!S)return;if(S.moves===0||S.ended){S.sea?seaStart(S.sea):S.mode==='daily'?startDaily():startClassic(S.n,S.diff);return}
   openDlg(`<h2>Start a new game?</h2><p>This game ends now and its points and XP are banked.</p><div class="dact"><button id="nNo">Keep playing</button><button id="nRes">End & see results</button><button class="acc" id="nYes">New game</button></div>`);
   $('nNo').onclick=closeDlg;$('nRes').onclick=()=>{closeDlg();finalize();S.over=true;endDlg()};$('nYes').onclick=()=>{closeDlg();S.sea?seaStart(S.sea):S.mode==='daily'?startDaily():startClassic(S.n,S.diff)}}
