@@ -80,7 +80,7 @@
   function setP(o) {
     var p = getP(); for (var k in o) { if (o[k] === null) delete p[k]; else p[k] = o[k]; }
     try { localStorage.setItem(PK, JSON.stringify(p)); } catch (e) {}
-    levels();
+    levels(); paintMuted();
     // games already re-read the shared settings when another tab changes them, so tell this page the same way
     try { window.dispatchEvent(new StorageEvent('storage', { key: PK })); } catch (e) {}
     try { window.CTMusic && CTMusic.sync(); } catch (e) {}
@@ -169,7 +169,12 @@
     if (!e.isTrusted || !e.target.closest) return; var b = e.target.closest(SPK); if (!b) return;
     e.preventDefault(); e.stopImmediatePropagation(); openPanel();
   }, true);
-  function labelSpeakers() { var b = document.querySelectorAll(SPK), t = 'Sound and music options'; for (var i = 0; i < b.length; i++) if (b[i].getAttribute('aria-label') !== t) { b[i].setAttribute('aria-label', t); b[i].title = t; b[i].removeAttribute('aria-pressed'); } }
+  // The speaker button always stays easy to see. Muted = white on red in every game (many games used to fade it out).
+  css.textContent += ':is(' + SPK + '){opacity:1!important}html.ct-muted :is(' + SPK + '){background:#c4283a!important;border-color:#fff!important;color:#fff!important;opacity:1!important}html.ct-muted :is(' + SPK + ') svg{color:#fff!important;opacity:1!important}' +
+    // the smallest speaker buttons, made easier to hit
+    (/^(snake|mahjong|sudoku|mines)$/.test(slug) ? ':is(#mute,#snd:not(.opt)){min-width:40px!important;min-height:40px!important}' : '');
+  function paintMuted() { document.documentElement.classList.toggle('ct-muted', !!getP().mute); }
+  function labelSpeakers() { paintMuted(); var b = document.querySelectorAll(SPK), t = 'Sound and music options'; for (var i = 0; i < b.length; i++) if (b[i].getAttribute('aria-label') !== t) { b[i].setAttribute('aria-label', t); b[i].title = t; b[i].removeAttribute('aria-pressed'); } }
   function addHome() {
     if (!linkAll()) {
       var a = document.createElement('a');
