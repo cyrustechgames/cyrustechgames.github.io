@@ -331,9 +331,11 @@ body.emg:not(.emg1) #ap{display:none!important}body.emg1 #apB,body.emg1 #apM{vis
 body.fly.vip #abB#abB{display:flex}
 #machN{position:fixed;z-index:8;display:none;width:98px;height:34px;box-sizing:border-box;border-radius:13px;align-items:center;justify-content:center;gap:6px;background:rgba(9,16,40,.72);border:2px solid rgba(255,255,255,.4);color:#fff;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}#machN small{font-size:12px;font-weight:700;color:#c8d4f2}#machN b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}#machN.sup{border-color:#ffd766;background:rgba(70,46,4,.82)}#machN.sup b,#machN.sup small{color:#ffe08a}body.fly.vip #machN.on{display:flex}body.rp #machN#machN{display:none!important}
 .ckb,body.light .ckb{position:fixed;z-index:6;display:none;width:60px;min-height:44px;height:44px;border-radius:14px;padding:2px;flex-direction:column;align-items:center;justify-content:center;gap:0;background:rgba(9,16,40,.66);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:12.5px;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.3)}.ckb i{font-style:normal;font-weight:700;opacity:.86;margin-top:1px}
-body.fly.ck.vip:not(.noc) #hudB#hudB,body.fly.ck.ngt:not(.noc) #litB#litB{display:flex}
-body.rp #abB#abB#abB,body.rp .ckb#hudB#hudB#hudB,body.rp .ckb#litB#litB#litB{display:none!important}
+body.fly.stu #stuB#stuB,body.fly.ck.vip:not(.noc) #hudB#hudB,body.fly.ck.ngt:not(.noc) #litB#litB{display:flex}
+body.rp #abB#abB#abB,body.rp .ckb#hudB#hudB#hudB,body.rp .ckb#stuB#stuB#stuB,body.rp .ckb#litB#litB#litB{display:none!important}
 @media (max-width:600px){body.ck.port.hudp:not(.noc) .nav{max-width:90px;padding:4px 7px!important}body.ck.port.hudp:not(.noc) .nav svg{display:none}body.ck.port.hudp:not(.noc) .nav b{font-size:12px}}
+
+@media (max-width:600px) and (max-height:600px){body.stu .ckb#hudB#hudB,body.stu .ckb#stuB#stuB,body.stu .ckb#litB#litB{height:36px;min-height:36px}body.stu .nav{top:248px!important;padding-top:1px;padding-bottom:1px}body.stu .nav b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}}
 
 </style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><script src="../sync.js"></script><script src="../season.js"></script><script src="../hub.js" defer></script>
@@ -350,7 +352,7 @@ body.rp #abB#abB#abB,body.rp .ckb#hudB#hudB#hudB,body.rp .ckb#litB#litB#litB{dis
 <div id="ap"><button id="portB" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 13.500l2.500 2.200 13-3.500c1.500-.5 1.300-2.200-.3-2.200l-4 .7L9 6.500l-1.700.5 3 5-3.800 1-1.700-1.200z"/></svg><b>Airport</b></button><div id="apM" role="group" aria-label="Autopilot"><button data-m="tour">Tour</button><button data-m="hold">Hold</button><button data-m="land">Land</button><button id="apX">Stop</button><button id="apGo">Take me to…</button></div><button id="apB" aria-pressed="false"><b>Autopilot</b><small id="apT">Off</small></button></div>
 <div id="swP" role="group" aria-label="Cockpit switches"><div class="swh"><b>Cockpit switches</b><button id="swX" aria-label="Close">✕</button></div><div id="swG"></div></div><div id="ckTip" aria-live="polite"></div>
 <div id="rpP" role="group" aria-label="Replay"><div class="rpt"><b>Replay</b><span id="rpC"></span></div><div class="jb"><i id="rpB"></i></div><div class="rpt"><button id="rpS" aria-pressed="true">Slow motion</button><button id="rpA">Restart</button><button class="acc" id="rpX">Done</button></div></div>
-<button id="abB" aria-label="Afterburner, hold"><b>Afterburner</b><small id="abT">Fuel 100%</small><i><u id="abF"></u></i></button><div id="machN" aria-hidden="true"><small>Mach</small><b id="machV">0.50</b></div><button id="hudB" class="ckb" aria-label="Head-up display: bright, dim or off"><b>HUD</b><i id="hudT">Bright</i></button><button id="litB" class="ckb" aria-label="Cockpit lights: bright, dim or dark"><b>Lights</b><i id="litT">Bright</i></button>
+<button id="abB" aria-label="Afterburner, hold"><b>Afterburner</b><small id="abT">Fuel 100%</small><i><u id="abF"></u></i></button><div id="machN" aria-hidden="true"><small>Mach</small><b id="machV">0.50</b></div><button id="hudB" class="ckb" aria-label="Head-up display: bright, dim or off"><b>HUD</b><i id="hudT">Bright</i></button><button id="stuB" class="ckb" aria-label="Stunts: rolls, loops and straight up"><b>Stunts</b><i id="stuT">On</i></button><button id="litB" class="ckb" aria-label="Cockpit lights: bright, dim or dark"><b>Lights</b><i id="litT">Bright</i></button>
 <div id="stallW">Too slow!</div>
 <div id="ctl" class="fo">
   <div id="thr" role="slider" aria-label="Power"><div id="thrW"><div id="thrF"></div></div><div id="thrK">Power</div></div>
@@ -5098,14 +5100,17 @@ const isVip=()=>!!G&&G.s.id==='fighter',abKey=()=>VP.btn||KEY.Shift||VP.pad,mach
 LIV.tanker=['#c3c9ce','#59646d','#59646d'];
 Object.assign(SFX,{light(){knock(0,.7,1.1,190,.6);knock(.02,.6,1.3,620,.6);knock(.04,.4,.6,1300,.7)},
  /* a sharp double bang, like the one people hear on the ground. It goes round the soft filter the other sounds pass through, which takes the crack off, and is squeezed so a small speaker plays it as loud as it can */
- boom(){const a=ac();if(!a||!P.sound)return;const s=a.createBufferSource(),h=a.createBiquadFilter(),g=a.createGain();s.buffer=boomBuf(a);h.type='highshelf';h.frequency.value=1800;h.gain.value=2.5;g.gain.value=.74;s.connect(h);h.connect(g);g.connect(a.destination);s.start()},
+ boom(){const a=ac();if(!a||!P.sound)return;const s=a.createBufferSource(),h=a.createBiquadFilter(),g=a.createGain();s.buffer=boomBuf(a);h.type='highshelf';h.frequency.value=1800;h.gain.value=0;g.gain.value=.92;s.connect(h);h.connect(g);g.connect(a.destination);s.start()},
  thunder(){knock(0,.5,.6,700,.5);knock(.1,1.4,.9,420,.6);knock(.35,2.6,.9,240,.5);knock(.12,2.6,.8,85,.6);knock(1.1,1.9,.6,330,.6)},clunk(){knock(0,.08,.6,900,2);knock(.03,.2,.55,170,2)}});
 BADGES.push(['sonic','💥','Faster than sound','Fly faster than sound in the Viper 16'],['loop','➿','Over the top and round','Fly a clean loop'],['tank','⛽','Topped up','Fill up from the tanker'],['wet','🌧️','Rain or shine','Land in rain or a storm']);
 /* made once, ready before it is needed, so the picture never stops for it */
 let BOOM_=null;function boomBuf(a){if(BOOM_&&BOOM_.sampleRate===a.sampleRate)return BOOM_;const R=a.sampleRate,L=2.6,b=a.createBuffer(1,R*L|0,R),d=b.getChannelData(0);
 
-  for(const[t0,v]of[[0,1],[.17,.92]]){const s0=t0*R|0;let lo=0,mi=0;for(let i=s0;i<d.length;i++){const t=(i-s0)/R,n=Math.random()*2-1;lo+=(n-lo)*.045;mi+=(n-mi)*.3;d[i]+=v*(/* the crack */n*1.5*Math.exp(-t*130)+/* the body */mi*2.6*Math.exp(-t*24)+/* the thud and the roll that dies away */lo*4.2*(Math.exp(-t*15)+.2*Math.exp(-t*1.9))+/* the pressure jump */(t<.012?1.3*(1-t/.006):0)+.9*Math.sin(6.2832*(62*t+3.2*(1-Math.exp(-t*26))))*Math.exp(-t*17))}}
-  /* one echo off the ground */for(let i=d.length-1,k=.41*R|0;i>=k;i--)d[i]+=d[i-k]*.16;for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*1.5)*.97*Math.min(1,(d.length-i)/(R*.3));
+  let lo=0,mi=0,ro=0,rb=0;const T=[[0,1],[.145,.95]];
+  for(let i=0;i<d.length;i++){const t=i/R,n=Math.random()*2-1;lo+=(n-lo)*.05;mi+=(n-mi)*.24;ro+=(n-ro)*.03;rb+=(ro-rb)*.012;let y=0;
+   for(const[t0,v]of T){const q=t-t0;if(q<0)continue;const on=Math.min(1,q/.0007);y+=v*on*(/* one short crack */(n*.75+mi*1.5)*Math.exp(-q*75)+/* the weight behind it */mi*1.9*Math.exp(-q*21)+lo*3.6*Math.exp(-q*13)+1.15*Math.sin(6.2832*(58*q+4.2*(1-Math.exp(-q*24))))*Math.exp(-q*15))}
+   /* then one smooth roll that dies away, with no separate echo: an echo repeats both bangs and rattles */const k=t-.2;if(k>0)y+=(ro-rb)*5.2*Math.min(1,k/.18)*Math.exp(-k*2.1);
+   d[i]=Math.tanh(y*1.25)*.95*Math.min(1,(d.length-i)/(R*.4))}
   return BOOM_=b}
 /* once every picture, before the plane moves */
 function vipTick(dt){const s=G.s,c=s.c;
@@ -5116,13 +5121,13 @@ function vipTick(dt){const s=G.s,c=s.c;
   if(s.gnd&&!s.wet&&len(s.v)<1&&onPave(s.x[0],s.x[2])&&s.fuel<1){s.fuel=Math.min(1,s.fuel+dt*.09);if(s.fuel>=1){toast('Tanks full');SFX.step()}}
   if(s.fuel<VP.LOW&&!G.lowF&&!G.o.tk){G.lowF=1;SFX.alarm();toast('Fuel is getting low. Go easy on the afterburner')}if(s.fuel>.5)G.lowF=0}
  if(c.jet&&!s.gnd&&!G.over){const m=machOf(s);if(m>1&&!s.sup){s.sup=1;sonic(s)}else if(m<.96&&s.sup)s.sup=0}
- abUI()}
+ abUI();if(isVip()&&!VP.sm&&G.t>12){VP.sm=1;stuUI()}}
 function sonic(s){G.boomT=G.t;SFX.boom();buzz(60);toast('Faster than sound!');award('sonic');/* a ring of cloud pops out round the plane */const z=s.c.size;for(let i=0;i<44;i++){const a=i/44*6.2832,r=2.4*z,d=[0,1,2].map(k=>s.r[k]*Math.cos(a)+s.u[k]*Math.sin(a));puff(...[0,1,2].map(k=>s.x[k]+d[k]*r-s.f[k]*(1+Math.random()*1.5)),1.1*z,.75,[1,1,1],5,[0,1,2].map(k=>s.v[k]*.93+d[k]*24));G.fx[G.fx.length-1].L=.75+Math.random()*.25}}
 /* long flame with the bright diamonds a real afterburner has */
 function abFlame(G_,Q,g,p){const k=p.rpm||0,ab=(p.ab||0)*(.9+.1*Math.sin(TNOW*47)),L=1+ab*.25*Math.sin(TNOW*31);G_(...Q(0,g[1],g[2]),[1,.45,.15],.9,.35*k);if(ab<.02)return;G_(...Q(0,g[1],g[2]-.1),[1,.8,.55],1.5*ab,.95*ab);for(let i=0;i<22;i++){const t=i/21;G_(...Q(0,g[1],g[2]-.2-t*10.5*ab*L),t<.18?[.62,.72,1]:t<.45?[1,.62,.36]:[1,.42,.13],(1.02-t*.72)*(.6+.4*ab),ab*.62*(1-t)*(1-t*.3))}for(let i=0;i<6;i++)G_(...Q(0,g[1],g[2]-.75-i*1.12*L),i<3?[.85,.92,1]:[1,.8,.6],.46-i*.045,ab*(.95-i*.13));G_(...Q(0,g[1],g[2]-2.5),[1,.5,.2],5.5,.16*ab*(.35+SC.env.night))}
 
 /* ---------------- the camera for stunts: goes over the top with the plane, but does not spin with it ---------------- */
-function stuntCam(s,dt,v){const c=G.c3||(G.c3={f:v.b.map(a=>-a),u:v.u.slice(),w:0});const up=s.u[1],want=G.o.acro&&!s.gnd||s.id==='fighter'&&!s.gnd&&(Math.abs(s.f[1])>.85||up<-.15);if(want)c.h=G.t+1.6;const on=G.t<(c.h||-1)||want;c.w=clamp(c.w+(on?1.8:-1.2)*dt,0,1);if(!c.w){c.f=v.b.map(a=>-a);c.u=v.u.slice();return v}
+function stuntCam(s,dt,v){const c=G.c3||(G.c3={f:v.b.map(a=>-a),u:v.u.slice(),w:0});const up=s.u[1],want=G.o.acro&&!s.gnd||s.id==='fighter'&&!s.gnd&&(Math.abs(s.f[1])>(s.stu?.5:.85)||up<(s.stu?.3:-.15));if(want)c.h=G.t+1.6;const on=G.t<(c.h||-1)||want;c.w=clamp(c.w+(on?1.8:-1.2)*dt,0,1);if(!c.w){c.f=v.b.map(a=>-a);c.u=v.u.slice();return v}
  const look=1-Math.exp(-dt*4.2);let f=norm(c.f.map((q,i)=>q+(s.f[i]-q)*look)),u=c.u,d=dot(u,f);u=norm(u.map((q,i)=>q-f[i]*d));/* lean slowly to the plane's own up, and to the sky's when flying level */const calm=Math.exp(-Math.abs(s.p)*2.2),k=1-Math.exp(-dt*1.6*calm),lev=Math.abs(f[1])<.5&&up>.2,T=lev?[0,1,0]:s.u;u=u.map((q,i)=>q+(T[i]-q)*k);d=dot(u,f);u=norm(u.map((q,i)=>q-f[i]*d));c.f=f;c.u=u;
  const w=sstep(0,1,c.w),yaw=G.look[0],pt=-.12-G.look[1],r0=cross(f,u),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pt),sp=Math.sin(pt);let F=f.map((q,i)=>(q*cy+r0[i]*sy)*cp+u[i]*sp);F=norm(F.map((q,i)=>lerp(-v.b[i],q,w)));let U=norm(u.map((q,i)=>lerp(v.u[i],q,w)));const R=norm(cross(F,U));U=cross(R,F);const D=(VW.h>VW.w?16.5:14.5)*s.c.size,e=[0,1,2].map(i=>s.x[i]-F[i]*D+U[i]*1.55*s.c.size),g=Math.max(0,landH(e[0],e[2]))+1;if(e[1]<g)e[1]=g;G.cam&&(G.cam.h=Math.atan2(s.f[0],-s.f[2]));return Object.assign({},v,{e,r:R,u:U,b:F.map(q=>-q)})}
 
@@ -5148,6 +5153,23 @@ function acInp(s,inp){Object.assign(ACI,inp);if(!G.easy){ACI.sy=inp.sy*.72;retur
  if(Math.abs(inp.sx)>.55&&Math.abs(inp.sy)<.4)sy=u1*.02;
  const h=aglOf(s),t=s.v[1]<0?h/-s.v[1]:99;if(h<900&&t<4.6+V/70||h<220){if(!s.sav){s.sav=1;toast('I’ve got it! Pulling up')}}else if(s.sav&&s.v[1]>5)s.sav=0;if(s.sav){sx=u1>0?clamp(r1*2.4,-1,1):Math.sign(r1||1);sy=u1>.2?1:0}
  if(!A&&!s.sav&&Math.abs(inp.sx)<.08&&u1>.6)sy=clamp(-s.f[1]*1.6,-.3,.3);ACI.sx=sx;ACI.sy=sy;ACI.thr=clamp(.62+(205-V)*.012,.15,1);ACI.rud=0;s.abA=V<172;return ACI}
+/* ---- stunts in free flight, on every map: Easy with the Viper. Near the ground the usual Easy flying takes over, for landings ---- */
+const stuCan=()=>isVip()&&G.easy&&!!G.free&&!G.o.acro,STU={};
+/* the height left under the way ahead, so hills count too */
+function stuRoom(s){let m=aglOf(s);for(const t of[2,4,6,8.5,11]){const x=s.x[0]+s.v[0]*t,z=s.x[2]+s.v[2]*t;m=Math.min(m,s.x[1]-Math.max(0,landH(x,z),roofH(x,z)))}return m}
+function stuInp(s,inp){const V=len(s.v),u1=s.u[1],f1=s.f[1],r1=s.r[1];if((s.stN=(s.stN||0)-1)<0){s.stN=8;s.stH=stuRoom(s)}const h=s.stH,agl=aglOf(s),up=u1>.75&&Math.abs(f1)<.35;
+ const ok=stuCan()&&P.stunt!==0&&!s.gnd&&!s.off&&!G.over&&!G.port;if(!ok||(s.stu?up&&agl<270&&!s.sav:agl<380)){if(s.stu){s.stu=0;s.abA=0;s.sav=s.slw=0;s.stP=inp.sy<-.3}if(s.stP){/* still pushing after the pull-up: not down again until the stick has been let go */if(inp.sy<-.3&&agl<600&&!s.gnd){Object.assign(STU,inp);STU.sy=0;STU.lvl=1;return STU}s.stP=0}return null}STU.lvl=0;s.stu=1;
+ Object.assign(STU,inp);const A=Math.abs(inp.sy)>.35;let sx=inp.sx,sy=inp.sy*.72;if(A&&Math.abs(sx)<.55&&Math.abs(f1)>.3)sx=clamp(r1*u1*2.2,-.4,.4);/* loops stay straight */
+ else if(Math.abs(inp.sx)<.08&&u1>.3&&Math.abs(f1)<.8)sx=clamp(r1*1.5,-.45,.45);/* let go: wings level */
+ if(Math.abs(inp.sx)>.55&&Math.abs(inp.sy)<.4)sy=u1*.02;
+ /* room to pull out of the dive at this speed, with some to spare */const sd=clamp(-s.v[1]/Math.max(1,V),0,1),drop=V*V/66*(1-Math.sqrt(1-sd*sd))+V*sd*(1.1+(u1<.3?1.3:0));
+ if(h<drop+230&&(sd>.03||h<50)){if(!s.sav){s.sav=1;toast('I’ve got it! Pulling up')}}else if(s.sav&&s.v[1]>5&&(h>110||f1>.5))s.sav=0;
+ if(s.sav){const st=f1<-.75&&u1>-.3&&Math.abs(r1)<.5;sx=st?clamp(r1*2.4,-1,1):u1>0?clamp(r1*2.4,-1,1):Math.sign(r1||1);sy=st||u1>.2?1:0}
+ else{/* too slow going up: the nose comes down until there is speed again */if(V<98&&f1>.25){if(!s.slw){s.slw=1;toast('Running out of speed. Nose down for a moment')}}else if(s.slw&&(V>125||f1<-.6))s.slw=0;if(s.slw){sy=u1>=-.1?-1:.8;sx=0}}
+ if(!A&&!s.sav&&!s.slw&&Math.abs(inp.sx)<.08&&u1>.6&&Math.abs(f1)<.75)sy=clamp(-f1*1.6,-.3,.3);
+ /* steep and hands off: hold that line, dead straight up if you are nearly there */const e=Math.atan2(f1,u1);if(!A&&!s.sav&&!s.slw&&Math.abs(inp.sx)<.08&&f1>.75){if(s.ste==null)s.ste=Math.abs(e-1.571)<.3?1.571:e;sy=clamp((s.ste-e)*1.6,-.5,.5);sx=0}else s.ste=null;
+ const c=s.c,vt=Math.max(A||Math.abs(f1)>.35?165:95,lerp(lerp(c.vmin+2,c.vmax,Math.pow(inp.thr,c.te)),660,s.ab||0));STU.thr=s.ab>.5?1:clamp(.55+(vt-V)*.02,.05,1);s.abA=f1>.35&&V<(s.abA?185:160)&&!s.slw;STU.sx=sx;STU.sy=sy;STU.rud=Math.abs(inp.sy)>.35?0:inp.rud;return STU}
+function stuUI(){const on=stuCan();document.body.classList.toggle('stu',on);$('stuT').textContent=P.stunt===0?'Off':'On';if(on&&P.stunt==null&&!G.stM&&G.t>12&&!G.s.gnd){G.stM=1;toast('Stunts are on: hold the stick over to roll, or right back to go straight up')}}
 /* white smoke from the wing-tip pods while you perform */
 function acSmoke(dt){const s=G.s;if(!G.o.acro||s.gnd)return;const V=len(s.v),n0=G.smN||0;G.smN=n0+V*dt/3.6;const t=GEO3.fighter.tip,z=t[2]-1.6;for(let m=Math.ceil(n0);m<G.smN;m++){const b=(G.smN-m)*3.6/V;for(const k of[-1,1]){puff(...[0,1,2].map(i=>s.x[i]+s.r[i]*t[0]*k+s.u[i]*t[1]+s.f[i]*z-s.v[i]*b),.75,.5,[.97,.98,1],1.05,[0,.3,0]);G.fx[G.fx.length-1].L=4.8}}}
 
@@ -5208,17 +5230,17 @@ function vipHome(){const n=viStars(),c=vipNext();$('vpill').textContent=`★ ${n
 /* ---------------- buttons ---------------- */
 const HUDN=['Off','Dim','Bright'],hudLv=()=>G.easy?(P.hud==null?2:P.hud):CS().hud;
 function hudSet(v){P.hud=v;if(!G.easy)CS().hud=v;saveP();CK.last=0;CK.wd&&(CK.wd.last=0);swUI();btnUI()}
-function btnUI(){if(!G)return;const b=document.body.classList;b.toggle('vip',isVip());b.toggle('ngt',SC.env.night>.3);$('hudT').textContent=HUDN[hudLv()];$('litT').textContent=['Bright','Dim','Dark'][ckLv()]}
+function btnUI(){if(!G)return;const b=document.body.classList;b.toggle('vip',isVip());b.toggle('ngt',SC.env.night>.3);stuUI();$('hudT').textContent=HUDN[hudLv()];$('litT').textContent=['Bright','Dim','Dark'][ckLv()]}
 function abUI(){const b=$('abB');if(!isVip()){if(VP.on)VP.on=0;return}const s=G.s,f=Math.round(s.fuel*100);b.classList.toggle('dn',!!VP.on);b.classList.toggle('low',s.fuel<VP.LOW);/* the Mach counter, from half the speed of sound */{const m=machOf(s),n=$('machN'),on=!s.gnd&&m>=(VP.mo?.47:.5),t=m.toFixed(2);if(on!==VP.mo){VP.mo=on;n.classList.toggle('on',on)}if(on&&t!==VP.mt){VP.mt=t;$('machV').textContent=t;n.classList.toggle('sup',m>=1)}}if(VP.ft!==f+TOUCH*200){VP.ft=f+TOUCH*200;$('abT').textContent=TOUCH?`Fuel ${f}%`:`Shift · ${f}%`;$('abF').style.width=f+'%'}}
 /* the small cockpit buttons stand under the Labels button */
-function ckbPlace(){const l=$('labB').getBoundingClientRect(),W=innerWidth,side=innerHeight<460,x=l.width?l.left:W-72,y=(l.width?l.bottom:innerHeight>W?116:92)+6;let n=0;for(const id of['hudB','litB']){const b=$(id);if(!b.offsetWidth)continue;b.style.left=x-(side?n*66:0)+'px';b.style.top=y+(side?0:n*50)+'px';n++}}
+function ckbPlace(){const l=$('labB').getBoundingClientRect(),W=innerWidth,side=innerHeight<460,x=l.width?l.left:W-72,y=(l.width?l.bottom:innerHeight>W?116:92)+6;let n=0;for(const id of['hudB','stuB','litB']){const b=$(id);if(!b.offsetWidth)continue;b.style.left=x-(side?n*66:0)+'px';b.style.top=y+(side?0:n*(b.offsetHeight+6))+'px';n++}}
 function abPlace(){const t=$('thr').getBoundingClientRect(),b=$('abB'),W=innerWidth,H=innerHeight,low=H<460,w=b.offsetWidth||88,m=$('machN');if(!t.width){b.style.left='16px';b.style.top='auto';b.style.bottom='26px';b.style.right='auto';m.style.left='16px';m.style.top='auto';m.style.bottom=26+b.offsetHeight+6+'px';return}m.style.bottom='auto';b.style.bottom='auto';b.style.right='auto';const L=!!P.left;if(low){b.style.left=(L?t.left-w-10:t.right+10)+'px';b.style.top=t.top+'px'}else{b.style.left=clamp(t.left+t.width/2-w/2,8,W-w-8)+'px';b.style.top=t.top-b.offsetHeight-12+'px'}m.style.left=b.style.left;m.style.top=parseFloat(b.style.top)+(low?b.offsetHeight+6:-40)+'px'}
 {const b=$('abB'),off=()=>{VP.btn=0};b.addEventListener('pointerdown',e=>{e.preventDefault();ac();VP.btn=1;try{b.setPointerCapture(e.pointerId)}catch(x){}});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,off);b.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',off);
- $('hudB').onclick=()=>{if(!G)return;ac();SFX.tick();hudSet((hudLv()+2)%3)};$('litB').onclick=()=>{if(!G)return;ac();SFX.tick();P.cl=(ckLv()+1)%3;if(!G.easy)CS().cab=1;saveP();CK.last=0;CK.full=1;CK.wd&&(CK.wd.last=0);swUI();btnUI()}}
+ $('hudB').onclick=()=>{if(!G)return;ac();SFX.tick();hudSet((hudLv()+2)%3)};$('stuB').onclick=()=>{if(!G)return;ac();SFX.tick();P.stunt=P.stunt===0?1:0;saveP();btnUI();toast(P.stunt?'Stunts on: rolls, loops and straight up':'Stunts off: easy, level flying')};$('litB').onclick=()=>{if(!G)return;ac();SFX.tick();P.cl=(ckLv()+1)%3;if(!G.easy)CS().cab=1;saveP();CK.last=0;CK.full=1;CK.wd&&(CK.wd.last=0);swUI();btnUI()}}
 
-addEventListener('keydown',e=>{if(!G||G.paused||RP||e.repeat||$('dlg').open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest&&e.target.closest('input,select'))return;const k=e.key.toLowerCase(),b=k==='h'?'hudB':k==='c'?'litB':'';if(b&&$(b).offsetWidth)$(b).click()});
+addEventListener('keydown',e=>{if(!G||G.paused||RP||e.repeat||$('dlg').open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest&&e.target.closest('input,select'))return;const k=e.key.toLowerCase(),b=k==='h'?'hudB':k==='c'?'litB':k==='b'?'stuB':'';if(b&&$(b).offsetWidth)$(b).click()});
 /* ---------------- fitting it all in ---------------- */
-{const _sp=stepPlane;stepPlane=function(s,inp,easy,wind){if(G&&G.s===s&&!G.ap){if(G.o.acro&&!s.gnd)return _sp(s,acInp(s,inp),false,wind);if(G.tk)inp=tkInp(s,inp)}return _sp(s,inp,easy,wind)};
+{const _sp=stepPlane;stepPlane=function(s,inp,easy,wind){if(G&&G.s===s&&!G.ap){if(G.o.acro&&!s.gnd)return _sp(s,acInp(s,inp),false,wind);if(G.tk)inp=tkInp(s,inp);if(easy&&s.id==='fighter'){const q=stuInp(s,inp);if(q)return _sp(s,q,!!q.lvl,wind)}}else if(s.stu){s.stu=0;s.abA=0}return _sp(s,inp,easy,wind)};
  const _tk=tick;tick=function(dt){const g=G;vipTick(dt);tkTick(dt);_tk(dt);if(G!==g||!G||G.over)return;if(G.o.acro){acTick(dt);acSmoke(dt)}if(G&&!G.over&&G.o.vi)coach()};
  const _cf=cameraFor;cameraFor=function(s,dt){const v=_cf(s,dt);if(v.ck||G.crash)return v;const q=stuntCam(s,dt,v);/* the plane pulls ahead a little when the burner lights */const k=.16*(s.ab||0);if(k)for(let i=0;i<3;i++)q.e[i]+=q.b[i]*12*s.c.size*k;return q};
  const _td=trafDraw;trafDraw=function(v,sh,a,b,c){_td(v,sh,a,b,c);if(!sh)tkDraw(v)};const _lp=labPos;labPos=function(){_lp();ckbPlace();abPlace()};const _tl=trafLamps;trafLamps=function(L,nt){_tl(L,nt);tkLamps(L,nt)};
