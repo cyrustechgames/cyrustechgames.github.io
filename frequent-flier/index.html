@@ -476,7 +476,7 @@ let ENG=null;function engine(on,rpm,v,horn,gnd){const a=AC;if(!a)return;const t=
     const n=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=n.getChannelData(0);let l=0;for(let k=0;k<d.length;k++){l=l*.86+(Math.random()*2-1)*.14;d[k]=l*3}const s=a.createBufferSource(),wf=a.createBiquadFilter(),w=a.createGain();s.buffer=n;s.loop=true;wf.type='bandpass';wf.Q.value=.5;w.gain.value=0;s.connect(wf);wf.connect(w);w.connect(MASTER);s.start();
     const ho=a.createOscillator(),h=a.createGain();ho.type='triangle';ho.frequency.value=640;h.gain.value=0;ho.connect(h);h.connect(MASTER);ho.start();ENG={g,f,os,w,wf,h}}
   const id=typeof G!=='undefined'&&G&&G.s?G.s.id:'trainer',J={jet:[260,900,.022,1500,.2],airliner:[120,430,.03,900,.3],fighter:[180,620,.03,700,.42]}[id];
-  if(J){const dk=G&&G.boomT!=null&&G.t>=G.boomT&&G.t-G.boomT<1?.22:1,/* the engine drops back for a moment, so the boom is heard */ab=id==='fighter'?(RP?RP.ab||0:G.s.ab||0):0,hz=J[0]+J[1]*rpm;ENG.os.forEach(([o,m])=>o.frequency.setTargetAtTime(hz*m,t,.12));ENG.f.frequency.setTargetAtTime(500+J[3]*rpm,t,.15);ENG.g.gain.setTargetAtTime(J[2]*(.35+.65*rpm)*dk,t,dk<1?.02:.3);ENG.wf.frequency.setTargetAtTime((260-90*ab)+rpm*J[3]*.35+v*2,t,.2);ENG.w.gain.setTargetAtTime((J[4]*(.2+.8*rpm)+ab*.42+clamp(v/200,0,1)*.12)*dk,t,dk<1?.02:.3)}
+  if(J){const dk=G&&G.boomT!=null&&G.t>=G.boomT&&G.t-G.boomT<1?.12:1,/* the engine drops back for a moment, so the boom is heard */ab=id==='fighter'?(RP?RP.ab||0:G.s.ab||0):0,hz=J[0]+J[1]*rpm;ENG.os.forEach(([o,m])=>o.frequency.setTargetAtTime(hz*m,t,.12));ENG.f.frequency.setTargetAtTime(500+J[3]*rpm,t,.15);ENG.g.gain.setTargetAtTime(J[2]*(.35+.65*rpm)*dk,t,dk<1?.02:.3);ENG.wf.frequency.setTargetAtTime((260-90*ab)+rpm*J[3]*.35+v*2,t,.2);ENG.w.gain.setTargetAtTime((J[4]*(.2+.8*rpm)+ab*.42+clamp(v/200,0,1)*.12)*dk,t,dk<1?.02:.3)}
   else{const lo=id==='seaplane',hz=lo?25+44*rpm:34+62*rpm;ENG.os.forEach(([o,m])=>o.frequency.setTargetAtTime(hz*m,t,.08));ENG.f.frequency.setTargetAtTime((lo?150:170)+(lo?430:520)*rpm,t,.1);ENG.g.gain.setTargetAtTime((.05+.13*rpm)*(lo?1.25:1),t,.1);ENG.wf.frequency.setTargetAtTime(300+v*13,t,.2);ENG.w.gain.setTargetAtTime(clamp(v/60,0,1.2)*.17+(gnd?clamp(v/40,0,1)*.12:0),t,.15)}
   if(typeof G!=='undefined'&&G&&G.s&&G.s.off)ENG.g.gain.setTargetAtTime(G.s.st>0?.05*clamp(rpm*5,0,1):0,t,.12);
   ENG.h.gain.setTargetAtTime(horn>.3?.07:0,t,.04)}
@@ -5097,15 +5097,19 @@ const VP={AC0:340,LOW:.25,LAST:.12,ab:0,btn:0};
 const isVip=()=>!!G&&G.s.id==='fighter',abKey=()=>VP.btn||KEY.Shift||VP.pad,machOf=s=>s.ias/Math.max(295,VP.AC0-.0039*Math.max(0,s.x[1]));
 LIV.tanker=['#c3c9ce','#59646d','#59646d'];
 Object.assign(SFX,{light(){knock(0,.7,1.1,190,.6);knock(.02,.6,1.3,620,.6);knock(.04,.4,.6,1300,.7)},
- /* two bangs close together. Phone speakers can't play the deep part, so each bang has a loud crack and a body they can play as well */
- boom(){for(const[t,v]of[[0,.8],[.2,.72]]){knock(t,.05,2.2*v,2300,.5);knock(t,.22,2.6*v,950,.5);knock(t,.5,2.6*v,420,.6);knock(t,.7,1.6*v,110,.6);thump(t,260,55,.5,.8*v)}knock(.42,1.7,.9,380,.6);knock(.5,2.2,.7,120,.6)},
+ /* a sharp double bang, like the one people hear on the ground. It goes round the soft filter the other sounds pass through, which takes the crack off, and is squeezed so a small speaker plays it as loud as it can */
+ boom(){const a=ac();if(!a||!P.sound)return;const s=a.createBufferSource(),h=a.createBiquadFilter(),g=a.createGain();s.buffer=boomBuf(a);h.type='highshelf';h.frequency.value=1800;h.gain.value=2.5;g.gain.value=.74;s.connect(h);h.connect(g);g.connect(a.destination);s.start()},
  thunder(){knock(0,.5,.6,700,.5);knock(.1,1.4,.9,420,.6);knock(.35,2.6,.9,240,.5);knock(.12,2.6,.8,85,.6);knock(1.1,1.9,.6,330,.6)},clunk(){knock(0,.08,.6,900,2);knock(.03,.2,.55,170,2)}});
 BADGES.push(['sonic','💥','Faster than sound','Fly faster than sound in the Viper 16'],['loop','➿','Over the top and round','Fly a clean loop'],['tank','⛽','Topped up','Fill up from the tanker'],['wet','🌧️','Rain or shine','Land in rain or a storm']);
-/* a falling thump with overtones */
-function thump(t0,f0,f1,len,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.6);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+len+.05)}
+/* made once, ready before it is needed, so the picture never stops for it */
+let BOOM_=null;function boomBuf(a){if(BOOM_&&BOOM_.sampleRate===a.sampleRate)return BOOM_;const R=a.sampleRate,L=2.6,b=a.createBuffer(1,R*L|0,R),d=b.getChannelData(0);
+
+  for(const[t0,v]of[[0,1],[.17,.92]]){const s0=t0*R|0;let lo=0,mi=0;for(let i=s0;i<d.length;i++){const t=(i-s0)/R,n=Math.random()*2-1;lo+=(n-lo)*.045;mi+=(n-mi)*.3;d[i]+=v*(/* the crack */n*1.5*Math.exp(-t*130)+/* the body */mi*2.6*Math.exp(-t*24)+/* the thud and the roll that dies away */lo*4.2*(Math.exp(-t*15)+.2*Math.exp(-t*1.9))+/* the pressure jump */(t<.012?1.3*(1-t/.006):0)+.9*Math.sin(6.2832*(62*t+3.2*(1-Math.exp(-t*26))))*Math.exp(-t*17))}}
+  /* one echo off the ground */for(let i=d.length-1,k=.41*R|0;i>=k;i--)d[i]+=d[i-k]*.16;for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*1.5)*.97*Math.min(1,(d.length-i)/(R*.3));
+  return BOOM_=b}
 /* once every picture, before the plane moves */
 function vipTick(dt){const s=G.s,c=s.c;
- if(isVip()){if(s.fuel==null)s.fuel=G.o.fuel||1;s.ab=s.ab||0;
+ if(isVip()){if(s.fuel==null)s.fuel=G.o.fuel||1;s.ab=s.ab||0;if(AC&&P.sound&&!BOOM_)boomBuf(AC);
   const ask=(abKey()||s.abA)&&!s.off&&!G.over&&!G.ap,ok=ask&&s.fuel>VP.LAST;if(abKey()&&!s.off&&!ok&&!G.ap&&G.t-(G.abN||-9)>6){G.abN=G.t;toast('The last fuel is kept for getting home. Land'+(G.o.tk?'':' and stop on a runway')+' to fill up')}
   if(ok&&!VP.on&&s.ab<.3){SFX.light();buzz(25)}VP.on=ok;s.ab=clamp(s.ab+(ok?2.6:-3.2)*dt,0,1);if(ok&&abKey()&&INP.thr<.98)INP.thr=Math.min(1,INP.thr+dt*2.5);
   if(!s.gnd||s.thr>.1){/* a full tank: about 8 minutes of burner low down, 13 high up, or 45 minutes and more without it */const use=(.00016+.00022*s.thr+.00173*s.ab)*lerp(1,.6,clamp(s.x[1]/11000,0,1))*dt;if(s.fuel>.08)s.fuel=Math.max(.08,s.fuel-use)}
