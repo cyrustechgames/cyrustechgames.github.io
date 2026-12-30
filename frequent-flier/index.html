@@ -446,9 +446,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------------- sound ---------------- */
 let AC=null,MASTER=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const dl=AC.createDelay();dl.delayTime.value=.19;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.26;MASTER=AC.createGain();MASTER.gain.value=.5;MASTER.connect(lp);lp.connect(AC.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination)}catch(e){}}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function sndNew(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const dl=c.createDelay();dl.delayTime.value=.19;const fb=c.createGain();fb.gain.value=.22;const wet=c.createGain();wet.gain.value=.26;const m=c.createGain();m.gain.value=.5;m.connect(lp);lp.connect(c.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(c.destination);return[c,m]}catch(e){return null}}
+function ac(){if(!AC){const n=sndNew();if(n)[AC,MASTER]=n}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
 /* iPhone and iPad only let sound start when a finger lifts, and can interrupt it later (a call, another app): wake it on every tap */
-['touchend','pointerup','click'].forEach(e=>addEventListener(e,()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},true));
+/* after the game was in the background, or if the sound clock has stopped, the old sound can stay silent while it claims to run. The next tap
+   starts a fresh one, and the game moves over only once the fresh one is really running. Never suspend the sound from here: iPhones then refuse to start a new one */
+let sndOld=false,sndT=-1,sndN=0,sndB=false;
+function sndWake(){if(!AC)return;const n=performance.now();if(AC.state==='running'){if(AC.currentTime===sndT){if(n-sndN>600)sndOld=true}else{sndT=AC.currentTime;sndN=n}}else AC.resume().catch(()=>{});
+  if(sndOld&&!sndB){const f=sndNew();if(!f)return;sndB=true;f[0].resume().catch(()=>{});let k=0;const chk=()=>{const o=AC,c=f[0];if(c.state==='running'&&c.currentTime>.05){sndB=sndOld=false;sndT=-1;[AC,MASTER]=f;ENG=null;try{o.close().catch(()=>{})}catch(e){}}else if(++k<12)setTimeout(chk,100);else{sndB=false;try{c.close().catch(()=>{})}catch(e){}}};setTimeout(chk,100)}}
+['touchend','pointerup','click','keydown'].forEach(e=>addEventListener(e,sndWake,true));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)sndOld=true;else if(AC.state!=='running')AC.resume().catch(()=>{})});
+addEventListener('pageshow',e=>{if(e.persisted)sndOld=true});
 function tone(f,t0,dur,vol,type){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0;[1,2,3].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':(type||'sine');o.frequency.value=f*m;const v=vol*[1,.28,.1][i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.25));o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.05)})}
 function swish(t0,vol){const a=ac();if(!a||!P.sound)return;const t=a.currentTime+t0,len=.22,buf=a.createBuffer(1,a.sampleRate*len|0,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(2600,t+len);f.Q.value=1.2;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(MASTER);s.start(t)}
