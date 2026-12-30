@@ -597,7 +597,7 @@ function stepPlane(s,inp,easy,wind){
   /* lift and drag */
   const qS=.5*1.225*V*V*c.S,ge=clamp(1-agl/(9*c.size),0,1);const as=c.as-.02*s.flapP;let cl=c.cl0+fl+c.cla*al,over=Math.abs(al)-as;const st=sstep(0,.12,over);
   const peak=c.cl0+fl+c.cla*as;if(al>as)cl=lerp(peak,.95,st);if(al<-as)cl=lerp(c.cl0-c.cla*as,-.7,st);s.stall=al>as-.045?clamp((al-as+.045)/.045,0,2):0;if(V<8)s.stall=0;
-  const cd=c.cd0+fd+c.k*(1-.4*ge)*cl*cl+st*.35+Math.abs(be)*.25+(c.gd?c.gd*s.gear:0)+s.sb*.1+/* the extra drag close to the speed of sound */(c.jet&&V>270?.016*sstep(.91,1.05,machOf(s)):0),T=s.off?0:(c.jet?c.tmax*lerp(Math.max(.2,1-vf*.0022),1.72*Math.max(.5,1-vf*.0009),s.ab||0):Math.min(c.tmax,c.pow/Math.max(8,vf)))*s.thr*(s.ef?.5:1)*thinAir(s);
+  const cd=c.cd0+fd+c.k*(1-.4*ge)*cl*cl+st*.35+Math.abs(be)*.25+(c.gd?c.gd*s.gear:0)+s.sb*.1+/* the extra drag close to the speed of sound */(c.jet&&V>270?.016*sstep(.91,1.05,machOf(s)):0),T=s.off?0:(c.jet?c.tmax*lerp(Math.max(.2,1-vf*.0022),1.72*Math.max(.5,1-vf*.0009),s.ab||0):Math.min(c.tmax,c.pow/Math.max(8,vf)))*s.thr*(s.ef?.5:1)*(s.id==='fighter'?/* at speed the burner is rammed full of air, so height costs it less */Math.pow(thinAir(s),1-.85*(s.ab||0)*sstep(235,300,V)):thinAir(s));
   const rev=c.jet&&!s.off&&on&&V>18&&(inp.brake||s.autoB)?c.m*2.4:0,vh=norm(va),lh=norm(cross(s.r,vh)),F=[0,-c.m*GR,0],L=qS*cl*(1+.07*ge)*fast,D=qS*cd*(s.id==='fighter'&&V>235?/* high up the air is thin, so there is far less to push through: about Mach 1.2 low down, Mach 2 at 36,000 feet */lerp(1,lerp(1,.38,clamp(s.x[1]/11000,0,1)),sstep(235,300,V)):1),Y=-qS*.95*be*fast;
   for(let i=0;i<3;i++)F[i]+=lh[i]*L-vh[i]*D+s.f[i]*(T-rev)+s.r[i]*Y;s.g=L/(c.m*GR);
   /* wheels */
